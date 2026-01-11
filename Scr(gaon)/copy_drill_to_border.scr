@@ -1,0 +1,21 @@
+;;== Copy drill to border layer
+if drill_layer% <> 1000 then
+	setlayer@ drill_layer%
+	layer_alloff@ 1
+	edit_copy@
+		edit_selectall2@
+		setcoplayer@ border_layer%,1
+		copy_to_layer@
+	back@
+end if
+
+if drill_layer% <> 1000 and f_out_layer% <> 1000 then
+	setlayer@ drill_layer%
+	layer_alloff@ 1
+	edit_copy@
+		edit_selectall2@
+		setcoplayer@ f_out_layer%,1
+		copy_to_layer@
+	back@
+end if
+

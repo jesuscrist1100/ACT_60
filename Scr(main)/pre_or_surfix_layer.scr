@@ -1,0 +1,66 @@
+layer_renumber@
+current_layer% = Activelayer!
+
+start_layer% = 1
+end_layer% = 1000
+
+fix_method1$ = "Prefix"
+fix_method2$ = "Surfix"
+fix_string$ = "org_"
+
+openform #1,40,7, "복사할 시작 끝레이어", charACTer, ok
+	addform #1,1,0, "Fix Method", choice, fix_method%, fix_method1$, fix_method2$
+	addform #1,1,3, "추가할 문자", input, fix_string$, 5
+
+	addform #1,1,4, "시작  레이어", input, start_layer%
+	addform #1,1,5, "마지막레이어", input, end_layer%
+	addform #1,1,6, "마지막레이어 = 1000 then Highestlayer!", print
+displayform #1
+deleteform #1
+
+if end_layer% = 1000 then
+	end_layer% = highestlayer! + 1
+end if
+
+start_layer% = start_layer% - 1
+end_layer% = end_layer% - 1
+
+line_dcode% = blankdcode!
+edit_aperture@ line_dcode%,1,0.1,0.1,line_dcode%,""
+
+new_layer% = blanklayer!
+new_layer_name$ = "=========="
+edit_layer@ new_layer%,14,14,4,0, new_layer_name$
+
+setlayer@ new_layer%
+layer_alloff@ 1
+
+add_line@
+	axy@ 0,0
+	axy@ 10,0
+back@
+back@
+
+for layer% = start_layer% to end_layer%
+	setlayer@ layer%
+	layer_alloff@ 1
+	layer_name$ = layername!
+
+	new_layer% = blanklayer!
+
+	if fix_method% = 1 then
+		new_layer_name$ = fix_string$ + layer_name$
+	elseif fix_method% = 2 then
+		new_layer_name$ = layer_name$ + fix_string$
+	end if
+
+	edit_layer@ layer%,14,14,4,0, new_layer_name$
+
+	edit_copy@
+		edit_selectall2@
+		setcoplayer@ new_layer%,1
+		copy_to_layer@
+	back@
+
+	edit_layer@ new_layer%,0,0,4,0,layer_name$
+next

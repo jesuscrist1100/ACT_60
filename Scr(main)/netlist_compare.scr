@@ -1,0 +1,61 @@
+;;== Etch Componsation
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\slave_or_master.scr"
+!include "c:\act_60\scr(main)\dbname.scr"
+!include "c:\act_60\scr(main)\day.scr"
+!include "c:\act_60\scr(main)\cam_info_load.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+!include "c:\act_60\scr(main)\board_attrib.scr"
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+!include "c:\act_60\scr(main)\cam_info_create.scr"
+!include "c:\act_60\scr(main)\gnd_info_load.scr"
+!include "c:\act_60\scr(main)\gnd_info_create.scr"
+
+;;== New netlist extract
+netlist_extract% = 1
+!include "c:\act_60\scr(main)\netlist_extract.scr"
+
+export_org_net$ = temp_export_dir$ + model_name$ + "_org.net"
+;;== ORG net import
+import_netlist_ipc356A@ export_org_net$
+net_err_file$ = dbdir$ + "netlist.err"
+kill net_err_file$
+
+;;== Net Error save
+error_name$ = "netcheck_³Ýºñ±³."
+!include "c:\act_60\scr(main)\net_error_save.scr"
+
+;;== explode NET
+for layer% = layer_min% to layer_max%
+	if layer_serial%(layer%) <> 1000 then
+		edit_layer@ layer_serial%(layer%),-2,-2,4,1,-2
+	end if
+next
+
+setlayer@ out_layer%
+layer_alloff@ 0
+explode_net@
+	edit_selectall2@
+	explode_FillCustPoly@ -1
+end@
+explode_padstack@
+	edit_selectall2@
+back@
+;;padstack_remunused@
+
+if nc_pth_layer% <> 1000 then
+	edit_removelyr@ nc_pth_layer%
+	nc_pth_layer% = 1000
+	nc_delete_table@ nc_pth_table%
+end if
+
+view_window@
+setsnap@ 0
+	axy@ visminx!, visminy!
+	axy@ vismaxx!, vismaxy!
+back@
+print "net_check completed"
+delay (500)
+close_msg
+

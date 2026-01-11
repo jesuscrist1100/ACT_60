@@ -1,0 +1,346 @@
+;;== hole Chart Creation
+layer_renumber@
+app_layer% = activelayer!
+app_layer$ = layername!
+
+org_save$ = dbname!
+
+mkdir "C:\1"
+new_save$ = "C:\1\plot.cam"
+setsaveasfile@ new_save$
+
+apptext_dcode% = blankdcode!
+edit_aperture@ apptext_dcode%,1,0.3,0.3,apptext_dcode%,""
+
+;;== AOI exporting
+data_export_dir$ = db_dir$ + "DATA\"
+mkdir data_export_dir$
+
+drill_export_dir$ = data_export_dir$ + "DRL-RT\"
+mkdir drill_export_dir$
+
+
+if layertype! <> 21 then
+  print "Active Drill Layer"
+  exit macro
+end if
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\drill_dim.scr"
+
+out_layer% = 1000
+for i% = 0 to highestlayer!
+  setlayer@ i%
+  if layername! = "out" or layername! = "OUT" then
+    out_layer% = i%
+  end if
+next
+if out_layer% = 1000 then
+  print "Not Exist Out Layer"
+  exit macro
+end if
+
+table_name$ = "FAB"
+table_layer% = blanklayer!
+edit_layer@ table_layer%,4,4,4,0,table_name$
+
+setlayer@ out_layer%
+layer_alloff@ 1
+edit_copy@
+  edit_selectall2@
+  setcoplayer@ table_layer%,1
+copy_to_layer@
+
+setlayer@ table_layer%
+layer_alloff@ 1
+change_origin@ visminx!,visminy!
+data_xsize# = vismaxx!
+data_ysize# = vismaxy!
+data_xcenter# = data_xsize# / 2
+data_ycenter# = data_ysize# / 2
+rect_xstart# = vismaxx! + 10; rect_ystart# = vismaxy! - 10
+guide_bar_xstart# = -5
+guide_bar_ystart# = -5
+guide_bar_xend# = data_xsize# + 5
+guide_bar_yend# = data_ysize# + 15
+txt_hdr_y# = data_ysize# + 5
+step_xsize# = guide_bar_xend# + 10
+step_ysize# = guide_bar_yend# + 10
+
+view_zoomout@
+  axy@ rect_xstart#,rect_ystart#
+end@
+
+setdcode@ apptext_dcode%
+add_line@
+  axy@ 0, -3
+  axy@ 0, -10
+back@
+  axy@ data_xsize#, -3
+  axy@ data_xsize#, -10
+back@
+  axy@ -10, 0
+  axy@ -3, 0
+back@
+  axy@ -10, data_ysize#
+  axy@ -3, data_ysize#
+back@
+  axy@ 0, -6.5
+  axy@ data_xcenter#-5, -6.5
+back@
+  axy@ data_xcenter#+5, -6.5
+  axy@ data_xsize#, -6.5
+back@
+  axy@ -6.5,0
+  axy@ -6.5, data_ycenter#-5
+back@
+  axy@ -6.5, data_ycenter#+5
+  axy@ -6.5, data_ysize#
+back@
+
+data_xsize$ = data_xsize#
+data_xsize$ = left$(data_xsize$, 6)
+data_ysize$ = data_ysize#
+data_ysize$ = left$(data_ysize$, 6)
+
+text_font$ = "roman.efn"; text_height# = 2.5; text_fitting% = 0; text_mirror% = 0
+!include "c:\act_60\scr(main)\text_setting.scr"
+
+add_text@
+  addtext@ data_xcenter#-5,-6.5,data_xcenter#+5, -6.5,data_xsize$
+back@
+add_text@
+  addtext@ -6.5, data_ycenter#-5,-6.5,data_ycenter#+5,data_ysize$
+back@
+
+;;== bit & layer setting
+util_nced@
+setlayer@ app_layer%
+layer_alloff@ 1
+ref_max% = highesttoolref!
+
+;;== Custom Loading
+dim symbol%(1 to 50)
+dim symbol$(1 to 50)
+util_camed@
+lib_setextlib@ 1,1,1,"c:\act_60\clb\sym.clb"
+set_caplib@ 1
+for i% = 1 to 50
+  k% = i% + 99; k$ = k%
+  symbol$(i%) = "sym" + k$
+  openlibitem@ 1,symbol$(i%)
+  symbol%(i%) = blankdcode!
+  edit_aperture@ symbol%(i%),6,1.65,1.65,0,symbol$(i%)
+  if version! <> 6.000000 then
+    cust_name$ = "Custom nm:" + symbol$(i%) + " a:0.000000"
+    set_aperture@ symbol%(i%),cust_name$
+  end if
+next
+
+update_dcodebar@
+set_caplib@ 0
+util_nced@
+
+;;== Change To Custom
+setlayer@ app_layer%
+layer_alloff@ 1
+drill_table% = tooltable!
+for i% = 1 to 50
+  set_drill_tool@ i%
+  j% = toolnum!
+  openlibitem@ 1,symbol$(j%)
+  nc_set_tool_usesize@ drill_table%,i%,0
+  nc_set_tool_shape@ drill_table%,i%,6
+  nc_set_tool_cap@ drill_table%,i%,symbol$(j%)
+next
+
+;;== Leading Drill Information
+setlayer@ app_layer%
+layer_alloff@ 1
+for i% = 1 to 50
+  drill_tsize#(i%) = 1000; drill_tsize$(i%) = "1000"
+  drill_bit#(i%) = 1000; drill_bit$(i%) = "1000"
+  drill_pth$(i%) = "1000"
+  drill_tcount%(i%) = 1000; drill_tcount$(i%) = "1000"
+next
+
+for j% = 1 to 50
+  set_drill_tool@ j%
+  k% = toolnum!
+  drill_tcount%(k%) = lyrdrillcount!
+  drill_tcount$(k%) = drill_tcount%(k%)
+  drill_tsize#(k%) = toolsize!
+  drill_t$ = drill_tsize#(k%)
+  drill_tsize$(k%) = left$(drill_t$, 5)
+next
+!include "c:\act_60\scr(main)\input_drlinfo.scr"
+
+;;== Calculate Bit Size
+for k% = 1 to 50
+  calc_bit# = drill_tsize#(k%)
+  !include "c:\act_60\scr(main)\calc_bit.scr"
+  if drill_npth(k%) = 1 then
+    drill_bit#(k%) = calc_bit# + nth_plus#
+    drill_b$ = drill_bit#(k%)
+    drill_bit$(k%) = left$(drill_b$, 5)
+  elseif drill_npth(k%) = 0 then
+    drill_bit#(k%) = calc_bit# + pth_plus#
+    drill_b$ = drill_bit#(k%)
+    drill_bit$(k%) = left$(drill_b$, 5)
+  end if
+next
+
+;;== making symbol layer
+util_camed@
+
+setlayer@ app_layer%
+layer_alloff@ 1
+setlayer@ out_layer%
+  edit_copy@
+  edit_selectall2@
+  setcoplayer@ table_layer%,1
+  copy_to_layer@
+back@
+
+setlayer@ table_layer%
+layer_alloff@ 1
+
+;;== variable
+hight# = 5
+rect_y1# = rect_ystart# + hight#
+rect_y2# = rect_y1# - hight#
+
+num_size# = 6; symbol_size# = 7; size_size# = 13; pth_size# = 7; count_size# = 9; tolerance_size# = 16; bit_size# = 10
+txtpos_y# = rect_y1# - (hight# / 2)
+
+txtpos_ychart# = rect_y2# + (hight# * 1.5)
+start_xchart# = rect_xstart#
+end_xchart# = start_xchart# + num_size# + symbol_size# + size_size# + pth_size# + count_size#
+
+start_xnum# = rect_xstart#
+end_xnum# = start_xnum# + num_size#
+start_xsymbol# = end_xnum#
+end_xsymbol# = start_xsymbol# + symbol_size#
+symbol_xpos# = start_xsymbol# + (symbol_size# / 2)
+start_xsize# = end_xsymbol#
+end_xsize# = start_xsize# + size_size#
+start_xpth# = end_xsize#
+end_xpth# = start_xpth# + pth_size#
+start_xcount# = end_xpth#
+end_xcount# = start_xcount# + count_size#
+start_xtolerance# = end_xcount#
+end_xtolerance# = start_xtolerance# + tolerance_size#
+start_xbit# = end_xtolerance#
+end_xbit# = start_xbit# + bit_size#
+view_zoomout@
+  axy@ start_xchart#,rect_y1#
+end@
+
+;;== header write
+setdcode@ apptext_dcode%
+add_rectangle@
+  axy@ start_xnum#, rect_y1#
+  axy@ end_xnum#, rect_y2#
+  axy@ start_xsymbol#, rect_y1#
+  axy@ end_xsymbol#, rect_y2#
+  axy@ start_xsize#, rect_y1#
+  axy@ end_xsize#, rect_y2#
+  axy@ start_xpth#, rect_y1#
+  axy@ end_xpth#, rect_y2#
+  axy@ start_xcount#, rect_y1#
+  axy@ end_xcount#, rect_y2#
+; axy@ start_xtolerance#, rect_y1#
+; axy@ end_xtolerance#, rect_y2#
+; axy@ start_xbit#, rect_y1#
+; axy@ end_xbit#, rect_y2#
+back@
+
+chart_name$ = "HOLE CHART OF " + ucase$(app_layer$) + "_LAYER (UNIT : MM)"
+setdcode@ apptext_dcode%
+update_dcodebar@
+add_text@
+  addtext@ start_xchart#, txtpos_ychart#,end_xchart#, txtpos_ychart#,chart_name$
+  addtext@ start_xnum#, txtpos_y#, end_xnum#, txtpos_y#, "NO."
+  addtext@ start_xsymbol#, txtpos_y#, end_xsymbol#, txtpos_y#, "SYM"
+  addtext@ start_xsize#, txtpos_y#, end_xsize#, txtpos_y#, "FINISHED"
+  addtext@ start_xpth#, txtpos_y#, end_xpth#, txtpos_y#, "PTH"
+  addtext@ start_xcount#, txtpos_y#, end_xcount#, txtpos_y#, "COUNT"
+;;  addtext@ start_xtolerance#, txtpos_y#, end_xtolerance#, txtpos_y#, "TOLERANCE"
+;;  addtext@ start_xbit#, txtpos_y#, end_xbit#, txtpos_y#, "BIT"
+back@
+
+;;== chart write
+for i% = 1 to ref_max%
+  i$ = i%
+  rect_y1# = rect_ystart# - ((i% - 1) * hight#)
+  rect_y2# = rect_y1# - hight#
+  txtpos_y# = rect_y1# - (hight# / 2)
+
+  setdcode@ apptext_dcode%
+  add_rectangle@
+    axy@ start_xnum#, rect_y1#
+    axy@ end_xnum#, rect_y2#
+    axy@ start_xsymbol#, rect_y1#
+    axy@ end_xsymbol#, rect_y2#
+    axy@ start_xsize#, rect_y1#
+    axy@ end_xsize#, rect_y2#
+    axy@ start_xpth#, rect_y1#
+    axy@ end_xpth#, rect_y2#
+    axy@ start_xcount#, rect_y1#
+    axy@ end_xcount#, rect_y2#
+    axy@ start_xtolerance#, rect_y1#
+;;    axy@ end_xtolerance#, rect_y2#
+;;    axy@ start_xbit#, rect_y1#
+;;    axy@ end_xbit#, rect_y2#
+  back@
+  add_text@
+    addtext@ start_xnum#, txtpos_y#, end_xnum#, txtpos_y#, i$
+    addtext@ start_xsize#, txtpos_y#, end_xsize#, txtpos_y#, drill_tsize$(i%)
+    addtext@ start_xpth#, txtpos_y#, end_xpth#, txtpos_y#, drill_npth$(i%)
+    addtext@ start_xcount#, txtpos_y#, end_xcount#, txtpos_y#, drill_tcount$(i%)
+;   if drill_npth%(i%) = 0 then
+;     addtext@ start_xtolerance#, txtpos_y#, end_xtolerance#, txtpos_y#, pth_tolerance$
+;   else
+;     addtext@ start_xtolerance#, txtpos_y#, end_xtolerance#, txtpos_y#, nth_tolerance$
+;   end if
+;   if via_hole%(i%) = 1 then
+;     addtext@ start_xbit#, txtpos_y#, end_xbit#, txtpos_y#, via_hole$(i%)
+;   else
+;     addtext@ start_xbit#, txtpos_y#, end_xbit#, txtpos_y#, drill_bit$(i%)
+;   end if
+  back@
+
+  setdcode@ symbol%(i%)
+  add_flash@
+    axy@ symbol_xpos#,txtpos_y#
+  back@
+next
+
+;;== hole shape to round
+for i% = 1 to 50
+  nc_set_tool_shape@ drill_table%,i%,1
+  nc_set_tool_usesize@ drill_table%,i%,1
+next
+
+
+;;== print chart_layer
+;print_plot@
+;print_SetOutputAllBlack@ "No"
+;print_SetPlotter@ "Adobe PDF"
+;print_SetOrientation@ 1
+;print_SetPaperSize@ 9
+;print_SetPaperBin@ -32768
+;print_SetHeader@ "Off"
+;PlotLayerAlign@ "on"
+;PlotLayerScale@ "fit"
+;PlotLayerOffsetXY@ 30.0455,46.7571
+;PlotLayerPens@ 5,5
+;PlotLayer@ table_layer%
+;PlotSameSheet@ "fill"
+
+;;== resume setting
+;setopenfile@ org_save$
+;kill new_save$
+
+print_msg "Create Hole Chart Done"
+delay (500)
+close_msg

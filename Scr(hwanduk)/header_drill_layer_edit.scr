@@ -1,0 +1,138 @@
+;;== Header_Drill Layer Editeing
+if header_drill_layer% <> 1000 then
+	util_nced@
+	setlayer@ header_drill_layer%
+	layer_alloff@ 1
+	pre_drill_table% = tooltable!
+	set_nc_table@ pre_drill_table%
+	header_ref_max% = highesttoolref!
+
+	;=== Adding tool id
+	if layer_max% > 3 then
+		for i% = 1 to header_ref_max%
+			set_drill_tool@ i%
+			j% = toolnum!
+			new_tool% = j% + 3
+			nc_set_tool_id@ pre_drill_table%,i%,new_tool%
+		next
+		x_ray_ref% = header_ref_max% + 1
+		x_ray_id% = 1
+		x_ray_pi# = 3.175
+		nc_add_tool@ pre_drill_table%,x_ray_ref%
+		nc_set_tool_id@ pre_drill_table%,x_ray_ref%,x_ray_id%
+		nc_set_tool_type@ pre_drill_table%,x_ray_ref%,3
+		nc_set_tool_size@ pre_drill_table%,x_ray_ref%,x_ray_pi#
+	
+		punch_ref% = x_ray_ref% + 1
+		punch_id% = x_ray_id% + 1
+		punch_pi# = 3.2
+		nc_add_tool@ pre_drill_table%,punch_ref%
+		nc_set_tool_id@ pre_drill_table%,punch_ref%,punch_id%
+		nc_set_tool_type@ pre_drill_table%,punch_ref%,3
+		nc_set_tool_size@ pre_drill_table%,punch_ref%,punch_pi#
+	
+		ldi_ref% = punch_ref% + 1
+		ldi_id% = punch_id% + 1
+		ldi_pi# = 2.005
+		nc_add_tool@ pre_drill_table%,ldi_ref%
+		nc_set_tool_id@ pre_drill_table%,ldi_ref%,ldi_id%
+		nc_set_tool_type@ pre_drill_table%,ldi_ref%,3
+		nc_set_tool_size@ pre_drill_table%,ldi_ref%,ldi_pi#
+	
+	elseif layer_max% < 3 then
+		for i% = 1 to header_ref_max%
+			set_drill_tool@ i%
+			j% = toolnum!
+			new_tool% = j% + 2
+			nc_set_tool_id@ pre_drill_table%,i%,new_tool%
+		next
+	
+		punch_ref% = header_ref_max% + 1
+		punch_id% = 1
+		punch_pi# = 3.2
+		nc_add_tool@ pre_drill_table%,punch_ref%
+		nc_set_tool_id@ pre_drill_table%,punch_ref%,punch_id%
+		nc_set_tool_type@ pre_drill_table%,punch_ref%,3
+		nc_set_tool_size@ pre_drill_table%,punch_ref%,punch_pi#
+	
+		ldi_ref% = punch_ref% + 1
+		ldi_id% = punch_id% + 1
+		ldi_pi# = 2.005
+		nc_add_tool@ pre_drill_table%,ldi_ref%
+		nc_set_tool_id@ pre_drill_table%,ldi_ref%,ldi_id%
+		nc_set_tool_type@ pre_drill_table%,ldi_ref%,3
+		nc_set_tool_size@ pre_drill_table%,ldi_ref%,ldi_pi#
+	end if
+	
+	;;== Adding drill hit
+	if layer_max% > 3 then
+		set_current_toolref@ x_ray_ref%
+		nc_add_drill_hit@
+			axy@ x_ray_x1#,x_ray_y1#
+			axy@ x_ray_x1#,x_ray_y2#
+			axy@ x_ray_x2#,x_ray_y1#
+		back@
+	end if
+	
+	set_current_toolref@ punch_ref%
+	if dummy_rotation% = 1 then
+		nc_add_drill_hit@
+			axy@ punchdu_x1#,punchdu_y1#
+			axy@ punchdu_x2#,punchdu_y1#
+			axy@ punchdu_x3#,punchdu_y1#
+			axy@ punchdu_x4#,punchdu_y1#
+	
+			axy@ punchdu_x55#,punchdu_y2#
+			axy@ punchdu_x66#,punchdu_y2#
+			axy@ punchdu_x77#,punchdu_y2#
+	
+			axy@ punchdu_x5#,punchdu_y1#
+			axy@ punchdu_x6#,punchdu_y1#
+			axy@ punchdu_x7#,punchdu_y1#
+	
+			axy@ punchdu_x1#,punchdu_y2#
+			axy@ punchdu_x2#,punchdu_y2#
+			axy@ punchdu_x3#,punchdu_y2#
+		back@
+	
+	elseif dummy_rotation% = 2 then
+		nc_add_drill_hit@
+			axy@ punchlr_x1#, punchlr_y1#
+			axy@ punchlr_x1#, punchlr_y2#
+			axy@ punchlr_x1#, punchlr_y3#
+			axy@ punchlr_x1#, punchlr_y4#
+	
+			axy@ punchlr_x2#, punchlr_y55#
+			axy@ punchlr_x2#, punchlr_y66#
+			axy@ punchlr_x2#, punchlr_y77#
+	
+			axy@ punchlr_x1#, punchlr_y5#
+			axy@ punchlr_x1#, punchlr_y6#
+			axy@ punchlr_x1#, punchlr_y7#
+	
+			axy@ punchlr_x2#, punchlr_y1#
+			axy@ punchlr_x2#, punchlr_y2#
+			axy@ punchlr_x2#, punchlr_y3#
+		back@
+	end if
+	
+	set_current_toolref@ ldi_ref%
+	if dummy_rotation% = 1 then
+		nc_add_drill_hit@
+			axy@ punchdu_xx1#,punchdu_y1#
+			axy@ punchdu_x88#,punchdu_y2#
+			axy@ punchdu_x8#,punchdu_y1#
+			axy@ punchdu_x4#,punchdu_y2#
+		back@
+	
+	elseif dummy_rotation% = 2 then
+		nc_add_drill_hit@
+			axy@ punchlr_x1#, punchlr_yy1#
+			axy@ punchlr_x2#, punchlr_y88#
+			axy@ punchlr_x1#, punchlr_y8#
+			axy@ punchlr_x2#, punchlr_y4#
+		back@
+	end if
+	
+	nc_exp_tool_order_by_toolnum@ pre_drill_table%
+end if

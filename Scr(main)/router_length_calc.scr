@@ -1,0 +1,122 @@
+;;== Router length calc
+!include "c:\act_60\scr(main)\inithalize.scr"
+out_layer% = activelayer!
+
+setlayer@ out_layer%
+layer_alloff@ 1
+
+input_file$ = temp_export_dir$ + model_name$ + "_router"
+!include "c:\act_60\scr(main)\setup.scr"
+setup_fmtunit@ 0,1
+setup_fmtdigits@ 0,3,3
+setup_fmtzero@ 0,2
+setup_fmtmode@ 0,0
+exportgbrfile@ out_layer%,-1,input_file$
+
+;;== Check work area
+pcb_xmin# = visminx! - 10
+pcb_ymin# = visminy! - 10
+pcb_xmax# = vismaxx! + 10
+pcb_ymax# = vismaxy! + 10
+
+change_sector@
+edit_group@
+	axy@ pcb_xmin#,pcb_ymin#
+	axy@ pcb_xmax#,pcb_ymax#
+	back@
+	setsectorize@ 1,500
+edit_sectorize@
+back@
+
+rt_dcode% = blankdcode!
+edit_aperture@ rt_dcode%,1,0.001,0.001,0,""
+
+change_dcode@
+	edit_selectall2@
+	edit_chgdcode@ rt_dcode%
+back@
+
+util_remove_covered_data@
+remove_covered_data_layer@ 0.002,0,0,0
+
+return_dist# = 0
+open input_file$ for input as #1
+	check_out% = 0
+;;== 시작점 잡기
+	do
+		line input #1, input_data$
+		if input_data$ = "%IPPOS*%" then
+			check_out% = 1
+		end if
+	loop until check_out% = 1
+
+;;== 좌표데이터
+	check_out% = 0
+	print_msg "Length Calculationg"
+	do
+		first_coordnate$ = ""
+		second_coordnate$ = ""
+		do
+			line input #1, input_data$
+			l4$ = left$ (input_data$, 4)
+			r4$ = right$ (input_data$, 4)
+			length% = len (input_data$)
+			if r4$ <> "M02*" then
+				if r4$ = "D02*" then
+					cut% = length% - 4
+					first_coord$ = left$ (input_data$, cut%)
+					second_coord$ = ""
+				elseif r4$ = "D01*" then
+					if l4$ = "G01X" then
+						cut% = length% - 7
+						second_coord$ = mid$ (input_data$, 4, cut%)
+					else
+						cut% = length% - 4
+						second_coord$ = left$ (input_data$, cut%)
+					end if
+				end if
+				if first_coord$ <> "" and second_coord$ <> "" then
+					f_coord_length% = len (first_coord$)
+
+					p1_x_start% = instr(1, first_coord$, "X") + 1
+					p1_x_end% = instr(p1_x_start%, first_coord$, "Y") - 1
+					p1_x_length% = p1_x_end% - p1_x_start% + 1
+					p1_x$ = mid$ (first_coord$, p1_x_start%,p1_x_length%)
+					p1_x# = val(p1_x$)
+					p1_x# = p1_x# / 1000
+
+					p1_y_start% = p1_x_end% + 2
+					p1_y_length% = f_coord_length% - p1_y_start% + 1
+					p1_y$ = mid$ (first_coord$, p1_y_start%,p1_y_length%)
+					p1_y# = val(p1_y$)
+					p1_y# = p1_y# / 1000
+
+					s_coord_length% = len (second_coord$)
+
+					p2_x_start% = instr(1, second_coord$, "X") + 1
+					p2_x_end% = instr(p2_x_start%, second_coord$, "Y") - 1
+					p2_x_length% = p2_x_end% - p2_x_start% + 1
+					p2_x$ = mid$ (second_coord$, p2_x_start%,p2_x_length%)
+					p2_x# = val(p2_x$)
+					p2_x# = p2_x# / 1000
+
+					p2_y_start% = p2_x_end% + 2
+					p2_y_length% = s_coord_length% - p2_y_start% + 1
+					p2_y$ = mid$ (second_coord$, p2_y_start%,p2_y_length%)
+					p2_y# = val(p2_y$)
+					p2_y# = p2_y# / 1000
+
+					rtorx# = p2_x# - p1_x#
+					rtory# = p2_y# - p1_y#
+					rtor# = sqr (rtorx# ^ 2 + rtory# ^ 2)
+					return_dist# = return_dist# + rtor#
+
+					first_coord$ = second_coord$
+					second_coord$ = ""
+				end if
+			end if
+		loop until ((left$(input_data$, 3) = "G54") or r4$ = "M02*")
+	loop until input_data$ = "M02*"
+close #1
+
+print "Router Length : ", return_dist#

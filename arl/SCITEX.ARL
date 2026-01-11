@@ -1,0 +1,19 @@
+NAME SCITEX
+FILE_EXTENSION apt
+
+VERSION 1
+UNIT MIL
+
+# Shape definitions:
+S_ROUND		DRAW
+S_SQUARE	SQUARE
+S_RECTANGLE	RECTANGLE
+S_THERMAL	THERMAL
+
+# Line formats:
+FMT_SKIPUNTIL +0 STN DCODE SHAPE $skipe
+FMT_ROUND	$skip  D$dcode  $shape  $xsize  $skipe
+FMT_SQUARE	$skip  D$dcode  $shape  $xsize  $skipe
+FMT_RECTANGLE	$skip  D$dcode  $shape  $xsize  $skip  $ysize  $skipe
+FMT_THERMAL	$skip  D$dcode  $shape  $od  $skip  $id  $skipe
+# FMT_CUSTOM      $skip  D$dcode  UNIQUE  $skipe 

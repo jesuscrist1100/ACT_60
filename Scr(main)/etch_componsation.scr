@@ -1,0 +1,421 @@
+;;== Etch Componsation
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\slave_or_master.scr"
+
+messege_1$ = "etch_componsation"
+messege_2$ = "etch_componsation start"
+!include "c:\act_60\scr(main)\write_process_text.scr"
+
+!include "c:\act_60\scr(main)\dbname.scr"
+!include "c:\act_60\scr(main)\day.scr"
+!include "c:\act_60\scr(main)\cam_info_load.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+!include "c:\act_60\scr(main)\board_attrib.scr"
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+!include "c:\act_60\scr(main)\cam_info_create.scr"
+!include "c:\act_60\scr(main)\gnd_info_load.scr"
+!include "c:\act_60\scr(main)\gnd_info_create.scr"
+
+;;== Etch Componsation dim
+if etch_componsation_dim% = 0 then
+	if layer_max% > 3 then
+		dim ef_inner_flash#(inn_layer_min% to inn_layer_max%)
+		dim ef_inner_vector#(inn_layer_min% to inn_layer_max%)
+		dim ef_inner_flash$(inn_layer_min% to inn_layer_max%)
+		dim ef_inner_vector$(inn_layer_min% to inn_layer_max%)
+	end if
+
+	dim outer_etch_comp%(1 to 2)
+	dim ef_outer_flash#(1 to 2)
+	dim ef_outer_vector#(1 to 2)
+	dim ef_outer_flash$(1 to 2)
+	dim ef_outer_vector$(1 to 2)
+
+	if layer_max% > 3 then
+		dim inner_etch_comp%(inn_layer_min% to inn_layer_max%)
+	end if
+
+	etch_componsation_dim% = 1
+end if
+
+spec_info_usage$ = "load"
+spec_info_file$ = db_dir$ + model_name$ + "_working_spec"
+if fileexists (spec_info_file$) then
+	!include "c:\act_60\scr(main)\specinfo_load_write.scr"
+end if
+
+if version! = 6.000000 then
+	aptable_remunused@
+	aptable_compress@
+end if
+nc_pth_layer% = 1000
+
+;;== From Open
+net_check% = 1
+
+if auto_mode% <> 1 then
+	if outer_flash_over$ = "" then outer_flash_over$ = "0.02"
+	if outer_vector_over$ = "" then outer_vector_over$ = "0.02"
+	if inner_flash_over$ = "" then inner_flash_over$ = "0.02"
+	if inner_vector_over$ = "" then inner_vector_over$ = "0.02"
+
+	openform #1,32,11, "회로보정(UNIT : MM) #1", character, ok
+		addform #1,1,0, "****** 회로보정값", print
+		addform #1,1,1, "외층 Flash# = Flash + ?", print
+		addform #1,19,1, "☞", print
+		addform #1,25,1, "", input, outer_flash_over$, 5
+		addform #1,1,2, "외층 Vector# = Pattern + ?", print
+		addform #1,19,2, "☞", print
+		addform #1,25,2, "", input, outer_vector_over$, 5
+
+		if layer_max% > 3 then
+			addform #1,1,3, "내층 Flash# = Pattern + ?", print
+			addform #1,19,3, "☞", print
+			addform #1,25,3, "", input, inner_flash_over$, 5
+			addform #1,1,4, "내층 Vector# = Pattern + ?", print
+			addform #1,19,4, "☞", print
+			addform #1,25,4, "", input, inner_vector_over$, 5
+		end if
+
+		addform #1,1,6, "폴리곤제외?", print
+		addform #1,19,6, "☞", print
+		addform #1,25,6, "", check, exclude_polygon%
+		addform #1,1,8, "****** 넷트검사", print
+		addform #1,1,9, "넷트검사?", print
+		addform #1,19,9, "☞", print
+		addform #1,25,9, "", check, net_check%
+		addform #1,1,10, "주의 : 쓰루홀레이어가 만들어집니다.", print
+	displayform #1
+	deleteform #1
+end if
+
+for layer% = 1 to 2
+	ef_outer_flash$(layer%) = outer_flash_over$
+	ef_outer_vector$(layer%) = outer_vector_over$
+next
+
+if layer_max% > 3 then
+	for layer% = inn_layer_min% to inn_layer_max%
+		ef_inner_flash$(layer%) = inner_flash_over$
+		ef_inner_vector$(layer%) = inner_vector_over$
+		if build_up% = 1 then
+			if (ivh_comp% <> 0 and ivh_sold% <> 0) and (layer% <= ivh_comp% or layer% >= ivh_sold%) then
+				ef_inner_flash$(layer%) = outer_flash_over$
+				ef_inner_vector$(layer%) = outer_vector_over$
+			end if
+		end if
+	next
+end if
+
+;;== setting etch layer
+for i% = 1 to 2
+	if outer%(i%) <> 1000 then
+		outer_etch_comp%(i%) = 1
+	end if
+next
+
+if layer_max% > 3 then
+	for layer% = inn_layer_min% to inn_layer_max%
+		if inner%(layer%) <> 1000 then
+			if inner_gndpwr%(layer%) = 0 then
+				inner_etch_comp%(layer%) = 1
+			end if
+		end if
+	next
+end if
+
+;;== if etching factor
+if auto_mode% = 0 then
+	k% = 1
+	l% = 0
+	j% = 0
+	win_xextent% = layer_max% * 5 + 10
+	if win_xextent% < 40 then
+		win_xextent% = 50
+	end if
+
+	openform #1,win_xextent%,11, "회로보정값(UNIT : MM)", character, ok
+	addform #1, 1, 0, "Layer Flash Vector Layer Flash Vector", print
+	if outer%(1) <> 1000 then
+		j% = j% mod 10
+		if j% = 1 then
+			k% = k% + 10
+		end if
+		k% = 1
+		j% = j% + 1
+		outer_etch_comp%(1) = 1
+		addform #1,k%,j%, outer$(1), check, outer_etch_comp%(1)
+		addform #1,k%+7,j%, "", input, ef_outer_flash$(1),5
+		addform #1,k%+14,j%, "", input, ef_outer_vector$(1),5
+	end if
+
+	if layer_max% > 3 then
+		for layer% = inn_layer_min% to inn_layer_max%
+			if inner%(layer%) <> 1000 then
+				j% = j% mod 10
+				if j% = 0 then
+					k% = k% + 22
+				end if
+				if layer% < 11 then
+					k% = 1
+				end if
+				j% = j% + 1
+				if inner_gndpwr%(layer%) = 0 then
+					inner_etch_comp%(layer%) = 1
+				end if
+				addform #1,k%,j%, inner$(layer%), check, inner_etch_comp%(layer%)
+				addform #1,k%+7,j%, "", input, ef_inner_flash$(layer%),5
+				addform #1,k%+14,j%, "", input, ef_inner_vector$(layer%),5
+			end if
+		next
+	end if
+
+	if outer%(2) <> 1000 then
+		j% = j% mod 10
+		if j% = 0 then
+			k% = k% + 10
+		end if
+		if layer_max% < 11 then
+			k% = 1
+		end if
+		j% = j% + 1
+		outer_etch_comp%(2) = 1
+		addform #1, k%, j%, outer$(2), check, outer_etch_comp%(2)
+		addform #1,k%+7,j%, "", input, ef_outer_flash$(2),5
+		addform #1,k%+14,j%, "", input, ef_outer_vector$(2),5
+	end if
+	displayform #1
+	deleteform #1
+end if
+
+for layer% = 1 to 2
+	ef_outer_flash#(layer%) = ef_outer_flash$(layer%)
+	ef_outer_vector#(layer%) = ef_outer_vector$(layer%)
+next
+
+if layer_max% > 3 then
+	for layer% = inn_layer_min% to inn_layer_max%
+		ef_inner_flash#(layer%) = ef_inner_flash$(layer%)
+		ef_inner_vector#(layer%) = ef_inner_vector$(layer%)
+	next
+end if
+
+messege_2$ = "원본 net 생성 시작"
+!include "c:\act_60\scr(main)\write_process_text.scr"
+
+;;== Netlist Extract
+if net_check% = 1 then
+	export_org_net$ = temp_export_dir$ + model_name$ + "_org.net"
+	if fileexists (export_org_net$) and auto_mode% <> 1 then
+		reuse1$ = "그대로 사용"
+		reuse2$ = "새로 생성"
+		openform #1,27,5, "넷트선택", character, ok
+			addform #1,1,0, "원본네트존재.", print
+			addform #1,1,1, "재사용?", print
+			addform #1,3,2, "", choice, org_net_reuse%,reuse1$,reuse2$
+		displayform #1
+		deleteform #1
+	else
+		org_net_reuse% = 2
+	end if
+
+	if (auto_mode% = 1) and (fileexists (export_org_net$) = 1) then
+		org_net_reuse% = 1
+	end if
+
+	if (org_net_reuse% = 2) then
+		netlist_extract% = 1
+		!include "c:\act_60\scr(main)\netlist_extract.scr"
+
+		export_nl_setparms@ 9,0,0,0,""
+		export_nl_writout@ export_org_net$
+
+		back@
+
+;;== explode all
+		setlayer@ out_layer%
+		layer_alloff@ 0
+		explode_net@
+			edit_selectall2@
+			explode_FillCustPoly@ -1
+		end@
+		explode_padstack@
+			edit_selectall2@
+			back@
+		;;padstack_remunused@
+	end if
+end if
+
+messege_2$ = "org_net completed"
+!include "c:\act_60\scr(main)\write_process_text.scr"
+
+;;== Over Size Perform
+for layer% = 1 to 2
+	if outer_etch_comp%(layer%) = 1 then
+		setlayer@ outer% (layer%)
+		layer_alloff@ 1
+		overed_layer% = blanklayer!
+		edit_layer@ overed_layer%,15,15,4,1, "over"
+		util_over_under@
+		set_over_under@ outer%(layer%),overed_layer%,ef_outer_flash#(layer%),0,0
+		seteditdraw@ 0
+		seteditflash@ 1
+		gen_selectall2@
+		back@
+		setlayer@ outer% (layer%)
+		layer_alloff@ 1
+
+		util_over_under@
+		set_over_under@ outer%(layer%),overed_layer%,ef_outer_vector#(layer%),0,0
+		seteditdraw@ 1
+		seteditflash@ 0
+		if exlclude_polygon% = 1 then
+			set_polyraster_filter@ 0
+			set_polyvector_filter@ 0
+			set_polyoutline_filter@ 0
+		end if
+		gen_selectall2@
+		back@
+
+		setlayer@ outer%(layer%)
+		layer_alloff@ 1
+		edit_delete@
+		if exlclude_polygon% = 1 then
+			set_polyraster_filter@ 0
+			set_polyvector_filter@ 0
+			set_polyoutline_filter@ 0
+		end if
+			edit_selectall2@
+			delete_edits@ 4,1
+		back@
+		setlayer@ overed_layer%
+		layer_alloff@ 1
+		edit_copy@
+			edit_selectall2@
+			setcoplayer@ outer%(layer%),1
+			copy_to_layer@
+		back@
+		setlayer@ outer%(layer%)
+		edit_removelyr@ overed_layer%
+		overed_layer% = 1000
+	end if
+next
+
+if layer_max% > 3 then
+	for layer% = inn_layer_min% to inn_layer_max%
+		if inner_etch_comp%(layer%) = 1 then
+			setlayer@ inner% (layer%)
+			layer_alloff@ 1
+			overed_layer% = blanklayer!
+			edit_layer@ overed_layer%,15,15,4,1, "over"
+			util_over_under@
+			seteditdraw@ 0
+			seteditflash@ 1
+			set_over_under@ inner%(layer%),overed_layer%,ef_inner_flash#(layer%),0,0
+			gen_selectall2@
+			back@
+
+			setlayer@ inner% (layer%)
+			layer_alloff@ 1
+			util_over_under@
+			seteditdraw@ 1
+			seteditflash@ 0
+			if exlclude_polygon% = 1 then
+				set_polyraster_filter@ 0
+				set_polyvector_filter@ 0
+				set_polyoutline_filter@ 0
+			end if
+
+			set_over_under@ inner%(layer%),overed_layer%,ef_inner_vector#(layer%),0,0
+			gen_selectall2@
+			back@
+
+			setlayer@ inner%(layer%)
+			layer_alloff@ 1
+			edit_delete@
+			if exlclude_polygon% = 1 then
+				set_polyraster_filter@ 0
+				set_polyvector_filter@ 0
+				set_polyoutline_filter@ 0
+			end if
+			edit_selectall2@
+			delete_edits@ 4,1
+			back@
+
+			setlayer@ overed_layer%
+			layer_alloff@ 1
+			edit_copy@
+			edit_selectall2@
+			setcoplayer@ inner%(layer%),1
+			copy_to_layer@
+			back@
+			setlayer@ inner%(layer%)
+			edit_removelyr@ overed_layer%
+			overed_layer% = 1000
+		end if
+	next
+end if
+
+messege_2$ = "작업본 net 생성 시작"
+!include "c:\act_60\scr(main)\write_process_text.scr"
+
+;;== New netlist extract
+if net_check% = 1 then
+	netlist_extract% = 1
+	!include "c:\act_60\scr(main)\netlist_extract.scr"
+
+;;== ORG net import
+	import_netlist_ipc356A@ export_org_net$
+	net_err_file$ = dbdir$ + "netlist.err"
+	kill net_err_file$
+
+	messege_2$ = "net 비교 시작"
+	!include "c:\act_60\scr(main)\write_process_text.scr"
+
+	;;== Net Error save
+	error_name$ = "netcheck_etch_componsation."
+	!include "c:\act_60\scr(main)\net_error_save.scr"
+
+	;;== explode NET
+	for layer% = layer_min% to layer_max%
+		if layer_serial%(layer%) <> 1000 then
+			edit_layer@ layer_serial%(layer%),-2,-2,4,1,-2
+		end if
+	next
+
+	setlayer@ out_layer%
+	layer_alloff@ 0
+	explode_net@
+		edit_selectall2@
+		explode_FillCustPoly@ -1
+	end@
+	explode_padstack@
+		edit_selectall2@
+	back@
+	;;padstack_remunused@
+
+	if nc_pth_layer% <> 1000 then
+		edit_removelyr@ nc_pth_layer%
+		nc_pth_layer% = 1000
+		nc_delete_table@ nc_pth_table%
+	end if
+end if
+
+if auto_mode% = 0 then
+	spec_info_usage$ = "write"
+	spec_info_file$ = db_dir$ + model_name$ + "_working_spec"
+	kill working_spec_info_file$
+	!include "c:\act_60\scr(main)\specinfo_load_write.scr"
+end if
+
+view_window@
+setsnap@ 0
+	axy@ visminx!, visminy!
+	axy@ vismaxx!, vismaxy!
+back@
+
+messege_1$ = "etch_componsation"
+messege_2$ = "etch_componsation completed"
+!include "c:\act_60\scr(main)\write_process_text.scr"
+

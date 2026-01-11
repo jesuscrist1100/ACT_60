@@ -1,0 +1,5 @@
+ERROR (3): On line 4 of C:\ACT_60\scr(cut)\create_cutting_data.scr
+Description: "equals sign expected"
+
+Line 4:
+winexec execute_file$

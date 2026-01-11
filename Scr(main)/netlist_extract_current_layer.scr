@@ -1,0 +1,90 @@
+;;== Netlist Extract Current layer
+if netlist_extract% <> 1 then
+	!include "c:\act_60\scr(main)\inithalize.scr"
+	!include "c:\act_60\scr(main)\slave_or_master.scr"
+	!include "c:\act_60\scr(main)\dbname.scr"
+	!include "c:\act_60\scr(main)\cam_info_load.scr"
+	!include "c:\act_60\scr(main)\layer_max.scr"
+	!include "c:\act_60\scr(main)\board_attrib.scr"
+	!include "c:\act_60\scr(main)\layup_dim.scr"
+	!include "c:\act_60\scr(main)\layer_control.scr"
+	!include "c:\act_60\scr(main)\cam_info_create.scr"
+	!include "c:\act_60\scr(main)\gnd_info_load.scr"
+	!include "c:\act_60\scr(main)\gnd_info_create.scr"
+end if
+
+;;== change origin
+setlayer@ out_layer%
+layer_alloff@ 1
+view_window@
+setsnap@ 0
+	axy@ visminx!, visminy!
+	axy@ vismaxx!, vismaxy!
+back@
+edit_layer@ out_layer%,14,14,6,0, out_layer$
+change_origin@ visminx!,visminy!
+
+;;== create pth drill
+if nc_pth_layer% = 1000 and pth_layer% <> 1000 then
+	nc_pth_layer% = highestlayer! + 1
+	util_nced@
+	setlayer@ pth_layer%
+	layer_alloff@ 1
+	nc_gerber_to_drill@ pth_layer%,nc_pth_layer%,0,1,1,""
+	edit_layer@ nc_pth_layer%,10,10,21,1,"nc_pth"
+	setlayer@ nc_pth_layer%
+	layer_alloff@ 1
+	nc_pth_table% = tooltable!
+	util_camed@
+end if
+
+;;== Layer attribute
+if app_layer% <> 1000 then
+	edit_layer@ outer%(1),-2,-2,4,-2,-2
+end if
+
+if pth_layer% <> 1000 then
+	edit_layer@ pth_layer%,-2,-2,3,0,-2
+end if
+
+;;== erase layer_set
+for layer_set% = 1 to 1000
+	layerset_delete@ layer_set%
+next
+
+edit_layer@ app_layer%,-2,-2,0,-2,""
+
+;;== make nc_pth_layer
+if pth_layer% <> 1000 then
+	edit_layer@ pth_layer%,-2,-2,3,-2,""
+end if
+
+layerset_add@ 1,2,app_layer_name$
+
+if nc_pth_layer% <> 1000 then
+	layerset_setThruDrill@ nc_pth_layer%
+else
+	layerset_setThruDrill@ drill_layer%
+end if
+layerset_setlyr@ 1,1,app_layer%
+
+if pth_layer% <> 1000 then
+	layerset_setlyr@ 1,2,pth_layer%
+end if
+
+;;== throu to smt
+if pad_to_smt% = 1 then
+	for i% = 1 to layer_max%
+		if layer_serial%(i%) <> 1000 then
+			setlayer@ layer_serial%(i%)
+			layer_alloff@ 1
+		end if
+	next
+	!include "c:\act_60\scr(main)\throu_to_smt.scr"
+end if
+
+;;== netlistextract
+netextract4@ 0,1,1,2,0
+
+;;== smt to throu
+!include "c:\act_60\scr(main)\smt_to_throu.scr"

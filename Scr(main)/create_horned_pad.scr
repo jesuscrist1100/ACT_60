@@ -1,0 +1,85 @@
+;;== 뿔달린 패드 만들기
+app_layer% = activelayer!
+
+setlayer@ app_layer%
+layer_alloff@ 1
+
+horn_size$ = "0.007"
+
+openform #1,30,3, "뿔크기(UNIT : MM)", character, ok
+	addform #1,1,1, "뿔크기#", print
+	addform #1,13,1, "☞", print
+	addform #1,20,1, "", input, horn_size$, 5
+displayform #1
+deleteform #1
+
+horn_size# = val(horn_size$)
+
+horn_dcode_size# = horn_size# * 2
+
+horn_dcode% = blankdcode!
+edit_aperture@ horn_dcode%,1,horn_dcode_size#,horn_dcode_size#,horn_dcode%,""
+
+;;== 좌표 Input 받기
+suspend "Flash를 클릭 하시오."
+view_redraw@
+setsnap@ 1
+setsnapdist@ 100
+
+getmousepos@
+If Button! = 1 then
+	coord_x# = Coordx!
+	coord_y# = Coordy!
+end if
+addmarker@ 1,coord_x#,coord_y#,2
+
+query_found% = 0
+query_all@
+	axy@ coord_x#,coord_y#
+	query_found% = queryfound!
+back@
+
+if query_found% = 1 then
+	pad_xsize# = DcodeExtentsx!
+	pad_ysize# = DcodeExtentsy!
+else
+	print "쿼리가 잡히지 않았습니다."
+end if
+
+pad_xcenter# = coord_x#
+pad_ycenter# = coord_y#
+
+pad_left#  = pad_xcenter# - (pad_xsize# / 2)
+pad_right# = pad_xcenter# + (pad_xsize# / 2)
+pad_lower# = pad_ycenter# - (pad_ysize# / 2)
+pad_upper# = pad_ycenter# + (pad_ysize# / 2)
+
+horn_y1# = pad_ycenter# - (pad_ysize# / 2) + horn_size#
+horn_y2# = pad_ycenter# + (pad_ysize# / 2) - horn_size#
+
+horn_x1# = pad_xcenter# - (pad_xsize# / 2) + horn_size#
+horn_x2# = pad_xcenter# + (pad_xsize# / 2) - horn_size#
+
+setdcode@ horn_dcode%
+add_line@
+	axy@ pad_xcenter#, horn_y1#
+	axy@ pad_right#, pad_lower#
+	axy@ horn_x2#, pad_ycenter#
+back@
+	axy@ horn_x2#, pad_ycenter#
+	axy@ pad_right#, pad_upper#
+	axy@ pad_xcenter#, horn_y2#
+back@
+	axy@ pad_xcenter#, horn_y2#
+	axy@ pad_left#, pad_upper#
+	axy@ horn_x1#, pad_ycenter#	
+back@
+	axy@ horn_x1#, pad_ycenter#	
+	axy@ pad_left#, pad_lower#	
+	axy@ pad_xcenter#, horn_y1#	
+back@
+back@
+
+setsnap@ 1
+setsnapdist@ 20
+	

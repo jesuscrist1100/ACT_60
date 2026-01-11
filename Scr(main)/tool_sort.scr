@@ -1,0 +1,11 @@
+;;== Tool sort
+layer_renumber@
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\drl_tag.scr"
+
+if tool_sort_method% = 2 then
+	!include "c:\act_60\scr(main)\tool_sort_automobile.scr"
+else
+	!include "c:\act_60\scr(main)\tool_sort_regular.scr"
+end if

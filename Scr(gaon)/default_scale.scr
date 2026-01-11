@@ -1,0 +1,66 @@
+;;== default scale
+if default_scale_dim% = 0 then
+	stretch_outx# = 100.000
+	stretch_outy# = 100.000
+	stretch_outx$ = "100.000"
+	stretch_outy$ = "100.000"
+
+	stretch_maskx# = 100.000
+	stretch_masky# = 100.000
+	stretch_maskx$ = "100.000"
+	stretch_masky$ = "100.000"
+
+	stretch_cumaskx# = 100.000
+	stretch_cumasky# = 100.000
+	stretch_cumaskx$ = "100.000"
+	stretch_cumasky$ = "100.000"
+
+	stretch_etchbackx# = 100.000
+	stretch_etchbacky# = 100.000
+	stretch_etchbackx$ = "100.000"
+	stretch_etchbacky$ = "100.000"
+
+	if silk_exposure% = 1 then
+		stretch_silkx# = 100.00
+		stretch_silky# = 100.00
+		stretch_silkx$ = "100.00"
+		stretch_silky$ = "100.00"
+	else
+		stretch_silkx# = 99.99
+		stretch_silky# = 99.99
+		stretch_silkx$ = "99.99"
+		stretch_silky$ = "99.99"
+	end if
+
+	stretch_psrx# = 99.99
+	stretch_psry# = 99.99
+	stretch_psrx$ = "99.99"
+	stretch_psry$ = "99.99"
+
+	stretch_plugx# = 99.99
+	stretch_plugy# = 99.99
+	stretch_plugx$ = "99.99"
+	stretch_plugy$ = "99.99"
+
+	stretch_drillx# = 100
+	stretch_drilly# = 100
+	stretch_drillx$ = "100.000"
+	stretch_drilly$ = "100.000"
+
+	stretch_fdrillx# = 100
+	stretch_fdrilly# = 100
+	stretch_fdrillx$ = "100.000"
+	stretch_fdrilly$ = "100.000"
+
+	stretch_sdrillx# = 100
+	stretch_sdrilly# = 100
+	stretch_sdrillx$ = "100.000"
+	stretch_sdrilly$ = "100.000"
+
+	stretch_corex# = 100.03
+	stretch_corey# = 100.03
+	stretch_corex$ = "100.03"
+	stretch_corey$ = "100.03"
+
+	default_scale_dim% = 1
+end if

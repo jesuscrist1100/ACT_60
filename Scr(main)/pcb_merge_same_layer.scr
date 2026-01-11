@@ -1,0 +1,185 @@
+;;== Merge database
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\slave_or_master.scr"
+!include "c:\act_60\scr(main)\inithal_file_load.scr"
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\drl_tag.scr"
+!include "c:\act_60\scr(main)\dbname.scr"
+!include "c:\act_60\scr(main)\cam_info_load.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+!include "c:\act_60\scr(main)\board_attrib.scr"
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+!include "c:\act_60\scr(main)\cam_info_create.scr"
+!include "c:\act_60\scr(main)\check_pcb_size.scr"
+!include "c:\act_60\scr(main)\gnd_info_create.scr"
+!include "c:\act_60\scr(main)\gnd_info_load.scr"
+
+;;== Merge database input
+merge_direction_1$ = "Right"
+merge_direction_2$ = "Upper"
+xgap$ = "2.0"
+
+if coupon_merge% = 0 then
+  openform #1,55,6, "Merge Same Layer", character, OK
+  	addform #1,1,0, "File To Open", getopenfilename, merged_pcb$, "*.pcb;*.cam"
+  	addform #1,1,2, "Select Direction", choice, merge_direction%,merge_direction_1$,merge_direction_2$
+		addform #1,1,5, "Gap#(mm)", input, xgap$, 10
+	displayform #1
+	deleteform #1
+	xgap# = val(xgap$)
+	ygap# = xgap#
+end if
+
+if version! = 6.000000 then
+	aptable_remunused@
+	aptable_compress@
+end if
+
+;;== 9.5 에서 aptable_remunused@ 기능이 커스텀 깨진 데이터를 인식 못해서 undefined 로 만들어 버림
+;;== 따라서 9.5에서는 aptable_remunused@ 기능 사용 안함
+;;== 여기서 패드스택을 지움
+;; padstack_remunused@
+setdcode@ 10
+d_name$ = Dcodename!
+d_shape% = Dcodeshape!
+if version! = 6.000000 then
+	d_sizex# = Dcodesizex!
+	d_sizey# = Dcodesizey!
+else
+	d_sizex# = DcodeExtentsx!
+	d_sizey# = DcodeExtentsy!
+end if
+
+if d_shape% <> 0 then
+	change_dcode% = blankdcode!
+	edit_aperture@ change_dcode%,d_shape%,d_sizex#,d_sizey#,change_dcode%,d_name$
+
+	layer_alloff@ 0
+	view_window@
+	setsnap@ 0
+		axy@ visminx!, visminy!
+		axy@ vismaxx!, vismaxy!
+	back@
+	change_dcode@
+		setbydcode@ 10
+		edit_selectall2@
+		edit_chgdcode@ change_dcode%
+	back@
+
+	edit_aperture@ 10,0,0,0,10,""
+end if
+
+setsaveasfile@ save$
+
+;;== Open merge PCB
+setopenfile@ merged_pcb$
+layer_renumber@
+merged_highestlayer% = highestlayer!
+
+;;== Merged Confirm layer max
+print_msg "Merged lay_up Confirm"
+
+dim merged_layer_name$(0 to merged_highestlayer%)
+dim merged_layer_type%(0 to merged_highestlayer%)
+for layer% = 0 to highestlayer!
+	setlayer@ layer%
+	merged_layer_name$(layer%) = layername!
+	merged_layer_type%(layer%) = layertype!
+	if merged_layer_name$(layer%) = out_layer$ then
+		merged_out_layer% = layer%
+	end if
+next
+
+setlayer@ merged_out_layer%
+layer_alloff@ 1
+change_origin@ visminx!,visminy!
+
+;;== change dcode 10 to other
+;;== 따라서 9.5에서는 aptable_remunused@ 기능 사용 안함
+;;== 여기서 패드스택을 지움
+
+layer_alloff@ 0
+if operator$ <> "Q" or operator$ <> "Q1" then
+  explode_custom@
+  	edit_selectall2@
+  	explode_FillCustPoly@ -1
+  	edit_selectall2@
+  back@
+end if
+
+if version! = 6.000000 then
+	aptable_remunused@
+	aptable_compress@
+end if
+
+setdcode@ 10
+if version! = 6.000000 then
+	d_name$ = Dcodename!
+	d_shape% = Dcodeshape!
+	d_sizex# = Dcodesizex!
+	d_sizey# = Dcodesizey!
+else
+	d_name$ = Dcodename!
+	d_shape% = Dcodeshape!
+	d_sizex# = DcodeExtentsx!
+	d_sizey# = DcodeExtentsy!
+end if
+
+if d_shape% <> 0 then
+	change_dcode% = blankdcode!
+	edit_aperture@ change_dcode%,d_shape%,d_sizex#,d_sizey#,change_dcode%,d_name$
+
+	layer_alloff@ 0
+	view_window@
+	setsnap@ 0
+		axy@ visminx!, visminy!
+		axy@ vismaxx!, vismaxy!
+	back@
+	change_dcode@
+		setbydcode@ 10
+		edit_selectall2@
+		edit_chgdcode@ change_dcode%
+	back@
+	edit_aperture@ 10,0,0,0,10,""
+end if
+
+setsaveasfile@ merged_pcb$
+
+;;== Open merge PCB
+setopenfile@ save$
+
+;;== Merge start
+print_msg "Working Merged In"
+
+external_map_layer_start@ merged_pcb$
+for merged_layer% = 0 to merged_highestlayer%
+	check_out% = 0
+	for layer% = 0 to highestlayer!
+		if merged_layer_name$(merged_layer%) = layer_name$(layer%) then
+			external_map_layer2layer@ merged_layer%,layer%
+			check_out% = 1
+		end if
+	next
+	if check_out% = 0 then
+		external_map_layer2new@ merged_layer%,merged_layer_type%(merged_layer%)
+	end if
+next
+
+if merge_direction% = 1 then
+	axy@ pcb_xend# + xgap#, 0
+  file_merge_refresh@ pcb_xend# + xgap#, 0,merged_pcb$
+else merge_direction% = 2 then
+  axy@ pcb_xstart#, pcb_yend# + ygap#
+  file_merge_refresh@ pcb_xstart#, pcb_yend# + ygap#,merged_pcb$
+end if
+back@
+
+explode_part@
+	edit_selectall2@
+	explode_FillCustPoly@ -1
+back@
+
+print_msg "Merge database Done"
+delay (500)
+

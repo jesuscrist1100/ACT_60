@@ -1,0 +1,249 @@
+;;== single line change
+app_layer% = activelayer!
+layer_alloff@ 1
+
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\drl_tag.scr"
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\dbname.scr"
+!include "c:\act_60\scr(main)\cam_info_load.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+!include "c:\act_60\scr(main)\board_attrib.scr"
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+!include "c:\act_60\scr(main)\cam_info_create.scr"
+
+setlayer@ app_layer%
+layer_alloff@ 1
+
+line_move% = 1
+line_copy% = 0
+line_extend% = 1
+
+dist$ = "1.0"
+extend_dist$ = "1.0"
+
+move_or_copy1$ = "이동"
+move_or_copy2$ = "복사"
+
+openform #1,23,10, "선분처리방법", character, ok
+	addform #1,1,0, "작업 방법", choice, line_move_or_copy%, move_or_copy1$, move_or_copy2$
+
+	addform #1,1,3, "이동/복사거리", print
+	addform #1,5,4, "(mm)", input, dist$, 5
+
+	addform #1,1,6, "늘리기/줄이기", check, line_extend%
+	addform #1,5,7, "(mm)", input, extend_dist$, 5
+displayform #1
+deleteform #1
+
+do
+	setlayer@ app_layer%
+	layer_alloff@ 1
+	view_redraw@
+
+	;;== 좌표 Input 받기
+	suspend "1. 이동선 선택" + CR! "2. 이동 방향 선택"
+	view_redraw@
+	setsnap@ 0
+
+	getmousepos@
+	If Button! = 1 then
+		first_coord_x# = mouseposx!
+		first_coord_y# = mouseposy!
+	end if
+	addmarker@ 1,first_coord_x#,first_coord_y#,2
+
+	temp_layer% = blanklayer!
+	edit_layer@ temp_layer%,0,0,4,1, "temp"
+
+	ttemp_layer% = blanklayer!
+	edit_layer@ ttemp_layer%,2,2,4,1, "ttemp"
+
+	join_segs@
+		setsnap@ 1
+		setsnapdist@ 20
+		axy@ first_coord_x#,first_coord_y#
+	back@
+		join_ok@
+	back@
+
+	setlayer@ app_layer%
+	layer_alloff@ 1
+	edit_move@
+		setsnap@ 1
+		setsnapdist@ 20
+		axy@ first_coord_x#,first_coord_y#
+		movetolayer@ temp_layer%
+	back@
+
+	setsnap@ 0
+
+	setlayer@ temp_layer%
+	layer_alloff@ 1
+
+	if layerblank! = 1 then
+		suspend "데이터가 잡히지 않았습니다(1)."
+
+		setlayer@ app_layer%
+		layer_alloff@ 1
+
+		edit_removelyr@ temp_layer%
+		edit_removelyr@ ttemp_layer%
+		exit macro
+	end if
+
+  util_remove_covered_data@
+  	remove_covered_data_layer@ 0.002,0,0,0
+  back@
+
+  edit_move@
+    setsnap@ 1
+    axy@ first_coord_x#,first_coord_y#
+    movetolayer@ ttemp_layer%
+  back@
+
+  setlayer@ ttemp_layer%
+  layer_alloff@ 1
+
+	if layerblank! = 1 then
+		suspend "데이터가 잡히지 않았습니다(2)."
+		setlayer@ temp_layer%
+    layer_alloff@ 1
+		setlayer@ ttemp_layer%
+
+    edit_move@
+      setsnap@ 1
+      edit_selectall2@
+      movetolayer@ app_layer%
+    back@
+
+		setlayer@ app_layer%
+		layer_alloff@ 1
+
+		edit_removelyr@ temp_layer%
+		edit_removelyr@ ttemp_layer%
+		exit macro
+	end if
+
+  setlayer@ ttemp_layer%
+  layer_alloff@ 1
+
+  query_string$ = ""
+	query_all@
+		axy@ first_coord_x#,first_coord_y#
+		query_found% = queryfound!
+    query_string$ = querystring!
+	back@
+
+  if query_found% = 0 or query_string$ = "" then
+    suspend "query bug"
+    exit macro
+  end if
+
+  current_dcode% = Activedcode!
+
+  f_coord_x_start% = instr(1, query_string$, "Pt:,") + 5
+  f_coord_x_end% = instr(f_coord_x_start%, query_string$, ":") - 1
+	f_coord_x$ = mid$(query_string$, f_coord_x_start%,f_coord_x_end% - f_coord_x_start% + 1)
+	f_coord_x# = val(f_coord_x$)
+
+  f_coord_y_start% = f_coord_x_end% + 2
+  f_coord_y_end% = instr(f_coord_y_start%, query_string$, ",") - 1
+	f_coord_y$ = mid$(query_string$, f_coord_y_start%,f_coord_y_end% - f_coord_y_start% + 1)
+	f_coord_y# = val(f_coord_y$)
+
+  s_coord_x_start% = instr(f_coord_y_end%, query_string$, "Pt:,") + 5
+  s_coord_x_end% = instr(s_coord_x_start%, query_string$, ":") - 1
+	s_coord_x$ = mid$(query_string$, s_coord_x_start%,s_coord_x_end% - s_coord_x_start% + 1)
+	s_coord_x# = val(s_coord_x$)
+
+  s_coord_y_start% = s_coord_x_end% + 2
+  s_coord_y_end% = instr(s_coord_y_start%, query_string$, ",") - 1
+	s_coord_y$ = mid$(query_string$, s_coord_y_start%,s_coord_y_end% - s_coord_y_start% + 1)
+	s_coord_y# = val(s_coord_y$)
+
+	;;== 선택 이동
+
+  dist# = val(dist$)
+  extend_dist# = val(extend_dist$)
+
+	;;== 좌표정렬
+	if s_coord_y# < f_coord_y# then
+		swap f_coord_x#, s_coord_x#
+		swap f_coord_y#, s_coord_y#
+	end if
+	if (s_coord_y# = f_coord_y#) and (s_coord_x# < f_coord_x#) then
+		swap f_coord_x#, s_coord_x#
+		swap f_coord_y#, s_coord_y#
+	end if
+
+	view_redraw@
+	setsnap@ 0
+
+	getmousepos@
+	If Button! = 1 then
+		click_x# = mouseposx!
+		click_y# = mouseposy!
+	end if
+	addmarker@ 1,click_x#,click_y#,2
+
+	!include "c:\act_60\scr(main)\calc_parallel_move_by_click.scr"
+  f_moved_x# = f_moved_x#
+  f_moved_y# = f_moved_y#
+  s_moved_x# = s_moved_x#
+  s_moved_y# = s_moved_y#
+
+	;;== 라인 늘릴때
+	if line_extend% = 1 and extend_dist# <> 0 then
+		;;== extend_line
+		x1# = f_moved_x#
+		y1# = f_moved_y#
+		x2# = s_moved_x#
+		y2# = s_moved_y#
+		extend_distance# = extend_dist#
+		!include "C:\Act_60\Scr(Main)\calc_extend_line.scr"
+		extend_x1# = extend_x1#
+		extend_y1# = extend_y1#
+		extend_x2# = extend_x2#
+		extend_y2# = extend_y2#
+
+		if line_move_or_copy% = 1 then
+			edit_delete@
+				setsnap@ 1
+				axy@ f_coord_x#,f_coord_y#
+			back@
+		end if
+
+		add_line@
+			axy@ extend_x1#, extend_y1#
+			axy@ extend_x2#, extend_y2#
+		back@
+	else
+		edit_move@
+			setsnap@ 1
+			axy@ f_coord_x#,f_coord_y#
+			axy@ f_moved_x#,f_moved_y#
+		back@
+	end if
+
+	setlayer@ temp_layer%
+	layer_alloff@ 1
+	setlayer@ ttemp_layer%
+
+  edit_move@
+    setsnap@ 1
+    edit_selectall2@
+    movetolayer@ app_layer%
+  back@
+
+	edit_removelyr@ temp_layer%
+	edit_removelyr@ ttemp_layer%
+
+	setlayer@ app_layer%
+	layer_alloff@ 1
+	view_redraw@
+loop until 0
+;;== 무한 루프

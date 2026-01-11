@@ -1,0 +1,136 @@
+;;== create hpl jig
+view_SuppressGrphcs@ 1
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\dbname.scr"
+!include "c:\act_60\scr(main)\cam_info_load.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+if caminfo_file_exist% = 0 then
+  !include "c:\act_60\scr(main)\board_attrib.scr"
+end if
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+if caminfo_file_exist% = 0 then
+  !include "c:\act_60\scr(main)\cam_info_create.scr"
+end if
+!include "c:\act_60\scr(main)\drill_dim.scr"
+
+if auto_mode% = 1 then
+  psr_create_one% = 1
+end if
+
+if auto_mode% = 0 then
+  over_size$ = "0.4"
+  openform #1,30,5, "키울크기(비트 + ?MM)", character, OK
+    addform #1,1,1, "키울크기#(mm)", print
+    addform #1,20,1, "", input, over_size$, 7
+  displayform #1
+  deleteform #1
+end if
+over_size# = val(over_size$)
+
+;;== Drill information
+util_nced@
+setlayer@ drill_layer%
+layer_alloff@ 1
+!include "C:\ACT_60\Scr(main)\read_bit_info.scr"
+
+;;== Via Hole Checking
+for i% = 1 to drill_tool_max%
+  via_hole%(i%) = 0
+next
+util_camed@
+
+screen_size_min% = 22
+if drill_ref_max% <= 10 then
+  screen_size% = screen_size_min%
+elseif drill_ref_max% > 10 and drill_ref_max% <= 20 then
+  screen_size% = screen_size_min% * 2
+elseif drill_ref_max% > 20 then
+  screen_size% = screen_size_min% * 4
+end if
+
+if auto_mode% = 0 then
+  openform #1, screen_size%, 12, "비아홀선택", character, ok
+    for x% = 0 to screen_size% - screen_size_min% step screen_size_min%
+      x_line% = x%
+      tool_line% = x_line%
+      size_line% = tool_line% + 3
+      via_line% = size_line% + 7
+      share_line% = via_line% + 4
+      addform #1, tool_line%, 0, "T", print
+      addform #1, size_line%, 0, "Size", print
+      addform #1, via_line%, 0, "VIA", print
+      addform #1, share_line%, 0, "▒", print
+      for y% = 1 to 10
+        if x% = 0 then
+          tool% = x% + y%
+        else
+          tool# = x% / (screen_size_min% / 10) + y%
+          tool% = tool#
+        end if
+        tool$ = tool%
+        if tool% <= drill_ref_max% then
+          addform #1, tool_line%, y%, tool$, print
+          addform #1, size_line%, y%, drill_tsize$(tool%), print
+          if drill_pth$(tool%) = "N" or drill_pth$(tool%) = "N(G85)" or drill_pth$(tool%) = "SN(G85)" or drill_pth$(tool%) = "V-CUT" then
+            addform #1, via_line%, y%, "Npth", print
+          else
+            if drill_pth$(tool%) = "무공차" then via_hole%(tool%) = 1
+            addform #1, via_line%, y%, "", check, via_hole%(tool%)
+          end if
+          addform #1, share_line%, y%, "▒", print
+        end if
+      next
+    next
+  displayform #1
+  deleteform #1
+end if
+
+via_hole_ref$ = ""
+for i% = 1 to drill_ref_max%
+  if via_hole%(i%) = 1 then
+    via_ref$ = drill_ref% (i%)
+    via_hole_ref$ = via_hole_ref$ + "," + via_ref$
+  end if
+next
+
+;;== copy via_hole
+temp_layer% = blanklayer!
+edit_layer@ temp_layer%,0,0,4,1, "temp"
+
+setlayer@ drill_layer%
+layer_alloff@ 1
+edit_copy@
+  setbydcode@ ""
+  setbytoolref@ via_hole_ref$
+  setbytabid@ ""
+  edit_selectall2@
+  setcoplayer@ temp_layer%,1
+  copy_to_layer@
+back@
+back@
+
+hpl_layer% = blanklayer!
+edit_layer@ hpl_layer%,0,0,4,1, hpl_layer$
+
+setlayer@ temp_layer%
+layer_alloff@ 1
+util_over_under@
+  set_over_under@ temp_layer%,hpl_layer%,over_size#,0,0
+gen_selectall2@
+back@
+
+setlayer@ hpl_layer%
+layer_alloff@ 1
+edit_removelyr@ temp_layer%
+
+;;== create hpl_drill_layer
+util_nced@
+hpl_drill_layer% = highestlayer! + 1
+nc_gerber_to_drill@ hpl_layer%,-1,0,1,1,""
+edit_layer@ hpl_drill_layer%,10,10,21,0,hpl_drill_layer$
+util_camed@
+
+view_redraw@
+view_SuppressGrphcs@ 0
+

@@ -1,0 +1,56 @@
+;;== throu to smt
+;;	if version! <> 6.000000 then
+;;		pad_to_smt% = 0
+;;	else
+;;		if build_up% = 0 then
+;;			pad_to_smt% = 0
+;;		else
+;;			pad_to_smt% = 0
+;;		end if
+;;		aptable_remunused@
+;;		aptable_compress@
+;;	end if
+
+	if pad_to_smt% = 1 then
+		for smt_dcode% = highestdcode! to 10 step -1
+			setdcode@ smt_dcode%
+			smt_dcode$ = smt_dcode%
+			messege$ = smt_dcode$ + " dcode를 smt로 변경중입니다."
+			print_msg messege$
+			dcode_shape% = dcodeshape!
+
+		 	if version! = 6.000000 then
+				dcode_sizex# = dcodesizex!
+			else
+				dcode_size_x# = DcodeExtentsx!
+			end if
+			dcode_sizey# = dcode_sizex# + 0.0001
+
+			if dcode_shape% = 1 then
+				new_dcode% = blankdcode!
+				edit_aperture@ new_dcode%,9,dcode_sizex#,dcode_sizey#,0,""
+				change_dcode@
+				setbydcode@ smt_dcode%
+				setbytoolref@ ""
+				setbytabid@ ""
+				seteditdraw@ 0
+				edit_selectall2@
+				edit_chgdcode@ new_dcode%
+				back@
+
+			elseif dcode_shape% = 2 then
+				new_dcode% = blankdcode!
+				edit_aperture@ new_dcode%,3,dcode_sizex#,dcode_sizey#,0,""
+				change_dcode@
+				setbydcode@ smt_dcode%
+				setbytoolref@ ""
+				setbytabid@ ""
+				seteditdraw@ 0
+				edit_selectall2@
+				edit_chgdcode@ new_dcode%
+				back@
+			end if
+		next
+	end if
+	close_msg
+

@@ -1,0 +1,6 @@
+FillPattern 1.00
+FillType Hatch
+Outline 100000
+Row 1 100000 0 508000
+Row 2 100000 45 508000
+Row 3 100000 90 508000

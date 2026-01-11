@@ -1,0 +1,176 @@
+;;== Drill Layer Editeing
+if drill_layer% = 1000 then
+	!include "C:\act_60\scr(gaon)\virtual_drill_input.scr"
+	drill_layer% = input_layer%
+	edit_layer@ drill_layer%,10,10,-1,-1,"drill"
+end if
+
+if drill_layer% <> 1000 then
+	util_nced@
+	setlayer@ drill_layer%
+	layer_alloff@ 1
+	pre_drill_table% = tooltable!
+	set_nc_table@ pre_drill_table%
+	ref_max% = highesttoolref!
+
+	;=== Adding tool id
+	if layer_max% > 3 then
+		for i% = 1 to ref_max%
+			set_drill_tool@ i%
+			j% = toolnum!
+			if auto_guide% = 0 then
+				new_tool% = j% + 2
+			else
+				new_tool% = j% + 3
+			end if
+			nc_set_tool_id@ pre_drill_table%,i%,new_tool%
+		next
+
+		;; drill_text
+		drl_text_ref% = ref_max% + 1
+		drl_text_id% = new_tool% + 1
+		drl_text_pi# = 0.4504
+		nc_add_tool@ pre_drill_table%,drl_text_ref%
+		nc_set_tool_id@ pre_drill_table%,drl_text_ref%,drl_text_id%
+		nc_set_tool_type@ pre_drill_table%,drl_text_ref%,3
+		nc_set_tool_size@ pre_drill_table%,drl_text_ref%,drl_text_pi#
+
+		x_ray_ref% = drl_text_ref% + 1
+		x_ray_id% = 1
+		x_ray_pi# = 3.1
+		nc_add_tool@ pre_drill_table%,x_ray_ref%
+		nc_set_tool_id@ pre_drill_table%,x_ray_ref%,x_ray_id%
+		nc_set_tool_type@ pre_drill_table%,x_ray_ref%,3
+		nc_set_tool_size@ pre_drill_table%,x_ray_ref%,x_ray_pi#
+
+		punch_ref% = x_ray_ref% + 1
+		punch_id% = x_ray_id% + 1
+		punch_pi# = 3.3
+		nc_add_tool@ pre_drill_table%,punch_ref%
+		nc_set_tool_id@ pre_drill_table%,punch_ref%,punch_id%
+		nc_set_tool_type@ pre_drill_table%,punch_ref%,3
+		nc_set_tool_size@ pre_drill_table%,punch_ref%,punch_pi#
+
+		if auto_guide% = 1 then
+			auto_ref% = punch_ref% + 1
+			auto_id% = punch_id% + 1
+			auto_pi# = 2.0
+			nc_add_tool@ pre_drill_table%,auto_ref%
+			nc_set_tool_id@ pre_drill_table%,auto_ref%,auto_id%
+			nc_set_tool_type@ pre_drill_table%,auto_ref%,3
+			nc_set_tool_size@ pre_drill_table%,auto_ref%,auto_pi#
+		end if
+	elseif layer_max% < 3 then
+		for i% = 1 to ref_max%
+			set_drill_tool@ i%
+			j% = toolnum!
+			if auto_guide% = 0 then
+				new_tool% = j% + 1
+			else
+				new_tool% = j% + 2
+			end if
+			nc_set_tool_id@ pre_drill_table%,i%,new_tool%
+		next
+
+		;; drill_text
+		drl_text_ref% = ref_max% + 1
+		drl_text_id% = new_tool% + 1
+		drl_text_pi# = 0.4504
+		nc_add_tool@ pre_drill_table%,drl_text_ref%
+		nc_set_tool_id@ pre_drill_table%,drl_text_ref%,drl_text_id%
+		nc_set_tool_type@ pre_drill_table%,drl_text_ref%,3
+		nc_set_tool_size@ pre_drill_table%,drl_text_ref%,drl_text_pi#
+
+		punch_ref% = drl_text_ref% + 1
+		punch_id% = 1
+		punch_pi# = 3.3
+		nc_add_tool@ pre_drill_table%,punch_ref%
+		nc_set_tool_id@ pre_drill_table%,punch_ref%,punch_id%
+		nc_set_tool_type@ pre_drill_table%,punch_ref%,3
+		nc_set_tool_size@ pre_drill_table%,punch_ref%,punch_pi#
+
+		if auto_guide% = 1 then
+			auto_ref% = punch_ref% + 1
+			auto_id% = punch_id% + 1
+			auto_pi# = 2.0
+			nc_add_tool@ pre_drill_table%,auto_ref%
+			nc_set_tool_id@ pre_drill_table%,auto_ref%,auto_id%
+			nc_set_tool_type@ pre_drill_table%,auto_ref%,3
+			nc_set_tool_size@ pre_drill_table%,auto_ref%,auto_pi#
+		end if
+	end if
+
+	;;== Adding drill hit
+	if layer_max% > 3 then
+		set_current_toolref@ x_ray_ref%
+		nc_add_drill_hit@
+			axy@ x_ray_x1#,x_ray_y1#
+			axy@ x_ray_x1#,x_ray_y2#
+			axy@ x_ray_x2#,x_ray_y1#
+		back@
+	end if
+
+	set_current_toolref@ punch_ref%
+	nc_add_drill_hit@
+		axy@ print_x1#,print_y1#
+		axy@ punchdu_x1#,punchdu_y1#
+		axy@ punchdu_x2#,punchdu_y1#
+
+		axy@ print_x3#,print_y2#
+		axy@ punchdu_x5#,punchdu_y2#
+		axy@ punchdu_x6#,punchdu_y2#
+
+		axy@ print_x2#,print_y1#
+		axy@ punchdu_x3#,punchdu_y1#
+		axy@ punchdu_x4#,punchdu_y1#
+		axy@ print_x1#,print_y2#
+		axy@ punchdu_x1#,punchdu_y2#
+		axy@ punchdu_x2#,punchdu_y2#
+		axy@ punchdu_x7#,punchdu_y2#
+	back@
+
+	if auto_guide% = 1 then
+		set_current_toolref@ auto_ref%
+		nc_add_drill_hit@
+			axy@ auto_x1#,auto_y1#
+			axy@ auto_x1#,auto_y2#
+			axy@ auto_x2#,auto_y1#
+			axy@ auto_x3#,auto_y2#
+		back@
+	end if
+
+	;;== Ã¼Å©È¦ »ðÀÔ
+	for i% = 1 to check_hole_end%
+		set_current_toolref@ i%
+		if toolsize! <= 4.051 then
+			nc_add_drill_hit@
+				axy@ check_hole_x#(i%), check_hole_y#
+			back@
+		end if
+	next
+
+	if drill_text% = 1 and text_tool% <> 1000 then
+		nc_set_drill_text_text@ model_name$
+		set_current_toolref@ text_tool%
+			nc_add_drilled_text@ drill_text_x#, drill_text_y#,drill_layer%,drl_text_ref%,0,model_name$
+		back@
+
+		temp_layer% = blanklayer!
+		edit_layer@ temp_layer%,15,15,6,1,"temp"
+
+		edit_move@
+			setsnap@ 1
+			axy@ drill_text_x#, drill_text_y#
+			movetolayer@ temp_layer%
+		back@
+		setsnap@ 0
+
+		setlayer@ temp_layer%
+		nc_gerber_to_drill@ temp_layer%,drill_layer%,pre_drill_table%,1,1,""
+		back@
+		edit_removelyr@ temp_layer%
+		setlayer@ drill_layer%
+		layer_alloff@ 1
+	end if
+	nc_exp_tool_order_by_toolnum@ pre_drill_table%
+end if

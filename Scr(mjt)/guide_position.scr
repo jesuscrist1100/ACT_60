@@ -1,0 +1,198 @@
+;;== Guide Position confirm
+x_ray_x1# = panel_xcenter#
+x_ray_x2# = x_ray_x1# + (panel_xsize# / 4)
+x_ray_y1# = pcb_area_ymin# - 6
+x_ray_y2# = pcb_area_ymax# + 6
+
+arrow_x1# = x_ray_x1# + 4.5
+arrow_x2# = x_ray_x2# - 4.5
+arrow_y1# = x_ray_y1#
+
+panel_xs$ = panel_xsize#
+panel_xsize$ = left$ (panel_xs$, 5)
+panel_ys$ = panel_ysize#
+panel_ysize$ = left$ (panel_ys$, 5)
+
+stack_dst_x# = x_ray_x2# - x_ray_x1#
+stack_dst_y# = x_ray_y2# - x_ray_y1#
+stack_dst_x$ = stack_dst_x#
+stack_dst_y$ = stack_dst_y#
+
+stack_dist_x$ = left$ (stack_dst_x$, 5)
+stack_dist_y$ = left$ (stack_dst_y$, 6)
+
+stack_dist$ = "TG: " + stack_dist_x$ + " X " + stack_dist_y$ + "mm"
+
+;;== 상하 가이드
+punchdu_x1# = pcb_area_xmin#
+punchdu_x2# = punchdu_x1# + 5
+punchdu_x3# = punchdu_x2# + 5
+punchdu_x4# = punchdu_x3# + 5
+punchdu_x5# = punchdu_x4# + 5
+
+punchdu_x6# = pcb_area_xmax#
+punchdu_x7# = punchdu_x6# - 5
+punchdu_x8# = punchdu_x7# - 5
+punchdu_x9# = punchdu_x8# - 5
+punchdu_x10# = punchdu_x9# - 5
+
+punchdu_y1# = pcb_area_ymin# - 6
+punchdu_y2# = pcb_area_ymax# + 6
+
+;;== 좌우 가이드
+punchlr_x1# = pcb_area_xmin# - 6
+punchlr_x2# = pcb_area_xmax# + 6
+
+punchlr_y1# = pcb_area_ymin#
+punchlr_y2# = punchlr_y1# + 5
+punchlr_y3# = punchlr_y2# + 5
+punchlr_y4# = punchlr_y3# + 5
+punchlr_y5# = punchlr_y4# + 5
+
+punchlr_y6# = pcb_area_ymax#
+punchlr_y7# = punchlr_y6# - 5
+punchlr_y8# = punchlr_y7# - 5
+punchlr_y9# = punchlr_y8# - 5
+punchlr_y10# = punchlr_y9# - 5
+
+;;== out_core 일때 상하
+oc_punchdu_y1# = punchdu_y1# - 10
+oc_punchdu_y2# = punchdu_y2# + 10
+
+;;== out_core 일때 좌우
+oc_punchlr_x1# = punchlr_x1# - 10
+oc_punchlr_x2# = punchlr_x2# + 10
+
+;;== 에칭테스트
+etch_test_x1# = punchdu_x1# + 27.5
+etch_test_y1# = pcb_area_ymax# + 5
+etch_test_x2# = punchdu_x9# - 21.0
+etch_test_y2# = pcb_area_ymin# - 5
+
+;;== mjt_logo
+mjt_logo_x1# = punchdu_x9# - 8
+mjt_logo_y1# = punchdu_y1# + 1
+
+;;== regist_cou
+regist_cou_x1# = pcb_area_xmin# + 6
+regist_cou_x2# = pcb_area_xmax# - 6
+regist_cou_y1# = pcb_area_ymin# - 1
+regist_cou_y2# = pcb_area_ymax# + 1
+
+;;== 레이져 가이드
+co2_x1# = pcb_area_xmax# + 1
+co2_y1# = pcb_area_ymin# + 15
+
+co2_x2# = pcb_area_xmax# + 1
+co2_y2# = pcb_area_ymax# - 15
+
+co2_x3# = panel_xstart# + 70
+co2_y3# = pcb_area_ymin# - 1
+
+co2_x4# = pcb_area_xmin# - 1
+co2_y4# = pcb_area_ymax# - 15
+
+;;== 폴리곤
+poly_xstart# = panel_xstart#
+poly_xend# = panel_xend#
+poly_ystart# = panel_ystart#
+poly_yend# = panel_yend#
+
+;;== 전해 금도금
+elec_line_x1# = pcb_area_xmin# - 1
+elec_line_x2# = pcb_area_xmax# + 1
+elec_line_y1# = pcb_area_ymin# - 1
+elec_line_y2# = pcb_area_ymax# + 1
+
+;;== 좌우 도금집게
+elec_pad_lr_x1# = (panel_xdummy# / 2) - 1
+elec_pad_lr_x2# = panel_xend# - elec_pad_lr_x1#
+
+elec_pad_lr_y1# = (panel_ysize# / 4) - 6
+elec_pad_lr_y2# = (panel_ysize# / 4) + 6
+elec_pad_lr_y3# = panel_yend# - elec_pad_lr_y1#
+elec_pad_lr_y4# = panel_yend# - elec_pad_lr_y2#
+
+if panel_xdummy# <= 10 then
+	elec_mask_lr_x1# = elec_pad_lr_x1#
+	elec_mask_lr_x2# = elec_pad_lr_x2#
+elseif panel_xdummy# > 10 then
+	elec_mask_lr_x1# = 4
+	elec_mask_lr_x2# = panel_xend# - 4
+end if
+
+;;== 상하 도금집게
+elec_pad_du_x1# = (panel_xsize# / 4) - 6
+elec_pad_du_x2# = elec_pad_du_x1# + 6
+elec_pad_du_x3# = panel_xend# - elec_pad_du_x1#
+elec_pad_du_x4# = panel_xend# - elec_pad_du_x2#
+
+elec_pad_du_y1# = (panel_ydummy# / 2)
+elec_pad_du_y2# = panel_yend# - elec_pad_du_y1#
+
+if panel_ydummy# <= 10 then
+	elec_mask_du_y1# = elec_pad_du_y1#
+	elec_mask_du_y2# = elec_pad_du_y2#
+elseif panel_ydummy# > 10 then
+	elec_mask_du_y1# = 4
+	elec_mask_du_y2# = panel_yend# - 4
+end if
+
+;;== text position
+txt_pos_r_x# = pcb_area_xmax# + 4.5
+txt_pos_r_inner_x# = pcb_area_xmax# + 2.5
+txt_pos_r_y1# = punchlr_y5# + 10
+txt_pos_r_y2# = txt_pos_r_y1# + 70
+
+txt_pos_d_x1# = punchdu_x5# + 5
+txt_pos_d_X2# = txt_pos_d_x1# + 70
+txt_pos_d_y# = pcb_area_ymin# - 4.5
+
+txt_pos_l_x# = pcb_area_xmin# - 4.5
+txt_pos_l_y1# = panel_ycenter# - 25
+txt_pos_l_y2# = txt_pos_l_y1# + 50
+
+txt_pos_u_x1# = punchdu_x10# - 45
+txt_pos_u_x2# = txt_pos_u_x1# + 40
+txt_pos_u_y# = pcb_area_ymax# + 5
+
+;;== inner text
+txt_tg_x# = pcb_area_xmax# + 2.5
+txt_tg_y1# = pcb_area_ymax# - 55
+txt_tg_y2# = txt_tg_y1# + 30
+
+txt_layer_x# = pcb_area_xmin# - 2.5
+txt_layer_y1# = pcb_area_ymax# - 30
+txt_layer_y2# = txt_layer_y1# + 5
+
+txt_layer_y3# = pcb_area_ymax# - 40
+txt_layer_y4# = txt_layer_y1# + 5
+
+;;== RBM guide
+rbm_guide_du_x1# = x_ray_x1# + 15
+rbm_guide_du_y1# = x_ray_y1# - 6
+rbm_guide_du_y2# = x_ray_y2# + 6
+
+rbm_guide_duc_x1# = x_ray_x1#
+rbm_guide_duc_y1# = x_ray_y1# - 11
+rbm_guide_duc_y2# = x_ray_y2# + 11
+
+rbm_guide_lr_x1# = pcb_area_xmin# - 9
+rbm_guide_lr_x2# = panel_xend# - rbm_guide_lr_x1#
+rbm_guide_lr_y1# = panel_ycenter#
+rbm_guide_lr_y11# = panel_ycenter# + 5
+rbm_guide_lr_y2# = panel_ycenter# - 97.5
+rbm_guide_lr_y3# = panel_ycenter# + 97.5
+rbm_guide_lr_y4# = 14
+rbm_guide_lr_y5# = panel_yend# - 15
+rbm_guide_lr_y55#  = panel_yend# - 12
+
+rbm_pos_x1# = pcb_area_xmin# - 8
+rbm_pos_x2# = panel_xend# - rbm_pos_x1#
+rbm_pos_y1# = panel_ycenter# + 65
+rbm_pos_y2# = panel_ycenter# + 150
+rbm_pos_y3# = panel_ycenter# + 275
+rbm_pos_y4# = panel_ycenter# - 65
+rbm_pos_y5# = panel_ycenter# - 150
+rbm_pos_y6# = panel_ycenter# - 275
+

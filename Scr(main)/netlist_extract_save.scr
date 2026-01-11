@@ -1,0 +1,72 @@
+;;== netlist extract and save
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\slave_or_master.scr"
+!include "c:\act_60\scr(main)\dbname.scr"
+!include "c:\act_60\scr(main)\day.scr"
+!include "c:\act_60\scr(main)\cam_info_load.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+!include "c:\act_60\scr(main)\board_attrib.scr"
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+!include "c:\act_60\scr(main)\cam_info_create.scr"
+!include "c:\act_60\scr(main)\gnd_info_load.scr"
+!include "c:\act_60\scr(main)\gnd_info_create.scr"
+
+spec_info_usage$ = "load"
+spec_info_file$ = db_dir$ + model_name$ + "_working_spec"
+if fileexists (spec_info_file$) then
+	!include "c:\act_60\scr(main)\specinfo_load_write.scr"
+end if
+
+if version! = 6.000000 then
+	aptable_remunused@
+	aptable_compress@
+end if
+
+nc_pth_layer% = 1000
+
+;;== Netlist Extract
+export_org_net$ = temp_export_dir$ + model_name$ + "_org.net"
+
+netlist_extract% = 1
+!include "c:\act_60\scr(main)\netlist_extract.scr"
+
+export_nl_setparms@ 9,0,0,0,""
+export_nl_writout@ export_org_net$
+
+back@
+
+;;== explode all
+setlayer@ out_layer%
+layer_alloff@ 0
+explode_net@
+	edit_selectall2@
+	explode_FillCustPoly@ -1
+end@
+explode_padstack@
+	edit_selectall2@
+back@
+;;padstack_remunused@
+
+if nc_pth_layer% <> 1000 then
+	edit_removelyr@ nc_pth_layer%
+	nc_pth_layer% = 1000
+	nc_delete_table@ nc_pth_table%
+end if
+
+if auto_mode% = 0 then
+	spec_info_usage$ = "write"
+	spec_info_file$ = db_dir$ + model_name$ + "_working_spec"
+	kill working_spec_info_file$
+	!include "c:\act_60\scr(main)\specinfo_load_write.scr"
+end if
+
+view_window@
+setsnap@ 0
+	axy@ visminx!, visminy!
+	axy@ vismaxx!, vismaxy!
+back@
+print_msg "net_save completed"
+delay (500)
+close_msg
+

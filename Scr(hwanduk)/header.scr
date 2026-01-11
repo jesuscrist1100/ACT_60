@@ -1,0 +1,984 @@
+;;== Header File Creating
+temp_export_dir$ = "c:\act_60\scr(main)\scrtemp\"
+
+file_work$ = "read"
+!include "C:\act_60\scr(hwanduk)\press_file_read_write.scr"
+
+;;== All layer drill
+if drill_layer% <> 1000 and drill_scale_ex% = 1 then
+	hdr_file$ = drill_export_dir$ + model_name$ + ".rep"
+	tol_file$ = temp_export_dir$ + model_name$ + "drill.tol"
+	open hdr_file$ for output as #1
+		print #1, "Drill Report !!!"
+		print #1, ""
+		print #1, "$ USER       : HWANDUK"
+		print_data$ = "$ MODEL NAME : " + model_name$
+		print #1, print_data$
+		if working_date$ <> "" then
+			print_data$ = "$ DATE       : " + working_date$
+		else
+			print_data$ = "$ DATE       : " + korean_date$	
+		end if
+		print #1, print_data$
+
+		exist_layer$ = "$ EXIST LAYER : "
+		for layer% = 1 to layer_max%
+			if layer_serial%(layer%) <> 1000 then
+				exist_layer$ = exist_layer$ + "," + layer_serial$(layer%)
+			end if
+		next
+		for layer% = 1 to 2
+			if mask%(layer%) <> 1000 then
+				exist_layer$ = exist_layer$ + "," + mask$(layer%)
+			end if
+		next
+		for layer% = 1 to 2
+			if silk%(layer%) <> 1000 then
+				exist_layer$ = exist_layer$ + "," + silk$(layer%)
+			end if
+		next
+		if hpl_layer% <> 1000 then
+			exist_layer$ = exist_layer$ + "," + hpl_layer$
+		end if
+		if hpl_drill_layer% <> 1000 then
+			exist_layer$ = exist_layer$ + "," + hpl_drill_layer$
+		end if
+		print_data$ = exist_layer$
+		print #1, print_data$
+
+		special_layer$ = "$ Special Layer : "
+		if hpl_layer% <> 1000 then
+			special_layer$ = special_layer$ + "," + hpl_layer$
+		end if
+		if hpl_drill_layer% <> 1000 then
+			special_layer$ = special_layer$ + "," + hpl_drill_layer$
+		end if
+		print_data$ = special_layer$
+		print #1, print_data$
+
+		print #1, ""
+
+		if dummy_rotation% = 2 then
+			print_data$ = "$ 인쇄가이드 좌우 적용"
+			print #1, print_data$
+		end if
+	
+		print_data$ = "$ ARRY  SIZE : " + pcb_xarea$ + " X " + pcb_yarea$
+		print #1, print_data$
+		print_data$ = "$ PANLE SIZE : " + ex_panel_xsize$ + " X " + ex_panel_ysize$
+		print #1, print_data$
+	
+		if layer_max% > 3 then
+			print_data$ = "$ " + stack_dist$
+			print #1, print_data$
+		end if
+	
+		if pnl_array_ea% <> 0 then
+			print #1, ""
+			pnl_array_ea$ = pnl_array_ea%
+			print_data$ = "$ 투입판넬 : " + working_pnl_ea$ + "판넬(" + pnl_array_ea$ + "CUT)"
+			print #1, print_data$
+			print #1, ""
+		end if
+	
+		if thickness$ <> "" then
+			if layer_max% < 3 then
+				print_data$ = "$ 두께: " + thickness$ + "(" + outer_copper_1$ + "/" + outer_copper_1$ + ")"
+			elseif layer_max% > 3 then
+				print_data$ = "$ 두께: " + thickness$ + "(" + outer_copper_1$ + "/" + inner_copper_1$ + "/" + inner_copper_1$ + "/" + outer_copper_1$ + ")"
+			end if
+			print #1, print_data$
+		end if
+	
+		if etch_componsation$ <> "" then
+			print_data$ = "$ 회로보정 : " + etch_componsation$
+			print #1, print_data$
+		end if	
+	
+		if surface_treat$ <> "" then
+			print_data$ = "$ 표면처리 : " + surface_treat$
+			print #1, print_data$
+		end if
+	
+		if psr_color$ <> "" then
+			print_data$ = "$ PSR : " + psr_color$
+			print #1, print_data$
+		end if
+	
+		if silk_color$ <> "" then
+			print_data$ = "$ SILK : " + silk_color$
+			print #1, print_data$
+		end if
+	
+		if outer%(1) = 1000 or outer%(2) = 1000 then
+			print_data$ = "SINGLE SIDE TOP VIEW(부품면기준)"
+		else
+			print_data$ = "$ LAYER      : " + layer_max$ + " LAYER"
+		end if
+	
+		if append_spec_2$ <> "" then
+			print #1, print_data$
+			print_data$ = "$ ETC        : " + append_spec_2$
+		end if
+	
+		print #1, print_data$
+		print_data$ = "$ FORMAT     : 3.2 LEADING Metric"
+		print #1, print_data$
+	
+		print #1, ""
+	
+		print_data$ =  "MANUFACTURE [HWANDUK]"
+		print #1, print_data$
+		print_data$ =  "CAM OPERATOR : " + operator$
+		print #1, print_data$
+		print #1, ""
+	
+		print_data$ =  "Drill Usage:"
+		print #1, print_data$
+		print_data$ =  "Tool #  Exp Ord       Size        Total Hits"
+		print #1, print_data$
+		print_data$ =  "======  ============  ==========  =========="
+		print #1, print_data$
+	
+		count_tt% = 0
+		total_hole_count% = 0
+		for i% = 1 to drill_ref_max%
+			j% = i% + 1
+			count_tt% = count_tt% + 1
+			drill_n$ = count_tt%
+			drill_t0$ = drill_n$
+	
+			rt_code# = val(drill_tsize$(i%))
+			if drill_pth$(i%) = "XRAY" then
+				pth_text$ = "TARGET"
+			elseif drill_pth$(i%) = "PUNCH" then
+				pth_text$ = "GUIDE"
+			elseif drill_pth$(i%) = "LDI" then
+				pth_text$ = "GUIDE"
+			elseif rt_code# > 6.2 and drill_pth$(i%) = "Y" then
+				pth_text$ = "1RT"
+			elseif drill_pth$(i%) = "Y" then
+				pth_text$ = ""
+			elseif drill_pth$(i%) = "N" then
+				pth_text$ = "N-PTH"
+			elseif drill_pth$(i%) = "Y(G85)" then
+				pth_text$ = "P(SLOT)"
+			elseif drill_pth$(i%) = "N(G85)" then
+				pth_text$ = "N(SLOT)"
+			elseif drill_pth$(i%) = "SY(G85)" then
+				pth_text$ = "P(SLOT)"
+			elseif drill_pth$(i%) = "SN(G85)" then
+				pth_text$ = "N(SLOT)"
+			elseif drill_pth$(i%) = "각홀보조홀" then
+				pth_text$ = "각홀보조홀"
+			elseif drill_pth$(i%) = "무공차" then
+				pth_text$ = "무공차"
+			elseif drill_pth$(i%) = "V-CUT" then
+				pth_text$ = "V-CUT"
+			elseif drill_pth$(i%) = "HPL" then
+				pth_text$ = "HPL"
+			elseif drill_pth$(i%) = "근접" then
+				pth_text$ = "근접"
+			end if
+	
+			drill_tsizee$ = drill_tsize$(i%)
+			for k% = len(drill_t0$) to 3
+				drill_t0$ = " " + drill_t0$
+			next
+	
+			for k% = len(pth_text$) to 16
+				pth_text$ = pth_text$ + " "
+			next
+			pth_text$ = "    " + pth_text$
+	
+			for k% = len(drill_tcount$(i%)) to 13
+				drill_tcount$(i%) = " " + drill_tcount$(i%)
+			next
+	
+			print_data$ = drill_t0$ + pth_text$ + drill_tsizee$ + drill_tcount$(i%)
+	
+			if drill_pth$(i%) = "무공차" then
+				temp# = val(drill_tsizee$); temp# = temp# + 0.3; temp$ = temp#; temp$ = left$(temp$, 4)
+				print_data$ = print_data$ + "  PAD : " + temp$
+			end if
+	
+			print #1, print_data$
+			total_hole_count% = total_hole_count% + drill_tcount%(i%)
+		next
+		print_data$ =  "======  ============  ==========  =========="
+		print #1, print_data$
+		total_holecount$ = total_hole_count%
+		for j% = len(total_holecount$) to 12
+			total_holecount$ = " " + total_holecount$
+		next
+		print #1, "                         Totals:" + total_holecount$
+	close #1
+	
+	open tol_file$ for output as #2
+		count_tt% = 0
+		for i% = 1 to drill_ref_max%
+			count_tt% = count_tt% + 1
+			drill_n$ = count_tt%
+			if count_tt% < 10 then
+				drill_t0$ = "T" + "0" + drill_n$
+			else
+				drill_t0$ = "T" + drill_n$
+			end if
+	
+			if instr(1, drill_pth$(i%), "(G85)") <> 0 then
+				drill_tsizee# = drill_tsize#(i%)
+				drill_tsizeee$ = drill_tsizee#
+				drill_tsizee$ = left$(drill_tsizeee$, 6)
+			elseif drill_pth$(i%) = "SPECIAL" then
+				drill_tsizee# = drill_tsize#(i%)
+				drill_tsizeee$ = drill_tsizee#
+				drill_tsizee$ = left$ (drill_tsizeee$, 6)
+			else
+				drill_tsizee$ = drill_tsize$(i%)
+			end if
+			drill_ts$ = drill_t0$ + "C" + drill_tsizee$
+			print #2, drill_ts$
+		next
+		print #2, "%"
+	close #2
+end if
+
+;;== header_drill_layer drill
+if header_drill_layer% <> 1000 and header_drill_scale_ex% = 1 then
+	header_hdr_file$ = drill_export_dir$ + model_name$ + "_header.rep"
+	header_tol_file$ = temp_export_dir$ + model_name$ + "_header.tol"
+	open header_hdr_file$ for output as #1
+		print #1, "HEADER Drill Report !!!"
+		print #1, ""
+		print #1, "$ USER       : HWANDUK"
+		print_data$ = "$ MODEL NAME : " + model_name$
+		print #1, print_data$
+		if working_date$ <> "" then
+			print_data$ = "$ DATE       : " + working_date$
+		else
+			print_data$ = "$ DATE       : " + korean_date$	
+		end if
+	
+		print #1, print_data$
+		print #1, ""
+	
+		print_data$ = "$ ARRY  SIZE : " + pcb_xarea$ + " X " + pcb_yarea$
+		print #1, print_data$
+		print_data$ = "$ PANLE SIZE : " + ex_panel_xsize$ + " X " + ex_panel_ysize$
+		print #1, print_data$
+	
+		if layer_max% > 3 then
+			print_data$ = "$ " + stack_dist$
+			print #1, print_data$
+		end if
+	
+		if pnl_array_ea% <> 0 then
+			print #1, ""
+			pnl_array_ea$ = pnl_array_ea%
+			print_data$ = "$ 투입판넬 : " + working_pnl_ea$ + "판넬(" + pnl_array_ea$ + "CUT)"
+			print #1, print_data$
+			print #1, ""
+		end if
+		if outer%(1) = 1000 or outer%(2) = 1000 then
+			print_data$ = "SINGLE SIDE TOP VIEW(부품면기준)"
+		else
+			print_data$ = "$ LAYER      : " + layer_max$ + " LAYER"
+		end if
+	
+		print #1, print_data$
+		print_data$ = "$ FORMAT     : 3.2 LEADING Metric"
+		print #1, print_data$
+	
+		print #1, ""
+	
+		print_data$ =  "MANUFACTURE [HWANDUK]"
+		print #1, print_data$
+		print_data$ =  "CAM OPERATOR : " + operator$
+		print #1, print_data$
+		print #1, ""
+	
+		print_data$ =  "Drill Usage:"
+		print #1, print_data$
+		print_data$ =  "Tool #  Exp Ord       Size        Total Hits"
+		print #1, print_data$
+		print_data$ =  "======  ============  ==========  =========="
+		print #1, print_data$
+	
+		count_tt% = 0
+		total_hole_count% = 0
+		for i% = 1 to header_drill_ref_max%
+			j% = i% + 1
+			count_tt% = count_tt% + 1
+			drill_n$ = count_tt%
+			drill_t0$ = drill_n$
+	
+			rt_code# = val(header_drill_tsize$(i%))
+			if header_drill_pth$(i%) = "XRAY" then
+				pth_text$ = "TARGET"
+			elseif header_drill_pth$(i%) = "PUNCH" then
+				pth_text$ = "GUIDE"
+			elseif header_drill_pth$(i%) = "LDI" then
+				pth_text$ = "GUIDE"
+			elseif rt_code# > 6.2 and header_drill_pth$(i%) = "Y" then
+				pth_text$ = "1RT"
+			elseif header_drill_pth$(i%) = "Y" then
+				pth_text$ = ""
+			elseif header_drill_pth$(i%) = "N" then
+				pth_text$ = "N-PTH"
+			elseif header_drill_pth$(i%) = "Y(G85)" then
+				pth_text$ = "P(SLOT)"
+			elseif header_drill_pth$(i%) = "N(G85)" then
+				pth_text$ = "N(SLOT)"
+			elseif header_drill_pth$(i%) = "SY(G85)" then
+				pth_text$ = "P(SLOT)"
+			elseif header_drill_pth$(i%) = "SN(G85)" then
+				pth_text$ = "N(SLOT)"
+			elseif header_drill_pth$(i%) = "무공차" then
+				pth_text$ = "무공차"
+			elseif header_drill_pth$(i%) = "V-CUT" then
+				pth_text$ = "V-CUT"
+			elseif header_drill_pth$(i%) = "HPL" then
+				pth_text$ = "HPL"
+			elseif header_drill_pth$(i%) = "근접" then
+				pth_text$ = "근접"
+			end if
+	
+			header_drill_tsizee$ = header_drill_tsize$(i%)
+
+			for k% = len(drill_t0$) to 3
+				drill_t0$ = " " + drill_t0$
+			next
+	
+			for k% = len(pth_text$) to 16
+				pth_text$ = pth_text$ + " "
+			next
+			pth_text$ = "    " + pth_text$
+	
+			for k% = len(drill_tcount$(i%)) to 13
+				header_drill_tcount$(i%) = " " + header_drill_tcount$(i%)
+			next
+	
+			print_data$ = drill_t0$ + pth_text$ + header_drill_tsizee$ + "     " + header_drill_tcount$(i%)
+			print #1, print_data$
+			total_hole_count% = total_hole_count% + header_drill_tcount%(i%)
+		next
+		print_data$ =  "======  ============  ==========  =========="
+		print #1, print_data$
+		total_holecount$ = total_hole_count%
+		for j% = len(total_holecount$) to 12
+			total_holecount$ = " " + total_holecount$
+		next
+		print #1, "                         Totals:" + total_holecount$
+	close #1
+	
+	open header_tol_file$ for output as #2
+		count_tt% = 0
+		for i% = 1 to header_drill_ref_max%
+			count_tt% = count_tt% + 1
+			drill_n$ = count_tt%
+			if count_tt% < 10 then
+				drill_t0$ = "T" + "0" + drill_n$
+			else
+				drill_t0$ = "T" + drill_n$
+			end if
+	
+			if instr(1, header_drill_pth$(i%), "(G85)") <> 0 then
+				header_drill_tsizee# = header_drill_tsize#(i%)
+				header_drill_tsizeee$ = header_drill_tsizee#
+				header_drill_tsizee$ = left$(header_drill_tsizeee$, 6)
+			elseif header_drill_pth$(i%) = "SPECIAL" then
+				header_drill_tsizee# = header_drill_tsize#(i%)
+				header_drill_tsizeee$ = header_drill_tsizee#
+				header_drill_tsizee$ = left$ (header_drill_tsizeee$, 6)
+			else
+				header_drill_tsizee$ = header_drill_tsize$(i%)
+			end if
+			drill_ts$ = drill_t0$ + "C" + header_drill_tsizee$
+			print #2, drill_ts$
+		next
+		print #2, "%"
+	close #2
+end if
+
+;;== hpl_drill_layer drill
+if hpl_drill_layer% <> 1000 and hpl_drill_scale_ex% = 1 then
+	hpl_hdr_file$ = drill_export_dir$ + model_name$ + "_hpl.rep"
+	hpl_tol_file$ = temp_export_dir$ + model_name$ + "_hpl.tol"
+	open hpl_hdr_file$ for output as #1
+		print #1, "hpl Drill Report !!!"
+		print #1, ""
+		print #1, "$ USER       : HWANDUK"
+		print_data$ = "$ MODEL NAME : " + model_name$
+		print #1, print_data$
+		if working_date$ <> "" then
+			print_data$ = "$ DATE       : " + working_date$
+		else
+			print_data$ = "$ DATE       : " + korean_date$	
+		end if
+	
+		print #1, print_data$
+		print #1, ""
+	
+		print_data$ = "$ ARRY  SIZE : " + pcb_xarea$ + " X " + pcb_yarea$
+		print #1, print_data$
+		print_data$ = "$ PANLE SIZE : " + ex_panel_xsize$ + " X " + ex_panel_ysize$
+		print #1, print_data$
+	
+		if layer_max% > 3 then
+			print_data$ = "$ " + stack_dist$
+			print #1, print_data$
+		end if
+	
+		if pnl_array_ea% <> 0 then
+			print #1, ""
+			pnl_array_ea$ = pnl_array_ea%
+			print_data$ = "$ 투입판넬 : " + working_pnl_ea$ + "판넬(" + pnl_array_ea$ + "CUT)"
+			print #1, print_data$
+			print #1, ""
+		end if
+		if outer%(1) = 1000 or outer%(2) = 1000 then
+			print_data$ = "SINGLE SIDE TOP VIEW(부품면기준)"
+		else
+			print_data$ = "$ LAYER      : " + layer_max$ + " LAYER"
+		end if
+	
+		print #1, print_data$
+		print_data$ = "$ FORMAT     : 3.2 LEADING Metric"
+		print #1, print_data$
+	
+		print #1, ""
+	
+		print_data$ =  "MANUFACTURE [HWANDUK]"
+		print #1, print_data$
+		print_data$ =  "CAM OPERATOR : " + operator$
+		print #1, print_data$
+		print #1, ""
+	
+		print_data$ =  "Drill Usage:"
+		print #1, print_data$
+		print_data$ =  "Tool #  Exp Ord       Size        Total Hits"
+		print #1, print_data$
+		print_data$ =  "======  ============  ==========  =========="
+		print #1, print_data$
+	
+		count_tt% = 0
+		total_hole_count% = 0
+		for i% = 1 to hpl_drill_ref_max%
+			j% = i% + 1
+			count_tt% = count_tt% + 1
+			drill_n$ = count_tt%
+			drill_t0$ = drill_n$
+	
+			rt_code# = val(hpl_drill_tsize$(i%))
+			if hpl_drill_pth$(i%) = "XRAY" then
+				pth_text$ = "TARGET"
+			elseif hpl_drill_pth$(i%) = "PUNCH" then
+				pth_text$ = "GUIDE"
+			elseif hpl_drill_pth$(i%) = "LDI" then
+				pth_text$ = "GUIDE"
+			elseif rt_code# > 6.2 and hpl_drill_pth$(i%) = "Y" then
+				pth_text$ = "1RT"
+			elseif hpl_drill_pth$(i%) = "Y" then
+				pth_text$ = ""
+			elseif hpl_drill_pth$(i%) = "N" then
+				pth_text$ = "N-PTH"
+			elseif hpl_drill_pth$(i%) = "Y(G85)" then
+				pth_text$ = "P(SLOT)"
+			elseif hpl_drill_pth$(i%) = "N(G85)" then
+				pth_text$ = "N(SLOT)"
+			elseif hpl_drill_pth$(i%) = "SY(G85)" then
+				pth_text$ = "P(SLOT)"
+			elseif hpl_drill_pth$(i%) = "SN(G85)" then
+				pth_text$ = "N(SLOT)"
+			elseif hpl_drill_pth$(i%) = "무공차" then
+				pth_text$ = "무공차"
+			elseif hpl_drill_pth$(i%) = "V-CUT" then
+				pth_text$ = "V-CUT"
+			elseif hpl_drill_pth$(i%) = "HPL" then
+				pth_text$ = "HPL"
+			elseif hpl_drill_pth$(i%) = "근접" then
+				pth_text$ = "근접"
+			end if
+	
+			hpl_drill_tsizee$ = hpl_drill_tsize$(i%)
+			for k% = len(drill_t0$) to 3
+				drill_t0$ = " " + drill_t0$
+			next
+	
+			for k% = len(pth_text$) to 16
+				pth_text$ = pth_text$ + " "
+			next
+			pth_text$ = "    " + pth_text$
+	
+			for k% = len(drill_tcount$(i%)) to 13
+				hpl_drill_tcount$(i%) = " " + hpl_drill_tcount$(i%)
+			next
+	
+			print_data$ = drill_t0$ + pth_text$ + hpl_drill_tsizee$ + "     " + hpl_drill_tcount$(i%)
+			print #1, print_data$
+			total_hole_count% = total_hole_count% + hpl_drill_tcount%(i%)
+		next
+		print_data$ =  "======  ============  ==========  =========="
+		print #1, print_data$
+		total_holecount$ = total_hole_count%
+		for j% = len(total_holecount$) to 12
+			total_holecount$ = " " + total_holecount$
+		next
+		print #1, "                         Totals:" + total_holecount$
+	close #1
+	
+	open hpl_tol_file$ for output as #2
+		count_tt% = 0
+		for i% = 1 to hpl_drill_ref_max%
+			count_tt% = count_tt% + 1
+			drill_n$ = count_tt%
+			if count_tt% < 10 then
+				drill_t0$ = "T" + "0" + drill_n$
+			else
+				drill_t0$ = "T" + drill_n$
+			end if
+	
+			if instr(1, hpl_drill_pth$(i%), "(G85)") <> 0 then
+				hpl_drill_tsizee# = hpl_drill_tsize#(i%)
+				hpl_drill_tsizeee$ = hpl_drill_tsizee#
+				hpl_drill_tsizee$ = left$(hpl_drill_tsizeee$, 6)
+			elseif hpl_drill_pth$(i%) = "SPECIAL" then
+				hpl_drill_tsizee# = hpl_drill_tsize#(i%)
+				hpl_drill_tsizeee$ = hpl_drill_tsizee#
+				hpl_drill_tsizee$ = left$ (hpl_drill_tsizeee$, 6)
+			else
+				hpl_drill_tsizee$ = hpl_drill_tsize$(i%)
+			end if
+			drill_ts$ = drill_t0$ + "C" + hpl_drill_tsizee$
+			print #2, drill_ts$
+		next
+		print #2, "%"
+	close #2
+end if
+
+
+;;== sdrill_layer drill
+if sdrill_layer% <> 1000 and sdrill_scale_ex% = 1 then
+	sdrill_hdr_file$ = drill_export_dir$ + model_name$ + "_sdrill.rep"
+	sdrill_tol_file$ = temp_export_dir$ + model_name$ + "_sdrill.tol"
+	open sdrill_hdr_file$ for output as #1
+		print #1, "sdrill Drill Report !!!"
+		print #1, ""
+		print #1, "$ USER       : HWANDUK"
+		print_data$ = "$ MODEL NAME : " + model_name$
+		print #1, print_data$
+		if working_date$ <> "" then
+			print_data$ = "$ DATE       : " + working_date$
+		else
+			print_data$ = "$ DATE       : " + korean_date$	
+		end if
+	
+		print #1, print_data$
+		print #1, ""
+	
+		print_data$ = "$ ARRY  SIZE : " + pcb_xarea$ + " X " + pcb_yarea$
+		print #1, print_data$
+		print_data$ = "$ PANLE SIZE : " + ex_panel_xsize$ + " X " + ex_panel_ysize$
+		print #1, print_data$
+	
+		if layer_max% > 3 then
+			print_data$ = "$ " + stack_dist$
+			print #1, print_data$
+		end if
+	
+		if pnl_array_ea% <> 0 then
+			print #1, ""
+			pnl_array_ea$ = pnl_array_ea%
+			print_data$ = "$ 투입판넬 : " + working_pnl_ea$ + "판넬(" + pnl_array_ea$ + "CUT)"
+			print #1, print_data$
+			print #1, ""
+		end if
+		if outer%(1) = 1000 or outer%(2) = 1000 then
+			print_data$ = "SINGLE SIDE TOP VIEW(부품면기준)"
+		else
+			print_data$ = "$ LAYER      : " + layer_max$ + " LAYER"
+		end if
+	
+		print #1, print_data$
+		print_data$ = "$ FORMAT     : 3.2 LEADING Metric"
+		print #1, print_data$
+	
+		print #1, ""
+	
+		print_data$ =  "MANUFACTURE [HWANDUK]"
+		print #1, print_data$
+		print_data$ =  "CAM OPERATOR : " + operator$
+		print #1, print_data$
+		print #1, ""
+	
+		print_data$ =  "Drill Usage:"
+		print #1, print_data$
+		print_data$ =  "Tool #  Exp Ord       Size        Total Hits"
+		print #1, print_data$
+		print_data$ =  "======  ============  ==========  =========="
+		print #1, print_data$
+	
+		count_tt% = 0
+		total_hole_count% = 0
+		for i% = 1 to sdrill_ref_max%
+			j% = i% + 1
+			count_tt% = count_tt% + 1
+			drill_n$ = count_tt%
+			drill_t0$ = drill_n$
+	
+			rt_code# = val(sdrill_tsize$(i%))
+			if sdrill_pth$(i%) = "XRAY" then
+				pth_text$ = "TARGET"
+			elseif sdrill_pth$(i%) = "PUNCH" then
+				pth_text$ = "GUIDE"
+			elseif sdrill_pth$(i%) = "LDI" then
+				pth_text$ = "GUIDE"
+			elseif rt_code# > 6.2 and sdrill_pth$(i%) = "Y" then
+				pth_text$ = "1RT"
+			elseif sdrill_pth$(i%) = "Y" then
+				pth_text$ = ""
+			elseif sdrill_pth$(i%) = "N" then
+				pth_text$ = "N-PTH"
+			elseif sdrill_pth$(i%) = "Y(G85)" then
+				pth_text$ = "P(SLOT)"
+			elseif sdrill_pth$(i%) = "N(G85)" then
+				pth_text$ = "N(SLOT)"
+			elseif sdrill_pth$(i%) = "SY(G85)" then
+				pth_text$ = "P(SLOT)"
+			elseif sdrill_pth$(i%) = "SN(G85)" then
+				pth_text$ = "N(SLOT)"
+			elseif sdrill_pth$(i%) = "무공차" then
+				pth_text$ = "무공차"
+			elseif sdrill_pth$(i%) = "V-CUT" then
+				pth_text$ = "V-CUT"
+			elseif sdrill_pth$(i%) = "sdrill" then
+				pth_text$ = "sdrill"
+			elseif sdrill_pth$(i%) = "근접" then
+				pth_text$ = "근접"
+			end if
+	
+			sdrill_tsizee$ = sdrill_tsize$(i%)
+			for k% = len(drill_t0$) to 3
+				drill_t0$ = " " + drill_t0$
+			next
+	
+			for k% = len(pth_text$) to 16
+				pth_text$ = pth_text$ + " "
+			next
+			pth_text$ = "    " + pth_text$
+	
+			for k% = len(drill_tcount$(i%)) to 13
+				sdrill_tcount$(i%) = " " + sdrill_tcount$(i%)
+			next
+	
+			print_data$ = drill_t0$ + pth_text$ + sdrill_tsizee$ + "     " + sdrill_tcount$(i%)
+			print #1, print_data$
+			total_hole_count% = total_hole_count% + sdrill_tcount%(i%)
+		next
+		print_data$ =  "======  ============  ==========  =========="
+		print #1, print_data$
+		total_holecount$ = total_hole_count%
+		for j% = len(total_holecount$) to 12
+			total_holecount$ = " " + total_holecount$
+		next
+		print #1, "                         Totals:" + total_holecount$
+	close #1
+	
+	open sdrill_tol_file$ for output as #2
+		count_tt% = 0
+		for i% = 1 to sdrill_ref_max%
+			count_tt% = count_tt% + 1
+			drill_n$ = count_tt%
+			if count_tt% < 10 then
+				drill_t0$ = "T" + "0" + drill_n$
+			else
+				drill_t0$ = "T" + drill_n$
+			end if
+	
+			if instr(1, sdrill_pth$(i%), "(G85)") <> 0 then
+				sdrill_tsizee# = sdrill_tsize#(i%)
+				sdrill_tsizeee$ = sdrill_tsizee#
+				sdrill_tsizee$ = left$(sdrill_tsizeee$, 6)
+			elseif sdrill_pth$(i%) = "SPECIAL" then
+				sdrill_tsizee# = sdrill_tsize#(i%)
+				sdrill_tsizeee$ = sdrill_tsizee#
+				sdrill_tsizee$ = left$ (sdrill_tsizeee$, 6)
+			else
+				sdrill_tsizee$ = sdrill_tsize$(i%)
+			end if
+			drill_ts$ = drill_t0$ + "C" + sdrill_tsizee$
+			print #2, drill_ts$
+		next
+		print #2, "%"
+	close #2
+end if
+
+if build_up% = 1 then
+;;== BVH Drill
+	for bd% = 1 to bvh_and_ivh_layer_max%
+		if bvh_drill%(bd%) <> 1000 then
+			total_hole_count% = 0
+			ext$ = mid$(bvh_drill$(bd%), 4, 5)
+			hdr_file$ = drill_export_dir$ + model_name$ + " " + ext$ + ".rpt"
+			tol_file$ = temp_export_dir$ + model_name$ + bvh_drill$(bd%) + ".tol"
+
+			open hdr_file$ for output as #1
+      	print #1, "Drill Report !!!"
+      	print #1, ""
+      	print #1, "$ USER       : hwanduk"
+      	print_data$ = "$ MODEL NAME : " + model_name$
+      	print #1, print_data$
+      	print_data$ = "$ DATE       : " + working_date$
+      	print #1, print_data$
+      	print #1, ""
+
+      	print_data$ = "$ ARRY SIZE  : " + pcb_xarea$ + "X" + pcb_yarea$
+      	print #1, print_data$
+      	print_data$ = "$ LAYER      : " + layer_max$ + " LAYER"
+      	print #1, print_data$
+      	print_data$ = "$ ETC        :"
+      	print #1, print_data$
+      	print_data$ = "$ FORMAT     : 3.2 LEADING Metric"
+      	print #1, print_data$
+      	print #1, ""
+
+      	print_data$ =  "MANUFACTURE [HWANDUK]"
+      	print #1, print_data$
+      	print_data$ =  "TEL   : 032-577-8713"
+      	print #1, print_data$
+      	print_data$ =  "FAX   : 032-577-8714"
+      	print #1, print_data$
+      	print_data$ =  "CAM OPERATOR : " + operator$
+      	print #1, print_data$
+      	print #1, ""
+
+      	print_data$ =  "Drill Usage:"
+      	print #1, print_data$
+      	print_data$ =  "Tool #  Exp Ord       Size        Total Hits"
+      	print #1, print_data$
+      	print_data$ =  "======  ============  ==========  =========="
+      	print #1, print_data$
+
+      	count_tt% = 0
+      	total_hole_count% = 0
+      	for i% = 1 to bvh_ref_max%(bd%)
+      		j% = i% + 1
+      		count_tt% = count_tt% + 1
+      		bvh_n$ = count_tt%
+      		bvh_t0$ = bvh_n$
+
+					rt_code# = val(bvh_tsize$(bd%, i%))
+      		if bvh_pth$(bd%, i%) = "XRAY" then
+      			pth_text$ = "TARGET"
+      		elseif bvh_pth$(bd%, i%) = "PUNCH" then
+      			pth_text$ = "GUIDE"
+      		elseif bvh_pth$(bd%, i%) = "LDI" then
+      			pth_text$ = "GUIDE"
+					elseif rt_code# > 6.2 and bvh_pth$(bd%, i%) = "Y" then
+						pth_text$ = "1RT"
+      		elseif bvh_pth$(bd%, i%) = "Y" then
+      			pth_text$ = ""
+      		elseif bvh_pth$(bd%, i%) = "N" then
+      			pth_text$ = "N-PTH"
+      		elseif bvh_pth$(bd%, i%) = "Y(G85)" then
+      			pth_text$ = "P(SLOT)"
+      		elseif bvh_pth$(bd%, i%) = "N(G85)" then
+      			pth_text$ = "N(SLOT)"
+					elseif bvh_pth$(bd%, i%) = "SY(G85)" then
+						pth_text$ = "P(SLOT)"
+					elseif bvh_pth$(bd%, i%) = "SN(G85)" then
+						pth_text$ = "N(SLOT)"
+      		elseif bvh_pth$(bd%, i%) = "무공차" then
+      			pth_text$ = "무공차"
+      		elseif bvh_pth$(bd%, i%) = "V-CUT" then
+      			pth_text$ = "V-CUT"
+      		elseif bvh_pth$(bd%, i%) = "HPL" then
+      			pth_text$ = "HPL"
+      		end if
+      		bvh_tsizee$ = bvh_tsize$(bd%, i%)
+
+      		for k% = len(bvh_t0$) to 3
+      			bvh_t0$ = " " + bvh_t0$
+      		next
+
+      		for k% = len(pth_text$) to 16
+      			pth_text$ = pth_text$ + " "
+      		next
+      		pth_text$ = "    " + pth_text$
+
+      		for k% = len(bvh_tcount$(bd%, i%)) to 13
+      			bvh_tcount$(bd%, i%) = " " + bvh_tcount$(bd%, i%)
+      		next
+
+      		print_data$ = bvh_t0$ + pth_text$ + bvh_tsizee$ + bvh_tcount$(bd%, i%)
+
+      		if (layer_max% > 3 and count_tt% = 3) or (layer_max% < 3 and count_tt% = 2) then
+      			print_data$ = print_data$ + "  PAD:   "
+      		end if
+      		print #1, print_data$
+
+      		total_hole_count% = total_hole_count% + bvh_tcount%(bd%, i%)
+      	next
+
+      	print_data$ =  "======  ============  ==========  =========="
+      	print #1, print_data$
+      	total_holecount$ = total_hole_count%
+      	for j% = len(total_holecount$) to 12
+      		total_holecount$ = " " + total_holecount$
+      	next
+      	print #1, "                         Totals:" + total_holecount$
+      close #1
+
+			open tol_file$ for output as #2
+				for i% = 1 to bvh_ref_max%(bd%)
+				bvh_n$ = i%
+				if i% < 10 then
+					bvh_t0$ = "T" + "0" + bvh_n$
+				else
+					bvh_t0$ = "T" + bvh_n$
+				end if
+				bvh_tsizee$ = bvh_tsize$(bd%,i%)
+				bvh_ts$ = bvh_t0$ + "C" + bvh_tsizee$
+				print #2, bvh_ts$
+				next
+				print #2, "%"
+			close #2
+		end if
+	next
+
+end if
+
+;;== OC Drill
+if out_core% = 1 then
+	for layer% = 1 to oc_max%
+		if oc_drill%(layer%) <> 1000 then
+			total_hole_count% = 0
+			ext$ = mid$(oc_drill$(layer%), 4, 5)
+			hdr_file$ = drill_export_dir$ + model_name$ + " " + ext$ + ".rpt"
+			tol_file$ = temp_export_dir$ + model_name$ + oc_drill$(layer%) + ".tol"
+			open hdr_file$ for output as #1
+      	print #1, "Drill Report !!!"
+      	print #1, ""
+      	print #1, "$ USER       : hwanduk"
+      	print_data$ = "$ MODEL NAME : " + model_name$
+      	print #1, print_data$
+      	print_data$ = "$ DATE       : " + working_date$
+      	print #1, print_data$
+      	print #1, ""
+
+      	print_data$ = "$ ARRY SIZE  : " + pcb_xarea$ + "X" + pcb_yarea$
+      	print #1, print_data$
+      	print_data$ = "$ LAYER      : " + layer_max$ + " LAYER"
+      	print #1, print_data$
+      	print_data$ = "$ ETC        :"
+      	print #1, print_data$
+      	print_data$ = "$ FORMAT     : 3.2 LEADING Metric"
+      	print #1, print_data$
+      	print #1, ""
+
+      	print_data$ =  "MANUFACTURE [HWANDUK]"
+      	print #1, print_data$
+      	print_data$ =  "TEL   : 032-577-8713"
+      	print #1, print_data$
+      	print_data$ =  "FAX   : 032-577-8714"
+      	print #1, print_data$
+      	print_data$ =  "CAM OPERATOR : " + operator$
+      	print #1, print_data$
+      	print #1, ""
+
+      	print_data$ =  "Drill Usage:"
+      	print #1, print_data$
+      	print_data$ =  "Tool #  Exp Ord       Size        Total Hits"
+      	print #1, print_data$
+      	print_data$ =  "======  ============  ==========  =========="
+      	print #1, print_data$
+
+      	count_tt% = 0
+      	total_hole_count% = 0
+      	for i% = 1 to oc_ref_max%(layer%)
+      		j% = i% + 1
+      		count_tt% = count_tt% + 1
+      		oc_n$ = count_tt%
+      		oc_t0$ = oc_n$
+
+					rt_code# = val(oc_tsize$(layer%, i%))
+      		if oc_pth$(layer%, i%) = "XRAY" then
+      			pth_text$ = "TARGET"
+      		elseif oc_pth$(layer%, i%) = "PUNCH" then
+      			pth_text$ = "GUIDE"
+      		elseif oc_pth$(layer%, i%) = "LDI" then
+      			pth_text$ = "GUIDE"
+					elseif rt_code# > 6.2 and oc_pth$(layer%, i%) = "Y" then
+						pth_text$ = "1RT"
+      		elseif oc_pth$(layer%, i%) = "Y" then
+      			pth_text$ = ""
+      		elseif oc_pth$(layer%, i%) = "N" then
+      			pth_text$ = "N-PTH"
+      		elseif oc_pth$(layer%, i%) = "Y(G85)" then
+      			pth_text$ = "P(SLOT)"
+      		elseif oc_pth$(layer%, i%) = "N(G85)" then
+      			pth_text$ = "N(SLOT)"
+					elseif oc_pth$(layer%, i%) = "SY(G85)" then
+						pth_text$ = "P(SLOT)"
+					elseif oc_pth$(layer%, i%) = "SN(G85)" then
+						pth_text$ = "N(SLOT)"
+      		elseif oc_pth$(layer%, i%) = "무공차" then
+      			pth_text$ = "무공차"
+      		elseif oc_pth$(layer%, i%) = "V-CUT" then
+      			pth_text$ = "V-CUT"
+      		elseif oc_pth$(layer%, i%) = "HPL" then
+      			pth_text$ = "HPL"
+      		end if
+      		oc_tsizee$ = oc_tsize$(layer%, i%)
+
+      		for k% = len(oc_t0$) to 3
+      			oc_t0$ = " " + oc_t0$
+      		next
+
+      		for k% = len(pth_text$) to 16
+      			pth_text$ = pth_text$ + " "
+      		next
+      		pth_text$ = "    " + pth_text$
+
+      		for k% = len(oc_tcount$(layer%, i%)) to 13
+      			oc_tcount$(layer%, i%) = " " + oc_tcount$(layer%, i%)
+      		next
+
+      		print_data$ = oc_t0$ + pth_text$ + oc_tsizee$ + oc_tcount$(layer%, i%)
+
+      		if (layer_max% > 3 and count_tt% = 3) or (layer_max% < 3 and count_tt% = 2) then
+      			print_data$ = print_data$ + "  PAD:   "
+      		end if
+      		print #1, print_data$
+
+      		total_hole_count% = total_hole_count% + oc_tcount%(layer%, i%)
+      	next
+
+      	print_data$ =  "======  ============  ==========  =========="
+      	print #1, print_data$
+      	total_holecount$ = total_hole_count%
+      	for j% = len(total_holecount$) to 12
+      		total_holecount$ = " " + total_holecount$
+      	next
+      	print #1, "                         Totals:" + total_holecount$
+      close #1
+
+			open tol_file$ for output as #2
+				for i% = 1 to oc_ref_max%(layer%)
+				oc_n$ = i%
+				if i% < 10 then
+					oc_t0$ = "T" + "0" + oc_n$
+				else
+					oc_t0$ = "T" + oc_n$
+				end if
+				oc_tsizee$ = oc_tsize$(layer%,i%)
+				oc_ts$ = oc_t0$ + "C" + oc_tsizee$
+				print #2, oc_ts$
+				next
+				print #2, "%"
+			close #2
+		end if
+	next
+
+end if
+

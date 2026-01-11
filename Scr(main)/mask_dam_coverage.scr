@@ -1,0 +1,345 @@
+;;== Mask Dam and coverage
+view_SuppressGrphcs@ 1
+layer_renumber@
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\slave_or_master.scr"
+!include "c:\act_60\scr(main)\dbname.scr"
+!include "c:\act_60\scr(main)\cam_info_load.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+!include "c:\act_60\scr(main)\board_attrib.scr"
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+!include "c:\act_60\scr(main)\cam_info_create.scr"
+!include "c:\act_60\scr(main)\gnd_info_load.scr"
+!include "c:\act_60\scr(main)\gnd_info_create.scr"
+
+spec_info_usage$ = "load"
+spec_info_file$ = db_dir$ + model_name$ + "_working_spec"
+if fileexists (spec_info_file$) then
+  !include "c:\act_60\scr(main)\specinfo_load_write.scr"
+end if
+
+;;== Mask Dam and coverage dim
+if mask_dam_coverage_dim% = 0 then
+  !include "c:\act_60\scr(main)\nth_coord_dim.scr"
+  dim rect_dcode%(1 to 1000)
+  dim rect_dcode$(1 to 1000)
+  dim rect_x_size#(1 to 1000)
+  dim rect_y_size#(1 to 1000)
+  mask_dam_coverage_dim% = 1
+end if
+
+mask_to_mask_cut% = 1
+mask_to_pattern_cut_cut% = 1
+
+exclude_nth% = 1
+coord_tolerance$ = "0.01"
+if auto_mode% <> 1 then
+  if create_rounded_rect$ = "" then
+    create_rounded_rect% = 0
+  end if
+  if mask_to_mask_cut_size$ = "" then
+    mask_to_mask_cut_size$ = "0.070"
+  end if
+  if mask_to_pattern_cut_size$ = "" then
+    mask_to_pattern_cut_size$ = "0.050"
+  end if
+
+  openform #1,38,14, "마스크댐옵션", character, ok
+    addform #1,1,0, "☞", print
+    addform #1,5,0, "사각형모따기", check, create_rounded_rect%, 15
+    addform #1,1,1, "==== 일반", print
+    addform #1,1,2, "1. 마스크댐?", check, mask_to_mask_cut%
+    addform #1,23,2, "☞", input, mask_to_mask_cut_size$, 5
+    addform #1,1,3, "2. 커버리지?", check, mask_to_pattern_cut_cut%
+    addform #1,23,3, "☞", input, mask_to_pattern_cut_size$, 5
+    addform #1,1,9, "☞", print
+    addform #1,5,9, "넌쓰루홀제외", check, exclude_nth%, 15
+    addform #1,5,10, "좌표공차", input, coord_tolerance$, 5
+    addform #1,1,12, "주의.벡터패드는 수동작업입니다.", print
+  displayform #1
+  deleteform #1
+end if
+
+mask_to_mask_cut_size# = val(mask_to_mask_cut_size$)
+mask_to_pattern_cut_size# = val(mask_to_pattern_cut_size$)
+coord_tolerance# = val(coord_tolerance$)
+
+;;== move nth mask
+!include "c:\act_60\scr(main)\move_nth_mask.scr"
+
+;;== execute cut
+;;== execute land cut in mask to mask
+if mask_to_mask_cut% = 1 then
+  for mtmcut_layer% = 1 to 2
+    if mask%(mtmcut_layer%) <> 1000 then
+      setlayer@ mask%(mtmcut_layer%)
+      layer_alloff@ 1
+      recover_line% = 0
+      execute% = 1
+      execute_layer% = mask%(mtmcut_layer%)
+      land_cut% = 1
+
+      mask_cut% = 1
+      cut_size# = mask_to_mask_cut_size#
+      !include "c:\act_60\scr(cut)\land_cut.scr"
+    end if
+  next
+end if
+
+;;== execute land cut land & pattern to mask
+if mask_to_pattern_cut_cut% = 1 then
+  ;;== check working area
+  setlayer@ out_layer%
+  layer_alloff@ 1
+  pcb_xmin# = visminx! - 10
+  pcb_ymin# = visminy! - 10
+  pcb_xmax# = vismaxx! + 10
+  pcb_ymax# = vismaxy! + 10
+  view_window@
+  setsnap@ 0
+    axy@ visminx!, visminy!
+    axy@ vismaxx!, vismaxy!
+  back@
+  setsnap@ 0
+    axy@ visminx!, visminy!
+    axy@ vismaxx!, vismaxy!
+  back@
+
+  for mtopcut_layer% = 1 to 2
+    if outer%(mtopcut_layer%) <> 1000 and mask%(mtopcut_layer%) <> 1000 then
+      ;;== copy mask to saved_mask
+      if saved_mask%(mtopcut_layer%) = 1000 then
+        saved_mask%(mtopcut_layer%) = blanklayer!
+        edit_layer@ saved_mask%(mtopcut_layer%),15,15,4,1, saved_mask$(mtopcut_layer%)
+
+        setlayer@ mask%(mtopcut_layer%)
+        layer_alloff@ 1
+        edit_copy@
+          edit_selectall2@
+          setcoplayer@ saved_mask%(mtopcut_layer%),1
+        copy_to_layer@
+      end if
+
+      ;;== extract pad on outer_layer
+      if pad_outline%(mtopcut_layer%) = 1000 then
+        pad_outline%(mtopcut_layer%) = blanklayer!
+        edit_layer@ pad_outline%(mtopcut_layer%),15,15,4,1, pad_outline$(mtopcut_layer%)
+        setlayer@ outer%(mtopcut_layer%)
+        layer_alloff@ 1
+        edit_copy@
+          seteditdraw@ 0
+          seteditflash@ 1
+          set_polyraster_filter@ 0
+          set_polyvector_filter@ 0
+          set_polyoutline_filter@ 0
+          edit_selectall2@
+          setcoplayer@ pad_outline%(mtopcut_layer%),1
+        copy_to_layer@
+      end if
+
+      ;;== rasterlize mask
+      if raster_mask%(mtopcut_layer%) = 1000 then
+        raster_mask%(mtopcut_layer%) = blanklayer!
+        edit_layer@ raster_mask%(mtopcut_layer%),15,15,4,1,raster_mask$(mtopcut_layer%)
+
+        reset_composite@ 0
+        edit_compo@ 0,-2,-2,-2,"mask"
+        edit_compo_bkg@ 0, -1
+        edit_compo@ 0,0,mask%(mtopcut_layer%),1
+        setcompo@ 0
+        if version! = 6.000000 then
+          composite2layer@ 0,raster_mask%(mtopcut_layer%),0.0125
+        elseif version! <> 6.000000 then
+          composite2layer@ 0,raster_mask%(mtopcut_layer%),0.0000,1
+        end if
+      end if
+
+      ;;== copy raster_mask to pad_outline
+      if raster_mask%(mtopcut_layer%) <> 1000 then
+        setlayer@ raster_mask%(mtopcut_layer%)
+        layer_alloff@ 1
+        edit_copy@
+          edit_selectall2@
+          setcoplayer@ pad_outline%(mtopcut_layer%),1
+        copy_to_layer@
+        edit_removelyr@ raster_mask%(mtopcut_layer%)
+        raster_mask%(mtopcut_layer%) = 1000
+      end if
+
+      ;;== remove pad_outline less than mask
+      setlayer@ pad_outline%(mtopcut_layer%)
+      layer_alloff@ 1
+      util_remove_covered_data@
+      remove_covered_data_layer@ 0.002,1,0,0
+
+      ;;== remove raster_mask
+      edit_delete@
+        setbydcode@ "-10:99999"
+        edit_selectall2@
+        delete_edits@ 4,1
+      back@
+      back@
+
+      cut_dcode% = blankdcode!
+      edit_aperture@ cut_dcode%,1,0.001,0.001,0,""
+      ;;== create pad outline(마스크 보다 큰 패드를 확보 후, 외형선 다시 생성)
+      setlayer@ pad_outline%(mtopcut_layer%)
+      layer_alloff@ 1
+      polylayer@ -1
+      polyfilldcode@ cut_dcode%
+      polyclearance@ 0
+      polyfillpattern@ "SOLID"
+      polyfillmethod@ "OUTLINE"
+      polyaddtype@ "DRAWBORDER"
+      polydeleteislands@ "No"
+      add_poly_pouring@
+        axy@ pcb_xmin#,pcb_ymin#
+        axy@ pcb_xmax#,pcb_ymin#
+        axy@ pcb_xmax#,pcb_ymax#
+        axy@ pcb_xmin#,pcb_ymax#
+      back@
+      back@
+
+      edit_explode@
+        axy@ pcb_xmin#,pcb_ymin#
+        explode_FillCustPoly@ -1
+      back@
+
+      edit_delete@
+        axy@ pcb_xmin#,pcb_ymin#
+      back@
+      back@
+
+      edit_delete@
+        seteditdraw@ 0
+        seteditflash@ 1
+        set_polyraster_filter@ 0
+        set_polyvector_filter@ 0
+        set_polyoutline_filter@ 0
+        edit_selectall2@
+        delete_edits@ 4,1
+      back@
+      back@
+
+      ;;== copy pad_outline to mask%(mtopcut_layer%)
+      setlayer@ pad_outline%(mtopcut_layer%)
+      layer_alloff@ 1
+      edit_copy@
+        seteditdraw@ 1
+        seteditflash@ 1
+        set_polyraster_filter@ 0
+        set_polyvector_filter@ 0
+        set_polyoutline_filter@ 0
+        edit_selectall2@
+        setcoplayer@ mask%(mtopcut_layer%),1
+      copy_to_layer@
+
+      if pad_outline%(mtopcut_layer%) <> 1000 then
+        edit_removelyr@ pad_outline%(mtopcut_layer%)
+        pad_outline%(mtopcut_layer%) = 1000
+      end if
+
+      ;;== copy pattern to mask%(layer%)
+
+      setlayer@ outer%(mtopcut_layer%)
+      layer_alloff@ 1
+      edit_copy@
+        seteditdraw@ 1
+        seteditflash@ 0
+        set_polyraster_filter@ 0
+        set_polyvector_filter@ 0
+        set_polyoutline_filter@ 0
+        edit_selectall2@
+        setcoplayer@ mask%(mtopcut_layer%),1
+      copy_to_layer@
+
+      ;;== land cut execute
+      setlayer@ mask%(mtopcut_layer%)
+      layer_alloff@ 1
+      recover_line% = 0
+      execute% = 1
+      execute_layer% = mask%(mtopcut_layer%)
+      land_cut% = 1
+      cut_size# = mask_to_pattern_cut_size#
+
+      mask_to_pattern_cut% = 1
+      !include "c:\act_60\scr(cut)\land_cut.scr"
+      mask_to_pattern_cut% = 0
+
+      setlayer@ mask%(mtopcut_layer%)
+      layer_alloff@ 1
+      edit_delete@
+        edit_selectall2@
+        delete_edits@ 4,1
+      back@
+      back@
+
+      if saved_mask%(mtopcut_layer%) <> 1000 then
+        setlayer@ saved_mask%(mtopcut_layer%)
+        layer_alloff@ 1
+        edit_copy@
+          edit_selectall2@
+          setcoplayer@ mask%(mtopcut_layer%),1
+        copy_to_layer@
+        edit_removelyr@ saved_mask%(mtopcut_layer%)
+        saved_mask%(mtopcut_layer%) = 1000
+      end if
+    end if
+  next
+end if
+
+;;== execute create rounded rect
+if create_rounded_rect% = 1 then
+  for layer% = 1 to 2
+    if mask%(layer%) <> 1000 then
+      setlayer@ mask%(layer%)
+      layer_alloff@ 1
+      view_window@
+      setsnap@ 0
+        axy@ visminx!, visminy!
+        axy@ vismaxx!, vismaxy!
+      back@
+
+      rect_dcode_count% = 0
+      for i% = 1 to 1000
+        coord_count%(i%) = 0
+      next
+      rounded_size$ = "0.1"
+      rounded_size# = val(rounded_size$)
+      !include "c:\act_60\scr(main)\create_rounded_rect.scr"
+    end if
+  next
+end if
+
+;;== restore nth_mask
+!include "c:\act_60\scr(main)\restore_nth_mask.scr"
+
+;;== aperture compress
+setlayer@ out_layer%
+layer_alloff@ 1
+for i% = 1 to 2
+  if mask_compo%(i%,1) <> 1000 then
+    setlayer@ mask_compo%(i%,1)
+  end if
+next
+!include "c:\act_60\scr(main)\aperture_compress.scr"
+
+if version! = 6.000000 then
+  aptable_remunused@
+  aptable_compress@
+end if
+
+if auto_mode% = 0 then
+  spec_info_usage$ = "write"
+  spec_info_file$ = db_dir$ + model_name$ + "_working_spec"
+  kill working_spec_info_file$
+  !include "c:\act_60\scr(main)\specinfo_load_write.scr"
+end if
+
+view_redraw@
+view_SuppressGrphcs@ 0
+print_msg "Mask Cut을 완료 하였습니다."
+delay (500)
+close_msg

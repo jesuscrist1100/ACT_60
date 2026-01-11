@@ -1,0 +1,49 @@
+  input_file$ = "c:\1"
+  openform #1,60,4, "Data Location", character, ok
+    addform #1,2,1,"CHOICE PART DATA",getopenfilename, input_file$,"*.*"
+  displayform #1
+  deleteform #1
+
+  cslk% = blanklayer!
+  cslk$ = "cslk"
+  edit_layer@ cslk%,15,15,4,1,cslk$
+
+  setlayer@ cslk%
+
+  angle_hole_dcode% = blankdcode!
+  edit_aperture@ angle_hole_dcode%,1,0.1,0.1,angle_hole_dcode%,""
+
+  setdcode@ angle_hole_dcode%
+
+  open input_file$ for input as #1
+    do
+      line input #1, input_data$
+      input_data$ = ltrim$(rtrim$(input_data$))
+
+      if input_data$ <> "" then
+        part_start% = 1
+        part_end% = instr(1,input_data$,",") - 1
+        part$ = ltrim$(rtrim$(mid$(input_data$,1, part_end%)))
+
+        x_start% = part_end% + 2
+        x_end% = (instr (x_start%, input_data$, ",")) - 1
+
+        x$ = ltrim$(rtrim$(mid$(input_data$, x_start%,x_end% - part_end% - 1)))
+        x# = x$
+        y_start% = x_end% + 2
+        y_end% = len (input_data$)
+
+        y$ = ltrim$(rtrim$(mid$(input_data$, y_start%,y_end% - x_end% - 1)))
+        y# = y$
+
+        text_font$ = "simple.efn"; text_height# = 0.8; text_fitting% = 0; text_mirror% = 0
+        !include "c:\act_60\scr(main)\text_setting.scr"
+
+        add_text@
+          textfitting@ 0
+          addtext@ x#,y#,x#,y#,part$
+        back@
+      end if
+    loop until eof (1)
+  close #1
+

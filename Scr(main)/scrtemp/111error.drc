@@ -1,0 +1,2258 @@
+>>>>>>>>>>>> DRC report file <<<<<<<<<<<<
+Design         : c:\1\111land_cut_execute.pcb
+Time/Date      : Tue Jan 06 16:35:51 2026
+Units          : Millimeters
+==========  DRC Rules for RUN  ==========
+Track To Pad   : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Tue Jan 06 16:35:51 2026
+
+-----------------------------------------
+Track To Pad Distance:<0.091> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (7.6801:4.2138) Net:"$Net8"
+Track To Pad Distance:<0.0894> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (9.8605:4.9917) Net:"$Net10"
+Track To Pad Distance:<0.0736> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (8.7856:2.5553) Net:"$Net11"
+Track To Pad Distance:<0.049752> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (8.8351:10.1306) Net:"$Net12"
+Track To Pad Distance:<0.1134> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (7.6577:7.0931) Net:"$Net9"
+Track To Pad Distance:<0.0459> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (9.817:6.669) Net:"$Net3"
+-----------------------------------------
+Track To Pad   : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 6
+=============  END DRC Run  =============
+
+==========  DRC Rules for RUN  ==========
+Pad To Pad     : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Tue Jan 06 16:35:52 2026
+
+-----------------------------------------
+Pad To Pad Distance:<0.120688> @
+  (3.7532:4.9917) Net:"$Net4" - (4.808:5.770) Net:"$Net2"
+Pad To Pad Distance:<0.1014> @
+  (3.7532:4.9917) Net:"$Net4" - (3.8111:7.0931) Net:"$Net7"
+Pad To Pad Distance:<0.08093> @
+  (5.4757:4.2138) Net:"$Net5" - (4.808:5.770) Net:"$Net2"
+Pad To Pad Distance:<0.0255> @
+  (4.808:5.770) Net:"$Net2" - (4.9021:7.2955) Net:"$Net6"
+Pad To Pad Distance:<0.047952> @
+  (4.808:5.770) Net:"$Net2" - (3.8111:7.0931) Net:"$Net7"
+Pad To Pad Distance:<0.1904> @
+  (7.6801:4.2138) Net:"$Net8" - (8.7856:2.5553) Net:"$Net11"
+Pad To Pad Distance:<0.091> @
+  (4.9021:7.2955) Net:"$Net6" - (3.8111:7.0931) Net:"$Net7"
+-----------------------------------------
+Pad To Pad     : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 7
+=============  END DRC Run  =============
+
+
+Design         : c:\1\111land_cut_execute.pcb
+Start Time/Date: Tue Jan 06 16:35:51 2026
+End   Time/Date: Tue Jan 06 16:35:53 2026
+Total Time -  0:02
+>>>>>>>>>>>> END report file <<<<<<<<<<<<
+>
+>
+>   END OF PREVIOUS FILE
+>
+>
+>>>>>>>>>>>> DRC report file <<<<<<<<<<<<
+Design         : c:\1\111land_cut_execute.pcb
+Time/Date      : Tue Jan 06 16:35:50 2026
+Units          : Millimeters
+==========  DRC Rules for RUN  ==========
+Track To Track : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Tue Jan 06 16:35:50 2026
+
+-----------------------------------------
+-----------------------------------------
+Track To Track : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 0
+=============  END DRC Run  =============
+
+
+Design         : c:\1\111land_cut_execute.pcb
+Start Time/Date: Tue Jan 06 16:35:50 2026
+End   Time/Date: Tue Jan 06 16:35:51 2026
+Total Time -  0:01
+>>>>>>>>>>>> END report file <<<<<<<<<<<<
+>
+>
+>   END OF PREVIOUS FILE
+>
+>
+>>>>>>>>>>>> DRC report file <<<<<<<<<<<<
+Design         : c:\1\111land_cut_execute.pcb
+Time/Date      : Tue Jan 06 14:57:08 2026
+Units          : Millimeters
+==========  DRC Rules for RUN  ==========
+Track To Pad   : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Tue Jan 06 14:57:08 2026
+
+-----------------------------------------
+Track To Pad Distance:<0.091> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (7.6801:4.2138) Net:"$Net2"
+-----------------------------------------
+Track To Pad   : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 1
+=============  END DRC Run  =============
+
+==========  DRC Rules for RUN  ==========
+Pad To Pad     : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Tue Jan 06 14:57:09 2026
+
+-----------------------------------------
+-----------------------------------------
+Pad To Pad     : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 0
+=============  END DRC Run  =============
+
+
+Design         : c:\1\111land_cut_execute.pcb
+Start Time/Date: Tue Jan 06 14:57:08 2026
+End   Time/Date: Tue Jan 06 14:57:10 2026
+Total Time -  0:02
+>>>>>>>>>>>> END report file <<<<<<<<<<<<
+>
+>
+>   END OF PREVIOUS FILE
+>
+>
+>>>>>>>>>>>> DRC report file <<<<<<<<<<<<
+Design         : c:\1\111land_cut_execute.pcb
+Time/Date      : Tue Jan 06 14:57:07 2026
+Units          : Millimeters
+==========  DRC Rules for RUN  ==========
+Track To Track : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Tue Jan 06 14:57:07 2026
+
+-----------------------------------------
+-----------------------------------------
+Track To Track : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 0
+=============  END DRC Run  =============
+
+
+Design         : c:\1\111land_cut_execute.pcb
+Start Time/Date: Tue Jan 06 14:57:07 2026
+End   Time/Date: Tue Jan 06 14:57:08 2026
+Total Time -  0:01
+>>>>>>>>>>>> END report file <<<<<<<<<<<<
+>
+>
+>   END OF PREVIOUS FILE
+>
+>
+>>>>>>>>>>>> DRC report file <<<<<<<<<<<<
+Design         : c:\1\111land_cut_execute.pcb
+Time/Date      : Tue Jan 06 11:23:08 2026
+Units          : Millimeters
+==========  DRC Rules for RUN  ==========
+Track To Pad   : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Tue Jan 06 11:23:08 2026
+
+-----------------------------------------
+Track To Pad Distance:<0.091> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (7.6801:4.2138) Net:"$Net8"
+Track To Pad Distance:<0.0894> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (9.8605:4.9917) Net:"$Net10"
+Track To Pad Distance:<0.0736> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (8.7856:2.5553) Net:"$Net11"
+Track To Pad Distance:<0.049752> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (8.8351:10.1306) Net:"$Net12"
+Track To Pad Distance:<0.1134> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (7.6577:7.0931) Net:"$Net9"
+Track To Pad Distance:<0.0459> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (9.817:6.669) Net:"$Net3"
+-----------------------------------------
+Track To Pad   : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 6
+=============  END DRC Run  =============
+
+==========  DRC Rules for RUN  ==========
+Pad To Pad     : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Tue Jan 06 11:23:09 2026
+
+-----------------------------------------
+Pad To Pad Distance:<0.120688> @
+  (3.7532:4.9917) Net:"$Net4" - (4.808:5.770) Net:"$Net2"
+Pad To Pad Distance:<0.1014> @
+  (3.7532:4.9917) Net:"$Net4" - (3.8111:7.0931) Net:"$Net7"
+Pad To Pad Distance:<0.08093> @
+  (5.4757:4.2138) Net:"$Net5" - (4.808:5.770) Net:"$Net2"
+Pad To Pad Distance:<0.0255> @
+  (4.808:5.770) Net:"$Net2" - (4.9021:7.2955) Net:"$Net6"
+Pad To Pad Distance:<0.047952> @
+  (4.808:5.770) Net:"$Net2" - (3.8111:7.0931) Net:"$Net7"
+Pad To Pad Distance:<0.1904> @
+  (7.6801:4.2138) Net:"$Net8" - (8.7856:2.5553) Net:"$Net11"
+Pad To Pad Distance:<0.091> @
+  (4.9021:7.2955) Net:"$Net6" - (3.8111:7.0931) Net:"$Net7"
+-----------------------------------------
+Pad To Pad     : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 7
+=============  END DRC Run  =============
+
+
+Design         : c:\1\111land_cut_execute.pcb
+Start Time/Date: Tue Jan 06 11:23:08 2026
+End   Time/Date: Tue Jan 06 11:23:10 2026
+Total Time -  0:02
+>>>>>>>>>>>> END report file <<<<<<<<<<<<
+>
+>
+>   END OF PREVIOUS FILE
+>
+>
+>>>>>>>>>>>> DRC report file <<<<<<<<<<<<
+Design         : c:\1\111land_cut_execute.pcb
+Time/Date      : Tue Jan 06 11:23:07 2026
+Units          : Millimeters
+==========  DRC Rules for RUN  ==========
+Track To Track : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Tue Jan 06 11:23:07 2026
+
+-----------------------------------------
+-----------------------------------------
+Track To Track : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 0
+=============  END DRC Run  =============
+
+
+Design         : c:\1\111land_cut_execute.pcb
+Start Time/Date: Tue Jan 06 11:23:07 2026
+End   Time/Date: Tue Jan 06 11:23:08 2026
+Total Time -  0:01
+>>>>>>>>>>>> END report file <<<<<<<<<<<<
+>
+>
+>   END OF PREVIOUS FILE
+>
+>
+>>>>>>>>>>>> DRC report file <<<<<<<<<<<<
+Design         : c:\1\111land_cut_execute.pcb
+Time/Date      : Mon Jan 05 18:16:22 2026
+Units          : Millimeters
+==========  DRC Rules for RUN  ==========
+Track To Pad   : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Mon Jan 05 18:16:22 2026
+
+-----------------------------------------
+Track To Pad Distance:<0.1134> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (7.6577:7.0931) Net:"$Net2"
+-----------------------------------------
+Track To Pad   : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 1
+=============  END DRC Run  =============
+
+==========  DRC Rules for RUN  ==========
+Pad To Pad     : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Mon Jan 05 18:16:23 2026
+
+-----------------------------------------
+-----------------------------------------
+Pad To Pad     : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 0
+=============  END DRC Run  =============
+
+
+Design         : c:\1\111land_cut_execute.pcb
+Start Time/Date: Mon Jan 05 18:16:22 2026
+End   Time/Date: Mon Jan 05 18:16:24 2026
+Total Time -  0:02
+>>>>>>>>>>>> END report file <<<<<<<<<<<<
+>
+>
+>   END OF PREVIOUS FILE
+>
+>
+>>>>>>>>>>>> DRC report file <<<<<<<<<<<<
+Design         : c:\1\111land_cut_execute.pcb
+Time/Date      : Mon Jan 05 18:16:21 2026
+Units          : Millimeters
+==========  DRC Rules for RUN  ==========
+Track To Track : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Mon Jan 05 18:16:21 2026
+
+-----------------------------------------
+-----------------------------------------
+Track To Track : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 0
+=============  END DRC Run  =============
+
+
+Design         : c:\1\111land_cut_execute.pcb
+Start Time/Date: Mon Jan 05 18:16:21 2026
+End   Time/Date: Mon Jan 05 18:16:22 2026
+Total Time -  0:01
+>>>>>>>>>>>> END report file <<<<<<<<<<<<
+>
+>
+>   END OF PREVIOUS FILE
+>
+>
+>>>>>>>>>>>> DRC report file <<<<<<<<<<<<
+Design         : c:\1\111land_cut_execute.pcb
+Time/Date      : Mon Jan 05 17:38:36 2026
+Units          : Millimeters
+==========  DRC Rules for RUN  ==========
+Track To Pad   : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Mon Jan 05 17:38:36 2026
+
+-----------------------------------------
+Track To Pad Distance:<0.091> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (7.6801:4.2138) Net:"$Net8"
+Track To Pad Distance:<0.0894> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (9.8605:4.9917) Net:"$Net10"
+Track To Pad Distance:<0.0736> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (8.7856:2.5553) Net:"$Net11"
+Track To Pad Distance:<0.049752> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (8.8351:10.1306) Net:"$Net12"
+Track To Pad Distance:<0.1134> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (7.6577:7.0931) Net:"$Net9"
+Track To Pad Distance:<0.0459> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (9.817:6.669) Net:"$Net3"
+-----------------------------------------
+Track To Pad   : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 6
+=============  END DRC Run  =============
+
+==========  DRC Rules for RUN  ==========
+Pad To Pad     : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Mon Jan 05 17:38:37 2026
+
+-----------------------------------------
+Pad To Pad Distance:<0.120688> @
+  (3.7532:4.9917) Net:"$Net4" - (4.808:5.770) Net:"$Net2"
+Pad To Pad Distance:<0.1014> @
+  (3.7532:4.9917) Net:"$Net4" - (3.8111:7.0931) Net:"$Net7"
+Pad To Pad Distance:<0.08093> @
+  (5.4757:4.2138) Net:"$Net5" - (4.808:5.770) Net:"$Net2"
+Pad To Pad Distance:<0.0255> @
+  (4.808:5.770) Net:"$Net2" - (4.9021:7.2955) Net:"$Net6"
+Pad To Pad Distance:<0.047952> @
+  (4.808:5.770) Net:"$Net2" - (3.8111:7.0931) Net:"$Net7"
+Pad To Pad Distance:<0.1904> @
+  (7.6801:4.2138) Net:"$Net8" - (8.7856:2.5553) Net:"$Net11"
+Pad To Pad Distance:<0.091> @
+  (4.9021:7.2955) Net:"$Net6" - (3.8111:7.0931) Net:"$Net7"
+-----------------------------------------
+Pad To Pad     : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 7
+=============  END DRC Run  =============
+
+
+Design         : c:\1\111land_cut_execute.pcb
+Start Time/Date: Mon Jan 05 17:38:36 2026
+End   Time/Date: Mon Jan 05 17:38:38 2026
+Total Time -  0:02
+>>>>>>>>>>>> END report file <<<<<<<<<<<<
+>
+>
+>   END OF PREVIOUS FILE
+>
+>
+>>>>>>>>>>>> DRC report file <<<<<<<<<<<<
+Design         : c:\1\111land_cut_execute.pcb
+Time/Date      : Mon Jan 05 17:38:35 2026
+Units          : Millimeters
+==========  DRC Rules for RUN  ==========
+Track To Track : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Mon Jan 05 17:38:35 2026
+
+-----------------------------------------
+-----------------------------------------
+Track To Track : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 0
+=============  END DRC Run  =============
+
+
+Design         : c:\1\111land_cut_execute.pcb
+Start Time/Date: Mon Jan 05 17:38:35 2026
+End   Time/Date: Mon Jan 05 17:38:36 2026
+Total Time -  0:01
+>>>>>>>>>>>> END report file <<<<<<<<<<<<
+>
+>
+>   END OF PREVIOUS FILE
+>
+>
+>>>>>>>>>>>> DRC report file <<<<<<<<<<<<
+Design         : c:\1\111land_cut_execute.pcb
+Time/Date      : Mon Jan 05 11:20:48 2026
+Units          : Millimeters
+==========  DRC Rules for RUN  ==========
+Track To Pad   : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Mon Jan 05 11:20:48 2026
+
+-----------------------------------------
+-----------------------------------------
+Track To Pad   : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:00
+Number of violations : 0
+=============  END DRC Run  =============
+
+==========  DRC Rules for RUN  ==========
+Pad To Pad     : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Mon Jan 05 11:20:48 2026
+
+-----------------------------------------
+Pad To Pad Distance:<0.08093> @
+  (5.4757:4.2138) Net:"$Net2" - (4.808:5.770) Net:"$Net1"
+-----------------------------------------
+Pad To Pad     : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 1
+=============  END DRC Run  =============
+
+
+Design         : c:\1\111land_cut_execute.pcb
+Start Time/Date: Mon Jan 05 11:20:48 2026
+End   Time/Date: Mon Jan 05 11:20:49 2026
+Total Time -  0:01
+>>>>>>>>>>>> END report file <<<<<<<<<<<<
+>
+>
+>   END OF PREVIOUS FILE
+>
+>
+>>>>>>>>>>>> DRC report file <<<<<<<<<<<<
+Design         : c:\1\111land_cut_execute.pcb
+Time/Date      : Mon Jan 05 11:20:47 2026
+Units          : Millimeters
+==========  DRC Rules for RUN  ==========
+Track To Track : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Mon Jan 05 11:20:47 2026
+
+-----------------------------------------
+-----------------------------------------
+Track To Track : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 0
+=============  END DRC Run  =============
+
+
+Design         : c:\1\111land_cut_execute.pcb
+Start Time/Date: Mon Jan 05 11:20:47 2026
+End   Time/Date: Mon Jan 05 11:20:48 2026
+Total Time -  0:01
+>>>>>>>>>>>> END report file <<<<<<<<<<<<
+>
+>
+>   END OF PREVIOUS FILE
+>
+>
+>>>>>>>>>>>> DRC report file <<<<<<<<<<<<
+Design         : c:\1\111land_cut_execute.pcb
+Time/Date      : Sun Jan 04 06:50:52 2026
+Units          : Millimeters
+==========  DRC Rules for RUN  ==========
+Track To Pad   : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Sun Jan 04 06:50:52 2026
+
+-----------------------------------------
+Track To Pad Distance:<0.091> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (7.6801:4.2138) Net:"$Net8"
+Track To Pad Distance:<0.0894> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (9.8605:4.9917) Net:"$Net10"
+Track To Pad Distance:<0.0736> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (8.7856:2.5553) Net:"$Net11"
+Track To Pad Distance:<0.049752> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (8.8351:10.1306) Net:"$Net12"
+Track To Pad Distance:<0.1134> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (7.6577:7.0931) Net:"$Net9"
+Track To Pad Distance:<0.0459> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (9.817:6.669) Net:"$Net3"
+-----------------------------------------
+Track To Pad   : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 6
+=============  END DRC Run  =============
+
+==========  DRC Rules for RUN  ==========
+Pad To Pad     : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Sun Jan 04 06:50:53 2026
+
+-----------------------------------------
+Pad To Pad Distance:<0.120688> @
+  (3.7532:4.9917) Net:"$Net4" - (4.808:5.770) Net:"$Net2"
+Pad To Pad Distance:<0.1014> @
+  (3.7532:4.9917) Net:"$Net4" - (3.8111:7.0931) Net:"$Net7"
+Pad To Pad Distance:<0.08093> @
+  (5.4757:4.2138) Net:"$Net5" - (4.808:5.770) Net:"$Net2"
+Pad To Pad Distance:<0.0255> @
+  (4.808:5.770) Net:"$Net2" - (4.9021:7.2955) Net:"$Net6"
+Pad To Pad Distance:<0.047952> @
+  (4.808:5.770) Net:"$Net2" - (3.8111:7.0931) Net:"$Net7"
+Pad To Pad Distance:<0.1904> @
+  (7.6801:4.2138) Net:"$Net8" - (8.7856:2.5553) Net:"$Net11"
+Pad To Pad Distance:<0.091> @
+  (4.9021:7.2955) Net:"$Net6" - (3.8111:7.0931) Net:"$Net7"
+-----------------------------------------
+Pad To Pad     : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 7
+=============  END DRC Run  =============
+
+
+Design         : c:\1\111land_cut_execute.pcb
+Start Time/Date: Sun Jan 04 06:50:52 2026
+End   Time/Date: Sun Jan 04 06:50:54 2026
+Total Time -  0:02
+>>>>>>>>>>>> END report file <<<<<<<<<<<<
+>
+>
+>   END OF PREVIOUS FILE
+>
+>
+>>>>>>>>>>>> DRC report file <<<<<<<<<<<<
+Design         : c:\1\111land_cut_execute.pcb
+Time/Date      : Sun Jan 04 06:50:51 2026
+Units          : Millimeters
+==========  DRC Rules for RUN  ==========
+Track To Track : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Sun Jan 04 06:50:51 2026
+
+-----------------------------------------
+-----------------------------------------
+Track To Track : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 0
+=============  END DRC Run  =============
+
+
+Design         : c:\1\111land_cut_execute.pcb
+Start Time/Date: Sun Jan 04 06:50:51 2026
+End   Time/Date: Sun Jan 04 06:50:52 2026
+Total Time -  0:01
+>>>>>>>>>>>> END report file <<<<<<<<<<<<
+>
+>
+>   END OF PREVIOUS FILE
+>
+>
+>>>>>>>>>>>> DRC report file <<<<<<<<<<<<
+Design         : c:\1\111land_cut_execute.pcb
+Time/Date      : Sun Jan 04 06:37:50 2026
+Units          : Millimeters
+==========  DRC Rules for RUN  ==========
+Track To Pad   : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Sun Jan 04 06:37:50 2026
+
+-----------------------------------------
+Track To Pad Distance:<0.0736> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (8.7856:2.5553) Net:"$Net2"
+-----------------------------------------
+Track To Pad   : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 1
+=============  END DRC Run  =============
+
+==========  DRC Rules for RUN  ==========
+Pad To Pad     : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Sun Jan 04 06:37:51 2026
+
+-----------------------------------------
+-----------------------------------------
+Pad To Pad     : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 0
+=============  END DRC Run  =============
+
+
+Design         : c:\1\111land_cut_execute.pcb
+Start Time/Date: Sun Jan 04 06:37:50 2026
+End   Time/Date: Sun Jan 04 06:37:52 2026
+Total Time -  0:02
+>>>>>>>>>>>> END report file <<<<<<<<<<<<
+>
+>
+>   END OF PREVIOUS FILE
+>
+>
+>>>>>>>>>>>> DRC report file <<<<<<<<<<<<
+Design         : c:\1\111land_cut_execute.pcb
+Time/Date      : Sun Jan 04 06:37:49 2026
+Units          : Millimeters
+==========  DRC Rules for RUN  ==========
+Track To Track : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Sun Jan 04 06:37:49 2026
+
+-----------------------------------------
+-----------------------------------------
+Track To Track : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 0
+=============  END DRC Run  =============
+
+
+Design         : c:\1\111land_cut_execute.pcb
+Start Time/Date: Sun Jan 04 06:37:49 2026
+End   Time/Date: Sun Jan 04 06:37:50 2026
+Total Time -  0:01
+>>>>>>>>>>>> END report file <<<<<<<<<<<<
+>
+>
+>   END OF PREVIOUS FILE
+>
+>
+>>>>>>>>>>>> DRC report file <<<<<<<<<<<<
+Design         : c:\1\111land_cut_execute.pcb
+Time/Date      : Sun Jan 04 05:16:25 2026
+Units          : Millimeters
+==========  DRC Rules for RUN  ==========
+Track To Pad   : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Sun Jan 04 05:16:25 2026
+
+-----------------------------------------
+Track To Pad Distance:<0.091> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (7.6801:4.2138) Net:"$Net8"
+Track To Pad Distance:<0.0894> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (9.8605:4.9917) Net:"$Net10"
+Track To Pad Distance:<0.0736> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (8.7856:2.5553) Net:"$Net11"
+Track To Pad Distance:<0.049752> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (8.8351:10.1306) Net:"$Net12"
+Track To Pad Distance:<0.1134> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (7.6577:7.0931) Net:"$Net9"
+Track To Pad Distance:<0.0459> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (9.817:6.669) Net:"$Net3"
+-----------------------------------------
+Track To Pad   : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 6
+=============  END DRC Run  =============
+
+==========  DRC Rules for RUN  ==========
+Pad To Pad     : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Sun Jan 04 05:16:26 2026
+
+-----------------------------------------
+Pad To Pad Distance:<0.120688> @
+  (3.7532:4.9917) Net:"$Net4" - (4.808:5.770) Net:"$Net2"
+Pad To Pad Distance:<0.1014> @
+  (3.7532:4.9917) Net:"$Net4" - (3.8111:7.0931) Net:"$Net7"
+Pad To Pad Distance:<0.08093> @
+  (5.4757:4.2138) Net:"$Net5" - (4.808:5.770) Net:"$Net2"
+Pad To Pad Distance:<0.0255> @
+  (4.808:5.770) Net:"$Net2" - (4.9021:7.2955) Net:"$Net6"
+Pad To Pad Distance:<0.047952> @
+  (4.808:5.770) Net:"$Net2" - (3.8111:7.0931) Net:"$Net7"
+Pad To Pad Distance:<0.1904> @
+  (7.6801:4.2138) Net:"$Net8" - (8.7856:2.5553) Net:"$Net11"
+Pad To Pad Distance:<0.091> @
+  (4.9021:7.2955) Net:"$Net6" - (3.8111:7.0931) Net:"$Net7"
+-----------------------------------------
+Pad To Pad     : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 7
+=============  END DRC Run  =============
+
+
+Design         : c:\1\111land_cut_execute.pcb
+Start Time/Date: Sun Jan 04 05:16:25 2026
+End   Time/Date: Sun Jan 04 05:16:27 2026
+Total Time -  0:02
+>>>>>>>>>>>> END report file <<<<<<<<<<<<
+>
+>
+>   END OF PREVIOUS FILE
+>
+>
+>>>>>>>>>>>> DRC report file <<<<<<<<<<<<
+Design         : c:\1\111land_cut_execute.pcb
+Time/Date      : Sun Jan 04 05:16:24 2026
+Units          : Millimeters
+==========  DRC Rules for RUN  ==========
+Track To Track : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Sun Jan 04 05:16:24 2026
+
+-----------------------------------------
+-----------------------------------------
+Track To Track : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 0
+=============  END DRC Run  =============
+
+
+Design         : c:\1\111land_cut_execute.pcb
+Start Time/Date: Sun Jan 04 05:16:24 2026
+End   Time/Date: Sun Jan 04 05:16:25 2026
+Total Time -  0:01
+>>>>>>>>>>>> END report file <<<<<<<<<<<<
+>
+>
+>   END OF PREVIOUS FILE
+>
+>
+>>>>>>>>>>>> DRC report file <<<<<<<<<<<<
+Design         : c:\1\111land_cut_execute.pcb
+Time/Date      : Sun Jan 04 04:54:29 2026
+Units          : Millimeters
+==========  DRC Rules for RUN  ==========
+Track To Pad   : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Sun Jan 04 04:54:29 2026
+
+-----------------------------------------
+Track To Pad Distance:<0.0894> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (9.8605:4.9917) Net:"$Net2"
+-----------------------------------------
+Track To Pad   : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 1
+=============  END DRC Run  =============
+
+==========  DRC Rules for RUN  ==========
+Pad To Pad     : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Sun Jan 04 04:54:30 2026
+
+-----------------------------------------
+-----------------------------------------
+Pad To Pad     : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 0
+=============  END DRC Run  =============
+
+
+Design         : c:\1\111land_cut_execute.pcb
+Start Time/Date: Sun Jan 04 04:54:29 2026
+End   Time/Date: Sun Jan 04 04:54:31 2026
+Total Time -  0:02
+>>>>>>>>>>>> END report file <<<<<<<<<<<<
+>
+>
+>   END OF PREVIOUS FILE
+>
+>
+>>>>>>>>>>>> DRC report file <<<<<<<<<<<<
+Design         : c:\1\111land_cut_execute.pcb
+Time/Date      : Sun Jan 04 04:54:28 2026
+Units          : Millimeters
+==========  DRC Rules for RUN  ==========
+Track To Track : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Sun Jan 04 04:54:28 2026
+
+-----------------------------------------
+-----------------------------------------
+Track To Track : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 0
+=============  END DRC Run  =============
+
+
+Design         : c:\1\111land_cut_execute.pcb
+Start Time/Date: Sun Jan 04 04:54:28 2026
+End   Time/Date: Sun Jan 04 04:54:29 2026
+Total Time -  0:01
+>>>>>>>>>>>> END report file <<<<<<<<<<<<
+>
+>
+>   END OF PREVIOUS FILE
+>
+>
+>>>>>>>>>>>> DRC report file <<<<<<<<<<<<
+Design         : c:\1\111land_cut_execute.pcb
+Time/Date      : Sun Jan 04 04:27:23 2026
+Units          : Millimeters
+==========  DRC Rules for RUN  ==========
+Track To Pad   : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Sun Jan 04 04:27:23 2026
+
+-----------------------------------------
+Track To Pad Distance:<0.091> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (7.6801:4.2138) Net:"$Net8"
+Track To Pad Distance:<0.0894> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (9.8605:4.9917) Net:"$Net10"
+Track To Pad Distance:<0.0736> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (8.7856:2.5553) Net:"$Net11"
+Track To Pad Distance:<0.049752> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (8.8351:10.1306) Net:"$Net12"
+Track To Pad Distance:<0.1134> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (7.6577:7.0931) Net:"$Net9"
+Track To Pad Distance:<0.0459> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (9.817:6.669) Net:"$Net3"
+-----------------------------------------
+Track To Pad   : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 6
+=============  END DRC Run  =============
+
+==========  DRC Rules for RUN  ==========
+Pad To Pad     : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Sun Jan 04 04:27:24 2026
+
+-----------------------------------------
+Pad To Pad Distance:<0.120688> @
+  (3.7532:4.9917) Net:"$Net4" - (4.808:5.770) Net:"$Net2"
+Pad To Pad Distance:<0.1014> @
+  (3.7532:4.9917) Net:"$Net4" - (3.8111:7.0931) Net:"$Net7"
+Pad To Pad Distance:<0.08093> @
+  (5.4757:4.2138) Net:"$Net5" - (4.808:5.770) Net:"$Net2"
+Pad To Pad Distance:<0.0255> @
+  (4.808:5.770) Net:"$Net2" - (4.9021:7.2955) Net:"$Net6"
+Pad To Pad Distance:<0.047952> @
+  (4.808:5.770) Net:"$Net2" - (3.8111:7.0931) Net:"$Net7"
+Pad To Pad Distance:<0.1904> @
+  (7.6801:4.2138) Net:"$Net8" - (8.7856:2.5553) Net:"$Net11"
+Pad To Pad Distance:<0.091> @
+  (4.9021:7.2955) Net:"$Net6" - (3.8111:7.0931) Net:"$Net7"
+-----------------------------------------
+Pad To Pad     : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 7
+=============  END DRC Run  =============
+
+
+Design         : c:\1\111land_cut_execute.pcb
+Start Time/Date: Sun Jan 04 04:27:23 2026
+End   Time/Date: Sun Jan 04 04:27:25 2026
+Total Time -  0:02
+>>>>>>>>>>>> END report file <<<<<<<<<<<<
+>
+>
+>   END OF PREVIOUS FILE
+>
+>
+>>>>>>>>>>>> DRC report file <<<<<<<<<<<<
+Design         : c:\1\111land_cut_execute.pcb
+Time/Date      : Sun Jan 04 04:27:21 2026
+Units          : Millimeters
+==========  DRC Rules for RUN  ==========
+Track To Track : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Sun Jan 04 04:27:21 2026
+
+-----------------------------------------
+-----------------------------------------
+Track To Track : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 0
+=============  END DRC Run  =============
+
+
+Design         : c:\1\111land_cut_execute.pcb
+Start Time/Date: Sun Jan 04 04:27:21 2026
+End   Time/Date: Sun Jan 04 04:27:22 2026
+Total Time -  0:01
+>>>>>>>>>>>> END report file <<<<<<<<<<<<
+>
+>
+>   END OF PREVIOUS FILE
+>
+>
+>>>>>>>>>>>> DRC report file <<<<<<<<<<<<
+Design         : c:\1\111land_cut_execute.pcb
+Time/Date      : Sun Jan 04 04:10:21 2026
+Units          : Millimeters
+==========  DRC Rules for RUN  ==========
+Track To Pad   : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Sun Jan 04 04:10:21 2026
+
+-----------------------------------------
+Track To Pad Distance:<0.0736> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (8.7856:2.5553) Net:"$Net2"
+-----------------------------------------
+Track To Pad   : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 1
+=============  END DRC Run  =============
+
+==========  DRC Rules for RUN  ==========
+Pad To Pad     : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Sun Jan 04 04:10:22 2026
+
+-----------------------------------------
+-----------------------------------------
+Pad To Pad     : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 0
+=============  END DRC Run  =============
+
+
+Design         : c:\1\111land_cut_execute.pcb
+Start Time/Date: Sun Jan 04 04:10:21 2026
+End   Time/Date: Sun Jan 04 04:10:23 2026
+Total Time -  0:02
+>>>>>>>>>>>> END report file <<<<<<<<<<<<
+>
+>
+>   END OF PREVIOUS FILE
+>
+>
+>>>>>>>>>>>> DRC report file <<<<<<<<<<<<
+Design         : c:\1\111land_cut_execute.pcb
+Time/Date      : Sun Jan 04 04:10:20 2026
+Units          : Millimeters
+==========  DRC Rules for RUN  ==========
+Track To Track : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Sun Jan 04 04:10:20 2026
+
+-----------------------------------------
+-----------------------------------------
+Track To Track : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 0
+=============  END DRC Run  =============
+
+
+Design         : c:\1\111land_cut_execute.pcb
+Start Time/Date: Sun Jan 04 04:10:20 2026
+End   Time/Date: Sun Jan 04 04:10:21 2026
+Total Time -  0:01
+>>>>>>>>>>>> END report file <<<<<<<<<<<<
+>
+>
+>   END OF PREVIOUS FILE
+>
+>
+>>>>>>>>>>>> DRC report file <<<<<<<<<<<<
+Design         : c:\1\111land_cut_execute.pcb
+Time/Date      : Sun Jan 04 03:58:37 2026
+Units          : Millimeters
+==========  DRC Rules for RUN  ==========
+Track To Pad   : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Sun Jan 04 03:58:37 2026
+
+-----------------------------------------
+Track To Pad Distance:<0.091> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (7.6801:4.2138) Net:"$Net8"
+Track To Pad Distance:<0.0894> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (9.8605:4.9917) Net:"$Net10"
+Track To Pad Distance:<0.0736> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (8.7856:2.5553) Net:"$Net11"
+Track To Pad Distance:<0.049752> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (8.8351:10.1306) Net:"$Net12"
+Track To Pad Distance:<0.1134> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (7.6577:7.0931) Net:"$Net9"
+Track To Pad Distance:<0.0459> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (9.817:6.669) Net:"$Net3"
+-----------------------------------------
+Track To Pad   : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 6
+=============  END DRC Run  =============
+
+==========  DRC Rules for RUN  ==========
+Pad To Pad     : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Sun Jan 04 03:58:38 2026
+
+-----------------------------------------
+Pad To Pad Distance:<0.120688> @
+  (3.7532:4.9917) Net:"$Net4" - (4.808:5.770) Net:"$Net2"
+Pad To Pad Distance:<0.1014> @
+  (3.7532:4.9917) Net:"$Net4" - (3.8111:7.0931) Net:"$Net7"
+Pad To Pad Distance:<0.08093> @
+  (5.4757:4.2138) Net:"$Net5" - (4.808:5.770) Net:"$Net2"
+Pad To Pad Distance:<0.0255> @
+  (4.808:5.770) Net:"$Net2" - (4.9021:7.2955) Net:"$Net6"
+Pad To Pad Distance:<0.047952> @
+  (4.808:5.770) Net:"$Net2" - (3.8111:7.0931) Net:"$Net7"
+Pad To Pad Distance:<0.1904> @
+  (7.6801:4.2138) Net:"$Net8" - (8.7856:2.5553) Net:"$Net11"
+Pad To Pad Distance:<0.091> @
+  (4.9021:7.2955) Net:"$Net6" - (3.8111:7.0931) Net:"$Net7"
+-----------------------------------------
+Pad To Pad     : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 7
+=============  END DRC Run  =============
+
+
+Design         : c:\1\111land_cut_execute.pcb
+Start Time/Date: Sun Jan 04 03:58:37 2026
+End   Time/Date: Sun Jan 04 03:58:39 2026
+Total Time -  0:02
+>>>>>>>>>>>> END report file <<<<<<<<<<<<
+>
+>
+>   END OF PREVIOUS FILE
+>
+>
+>>>>>>>>>>>> DRC report file <<<<<<<<<<<<
+Design         : c:\1\111land_cut_execute.pcb
+Time/Date      : Sun Jan 04 03:58:36 2026
+Units          : Millimeters
+==========  DRC Rules for RUN  ==========
+Track To Track : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Sun Jan 04 03:58:36 2026
+
+-----------------------------------------
+-----------------------------------------
+Track To Track : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 0
+=============  END DRC Run  =============
+
+
+Design         : c:\1\111land_cut_execute.pcb
+Start Time/Date: Sun Jan 04 03:58:36 2026
+End   Time/Date: Sun Jan 04 03:58:37 2026
+Total Time -  0:01
+>>>>>>>>>>>> END report file <<<<<<<<<<<<
+>
+>
+>   END OF PREVIOUS FILE
+>
+>
+>>>>>>>>>>>> DRC report file <<<<<<<<<<<<
+Design         : c:\1\111land_cut_execute.pcb
+Time/Date      : Sun Jan 04 03:18:32 2026
+Units          : Millimeters
+==========  DRC Rules for RUN  ==========
+Track To Pad   : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Sun Jan 04 03:18:32 2026
+
+-----------------------------------------
+-----------------------------------------
+Track To Pad   : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:00
+Number of violations : 0
+=============  END DRC Run  =============
+
+==========  DRC Rules for RUN  ==========
+Pad To Pad     : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Sun Jan 04 03:18:32 2026
+
+-----------------------------------------
+Pad To Pad Distance:<0.08093> @
+  (5.4757:4.2138) Net:"$Net2" - (4.808:5.770) Net:"$Net1"
+-----------------------------------------
+Pad To Pad     : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 1
+=============  END DRC Run  =============
+
+
+Design         : c:\1\111land_cut_execute.pcb
+Start Time/Date: Sun Jan 04 03:18:32 2026
+End   Time/Date: Sun Jan 04 03:18:33 2026
+Total Time -  0:01
+>>>>>>>>>>>> END report file <<<<<<<<<<<<
+>
+>
+>   END OF PREVIOUS FILE
+>
+>
+>>>>>>>>>>>> DRC report file <<<<<<<<<<<<
+Design         : c:\1\111land_cut_execute.pcb
+Time/Date      : Sun Jan 04 03:18:31 2026
+Units          : Millimeters
+==========  DRC Rules for RUN  ==========
+Track To Track : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Sun Jan 04 03:18:31 2026
+
+-----------------------------------------
+-----------------------------------------
+Track To Track : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 0
+=============  END DRC Run  =============
+
+
+Design         : c:\1\111land_cut_execute.pcb
+Start Time/Date: Sun Jan 04 03:18:31 2026
+End   Time/Date: Sun Jan 04 03:18:32 2026
+Total Time -  0:01
+>>>>>>>>>>>> END report file <<<<<<<<<<<<
+>
+>
+>   END OF PREVIOUS FILE
+>
+>
+>>>>>>>>>>>> DRC report file <<<<<<<<<<<<
+Design         : c:\1\111land_cut_execute.pcb
+Time/Date      : Sun Jan 04 03:02:41 2026
+Units          : Millimeters
+==========  DRC Rules for RUN  ==========
+Track To Pad   : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Sun Jan 04 03:02:41 2026
+
+-----------------------------------------
+Track To Pad Distance:<0.091> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (7.6801:4.2138) Net:"$Net8"
+Track To Pad Distance:<0.0894> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (9.8605:4.9917) Net:"$Net10"
+Track To Pad Distance:<0.0736> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (8.7856:2.5553) Net:"$Net11"
+Track To Pad Distance:<0.049752> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (8.8351:10.1306) Net:"$Net12"
+Track To Pad Distance:<0.1134> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (7.6577:7.0931) Net:"$Net9"
+Track To Pad Distance:<0.0459> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (9.817:6.669) Net:"$Net3"
+-----------------------------------------
+Track To Pad   : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 6
+=============  END DRC Run  =============
+
+==========  DRC Rules for RUN  ==========
+Pad To Pad     : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Sun Jan 04 03:02:42 2026
+
+-----------------------------------------
+Pad To Pad Distance:<0.120688> @
+  (3.7532:4.9917) Net:"$Net4" - (4.808:5.770) Net:"$Net2"
+Pad To Pad Distance:<0.1014> @
+  (3.7532:4.9917) Net:"$Net4" - (3.8111:7.0931) Net:"$Net7"
+Pad To Pad Distance:<0.08093> @
+  (5.4757:4.2138) Net:"$Net5" - (4.808:5.770) Net:"$Net2"
+Pad To Pad Distance:<0.0255> @
+  (4.808:5.770) Net:"$Net2" - (4.9021:7.2955) Net:"$Net6"
+Pad To Pad Distance:<0.047952> @
+  (4.808:5.770) Net:"$Net2" - (3.8111:7.0931) Net:"$Net7"
+Pad To Pad Distance:<0.1904> @
+  (7.6801:4.2138) Net:"$Net8" - (8.7856:2.5553) Net:"$Net11"
+Pad To Pad Distance:<0.091> @
+  (4.9021:7.2955) Net:"$Net6" - (3.8111:7.0931) Net:"$Net7"
+-----------------------------------------
+Pad To Pad     : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 7
+=============  END DRC Run  =============
+
+
+Design         : c:\1\111land_cut_execute.pcb
+Start Time/Date: Sun Jan 04 03:02:41 2026
+End   Time/Date: Sun Jan 04 03:02:43 2026
+Total Time -  0:02
+>>>>>>>>>>>> END report file <<<<<<<<<<<<
+>
+>
+>   END OF PREVIOUS FILE
+>
+>
+>>>>>>>>>>>> DRC report file <<<<<<<<<<<<
+Design         : c:\1\111land_cut_execute.pcb
+Time/Date      : Sun Jan 04 03:02:40 2026
+Units          : Millimeters
+==========  DRC Rules for RUN  ==========
+Track To Track : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Sun Jan 04 03:02:40 2026
+
+-----------------------------------------
+-----------------------------------------
+Track To Track : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 0
+=============  END DRC Run  =============
+
+
+Design         : c:\1\111land_cut_execute.pcb
+Start Time/Date: Sun Jan 04 03:02:40 2026
+End   Time/Date: Sun Jan 04 03:02:41 2026
+Total Time -  0:01
+>>>>>>>>>>>> END report file <<<<<<<<<<<<
+>
+>
+>   END OF PREVIOUS FILE
+>
+>
+>>>>>>>>>>>> DRC report file <<<<<<<<<<<<
+Design         : c:\1\111land_cut_execute.pcb
+Time/Date      : Sat Jan 03 13:39:05 2026
+Units          : Millimeters
+==========  DRC Rules for RUN  ==========
+Track To Pad   : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Sat Jan 03 13:39:05 2026
+
+-----------------------------------------
+Track To Pad Distance:<0.0736> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (8.7856:2.5553) Net:"$Net2"
+-----------------------------------------
+Track To Pad   : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:02
+Number of violations : 1
+=============  END DRC Run  =============
+
+==========  DRC Rules for RUN  ==========
+Pad To Pad     : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Sat Jan 03 13:39:07 2026
+
+-----------------------------------------
+-----------------------------------------
+Pad To Pad     : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 0
+=============  END DRC Run  =============
+
+
+Design         : c:\1\111land_cut_execute.pcb
+Start Time/Date: Sat Jan 03 13:39:05 2026
+End   Time/Date: Sat Jan 03 13:39:08 2026
+Total Time -  0:03
+>>>>>>>>>>>> END report file <<<<<<<<<<<<
+>
+>
+>   END OF PREVIOUS FILE
+>
+>
+>>>>>>>>>>>> DRC report file <<<<<<<<<<<<
+Design         : c:\1\111land_cut_execute.pcb
+Time/Date      : Sat Jan 03 13:39:04 2026
+Units          : Millimeters
+==========  DRC Rules for RUN  ==========
+Track To Track : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Sat Jan 03 13:39:04 2026
+
+-----------------------------------------
+-----------------------------------------
+Track To Track : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 0
+=============  END DRC Run  =============
+
+
+Design         : c:\1\111land_cut_execute.pcb
+Start Time/Date: Sat Jan 03 13:39:04 2026
+End   Time/Date: Sat Jan 03 13:39:05 2026
+Total Time -  0:01
+>>>>>>>>>>>> END report file <<<<<<<<<<<<
+>
+>
+>   END OF PREVIOUS FILE
+>
+>
+>>>>>>>>>>>> DRC report file <<<<<<<<<<<<
+Design         : c:\1\111land_cut_execute.pcb
+Time/Date      : Sat Jan 03 13:37:18 2026
+Units          : Millimeters
+==========  DRC Rules for RUN  ==========
+Track To Pad   : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Sat Jan 03 13:37:18 2026
+
+-----------------------------------------
+Track To Pad Distance:<0.0736> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (8.7856:2.5553) Net:"$Net2"
+-----------------------------------------
+Track To Pad   : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 1
+=============  END DRC Run  =============
+
+==========  DRC Rules for RUN  ==========
+Pad To Pad     : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Sat Jan 03 13:37:19 2026
+
+-----------------------------------------
+-----------------------------------------
+Pad To Pad     : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 0
+=============  END DRC Run  =============
+
+
+Design         : c:\1\111land_cut_execute.pcb
+Start Time/Date: Sat Jan 03 13:37:18 2026
+End   Time/Date: Sat Jan 03 13:37:20 2026
+Total Time -  0:02
+>>>>>>>>>>>> END report file <<<<<<<<<<<<
+>
+>
+>   END OF PREVIOUS FILE
+>
+>
+>>>>>>>>>>>> DRC report file <<<<<<<<<<<<
+Design         : c:\1\111land_cut_execute.pcb
+Time/Date      : Sat Jan 03 13:37:17 2026
+Units          : Millimeters
+==========  DRC Rules for RUN  ==========
+Track To Track : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Sat Jan 03 13:37:17 2026
+
+-----------------------------------------
+-----------------------------------------
+Track To Track : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 0
+=============  END DRC Run  =============
+
+
+Design         : c:\1\111land_cut_execute.pcb
+Start Time/Date: Sat Jan 03 13:37:17 2026
+End   Time/Date: Sat Jan 03 13:37:18 2026
+Total Time -  0:01
+>>>>>>>>>>>> END report file <<<<<<<<<<<<
+>
+>
+>   END OF PREVIOUS FILE
+>
+>
+>>>>>>>>>>>> DRC report file <<<<<<<<<<<<
+Design         : c:\1\111land_cut_execute.pcb
+Time/Date      : Sat Jan 03 13:36:32 2026
+Units          : Millimeters
+==========  DRC Rules for RUN  ==========
+Track To Pad   : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Sat Jan 03 13:36:32 2026
+
+-----------------------------------------
+Track To Pad Distance:<0.0736> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (8.7856:2.5553) Net:"$Net2"
+-----------------------------------------
+Track To Pad   : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 1
+=============  END DRC Run  =============
+
+==========  DRC Rules for RUN  ==========
+Pad To Pad     : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Sat Jan 03 13:36:33 2026
+
+-----------------------------------------
+-----------------------------------------
+Pad To Pad     : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 0
+=============  END DRC Run  =============
+
+
+Design         : c:\1\111land_cut_execute.pcb
+Start Time/Date: Sat Jan 03 13:36:32 2026
+End   Time/Date: Sat Jan 03 13:36:34 2026
+Total Time -  0:02
+>>>>>>>>>>>> END report file <<<<<<<<<<<<
+>
+>
+>   END OF PREVIOUS FILE
+>
+>
+>>>>>>>>>>>> DRC report file <<<<<<<<<<<<
+Design         : c:\1\111land_cut_execute.pcb
+Time/Date      : Sat Jan 03 13:36:31 2026
+Units          : Millimeters
+==========  DRC Rules for RUN  ==========
+Track To Track : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Sat Jan 03 13:36:31 2026
+
+-----------------------------------------
+-----------------------------------------
+Track To Track : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 0
+=============  END DRC Run  =============
+
+
+Design         : c:\1\111land_cut_execute.pcb
+Start Time/Date: Sat Jan 03 13:36:31 2026
+End   Time/Date: Sat Jan 03 13:36:32 2026
+Total Time -  0:01
+>>>>>>>>>>>> END report file <<<<<<<<<<<<
+>
+>
+>   END OF PREVIOUS FILE
+>
+>
+>>>>>>>>>>>> DRC report file <<<<<<<<<<<<
+Design         : c:\1\111land_cut_execute.pcb
+Time/Date      : Sat Jan 03 13:34:53 2026
+Units          : Millimeters
+==========  DRC Rules for RUN  ==========
+Track To Pad   : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Sat Jan 03 13:34:53 2026
+
+-----------------------------------------
+Track To Pad Distance:<0.091> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (7.6801:4.2138) Net:"$Net8"
+Track To Pad Distance:<0.0894> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (9.8605:4.9917) Net:"$Net10"
+Track To Pad Distance:<0.0736> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (8.7856:2.5553) Net:"$Net11"
+Track To Pad Distance:<0.049752> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (8.8351:10.1306) Net:"$Net12"
+Track To Pad Distance:<0.1134> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (7.6577:7.0931) Net:"$Net9"
+Track To Pad Distance:<0.0459> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (9.817:6.669) Net:"$Net2"
+-----------------------------------------
+Track To Pad   : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 6
+=============  END DRC Run  =============
+
+==========  DRC Rules for RUN  ==========
+Pad To Pad     : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Sat Jan 03 13:34:54 2026
+
+-----------------------------------------
+Pad To Pad Distance:<0.120688> @
+  (3.7532:4.9917) Net:"$Net4" - (4.808:5.770) Net:"$Net3"
+Pad To Pad Distance:<0.1014> @
+  (3.7532:4.9917) Net:"$Net4" - (3.8111:7.0931) Net:"$Net7"
+Pad To Pad Distance:<0.08093> @
+  (5.4757:4.2138) Net:"$Net5" - (4.808:5.770) Net:"$Net3"
+Pad To Pad Distance:<0.0255> @
+  (4.808:5.770) Net:"$Net3" - (4.9021:7.2955) Net:"$Net6"
+Pad To Pad Distance:<0.047952> @
+  (4.808:5.770) Net:"$Net3" - (3.8111:7.0931) Net:"$Net7"
+Pad To Pad Distance:<0.1904> @
+  (7.6801:4.2138) Net:"$Net8" - (8.7856:2.5553) Net:"$Net11"
+Pad To Pad Distance:<0.091> @
+  (4.9021:7.2955) Net:"$Net6" - (3.8111:7.0931) Net:"$Net7"
+-----------------------------------------
+Pad To Pad     : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 7
+=============  END DRC Run  =============
+
+
+Design         : c:\1\111land_cut_execute.pcb
+Start Time/Date: Sat Jan 03 13:34:53 2026
+End   Time/Date: Sat Jan 03 13:34:55 2026
+Total Time -  0:02
+>>>>>>>>>>>> END report file <<<<<<<<<<<<
+>
+>
+>   END OF PREVIOUS FILE
+>
+>
+>>>>>>>>>>>> DRC report file <<<<<<<<<<<<
+Design         : c:\1\111land_cut_execute.pcb
+Time/Date      : Sat Jan 03 13:34:52 2026
+Units          : Millimeters
+==========  DRC Rules for RUN  ==========
+Track To Track : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Sat Jan 03 13:34:52 2026
+
+-----------------------------------------
+-----------------------------------------
+Track To Track : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 0
+=============  END DRC Run  =============
+
+
+Design         : c:\1\111land_cut_execute.pcb
+Start Time/Date: Sat Jan 03 13:34:52 2026
+End   Time/Date: Sat Jan 03 13:34:53 2026
+Total Time -  0:01
+>>>>>>>>>>>> END report file <<<<<<<<<<<<
+>
+>
+>   END OF PREVIOUS FILE
+>
+>
+>>>>>>>>>>>> DRC report file <<<<<<<<<<<<
+Design         : c:\1\111land_cut_execute.pcb
+Time/Date      : Sat Jan 03 13:33:46 2026
+Units          : Millimeters
+==========  DRC Rules for RUN  ==========
+Track To Pad   : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Sat Jan 03 13:33:46 2026
+
+-----------------------------------------
+Track To Pad Distance:<0.0736> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (8.7856:2.5553) Net:"$Net3"
+Track To Pad Distance:<0.0459> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (9.817:6.669) Net:"$Net2"
+-----------------------------------------
+Track To Pad   : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 2
+=============  END DRC Run  =============
+
+==========  DRC Rules for RUN  ==========
+Pad To Pad     : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Sat Jan 03 13:33:47 2026
+
+-----------------------------------------
+-----------------------------------------
+Pad To Pad     : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 0
+=============  END DRC Run  =============
+
+
+Design         : c:\1\111land_cut_execute.pcb
+Start Time/Date: Sat Jan 03 13:33:46 2026
+End   Time/Date: Sat Jan 03 13:33:48 2026
+Total Time -  0:02
+>>>>>>>>>>>> END report file <<<<<<<<<<<<
+>
+>
+>   END OF PREVIOUS FILE
+>
+>
+>>>>>>>>>>>> DRC report file <<<<<<<<<<<<
+Design         : c:\1\111land_cut_execute.pcb
+Time/Date      : Sat Jan 03 13:33:45 2026
+Units          : Millimeters
+==========  DRC Rules for RUN  ==========
+Track To Track : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Sat Jan 03 13:33:45 2026
+
+-----------------------------------------
+-----------------------------------------
+Track To Track : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 0
+=============  END DRC Run  =============
+
+
+Design         : c:\1\111land_cut_execute.pcb
+Start Time/Date: Sat Jan 03 13:33:45 2026
+End   Time/Date: Sat Jan 03 13:33:46 2026
+Total Time -  0:01
+>>>>>>>>>>>> END report file <<<<<<<<<<<<
+>
+>
+>   END OF PREVIOUS FILE
+>
+>
+>>>>>>>>>>>> DRC report file <<<<<<<<<<<<
+Design         : c:\1\111land_cut_execute.pcb
+Time/Date      : Tue Dec 30 19:18:03 2025
+Units          : Millimeters
+==========  DRC Rules for RUN  ==========
+Track To Pad   : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Tue Dec 30 19:18:03 2025
+
+-----------------------------------------
+Track To Pad Distance:<0.091> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (7.6801:4.2138) Net:"$Net8"
+Track To Pad Distance:<0.0894> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (9.8605:4.9917) Net:"$Net10"
+Track To Pad Distance:<0.0736> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (8.7856:2.5553) Net:"$Net11"
+Track To Pad Distance:<0.049752> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (8.8351:10.1306) Net:"$Net12"
+Track To Pad Distance:<0.1134> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (7.6577:7.0931) Net:"$Net9"
+Track To Pad Distance:<0.0459> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (9.817:6.669) Net:"$Net3"
+-----------------------------------------
+Track To Pad   : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 6
+=============  END DRC Run  =============
+
+==========  DRC Rules for RUN  ==========
+Pad To Pad     : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Tue Dec 30 19:18:04 2025
+
+-----------------------------------------
+Pad To Pad Distance:<0.120688> @
+  (3.7532:4.9917) Net:"$Net4" - (4.808:5.770) Net:"$Net2"
+Pad To Pad Distance:<0.1014> @
+  (3.7532:4.9917) Net:"$Net4" - (3.8111:7.0931) Net:"$Net7"
+Pad To Pad Distance:<0.08093> @
+  (5.4757:4.2138) Net:"$Net5" - (4.808:5.770) Net:"$Net2"
+Pad To Pad Distance:<0.0255> @
+  (4.808:5.770) Net:"$Net2" - (4.9021:7.2955) Net:"$Net6"
+Pad To Pad Distance:<0.047952> @
+  (4.808:5.770) Net:"$Net2" - (3.8111:7.0931) Net:"$Net7"
+Pad To Pad Distance:<0.1904> @
+  (7.6801:4.2138) Net:"$Net8" - (8.7856:2.5553) Net:"$Net11"
+Pad To Pad Distance:<0.091> @
+  (4.9021:7.2955) Net:"$Net6" - (3.8111:7.0931) Net:"$Net7"
+-----------------------------------------
+Pad To Pad     : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 7
+=============  END DRC Run  =============
+
+
+Design         : c:\1\111land_cut_execute.pcb
+Start Time/Date: Tue Dec 30 19:18:03 2025
+End   Time/Date: Tue Dec 30 19:18:05 2025
+Total Time -  0:02
+>>>>>>>>>>>> END report file <<<<<<<<<<<<
+>
+>
+>   END OF PREVIOUS FILE
+>
+>
+>>>>>>>>>>>> DRC report file <<<<<<<<<<<<
+Design         : c:\1\111land_cut_execute.pcb
+Time/Date      : Tue Dec 30 19:18:02 2025
+Units          : Millimeters
+==========  DRC Rules for RUN  ==========
+Track To Track : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Tue Dec 30 19:18:02 2025
+
+-----------------------------------------
+-----------------------------------------
+Track To Track : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 0
+=============  END DRC Run  =============
+
+
+Design         : c:\1\111land_cut_execute.pcb
+Start Time/Date: Tue Dec 30 19:18:02 2025
+End   Time/Date: Tue Dec 30 19:18:03 2025
+Total Time -  0:01
+>>>>>>>>>>>> END report file <<<<<<<<<<<<
+>
+>
+>   END OF PREVIOUS FILE
+>
+>
+>>>>>>>>>>>> DRC report file <<<<<<<<<<<<
+Design         : c:\1\111land_cut_execute.pcb
+Time/Date      : Sun Dec 28 15:16:53 2025
+Units          : Millimeters
+==========  DRC Rules for RUN  ==========
+Track To Pad   : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L2:BOT
+Start Time     : Sun Dec 28 15:16:53 2025
+
+-----------------------------------------
+Track To Pad Distance:<0.091> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net1" - (7.6801:4.2138) Net:"$Net17"
+Track To Pad Distance:<0.0894> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net1" - (9.8605:4.9917) Net:"$Net19"
+Track To Pad Distance:<0.0736> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net1" - (8.7856:2.5553) Net:"$Net20"
+Track To Pad Distance:<0.049752> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net1" - (8.8351:10.1306) Net:"$Net21"
+Track To Pad Distance:<0.1134> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net1" - (7.6577:7.0931) Net:"$Net18"
+Track To Pad Distance:<0.0459> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net1" - (9.817:6.669) Net:"$Net3"
+-----------------------------------------
+Track To Pad   : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L2:BOT
+Time to check -  0:01
+Number of violations : 6
+=============  END DRC Run  =============
+
+==========  DRC Rules for RUN  ==========
+Pad To Pad     : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L2:BOT
+Start Time     : Sun Dec 28 15:16:54 2025
+
+-----------------------------------------
+Pad To Pad Distance:<0.120688> @
+  (3.7532:4.9917) Net:"$Net13" - (4.808:5.770) Net:"$Net2"
+Pad To Pad Distance:<0.1014> @
+  (3.7532:4.9917) Net:"$Net13" - (3.8111:7.0931) Net:"$Net16"
+Pad To Pad Distance:<0.08093> @
+  (5.4757:4.2138) Net:"$Net14" - (4.808:5.770) Net:"$Net2"
+Pad To Pad Distance:<0.0255> @
+  (4.808:5.770) Net:"$Net2" - (4.9021:7.2955) Net:"$Net15"
+Pad To Pad Distance:<0.047952> @
+  (4.808:5.770) Net:"$Net2" - (3.8111:7.0931) Net:"$Net16"
+Pad To Pad Distance:<0.1904> @
+  (7.6801:4.2138) Net:"$Net17" - (8.7856:2.5553) Net:"$Net20"
+Pad To Pad Distance:<0.091> @
+  (4.9021:7.2955) Net:"$Net15" - (3.8111:7.0931) Net:"$Net16"
+-----------------------------------------
+Pad To Pad     : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L2:BOT
+Time to check -  0:01
+Number of violations : 7
+=============  END DRC Run  =============
+
+
+Design         : c:\1\111land_cut_execute.pcb
+Start Time/Date: Sun Dec 28 15:16:53 2025
+End   Time/Date: Sun Dec 28 15:16:55 2025
+Total Time -  0:02
+>>>>>>>>>>>> END report file <<<<<<<<<<<<
+>
+>
+>   END OF PREVIOUS FILE
+>
+>
+>>>>>>>>>>>> DRC report file <<<<<<<<<<<<
+Design         : c:\1\111land_cut_execute.pcb
+Time/Date      : Sun Dec 28 15:16:52 2025
+Units          : Millimeters
+==========  DRC Rules for RUN  ==========
+Track To Track : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L2:BOT
+Start Time     : Sun Dec 28 15:16:52 2025
+
+-----------------------------------------
+-----------------------------------------
+Track To Track : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L2:BOT
+Time to check -  0:01
+Number of violations : 0
+=============  END DRC Run  =============
+
+
+Design         : c:\1\111land_cut_execute.pcb
+Start Time/Date: Sun Dec 28 15:16:52 2025
+End   Time/Date: Sun Dec 28 15:16:53 2025
+Total Time -  0:01
+>>>>>>>>>>>> END report file <<<<<<<<<<<<
+>
+>
+>   END OF PREVIOUS FILE
+>
+>
+>>>>>>>>>>>> DRC report file <<<<<<<<<<<<
+Design         : c:\1\111land_cut_execute.pcb
+Time/Date      : Sun Dec 28 15:16:37 2025
+Units          : Millimeters
+==========  DRC Rules for RUN  ==========
+Track To Pad   : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Sun Dec 28 15:16:37 2025
+
+-----------------------------------------
+Track To Pad Distance:<0.091> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (7.6801:4.2138) Net:"$Net8"
+Track To Pad Distance:<0.0894> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (9.8605:4.9917) Net:"$Net10"
+Track To Pad Distance:<0.0736> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (8.7856:2.5553) Net:"$Net11"
+Track To Pad Distance:<0.049752> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (8.8351:10.1306) Net:"$Net12"
+Track To Pad Distance:<0.1134> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (7.6577:7.0931) Net:"$Net9"
+Track To Pad Distance:<0.0459> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (9.817:6.669) Net:"$Net3"
+-----------------------------------------
+Track To Pad   : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 6
+=============  END DRC Run  =============
+
+==========  DRC Rules for RUN  ==========
+Pad To Pad     : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Sun Dec 28 15:16:38 2025
+
+-----------------------------------------
+Pad To Pad Distance:<0.120688> @
+  (3.7532:4.9917) Net:"$Net4" - (4.808:5.770) Net:"$Net2"
+Pad To Pad Distance:<0.1014> @
+  (3.7532:4.9917) Net:"$Net4" - (3.8111:7.0931) Net:"$Net7"
+Pad To Pad Distance:<0.08093> @
+  (5.4757:4.2138) Net:"$Net5" - (4.808:5.770) Net:"$Net2"
+Pad To Pad Distance:<0.0255> @
+  (4.808:5.770) Net:"$Net2" - (4.9021:7.2955) Net:"$Net6"
+Pad To Pad Distance:<0.047952> @
+  (4.808:5.770) Net:"$Net2" - (3.8111:7.0931) Net:"$Net7"
+Pad To Pad Distance:<0.1904> @
+  (7.6801:4.2138) Net:"$Net8" - (8.7856:2.5553) Net:"$Net11"
+Pad To Pad Distance:<0.091> @
+  (4.9021:7.2955) Net:"$Net6" - (3.8111:7.0931) Net:"$Net7"
+-----------------------------------------
+Pad To Pad     : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 7
+=============  END DRC Run  =============
+
+
+Design         : c:\1\111land_cut_execute.pcb
+Start Time/Date: Sun Dec 28 15:16:37 2025
+End   Time/Date: Sun Dec 28 15:16:39 2025
+Total Time -  0:02
+>>>>>>>>>>>> END report file <<<<<<<<<<<<
+>
+>
+>   END OF PREVIOUS FILE
+>
+>
+>>>>>>>>>>>> DRC report file <<<<<<<<<<<<
+Design         : c:\1\111land_cut_execute.pcb
+Time/Date      : Sun Dec 28 15:16:36 2025
+Units          : Millimeters
+==========  DRC Rules for RUN  ==========
+Track To Track : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Sun Dec 28 15:16:36 2025
+
+-----------------------------------------
+-----------------------------------------
+Track To Track : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 0
+=============  END DRC Run  =============
+
+
+Design         : c:\1\111land_cut_execute.pcb
+Start Time/Date: Sun Dec 28 15:16:36 2025
+End   Time/Date: Sun Dec 28 15:16:37 2025
+Total Time -  0:01
+>>>>>>>>>>>> END report file <<<<<<<<<<<<
+>
+>
+>   END OF PREVIOUS FILE
+>
+>
+>>>>>>>>>>>> DRC report file <<<<<<<<<<<<
+Design         : c:\1\111land_cut_execute.pcb
+Time/Date      : Sun Dec 28 15:00:59 2025
+Units          : Millimeters
+==========  DRC Rules for RUN  ==========
+Track To Pad   : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L2:BOT
+Start Time     : Sun Dec 28 15:00:59 2025
+
+-----------------------------------------
+Track To Pad Distance:<0.091> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net1" - (7.6801:4.2138) Net:"$Net17"
+Track To Pad Distance:<0.0894> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net1" - (9.8605:4.9917) Net:"$Net19"
+Track To Pad Distance:<0.0736> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net1" - (8.7856:2.5553) Net:"$Net20"
+Track To Pad Distance:<0.049752> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net1" - (8.8351:10.1306) Net:"$Net21"
+Track To Pad Distance:<0.1134> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net1" - (7.6577:7.0931) Net:"$Net18"
+Track To Pad Distance:<0.0459> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net1" - (9.817:6.669) Net:"$Net3"
+-----------------------------------------
+Track To Pad   : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L2:BOT
+Time to check -  0:01
+Number of violations : 6
+=============  END DRC Run  =============
+
+==========  DRC Rules for RUN  ==========
+Pad To Pad     : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L2:BOT
+Start Time     : Sun Dec 28 15:01:00 2025
+
+-----------------------------------------
+Pad To Pad Distance:<0.120688> @
+  (3.7532:4.9917) Net:"$Net13" - (4.808:5.770) Net:"$Net2"
+Pad To Pad Distance:<0.1014> @
+  (3.7532:4.9917) Net:"$Net13" - (3.8111:7.0931) Net:"$Net16"
+Pad To Pad Distance:<0.08093> @
+  (5.4757:4.2138) Net:"$Net14" - (4.808:5.770) Net:"$Net2"
+Pad To Pad Distance:<0.0255> @
+  (4.808:5.770) Net:"$Net2" - (4.9021:7.2955) Net:"$Net15"
+Pad To Pad Distance:<0.047952> @
+  (4.808:5.770) Net:"$Net2" - (3.8111:7.0931) Net:"$Net16"
+Pad To Pad Distance:<0.1904> @
+  (7.6801:4.2138) Net:"$Net17" - (8.7856:2.5553) Net:"$Net20"
+Pad To Pad Distance:<0.091> @
+  (4.9021:7.2955) Net:"$Net15" - (3.8111:7.0931) Net:"$Net16"
+-----------------------------------------
+Pad To Pad     : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L2:BOT
+Time to check -  0:01
+Number of violations : 7
+=============  END DRC Run  =============
+
+
+Design         : c:\1\111land_cut_execute.pcb
+Start Time/Date: Sun Dec 28 15:00:59 2025
+End   Time/Date: Sun Dec 28 15:01:01 2025
+Total Time -  0:02
+>>>>>>>>>>>> END report file <<<<<<<<<<<<
+>
+>
+>   END OF PREVIOUS FILE
+>
+>
+>>>>>>>>>>>> DRC report file <<<<<<<<<<<<
+Design         : c:\1\111land_cut_execute.pcb
+Time/Date      : Sun Dec 28 15:00:58 2025
+Units          : Millimeters
+==========  DRC Rules for RUN  ==========
+Track To Track : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L2:BOT
+Start Time     : Sun Dec 28 15:00:58 2025
+
+-----------------------------------------
+-----------------------------------------
+Track To Track : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L2:BOT
+Time to check -  0:01
+Number of violations : 0
+=============  END DRC Run  =============
+
+
+Design         : c:\1\111land_cut_execute.pcb
+Start Time/Date: Sun Dec 28 15:00:58 2025
+End   Time/Date: Sun Dec 28 15:00:59 2025
+Total Time -  0:01
+>>>>>>>>>>>> END report file <<<<<<<<<<<<
+>
+>
+>   END OF PREVIOUS FILE
+>
+>
+>>>>>>>>>>>> DRC report file <<<<<<<<<<<<
+Design         : c:\1\111land_cut_execute.pcb
+Time/Date      : Sun Dec 28 15:00:44 2025
+Units          : Millimeters
+==========  DRC Rules for RUN  ==========
+Track To Pad   : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Sun Dec 28 15:00:44 2025
+
+-----------------------------------------
+Track To Pad Distance:<0.091> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (7.6801:4.2138) Net:"$Net8"
+Track To Pad Distance:<0.0894> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (9.8605:4.9917) Net:"$Net10"
+Track To Pad Distance:<0.0736> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (8.7856:2.5553) Net:"$Net11"
+Track To Pad Distance:<0.049752> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (8.8351:10.1306) Net:"$Net12"
+Track To Pad Distance:<0.1134> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (7.6577:7.0931) Net:"$Net9"
+Track To Pad Distance:<0.0459> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (9.817:6.669) Net:"$Net3"
+-----------------------------------------
+Track To Pad   : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 6
+=============  END DRC Run  =============
+
+==========  DRC Rules for RUN  ==========
+Pad To Pad     : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Sun Dec 28 15:00:45 2025
+
+-----------------------------------------
+Pad To Pad Distance:<0.120688> @
+  (3.7532:4.9917) Net:"$Net4" - (4.808:5.770) Net:"$Net2"
+Pad To Pad Distance:<0.1014> @
+  (3.7532:4.9917) Net:"$Net4" - (3.8111:7.0931) Net:"$Net7"
+Pad To Pad Distance:<0.08093> @
+  (5.4757:4.2138) Net:"$Net5" - (4.808:5.770) Net:"$Net2"
+Pad To Pad Distance:<0.0255> @
+  (4.808:5.770) Net:"$Net2" - (4.9021:7.2955) Net:"$Net6"
+Pad To Pad Distance:<0.047952> @
+  (4.808:5.770) Net:"$Net2" - (3.8111:7.0931) Net:"$Net7"
+Pad To Pad Distance:<0.1904> @
+  (7.6801:4.2138) Net:"$Net8" - (8.7856:2.5553) Net:"$Net11"
+Pad To Pad Distance:<0.091> @
+  (4.9021:7.2955) Net:"$Net6" - (3.8111:7.0931) Net:"$Net7"
+-----------------------------------------
+Pad To Pad     : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 7
+=============  END DRC Run  =============
+
+
+Design         : c:\1\111land_cut_execute.pcb
+Start Time/Date: Sun Dec 28 15:00:44 2025
+End   Time/Date: Sun Dec 28 15:00:46 2025
+Total Time -  0:02
+>>>>>>>>>>>> END report file <<<<<<<<<<<<
+>
+>
+>   END OF PREVIOUS FILE
+>
+>
+>>>>>>>>>>>> DRC report file <<<<<<<<<<<<
+Design         : c:\1\111land_cut_execute.pcb
+Time/Date      : Sun Dec 28 15:00:42 2025
+Units          : Millimeters
+==========  DRC Rules for RUN  ==========
+Track To Track : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Sun Dec 28 15:00:42 2025
+
+-----------------------------------------
+-----------------------------------------
+Track To Track : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:02
+Number of violations : 0
+=============  END DRC Run  =============
+
+
+Design         : c:\1\111land_cut_execute.pcb
+Start Time/Date: Sun Dec 28 15:00:42 2025
+End   Time/Date: Sun Dec 28 15:00:44 2025
+Total Time -  0:02
+>>>>>>>>>>>> END report file <<<<<<<<<<<<

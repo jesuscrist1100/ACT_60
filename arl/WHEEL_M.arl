@@ -1,0 +1,28 @@
+NAME WHEEL_M
+FILE_EXTENSION txt
+
+UNIT MM
+IGNORE_CHAR
+VERSION 1
+
+# Shape definitions
+S_ROUND            CIRCLE
+S_ROUND            LINE
+S_SQUARE           SQUARE
+S_OBLONG           OBLONG
+S_RECTANGLE        RECTANGLE
+S_ROUND                R
+S_SQUARE              S
+S_DONUT                 A
+S_THERMAL             T
+
+# Line formats:
+FMT_SKIPUNTIL +0 WHEEL $skipe
+FMT_ROUND           $shape   $xsize  D$dcode $skipe
+FMT_SQUARE        $shape    $xsize   $skip D$dcode $skipe
+FMT_OBLONG        $shape   $xsize  $ysize  $skip D$dcode $skipe
+FMT_RECTANGLE   $shape   $xsize  $ysize  $skip  D$dcode $skipe
+FMT_ROUND          $SKIP      $shape ?$xsize  $skip  D$dcode $skipe
+FMT_SQUARE           $SKIP   $shape ?$xsize  $skip  D$dcode $skipe
+FMT_DONUT              $SKIP   $shape ?$xsize  $ysize  D$dcode $skipe
+FMT_THERMAL          $SKIP   $shape ?$OD  $ID  D$dcode $skipe

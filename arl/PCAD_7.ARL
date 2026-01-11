@@ -1,0 +1,15 @@
+NAME  PCAD_7
+FILE_EXTENSION apr
+
+VERSION 1
+UNIT INCH
+
+# Shape definitions:
+S_ROUND             ROUND
+S_RECTANGLE         RECTANGLE
+
+# Line formats:
+FMT_SKIPUNTIL +1 #No. code Shape $skipe
+FMT_ROUND      $skip  $dcode  $shape  $xsize  $skipe
+FMT_RECTANGLE  $skip  $dcode  $shape  $xsize  $ysize  $skipe
+

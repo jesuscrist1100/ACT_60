@@ -1,0 +1,333 @@
+;;== Create Vector Pad
+view_SuppressGrphcs@ 1
+layer_renumber@
+d2f_layer% = activelayer!
+layer_alloff@ 1
+if version! = 6.000000 then
+	aptable_remunused@
+	aptable_compress@
+end if
+
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\slave_or_master.scr"
+!include "c:\act_60\scr(main)\dbname.scr"
+!include "c:\act_60\scr(main)\cam_info_load.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+!include "c:\act_60\scr(main)\board_attrib.scr"
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+!include "c:\act_60\scr(main)\gnd_info_load.scr"
+!include "c:\act_60\scr(main)\gnd_info_create.scr"
+
+!include "c:\act_60\scr(main)\coordinate_xy_dim.scr"
+
+coord_tolerance# = 0.010
+
+if d2f_layer% = outer% (1) then
+	ref_layer% = mask% (1)
+elseif d2f_layer% = outer% (2) then
+	ref_layer% = mask% (2)
+end if
+
+;;== over mask
+setlayer@ ref_layer%
+layer_alloff@ 1
+overed_mask_layer% = blanklayer!
+edit_layer@ overed_mask_layer%,15,15,4,1, "overed_mask"
+util_over_under@
+	seteditdraw@ 1
+	seteditflash@ 0
+	seteditdrill@ 0
+	seteditmill@ 0
+	set_over_under@ ref_layer%,overed_mask_layer%,0.05,0,0
+	gen_selectall2@
+back@
+
+;;== delete square on overed mask
+setlayer@ overed_mask_layer%
+layer_alloff@ 1
+
+for i% = 10 to highestdcode!
+	setdcode@ i%
+	i$ = i%
+	dcode_shape% = Dcodeshape!
+	if dcode_shape% = 2 then
+		edit_delete@
+			setbydcode@ i$
+			edit_selectall2@
+			delete_edits@ 4,1
+		back@
+		back@
+	end if
+next
+
+;;== export overed mask
+setlayer@ overed_mask_layer%
+layer_alloff@ 1
+layer_blank% = layerblank!
+
+if layer_blank% <> 1 then
+	overed_mask_output_file$ = temp_export_dir$ + model_name$ + "_overed_mask"
+	!include "c:\act_60\scr(main)\setup.scr"
+	setup_fmtunit@ 0,1
+	setup_fmtdigits@ 0,3,3
+	setup_fmtmode@ 0,0
+	setup_fmtzero@ 0,2
+	exportgbrfile@ overed_mask_layer%,-1,overed_mask_output_file$
+
+;;== 벡터의 좌표 얻기
+	open overed_mask_output_file$ for input as #1
+		check_out% = 0
+
+;;== 시작점 잡기
+		do
+			line input #1, input_data$
+			if input_data$ = "%LPD*%" then
+				check_out% = 1
+			end if
+		loop until check_out% = 1
+
+;;== 좌표데이터
+		check_out% = 0
+		mask_count% = 0
+		do
+			print_msg "Analyze dcode & Coordinate"
+			first_coordnate$ = ""
+			second_coordnate$ = ""
+			do
+				line input #1, input_data$
+				l4$ = left$ (input_data$, 4)
+				r4$ = right$ (input_data$, 4)
+				length% = len (input_data$)
+				if r4$ <> "M02*" then
+					if r4$ = "D02*" then
+						cut% = length% - 4
+						first_coord$ = left$ (input_data$, cut%)
+						second_coord$ = ""
+					elseif r4$ = "D01*" then
+						if l4$ = "G01X" then
+							cut% = length% - 7
+							second_coord$ = mid$ (input_data$, 4, cut%)
+						else
+							cut% = length% - 4
+							second_coord$ = left$ (input_data$, cut%)
+						end if
+					end if
+
+					if first_coord$ <> "" and second_coord$ <> "" then
+						f_coord_length% = len (first_coord$)
+
+						p1_x_start% = instr(1, first_coord$, "X") + 1
+						p1_x_end% = instr(p1_x_start%, first_coord$, "Y") - 1
+						p1_x_length% = p1_x_end% - p1_x_start% + 1
+						p1_x$ = mid$ (first_coord$, p1_x_start%,p1_x_length%)
+						p1_x# = val(p1_x$)
+						p1_x# = p1_x# / 1000
+
+						p1_y_start% = p1_x_end% + 2
+						p1_y_length% = f_coord_length% - p1_y_start% + 1
+						p1_y$ = mid$ (first_coord$, p1_y_start%,p1_y_length%)
+						p1_y# = val(p1_y$)
+						p1_y# = p1_y# / 1000
+
+						s_coord_length% = len (second_coord$)
+
+						p2_x_start% = instr(1, second_coord$, "X") + 1
+						p2_x_end% = instr(p2_x_start%, second_coord$, "Y") - 1
+						p2_x_length% = p2_x_end% - p2_x_start% + 1
+						p2_x$ = mid$ (second_coord$, p2_x_start%,p2_x_length%)
+						p2_x# = val(p2_x$)
+						p2_x# = p2_x# / 1000
+
+						p2_y_start% = p2_x_end% + 2
+						p2_y_length% = s_coord_length% - p2_y_start% + 1
+						p2_y$ = mid$ (second_coord$, p2_y_start%,p2_y_length%)
+						p2_y# = val(p2_y$)
+						p2_y# = p2_y# / 1000
+
+						mask_count% = mask_count% + 1
+						gbr_coordinate_x# (mask_count%) = p1_x#
+						gbr_coordinate_y# (mask_count%) = p1_y#
+
+						mask_count% = mask_count% + 1
+						gbr_coordinate_x# (mask_count%) = p2_x#
+						gbr_coordinate_y# (mask_count%) = p2_y#
+
+						first_coord$ = second_coord$
+						second_coord$ = ""
+					end if
+				end if
+			loop until ((left$(input_data$, 3) = "G54") or r4$ = "M02*")
+		loop until input_data$ = "M02*"
+	close #1
+	close_msg
+end if
+
+;;== rasterlize mask
+reset_composite@ 0
+edit_compo@ 0,-2,-2,-2,"mask"
+edit_compo_bkg@ 0, -1
+edit_compo@ 0,0,overed_mask_layer%,1
+raster_mask_layer% = blanklayer!
+edit_layer@ raster_mask_layer%,15,15,4,1, "raster_mask"
+
+setcompo@ 0
+if version! = 6.000000 then
+	composite2layer@ 0,raster_mask_layer%,0.0125
+elseif version! <> 6.000000 then
+	composite2layer@ 0,raster_mask_layer%,0.0000,1
+end if
+
+;;== vector move
+setlayer@ d2f_layer%
+layer_alloff@ 1
+ground_dcode_ea% = 0
+ground_dcode% = 0
+wire_dcode_ea% = 0
+wire_dcode% = 0
+for dcode_loop% = 10 to Highestdcode!
+	print_msg "Groud data Searching"
+	setdcode@ dcode_loop%
+	dcode_loop$ = dcode_loop%
+	dcode% = Activedcode!
+	dcode_shape% = Dcodeshape!
+	used_typed% = Numdraws!
+	if wire_dcode_ea% < used_typed% then
+		wire_dcode_ea% = used_typed%
+		wire_dcode$ = "-" + dcode_loop$
+	end if
+	if wire_dcode_ea% > ground_dcode_ea% then
+		swap wire_dcode_ea%, ground_dcode_ea%
+		swap wire_dcode$, ground_dcode$
+	end if
+	close_msg
+next
+if ground_dcode_ea% = 0 then
+	print "ground dcode bug!!"
+end if
+pattern_to_layer% = blanklayer!
+edit_layer@ pattern_to_layer%,15,15,4,1, "pattern_to_layer"
+
+if ground_dcode_ea% <> 0 then
+	exclude_dcode$ = ground_dcode$ + "," + wire_dcode$
+	edit_move@
+		setbydcode@ exclude_dcode$
+		seteditflash@ 0
+		seteditdrill@ 0
+		seteditmill@ 0
+		set_polyraster_filter@ 0
+		set_polyvector_filter@ 0
+		set_polyoutline_filter@ 0
+		edit_selectall2@
+	movetolayer@ pattern_to_layer%
+end if
+
+square_layer% = blanklayer!
+edit_layer@ square_layer%,15,15,4,1, "square_layer"
+
+setlayer@ pattern_to_layer%
+layer_alloff@ 1
+for i% = 10 to highestdcode!
+	setdcode@ i%
+	i$ = i%
+	dcode_shape% = Dcodeshape!
+	if dcode_shape% = 2 then
+		edit_move@
+			setbydcode@ i$
+			setbytoolref@ ""
+			setbytabid@ ""
+			edit_selectall2@
+			movetolayer@ square_layer%
+		back@
+		back@
+	end if
+next
+
+;;== rectangle pad d2f
+setlayer@ square_layer%
+layer_alloff@ 1
+
+util_autodraw2flash@
+	set_draw2flashautoparm1@ 0,1,0,0
+	set_draw2flashautoparm2@ 5.08,5.08,0.2254,0.010,""
+	set_draw2flashautoparm3@ 0,0,0
+draw2flashautoentirelayer@
+
+;;== pad layer create
+setlayer@ pattern_to_layer%
+layer_alloff@ 1
+edit_copy@
+	edit_selectall2@
+setcoplayer@ raster_mask_layer%,1
+copy_to_layer@
+back@
+
+round_layer% = highestlayer! + 1
+setlayer@ raster_mask_layer%
+layer_alloff@ 1
+util_remove_covered_data@
+remove_covered_data_layer@ 0,0,0,1
+edit_delete@
+	setbydcode@ "-10:99999"
+	edit_selectall2@
+	delete_edits@ 4,1
+back@
+back@
+
+edit_move@
+	edit_selectall2@
+movetolayer@ d2f_layer%
+
+setlayer@ round_layer%
+layer_alloff@ 1
+edit_delete@
+	setbydcode@ "-10:99999"
+	edit_selectall2@
+	delete_edits@ 4,1
+back@
+back@
+
+edit_move@
+	setsnap@ 0
+	seteditdrill@ 0
+	seteditflash@ 0
+	edit_group@
+	for j% = 1 to mask_count%
+		box_coord_xmin# = gbr_coordinate_x#(j%) - coord_tolerance#
+		box_coord_ymin# = gbr_coordinate_y#(j%) - coord_tolerance#
+		box_coord_xmax# = gbr_coordinate_x#(j%) + coord_tolerance#
+		box_coord_ymax# = gbr_coordinate_y#(j%) + coord_tolerance#
+		axy@ box_coord_xmin#, box_coord_ymin#
+		axy@ box_coord_xmax#, box_coord_ymax#
+		edit_cross@
+		axy@ box_coord_xmin#, box_coord_ymin#
+		axy@ box_coord_xmax#, box_coord_ymax#
+	next
+	movetolayer@ square_layer%
+back@
+back@
+
+setlayer@ round_layer%
+layer_alloff@ 1
+edit_copy@
+	edit_selectall2@
+setcoplayer@ d2f_layer%,1
+copy_to_layer@
+back@
+
+edit_layer@ square_layer%,4,2,4,1, "pad_layer"
+setlayer@ d2f_layer%
+layer_alloff@ 1
+setlayer@ square_layer%
+
+view_redraw@
+edit_removelyr@ overed_mask_layer%
+overed_mask_layer% = 1000
+edit_removelyr@ raster_mask_layer%
+raster_mask_layer% = 1000
+edit_removelyr@ pattern_to_layer%
+pattern_to_layer% = 1000
+edit_removelyr@ round_layer%
+round_layer% = 1000
+view_SuppressGrphcs@ 0
+

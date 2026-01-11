@@ -1,0 +1,26 @@
+;;== Donut to Round
+if version! = 6.000000 then
+	aptable_remunused@
+	aptable_compress@
+end if
+
+;;== Donut to Round
+for i% = 10 to highestdcode!
+	setdcode@ i%
+	dcode_shape% = dcodeshape!
+	if version! = 6.000000 then
+		xsize# = dcodesizex!
+		ysize# = dcodesizey!
+	else
+		xsize# = DcodeExtentsx!
+		ysize# = DcodeExtentsy!
+	end if
+	if dcode_shape% = 7 then
+		edit_aperture@ i%,1,xsize#,ysize#,0,""
+	end if
+next
+
+print_msg "도넛을라운드로바꾸었습니다."
+delay (500)
+close_msg
+

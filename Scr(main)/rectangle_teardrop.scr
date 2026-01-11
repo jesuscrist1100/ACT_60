@@ -1,0 +1,130 @@
+;;== rectangle teardrop
+layer_renumber@
+app_layer% = activelayer!
+layer_alloff@ 1
+
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\drl_tag.scr"
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\dbname.scr"
+!include "c:\act_60\scr(main)\cam_info_load.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+!include "c:\act_60\scr(main)\board_attrib.scr"
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+!include "c:\act_60\scr(main)\cam_info_create.scr"
+!include "c:\act_60\scr(main)\check_pcb_size.scr"
+
+setlayer@ out_layer%
+layer_alloff@ 1
+view_all@
+view_zoomout@
+	axy@ pcb_xcenter#, pcb_ycenter#
+end@
+
+setlayer@ app_layer%
+layer_alloff@ 1
+view_all@
+
+teardrop_length$ = "0.2"
+openform #1,30,3, "티어드롭 길이 설정", character, ok
+	addform #1,1,0, "teardrop_length#", print
+	addform #1,5,1, "(mm)", input, teardrop_length$, 5
+displayform #1
+deleteform #1
+
+teardrop_length# = val(teardrop_length$)
+
+do
+	;;== 좌표 Input 받기 x
+	view_redraw@
+	setsnap@ 0
+	setsnapdist@ 20
+	suspend "티어드랍의 영역을 설정하세요."
+
+	getmousepos@ "시작점 클릭"
+	if button! = 1 then
+		first_coord_x# = mouseposx!
+		first_coord_y# = mouseposy!
+	end if
+
+	getmousepos@ "끝점 클릭"
+	if button! = 1 then
+		second_coord_x# = mouseposx!
+		second_coord_y# = mouseposy!
+	end if
+
+	line_layer% = blanklayer!
+	edit_layer@ line_layer%,5,5,4,0,"line"
+
+	edit_copy@
+		edit_group@
+		edit_cross@
+		set_polyraster_filter@ 0
+		set_polyvector_filter@ 0
+		set_polyoutline_filter@ 0
+		axy@ first_coord_x#,first_coord_y#
+		axy@ second_coord_x#,second_coord_y#
+		setcoplayer@ line_layer%,1
+		copy_to_layer@
+	back@
+	back@
+
+	setlayer@ line_layer%
+	layer_alloff@ 1
+
+	rectangle_teardrop_exec% = 1
+	!include "C:\ACT_60\Scr(main)\extract_shape.scr"
+	rectangle_layer% = shape_layer%
+	setlayer@ rectangle_layer%
+	layer_alloff@ 1
+
+	;;== rectangle_layer% 출력
+	setlayer@ rectangle_layer%
+	layer_alloff@ 1
+	gerber_file$ = temp_export_dir$ + model_name$ + ".rectangle"
+	!include "c:\act_60\scr(main)\setup.scr"
+	setup_fmtunit@ 0,1
+	setup_fmtdigits@ 0,3,6
+	setup_fmtzero@ 0,2
+	setup_fmtmode@ 0,0
+	exportgbrfile@ rectangle_layer%,-1,gerber_file$
+
+	;;== line_layer% 출력
+	setlayer@ line_layer%
+	layer_alloff@ 1
+	gerber_file$ = temp_export_dir$ + model_name$ + ".line"
+	!include "c:\act_60\scr(main)\setup.scr"
+	setup_fmtunit@ 0,1
+	setup_fmtdigits@ 0,3,6
+	setup_fmtzero@ 0,2
+	setup_fmtmode@ 0,0
+	exportgbrfile@ line_layer%,-1,gerber_file$
+
+	execute_file$ = "C:\ACT_60\Tools\rectangle_teardrop.exe"
+	execute_file$ = execute_file$ + " "
+	execute_file$ = execute_file$ + quote! + model_name$ + quote!
+	execute_file$ = execute_file$ + " "
+	execute_file$ = execute_file$ + "-" + teardrop_length$
+	wincall execute_file$
+
+	teardrop_file$ = temp_export_dir$ + model_name$ + "_teardrop.gbr"
+	teardrop_layer% = blanklayer!
+	edit_layer@ teardrop_layer%,15,15,4,1,"teardrop"
+	importgbrfile@ teardrop_layer%,0,0,teardrop_file$
+
+	setlayer@ teardrop_layer%
+	layer_alloff@ 1
+	edit_move@
+	  edit_selectall2@
+	  movetolayer@ app_layer%
+	back@
+
+	setlayer@ app_layer%
+	layer_alloff@ 1
+	edit_removelyr@ teardrop_layer%
+	edit_removelyr@ rectangle_layer%
+	edit_removelyr@ line_layer%
+loop until 0

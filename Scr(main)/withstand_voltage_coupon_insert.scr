@@ -1,0 +1,222 @@
+;;== withstand voltage coupon_insert
+if version! = 6.000000 then
+  aptable_remunused@
+  aptable_compress@
+end if
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\slave_or_master.scr"
+!include "c:\act_60\scr(main)\dbname.scr"
+!include "c:\act_60\scr(main)\cam_info_load.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+if caminfo_file_exist% = 0 then
+  !include "c:\act_60\scr(main)\board_attrib.scr"
+end if
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+if caminfo_file_exist% = 0 then
+  !include "c:\act_60\scr(main)\cam_info_create.scr"
+end if
+!include "c:\act_60\scr(main)\check_pcb_size.scr"
+!include "c:\act_60\scr(main)\gnd_info_create.scr"
+!include "c:\act_60\scr(main)\gnd_info_load.scr"
+
+setsaveasfile@ dbname!
+save$ = dbname!
+
+withstand_voltage_coupon_pcb$ = "C:\act_60\tools\withstand_voltage_coupon.pcb"
+
+setopenfile@ withstand_voltage_coupon_pcb$
+'view_SuppressGrphcs@ 1
+
+edit_layer@ 0,-1,-1,4,1, outer$(1)
+edit_layer@ 1,-1,-1,4,1, outer$(2)
+edit_layer@ 2,-1,-1,4,1, mask$(1)
+edit_layer@ 3,-1,-1,4,1, mask$(2)
+edit_layer@ 4,-1,-1,4,1, drill_layer$
+
+apptext_dcode% = blankdcode!
+edit_aperture@ apptext_dcode%,1,0.3,0.3,apptext_dcode%,""
+wire_dcode% = blankdcode!
+edit_aperture@ wire_dcode%,1,0.63,0.63,wire_dcode%,""
+outline_dcode% = blankdcode!
+edit_aperture@ outline_dcode%,1,0.2,0.2,outline_dcode%,""
+
+test_point_dist# = 3.8
+dim test_point#(1 to layer_max%)
+for i% = 1 to layer_max%
+  test_point#(i%) = (i% - 1) * test_point_dist#
+next
+
+layer_alloff@ 0
+edit_copy@
+  setsnap@ 0
+  edit_selectall2@
+  axy@ 0,0
+  for i% = 2 to layer_max%
+    axy@ test_point#(i%), 0
+  next
+back@
+back@
+
+layer_serial%(1) = 0
+layer_serial%(layer_max%) = 1
+
+if layer_max% > 3 then
+  for i% = inn_layer_min% to inn_layer_max%
+    setlayer@ 5
+    layer_alloff@ 1
+    layer_serial%(i%) = blanklayer!
+    edit_layer@ layer_serial%(i%),-1,-1,4,1, inner$(i%)
+    edit_copy@
+      edit_selectall2@
+      setcoplayer@ layer_serial%(i%),1
+    copy_to_layer@
+    back@
+  next
+end if
+
+edit_removelyr@ 5
+
+wire_cross_dist# = 3.12
+dim wire_top_point_x#(1 to layer_max%, 1 to 3)
+dim wire_top_point_y#(1 to layer_max%, 1 to 3)
+dim wire_bot_point_x#(1 to layer_max%, 1 to 3)
+dim wire_bot_point_y#(1 to layer_max%, 1 to 3)
+
+dim wire_direction%(1 to layer_max%)
+for i% = 1 to layer_max%
+  if i% <= (layer_max% / 2) then
+    wire_direction%(i%) = 1
+  else
+    wire_direction%(i%) = -1
+  end if
+next
+
+for i% = 1 to layer_max%
+  setlayer@ layer_serial%(i%)
+  layer_alloff@ 1
+
+  wire_bot_point_x#(i%,1) = (i% - 1) * 3.8
+  wire_bot_point_y#(i%,1) = 3.7
+  wire_top_point_x#(i%,1) = wire_bot_point_x#(i%,1)
+  wire_top_point_y#(i%,1) = wire_bot_point_y#(i%,1) + 7.5
+
+  wire_bot_point_x#(i%,2) = wire_bot_point_x#(i%,1) + wire_cross_dist# * wire_direction%(i%)
+  wire_bot_point_y#(i%,2) = wire_bot_point_y#(i%,1) + wire_cross_dist#
+  wire_top_point_x#(i%,2) = wire_top_point_x#(i%,1) + wire_cross_dist# * wire_direction%(i%)
+  wire_top_point_y#(i%,2) = wire_top_point_y#(i%,1) - wire_cross_dist#
+
+  wire_bot_point_x#(i%,3) = wire_bot_point_x#(i%,2) + 24.8 * wire_direction%(i%)
+  wire_bot_point_y#(i%,3) = wire_bot_point_y#(i%,2)
+  wire_top_point_x#(i%,3) = wire_top_point_x#(i%,2) + 24.8 * wire_direction%(i%)
+  wire_top_point_y#(i%,3) = wire_top_point_y#(i%,2)
+
+  setdcode@ wire_dcode%
+  add_line@
+  axy@ wire_bot_point_x#(i%,1), wire_bot_point_y#(i%,1)
+  axy@ wire_bot_point_x#(i%,2), wire_bot_point_y#(i%,2)
+  axy@ wire_bot_point_x#(i%,3), wire_bot_point_y#(i%,3)
+
+  back@
+  axy@ wire_top_point_x#(i%,1), wire_top_point_y#(i%,1)
+  axy@ wire_top_point_x#(i%,2), wire_top_point_y#(i%,2)
+  axy@ wire_top_point_x#(i%,3), wire_top_point_y#(i%,3)
+  back@
+  back@
+next
+
+layer_alloff@ 0
+area_minx# = Visminx_tshape!
+area_miny# = Visminy_tshape!
+area_maxx# = Vismaxx_tshape!
+area_maxy# = Vismaxy_tshape!
+area_center_x# = area_minx# + (area_maxx# - area_minx#) / 2
+area_center_y# = area_miny# + (area_maxy# - area_miny#) / 2
+
+model_text_x1# = area_minx# + 3
+model_text_x2# = area_maxx# - 15
+weekofyear_text_x1# = model_text_x2# + 5
+weekofyear_text_x2# = weekofyear_text_x1# + 10
+text_y# = area_center_y#
+
+out_layer% = blanklayer!
+edit_layer@ out_layer%,-1,-1,4,1, out_layer$
+setlayer@ out_layer%
+layer_alloff@ 1
+
+setdcode@ outline_dcode%
+add_rectangle@
+  axy@ area_minx#-3, area_miny#-0.3
+  axy@ area_maxx#+3, area_maxy#+0.3
+back@
+
+silk_layer% = blanklayer!
+edit_layer@ silk_layer%,-1,-1,4,1, silk$(1)
+setlayer@ silk_layer%
+layer_alloff@ 1
+
+text_font$ = "simple.efn"; text_height# = 3.0; text_fitting% = 0; text_mirror% = 0
+!include "c:\act_60\scr(main)\text_setting.scr"
+
+weekofyear_file$ = temp_export_dir$ + "weekofyear"
+kill weekofyear_file$
+execute_file$ = "C:\ACT_60\Tools\weekofyear.exe"
+wincall execute_file$
+
+open weekofyear_file$ for input as #1
+  line input #1, weekofyear$
+close #1
+
+add_text@
+  addtext@ model_text_x1#,text_y#,model_text_x2#,text_y#,model_name$
+back@
+add_text@
+  addtext@ weekofyear_text_x1#,text_y#,weekofyear_text_x2#,text_y#,weekofyear$
+back@
+
+dim text_layer_x#(1 to layer_max%)
+for i% = 1 to layer_max%
+  text_layer_x#(i%) = wire_bot_point_x#(i%, 1) - 2.5
+next
+text_layer_y# = wire_bot_point_y#(1,1) - 1.7
+
+text_font$ = "simple.efn"; text_height# = 2.0; text_fitting% = 0; text_mirror% = 0
+!include "c:\act_60\scr(main)\text_setting.scr"
+
+for i% = 1 to layer%
+  i$ = i%
+  add_text@
+    addtext@ text_layer_x#(i%),text_layer_y#,text_layer_x#(i%) + 2, text_layer_y#, i$
+  back@
+next
+
+;;== ÄíÆù ÀúÀå
+save_coupon$ = db_dir$ + "withstand_voltage_coupon.pcb"
+setsaveasfile@ save_coupon$
+
+setopenfile@ save$
+'view_SuppressGrphcs@ 1
+
+coupon_merge% = 1
+merged_pcb$ = save_coupon$
+!include "c:\act_60\scr(main)\pcb_merge_same_layer.scr"
+
+;;== explode merged_db
+explode_part@
+  edit_selectall2@
+explode@
+
+;;== aperture compress
+setlayer@ drill_layer%
+layer_alloff@ 1
+for layer% = layer_min% to layer_max%
+  setlayer@ layer_serial%(layer%)
+next
+!include "c:\act_60\scr(main)\aperture_compress.scr"
+
+view_redraw@
+'view_SuppressGrphcs@ 0
+print_msg "Insert Withstand Voltage Done"
+delay (1000)
+close_msg
+

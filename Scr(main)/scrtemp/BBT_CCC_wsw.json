@@ -1,0 +1,35 @@
+[
+  {
+    "type": "W",
+    "id": 0,
+    "width": 0.18,
+    "val": 0.18,
+    "is_arc": false,
+    "arc_radius": null,
+    "arc_center": null,
+    "trace_width": 0.18,
+    "current_intercept": 1.2708079133214023,
+    "target_intercept": 1.3134560704968745,
+    "shift": 0.04186399999999871
+  },
+  {
+    "type": "S",
+    "id": 0,
+    "val": 0.18372799999999745,
+    "target_gap": 0.1,
+    "is_arc_arc": false
+  },
+  {
+    "type": "W",
+    "id": 1,
+    "width": 0.18,
+    "val": 0.18,
+    "is_arc": false,
+    "arc_radius": null,
+    "arc_center": null,
+    "trace_width": 0.18,
+    "current_intercept": 1.6413489250049615,
+    "target_intercept": 1.5987007678294893,
+    "shift": -0.04186399999999871
+  }
+]

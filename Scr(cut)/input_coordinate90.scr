@@ -1,0 +1,255 @@
+;;== input coordinate 90
+cut_count% = 0
+output_error_file$ = temp_export_dir$ + model_name$ + "error3.drc"
+
+;;== 커스텀이 없음으로 셋팅
+have_custom% = 0
+
+open input_file$ for input as #1
+open input_file2$ for input as #2
+open output_error_file$ for output as #3
+	check_out% = 0
+	check_out2% = 0
+	do
+		line input #1, input_data$; input_data$ = ltrim$ (rtrim$ (input_data$))
+		if input_data$ <> "" then
+			if instr(1, input_data$, "--------") <> 0 then
+				check_out% = 1
+			end if
+		end if
+	loop until check_out% = 1
+
+	do
+		line input #2, input_data2$; input_data2$ = ltrim$ (rtrim$ (input_data2$))
+		if input_data2$ <> "" then
+			if instr(1, input_data2$, "====") <> 0 then
+				check_out2% = 1
+			end if
+		end if
+	loop until check_out2% = 1
+
+	do
+		lx1$ = ""; ly1$ = ""; lx2$ = ""; ly2$ = ""   '== 좌표데이터
+		rx1$ = ""; ry1$ = ""; rx2$ = ""; ry2$ = ""
+		line input #1, input_data$; input_data$ = ltrim$ (rtrim$ (input_data$))
+		execute_cut% = 0
+		if input_data$ <> "" then
+			if left$(input_data$, 14) = "Distance  Line" then
+				cut_count% = cut_count% + 1
+				save_ptop_or_ltop$(cut_count%) = "linetopad"
+				execute_cut% = 1
+				line input #2, input_data2$; input_data2$ = ltrim$ (rtrim$ (input_data2$))
+			end if
+			if instr(1, input_data$, "Distance") <> 0 and instr(1, input_data$, "Distance  Line") = 0 then
+				cut_count% = cut_count% + 1
+				save_ptop_or_ltop$(cut_count%) = "padtopad"
+				execute_cut% = 1
+				line input #2, input_data2$; input_data2$ = ltrim$ (rtrim$ (input_data2$))
+			end if
+		end if
+
+		bug% = 0
+		if execute_cut% = 1 then
+			;;== Track To Pad Distance
+			if save_ptop_or_ltop$(cut_count%) = "linetopad" then
+				mod_char% = cut_count% mod 3
+				if mod_char% = 1 then mod_char$ = "  ."
+				if mod_char% = 1 then mod_char$ = " . "
+				if mod_char% = 1 then mod_char$ = ".  "
+				messege$ = str$(cut_count%) + " Analyze DRC Infomation" + mod_char$
+				print_msg messege$
+				dist_start% = instr(1, input_data2$, "      ") + 6   'distance# 찿기
+				dist_end% = instr(dist_start%, input_data2$, "      ") - dist_start%
+				dist$ = mid$ (input_data2$, dist_start%, dist_end%); save_distance#(cut_count%) = val(dist$)
+
+				lx1_start% = instr(1, input_data$, "(") + 1; lx1_end% = instr(lx1_start%, input_data$, ":")
+				lx1$ = mid$ (input_data$, lx1_start%, lx1_end% - lx1_start%); save_lx1#(cut_count%) = val(lx1$)
+				ly1_start% = lx1_end% + 1; ly1_end% = instr(ly1_start%, input_data$, ")")
+				ly1$ = mid$ (input_data$, ly1_start%, ly1_end% - ly1_start%); save_ly1#(cut_count%) = val(ly1$)
+				lx2_start% = instr(ly1_end%, input_data$, "(") + 1; lx2_end% = instr(lx2_start%, input_data$, ":")
+				lx2$ = mid$ (input_data$, lx2_start%, lx2_end% - lx2_start%); save_lx2#(cut_count%) = val(lx2$)
+				ly2_start% = lx2_end% + 1; ly2_end% = instr(ly2_start%, input_data$, ")")
+				ly2$ = mid$ (input_data$, ly2_start%, ly2_end% - ly2_start%); save_ly2#(cut_count%) = val(ly2$)
+				rx1_start% = instr(ly2_end%, input_data$, "(") + 1; rx1_end% = instr(rx1_start%, input_data$, ":")
+				rx1$ = mid$ (input_data$, rx1_start%, rx1_end% - rx1_start%); save_rx1#(cut_count%) = val(rx1$)
+				ry1_start% = rx1_end% + 1; ry1_end% = instr(ry1_start%, input_data$, ")")
+				ry1$ = mid$ (input_data$, ry1_start%, ry1_end% - ry1_start%); save_ry1#(cut_count%) = val(ry1$)
+
+				setlayer@ drc_error_layer%
+				layer_alloff@ 1
+				save_line1_xsize#(cut_count%) = 100
+				view_window@
+					setsnap@ 0
+					axy@ save_rx1#(cut_count%)-3,save_ry1#(cut_count%)-3
+					axy@ save_rx1#(cut_count%)+3,save_ry1#(cut_count%)+3
+				back@
+
+				setsnap@ 1
+				setsnapdist@ 5
+				query_all@
+					for j% = 1 to 3
+						axy@ save_lx1#(cut_count%),save_ly1#(cut_count%)
+						queryfound% = queryfound!
+						if DcodeExtentsx! < save_line1_xsize#(cut_count%) then
+							save_line1_dcode_shape%(cut_count%) = dcodeshape!; line1_dcode_number% = Activedcode!; save_line1_xsize#(cut_count%) = DcodeExtentsx!; save_line1_ysize#(cut_count%) = DcodeExtentsy!
+							if dcodeshape! <> 1 and dcodeshape! <> 2 and dcodeshape! <> 3 and dcodeshape! <> 7 and dcodeshape! <> 9 then
+								have_custom% = 1
+							end if
+						end if
+					next
+				back@
+				setsnap@ 0
+				setsnapdist@ 20
+
+				if save_line1_xsize#(cut_count%) = 100 or queryfound% = 0 then
+					save_ptop_or_ltop$(cut_count%) = "bug"
+					bug% = 1
+				end if
+				save_pad1_xsize#(cut_count%) = 0
+
+				setsnap@ 1
+				setsnapdist@ 5
+				query_all@
+				for j% = 1 to 3
+					axy@ save_rx1#(cut_count%),save_ry1#(cut_count%)
+					queryfound% = queryfound!
+					if DcodeExtentsx! > save_pad1_xsize#(cut_count%) then
+						save_pad1_dcode_shape%(cut_count%) = dcodeshape!; pad1_dcode_number% = Activedcode!; save_pad1_xsize#(cut_count%) = DcodeExtentsx!; save_pad1_ysize#(cut_count%) = DcodeExtentsy!
+						if dcodeshape! <> 1 and dcodeshape! <> 2 and dcodeshape! <> 3 and dcodeshape! <> 7 and dcodeshape! <> 9 then
+							have_custom% = 1
+						end if
+					end if
+				next
+				back@
+				setsnap@ 0
+				setsnapdist@ 20
+
+				print #3, save_ptop_or_ltop$(cut_count%)
+				print #3, str$(cut_size#)
+				print #3, str$(save_distance#(cut_count%))
+				print #3, str$(save_lx1#(cut_count%))
+				print #3, str$(save_ly1#(cut_count%))
+				print #3, str$(save_lx2#(cut_count%))
+				print #3, str$(save_ly2#(cut_count%))
+				print #3, str$(save_line1_xsize#(cut_count%))
+				print #3, str$(save_line1_ysize#(cut_count%))
+				print #3, str$(save_line1_dcode_shape%(cut_count%))
+				print #3, str$(save_rx1#(cut_count%))
+				print #3, str$(save_ry1#(cut_count%))
+				print #3, str$(save_pad1_dcode_shape%(cut_count%))
+				print #3, str$(save_pad1_xsize#(cut_count%))
+				print #3, str$(save_pad1_ysize#(cut_count%))
+
+				if save_pad1_xsize#(cut_count%) = 0 or queryfound% = 0 then
+					save_ptop_or_ltop$(cut_count%) = "bug"
+					bug% = 1
+				end if
+			end if
+
+			;;== Pad to Pad Distance
+			if save_ptop_or_ltop$(cut_count%) = "padtopad"  then
+				mod_char% = cut_count% mod 3
+				if mod_char% = 1 then mod_char$ = "  ."
+				if mod_char% = 1 then mod_char$ = " . "
+				if mod_char% = 1 then mod_char$ = ".  "
+				messege$ = str$(cut_count%) + " Analyze DRC Infomation" + mod_char$
+				dist_start% = instr(1, input_data2$, "      ") + 6   'distance# 찿기
+				dist_end% = instr(dist_start%, input_data2$, "      ") - dist_start%
+				dist$ = mid$ (input_data2$, dist_start%, dist_end%); save_distance#(cut_count%) = val(dist$)
+
+				rx1_start% = instr(1, input_data$, "(") + 1; rx1_end% = instr(rx1_start%, input_data$, ":")
+				rx1$ = mid$ (input_data$, rx1_start%, rx1_end% - rx1_start%); save_rx1#(cut_count%) = val(rx1$)
+				ry1_start% = rx1_end% + 1; ry1_end% = instr(ry1_start%, input_data$, ")")
+				ry1$ = mid$ (input_data$, ry1_start%, ry1_end% - ry1_start%); save_ry1#(cut_count%) = val(ry1$)
+				rx2_start% = instr(ry1_end%, input_data$, "(") + 1; rx2_end% = instr(rx2_start%, input_data$, ":")
+				rx2$ = mid$ (input_data$, rx2_start%, rx2_end% - rx2_start%); save_rx2#(cut_count%) = val(rx2$)
+				ry2_start% = rx2_end% + 1; ry2_end% = instr(ry2_start%, input_data$, ")")
+				ry2$ = mid$ (input_data$, ry2_start%, ry2_end% - ry2_start%); save_ry2#(cut_count%) = val(ry2$)
+
+				setlayer@ drc_error_layer%
+				layer_alloff@ 1
+				save_pad1_xsize#(cut_count%) = 0
+				view_window@
+					setsnap@ 0
+					axy@ save_rx1#(cut_count%)-3,save_ry1#(cut_count%)-3
+					axy@ save_rx1#(cut_count%)+3,save_ry1#(cut_count%)+3
+				back@
+
+				query_all@
+					setsnap@ 1
+					setsnapdist@ 5
+					for j% = 1 to 3
+						axy@ save_rx1#(cut_count%),save_ry1#(cut_count%)
+						queryfound% = queryfound!
+						if DcodeExtentsx! > save_pad1_xsize#(cut_count%) then
+							save_pad1_dcode_shape%(cut_count%) = dcodeshape!; pad1_dcode_number% = Activedcode!; save_pad1_xsize#(cut_count%) = DcodeExtentsx!; save_pad1_ysize#(cut_count%) = DcodeExtentsy!
+							if dcodeshape! <> 1 and dcodeshape! <> 2 and dcodeshape! <> 3 and dcodeshape! <> 7 and dcodeshape! <> 9 then
+								have_custom% = 1
+							end if
+						end if
+					next
+				back@
+				setsnap@ 0
+				setsnapdist@ 20
+
+				if save_pad1_xsize#(cut_count%) = 0 or queryfound% = 0 then
+					save_ptop_or_ltop$(cut_count%) = "bug"
+					bug% = 1
+				end if
+				save_pad2_xsize#(cut_count%) = 0
+
+				view_window@
+					setsnap@ 0
+					axy@ save_rx1#(cut_count%)-3,save_ry1#(cut_count%)-3
+					axy@ save_rx1#(cut_count%)+3,save_ry1#(cut_count%)+3
+				back@
+
+				query_all@
+					setsnap@ 5
+					setsnapdist@ 1
+					for j% = 1 to 5
+						axy@ save_rx2#(cut_count%),save_ry2#(cut_count%)
+						queryfound% = queryfound!
+						if DcodeExtentsx! > save_pad2_xsize#(cut_count%) then
+							save_pad2_dcode_shape%(cut_count%) = dcodeshape!; pad2_dcode_number% = Activedcode!; save_pad2_xsize#(cut_count%) = DcodeExtentsx!; save_pad2_ysize#(cut_count%) = DcodeExtentsy!
+							if dcodeshape! <> 1 and dcodeshape! <> 2 and dcodeshape! <> 3 and dcodeshape! <> 7 and dcodeshape! <> 9 then
+								have_custom% = 1
+							end if
+						end if
+					next
+				back@
+				setsnap@ 0
+				setsnapdist@ 20
+
+				print #3, save_ptop_or_ltop$(cut_count%)
+				print #3, str$(cut_size#)
+				print #3, str$(save_distance#(cut_count%))
+				print #3, str$(save_rx1#(cut_count%))
+				print #3, str$(save_ry1#(cut_count%))
+				print #3, str$(save_pad1_dcode_shape%(cut_count%))
+				print #3, str$(save_pad1_xsize#(cut_count%))
+				print #3, str$(save_pad1_ysize#(cut_count%))
+				print #3, str$(save_rx2#(cut_count%))
+				print #3, str$(save_ry2#(cut_count%))
+				print #3, str$(save_pad2_dcode_shape%(cut_count%))
+				print #3, str$(save_pad2_xsize#(cut_count%))
+				print #3, str$(save_pad2_ysize#(cut_count%))
+
+				if save_pad2_xsize#(cut_count%) = 0 or queryfound% = 0 then
+					save_ptop_or_ltop$(cut_count%) = "bug"
+					bug% = 1
+				end if
+
+			end if
+		end if
+	loop until input_data$ = ">>>>>>>>>>>> END report file <<<<<<<<<<<<")
+
+close #1
+close #2
+close #3
+
+view_window@
+setsnap@ 0
+	axy@ visminx!, visminy!
+	axy@ vismaxx!, vismaxy!
+back@

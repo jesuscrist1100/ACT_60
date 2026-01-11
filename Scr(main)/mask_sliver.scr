@@ -1,0 +1,169 @@
+;;== Mask componsation
+!include "c:\act_60\scr(main)\inithalize.scr"
+
+messege_1$ = "mask_sliver"
+messege_2$ = "mask_sliver start"
+!include "c:\act_60\scr(main)\write_process_text.scr"
+
+!include "c:\act_60\scr(main)\dbname.scr"
+!include "c:\act_60\scr(main)\cam_info_load.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+!include "c:\act_60\scr(main)\board_attrib.scr"
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+!include "c:\act_60\scr(main)\cam_info_create.scr"
+!include "c:\act_60\scr(main)\gnd_info_load.scr"
+!include "c:\act_60\scr(main)\gnd_info_create.scr"
+
+spec_info_usage$ = "load"
+spec_info_file$ = db_dir$ + model_name$ + "_working_spec"
+if fileexists (spec_info_file$) then
+	!include "c:\act_60\scr(main)\specinfo_load_write.scr"
+end if
+
+;;== Mask Sliver size?
+if auto_mode% <> 1 then
+	mask_sliver_gap$ = "0.100"
+	openform #1,30,4, "Åë¿ÀÇÂ(UNIT : MM)#", character, ok
+		addform #1,1,1, "Åë¿ÀÇÂ#", print
+		addform #1,19,1, "¢Ñ", print
+		addform #1,22,1, "", input, mask_sliver_gap$, 5
+	displayform #1
+	deleteform #1
+end if
+
+mask_sliver_gap# = val(mask_sliver_gap$)
+
+for layer% = 1 to 2
+	if mask%(layer%) <> 1000 then
+		mask_sliver_layer%(layer%) = 1
+	end if
+next
+
+;;== Choice Mask sliver layer
+if auto_mode% <> 1 then
+	mask_sliver% = 1
+	j% = 0
+	openform #1,25,3, "Over Size Layer Choice.", character, ok
+		addform #1, 0, 0,"Over Size Layer Choice", print
+		if mask%(1) <> 1000 then
+			j% = j% + 1
+			addform #1, 0, j%, mask$(1), check, mask_sliver_layer%(1)
+		end if
+		if mask%(2) <> 1000 then
+			j% = j% + 1
+			addform #1, 0, j%, mask$(2), check, mask_sliver_layer%(2)
+		end if
+	displayform #1
+	deleteform #1
+end if
+
+;;== mask sliver execute
+if mask_sliver% = 1 then
+	for layer% = 1 to 2
+		if mask_sliver_layer%(layer%) = 1 then
+			setlayer@ mask% (layer%)
+			layer_alloff@ 1
+
+			mask_sliver_exec% = 1
+			!include "C:\ACT_60\Scr(main)\extract_shape.scr"
+
+			setlayer@ shape_layer%
+			layer_alloff@ 1
+			if layerblank! = 0 then
+				if layer% = 1 then
+					edit_layer@ shape_layer%,-1,-1,11,0,-1
+				else
+					edit_layer@ shape_layer%,-1,-1,12,0,-1
+				end if
+				sliverdetectmask@
+				setsliverparms1@ mask_sliver_gap#,1,1,1
+				sliver_layer@
+				edit_layer@ shape_layer%,0,0,4,1,-1
+				view_window@
+				setsnap@ 0
+					axy@ visminx!, visminy!
+					axy@ vismaxx!, vismaxy!
+				back@
+
+				edit_move@
+					setsnap@ 1
+					setbydcode@ ""
+					setbytoolref@ ""
+					setbytabid@ ""
+					set_polyraster_filter@ 0
+					set_polyvector_filter@ 0
+					set_polyoutline_filter@ 0
+					edit_selectall2@
+					movetolayer@ mask%(layer%)
+				back@
+
+				if layerblank! = 0 then
+					setlayer@ shape_layer%
+					layer_alloff@ 1
+					setlayer@ mask%(layer%)
+					if silk%(layer%) <> 1000 then
+						setlayer@ silk%(layer%)
+					end if
+					view_redraw@
+					settoplayer@ shape_layer%
+
+					screenshot_file$ = temp_export_dir$ + "screenshot"
+					kill screenshot_file$
+					open screenshot_file$ for output as #1
+						print #1, db_dir$
+						compair_name$ = model_name$ + "." + pcb_name$
+						print #1, compair_name$
+						print #1, mask$(layer%)
+					close #1
+					execute_file$ = "C:\ACT_60\Tools\screenshot.exe"
+					winexec execute_file$
+				end if
+
+				setlayer@ shape_layer%
+				layer_alloff@ 1
+				edit_move@
+					setsnap@ 1
+					setbydcode@ ""
+					setbytoolref@ ""
+					setbytabid@ ""
+					set_polyraster_filter@ 1
+					set_polyvector_filter@ 1
+					set_polyoutline_filter@ 1
+					edit_selectall2@
+					movetolayer@ mask%(layer%)
+				back@
+
+				setlayer@ shape_layer%
+				layer_alloff@ 1
+				if layerblank! = 1 then
+					edit_removelyr@ shape_layer%
+					shape_layer% = 1000
+				end if
+
+			else
+				setlayer@ shape_layer%
+				layer_alloff@ 1
+				if layerblank! = 1 then
+					edit_removelyr@ shape_layer%
+					shape_layer% = 1000
+				end if
+			end if
+
+		end if
+	next
+
+	print_msg "Mask Sliver Done"
+	delay (500)
+	close_msg
+end if
+
+if auto_mode% = 0 then
+	spec_info_usage$ = "write"
+	spec_info_file$ = db_dir$ + model_name$ + "_working_spec"
+	kill working_spec_info_file$
+	!include "c:\act_60\scr(main)\specinfo_load_write.scr"
+end if
+
+messege_2$ = "mask_sliver completed"
+!include "c:\act_60\scr(main)\write_process_text.scr"

@@ -1,0 +1,135 @@
+;;== auto mode
+auto_mode% = 1
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\slave_or_master.scr"
+!include "c:\act_60\scr(main)\undefined_dcode_check.scr"
+!include "c:\act_60\scr(main)\dbname.scr"
+!include "c:\act_60\scr(main)\day.scr"
+!include "c:\act_60\scr(main)\cam_info_load.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+!include "c:\act_60\scr(main)\board_attrib.scr"
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+!include "c:\act_60\scr(main)\cam_info_create.scr"
+!include "c:\act_60\scr(main)\gnd_info_load.scr"
+!include "c:\act_60\scr(main)\gnd_info_create.scr"
+!include "C:\ACT_60\Scr(main)\input_specinfo.scr"
+
+;;== drc 에러가 있을때 지우고 시작함
+!include "C:\ACT_60\Scr(main)\delete_drc_violation.scr"
+
+;;== debuging 시에 사용 할 것
+execute_file$ = "C:\ACT_60\Tools\Autocam_Manager.exe"
+execute_file$ = execute_file$ + " "
+execute_file$ = execute_file$ + "#" + model_name$
+execute_file$ = execute_file$ + "#" + db_name$
+execute_file$ = execute_file$ + "#" + company_name$
+winexec execute_file$
+
+messege_1$ = ""
+messege_2$ = "Auto Mode Start"
+!include "c:\act_60\scr(main)\write_process_text.scr"
+
+;;== 여기서 부터 실제 작업 시작함
+!include "C:\ACT_60\Scr(main)\pad_snapping.scr"
+setsaveasfile@ save$
+
+erase_nth_outline% = 1
+if erase_nth_outline% = 1 then
+  !include "c:\act_60\scr(main)\erase_nth_outline.scr"
+end if
+
+!include "c:\act_60\scr(main)\bbt_save.scr"
+!include "c:\act_60\scr(main)\layer_reorder.scr"
+!include "c:\act_60\scr(main)\layer_color.scr"
+
+!include "c:\act_60\scr(main)\annularring.scr"
+setsaveasfile@ save$
+!include "c:\act_60\scr(main)\etch_componsation.scr"
+setsaveasfile@ save$
+
+;== land_cut
+land_cut_exec% = 1
+if version! <> 6.000000 then
+  !include "C:\ACT_60\Scr(main)\land_cut_save.scr"
+else
+  !include "c:\act_60\scr(cut)\land_cut.scr"
+end if
+land_cut_exec% = 0
+setsaveasfile@ save$
+
+if extract_pad% = 1 then
+  !include "c:\act_60\scr(main)\extract_outline_pad.scr"
+end if
+setsaveasfile@ save$
+
+if (outer_tear_drop% = 1) or (inner_tear_drop% = 1) then
+  !include "c:\act_60\scr(main)\tear_drop.scr"
+end if
+setsaveasfile@ save$
+
+!include "c:\act_60\scr(main)\mask_componsation.scr"
+setsaveasfile@ save$
+
+if ground_mask_not_over% = 1 then
+  !include "c:\act_60\scr(main)\ground_mask_not_over.scr"
+end if
+setsaveasfile@ save$
+
+if auto_mask% = 1 then
+  !include "c:\act_60\scr(main)\auto_mask.scr"
+  setsaveasfile@ save$
+end if
+
+!include "c:\act_60\scr(main)\nth_mask.scr"
+setsaveasfile@ save$
+if mask_sliver% = 1 then
+  !include "c:\act_60\scr(main)\mask_sliver.scr"
+  setsaveasfile@ save$
+end if
+
+mask_dam_coverage_exec% = 1
+if version! <> 6.000000 then
+  !include "C:\ACT_60\Scr(main)\land_cut_save.scr"
+else
+  !include "c:\act_60\scr(main)\mask_dam_coverage.scr"
+end if
+mask_dam_coverage_exec% = 0
+setsaveasfile@ save$
+
+!include "c:\act_60\scr(main)\insert_drill_or_out_to_mask.scr"
+setsaveasfile@ save$
+!include "c:\act_60\scr(main)\silk_and_silk_merge.scr"
+setsaveasfile@ save$
+!include "c:\act_60\scr(main)\erase_layerset.scr"
+setsaveasfile@ save$
+
+error_file$ = db_dir$ + "basic.err"
+if fileexists (error_file$) then
+  kill error_file$
+end if
+
+messege_1$ = ""
+messege_2$ = "Auto Mode Done"
+!include "c:\act_60\scr(main)\write_process_text.scr"
+
+elapsed_time_file$ = temp_export_dir$ + model_name$ + "_elapsed_time"
+count% = 1
+exit% = 0
+do
+  delay(500)
+  count% = count% + 1
+  if count% = 20 then exit% = 1
+
+loop until(fileexists (elapsed_time_file$) or exit% = 1)
+open elapsed_time_file$ for input as #1
+  line input #1, elapsed_time$
+close #1
+kill elapsed_time_file$
+
+execute_file$ = "C:\ACT_60\Tools\emptystandbylist.exe"
+wincall execute_file$
+
+messege$ = "Auto Mode Done" + cr! + elapsed_time$
+print messege$

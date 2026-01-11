@@ -1,0 +1,24 @@
+NAME  PROTEL
+FILE_EXTENSION apr
+
+VERSION 1
+UNIT MILS
+
+## D26   ROUNDED             3.937       3.937       0.000  LINE       0.000
+## D27   RECTANGULAR        27.559      61.024       0.000 FLASH      90.000
+## 2022.10.21 ANGLE 읽어 오는 것으로 변경
+
+
+
+# Shape definitions:
+S_OBLONG       ROUNDED
+S_RECTANGLE    RECTANGULAR
+#  S_OCTAGON      OCTAGONAL
+
+# Line formats:
+# FMT_SKIPUNTIL +0 
+FMT_OBLONG     D$dcode  $shape  $xsize  $ysize  $skip  $skip  $angle
+FMT_RECTANGLE  D$dcode  $shape  $xsize  $ysize  $skip  $skip  $angle
+
+# FMT_SKIP       D$dcode  OCTAGONAL  $skipe
+#  FMT_OCTAGON    D$dcode  $shape  $xsize  $ysize  $skipe

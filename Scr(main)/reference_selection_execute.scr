@@ -1,0 +1,54 @@
+;;== reference_selection_execute
+;;== 입력 reference_layer%, target_layer%
+;;== export reference_layer
+ref_file$ = temp_export_dir$ + model_name$ + "_ref.gerber"
+if fileexists (ref_file$) then kill ref_file$
+!include "c:\act_60\scr(main)\setup.scr"
+setup_fmtunit@ 0,1
+setup_fmtdigits@ 0,3,6
+setup_fmtzero@ 0,2
+setup_fmtmode@ 0,0
+exportgbrfile@ reference_layer%,-1,ref_file$
+
+target_file$ = temp_export_dir$ + model_name$ + "_tar.gerber"
+if fileexists (target_file$) then kill target_file$
+if rs_mode$ = "cover_uncover" then
+  uncov_untou_file$ = temp_export_dir$ + model_name$ + "_uncov.gerber"
+  cov_tou_file$ = temp_export_dir$ + model_name$ + "_cov.gerber"
+elseif rs_mode$ = "touch_untouch" then
+  uncov_untou_file$ = temp_export_dir$ + model_name$ + "_untou.gerber"
+  cov_tou_file$ = temp_export_dir$ + model_name$ + "_tou.gerber"
+elseif rs_mode$ = "thin_thick" then
+  uncov_untou_file$ = temp_export_dir$ + model_name$ + "_thick.gerber"
+  cov_tou_file$ = temp_export_dir$ + model_name$ + "_thin.gerber"
+end if
+if fileexists (uncov_untou_file$) then kill uncov_untou_file$
+if fileexists (cov_tou_file$) then kill cov_tou_file$
+
+;;== export target
+!include "c:\act_60\scr(main)\setup.scr"
+setup_fmtunit@ 0,1
+setup_fmtdigits@ 0,3,6
+setup_fmtzero@ 0,2
+setup_fmtmode@ 0,0
+exportgbrfile@ target_layer%,-1,target_file$
+
+rs_spec_file$ = temp_export_dir$ + model_name$ + "_rsspec.txt"
+if fileexists(rs_spec_file$) then kill rs_spec_file$
+
+;;== gnd_dcode_sizex# 그라운드 걸러내기 모드에만 쓰임. 그러나 같이 보내도록 설계되어 있음
+open rs_spec_file$ for output as #44
+  print #44, rs_mode$
+  print #44, gnd_dcode_sizex#
+close #44
+
+;;== 실행
+execute_file$ = "C:\ACT_60\Tools\reference_selection.exe"
+execute_file$ = execute_file$ + " "
+execute_file$ = execute_file$ + "#" + model_name$
+wincall execute_file$
+
+do
+  delay (500)
+loop until (fileexists(uncov_untou_file$) and fileexists(cov_tou_file$))
+delay (1000)

@@ -1,0 +1,120 @@
+
+;;== read out_core_comp bit info
+;;== out_core_comp Drill
+if build_up% = 1 then
+	for i% = out_core_comp_start% to out_core_comp_end%
+		if out_core_comp_drill%(i%) <> 1000 then
+			out_core_comp_table%(i%) = tooltable!
+			out_core_comp_ref_max%(i%) = highesttoolref!
+			nc_exp_tool_order_by_toolnum@ out_core_comp_table%(i%)
+			for j% = 1 to out_core_comp_ref_max%(i%)
+				set_drill_tool@ i%
+				j% = toolnum!
+				out_core_comp_tsize#(i%, j%) = toolsize!
+				out_core_comp_tt$ = out_core_comp_tsize#(i%, j%)
+				out_core_comp_tsize$(i%,j%) = mid$ (out_core_comp_tt$,1,6)
+				out_core_comp_th$ = mid$ (out_core_comp_tt$,5,2)
+				out_core_comp_sep$(i%,j%) = out_core_comp_th$
+			
+				if company_name$ = "eunsung" then
+					out_core_comp_ref%(i%,j%) = i%
+					if out_core_comp_th$ = "00" then
+						out_core_comp_pth$(i%,j%) = "Y"
+					elseif out_core_comp_th$ = "01" then
+						out_core_comp_pth$(i%,j%) = "N"
+					elseif out_core_comp_th$ = "02" then
+						out_core_comp_pth$(i%,j%) = "V-CUT"
+					elseif out_core_comp_th$ = "20" then
+						out_core_comp_pth$(i%,j%) = "Y(G85)"
+					elseif out_core_comp_th$ = "21" then
+						out_core_comp_pth$(i%,j%) = "N(G85)"
+					elseif out_core_comp_th$ = "60" then
+						out_core_comp_pth$(i%,j%) = "HPL"
+					elseif out_core_comp_th$ = "04" then
+						out_core_comp_pth$(i%,j%) = "무공차"
+					else
+						out_core_comp_pth$(i%,j%) = "SPECIAL"
+					end if
+				else
+					out_core_comp_ref%(i%,j%) = i%
+					if out_core_comp_th$ = "00" then out_core_comp_pth$(i%,j%) = "Y"
+					if out_core_comp_th$ = "10" then out_core_comp_pth$(i%,j%) = "N"
+					if out_core_comp_th$ = "20" then out_core_comp_pth$(i%,j%) = "Y(G85)"
+					if out_core_comp_th$ = "30" then out_core_comp_pth$(i%,j%) = "N(G85)"
+					if out_core_comp_th$ = "40" then out_core_comp_pth$(i%,j%) = "SY(G85)"
+					if out_core_comp_th$ = "50" then out_core_comp_pth$(i%,j%) = "SN(G85)"
+					if out_core_comp_th$ = "60" then out_core_comp_pth$(i%,j%) = "HPL"
+					if out_core_comp_th$ = "70" then out_core_comp_pth$(i%,j%) = "COMPANY"
+					if out_core_comp_th$ = "80" or out_core_comp_th$ = "9" then out_core_comp_pth$(i%,j%) = "SPECIAL"
+				end if
+				if version! <> 6.000000 then
+					if out_core_comp_pth$(i%,j%) = "N" or out_core_comp_pth$(i%,j%) = "N(G85)" or out_core_comp_pth$(i%,j%) = "SN(G85)" or out_core_comp_pth$(i%,j%) = "V-CUT" then
+						nc_set_tool_plate@ out_core_comp_table%(i%),out_core_comp_ref%(i%,j%),2
+					elseif out_core_comp_pth$(i%,j%) = "Y" or out_core_comp_pth$(i%,j%) = "Y(G85)" or out_core_comp_pth$(i%,j%) = "SY(G85)" or out_core_comp_pth$(i%,j%) = "HPL" then
+						nc_set_tool_plate@ out_core_comp_table%(i%),out_core_comp_ref%(i%,j%),1
+					end if
+				end if
+			next
+		end if
+	next
+end if
+
+;;== read out_core_sold bit info
+;;== out_core_sold Drill
+if build_up% = 1 then
+	for i% = out_core_sold_start% to out_core_sold_end%
+		if out_core_sold_drill%(i%) <> 1000 then
+			out_core_sold_table%(i%) = tooltable!
+			out_core_sold_ref_max%(i%) = highesttoolref!
+			nc_exp_tool_order_by_toolnum@ out_core_sold_table%(i%)
+			for j% = 1 to out_core_sold_ref_max%(i%)
+				set_drill_tool@ i%
+				j% = toolnum!
+				out_core_sold_tsize#(i%, j%) = toolsize!
+				out_core_sold_tt$ = out_core_sold_tsize#(i%, j%)
+				out_core_sold_tsize$(i%,j%) = mid$ (out_core_sold_tt$,1,6)
+				out_core_sold_th$ = mid$ (out_core_sold_tt$,5,2)
+				out_core_sold_sep$(i%,j%) = out_core_sold_th$
+			
+				if soldany_name$ = "eunsung" then
+					out_core_sold_ref%(i%,j%) = i%
+					if out_core_sold_th$ = "00" then
+						out_core_sold_pth$(i%,j%) = "Y"
+					elseif out_core_sold_th$ = "01" then
+						out_core_sold_pth$(i%,j%) = "N"
+					elseif out_core_sold_th$ = "02" then
+						out_core_sold_pth$(i%,j%) = "V-CUT"
+					elseif out_core_sold_th$ = "20" then
+						out_core_sold_pth$(i%,j%) = "Y(G85)"
+					elseif out_core_sold_th$ = "21" then
+						out_core_sold_pth$(i%,j%) = "N(G85)"
+					elseif out_core_sold_th$ = "60" then
+						out_core_sold_pth$(i%,j%) = "HPL"
+					elseif out_core_sold_th$ = "04" then
+						out_core_sold_pth$(i%,j%) = "무공차"
+					else
+						out_core_sold_pth$(i%,j%) = "SPECIAL"
+					end if
+				else
+					out_core_sold_ref%(i%,j%) = i%
+					if out_core_sold_th$ = "00" then out_core_sold_pth$(i%,j%) = "Y"
+					if out_core_sold_th$ = "10" then out_core_sold_pth$(i%,j%) = "N"
+					if out_core_sold_th$ = "20" then out_core_sold_pth$(i%,j%) = "Y(G85)"
+					if out_core_sold_th$ = "30" then out_core_sold_pth$(i%,j%) = "N(G85)"
+					if out_core_sold_th$ = "40" then out_core_sold_pth$(i%,j%) = "SY(G85)"
+					if out_core_sold_th$ = "50" then out_core_sold_pth$(i%,j%) = "SN(G85)"
+					if out_core_sold_th$ = "60" then out_core_sold_pth$(i%,j%) = "HPL"
+					if out_core_sold_th$ = "70" then out_core_sold_pth$(i%,j%) = "soldANY"
+					if out_core_sold_th$ = "80" or out_core_sold_th$ = "9" then out_core_sold_pth$(i%,j%) = "SPECIAL"
+				end if
+				if version! <> 6.000000 then
+					if out_core_sold_pth$(i%,j%) = "N" or out_core_sold_pth$(i%,j%) = "N(G85)" or out_core_sold_pth$(i%,j%) = "SN(G85)" or out_core_sold_pth$(i%,j%) = "V-CUT" then
+						nc_set_tool_plate@ out_core_sold_table%(i%),out_core_sold_ref%(i%,j%),2
+					elseif out_core_sold_pth$(i%,j%) = "Y" or out_core_sold_pth$(i%,j%) = "Y(G85)" or out_core_sold_pth$(i%,j%) = "SY(G85)" or out_core_sold_pth$(i%,j%) = "HPL" then
+						nc_set_tool_plate@ out_core_sold_table%(i%),out_core_sold_ref%(i%,j%),1
+					end if
+				end if
+			next
+		end if
+	next
+end if

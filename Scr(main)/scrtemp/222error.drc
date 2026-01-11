@@ -1,0 +1,72 @@
+>>>>>>>>>>>> DRC report file <<<<<<<<<<<<
+Design         : c:\1\222land_cut_execute.pcb
+Time/Date      : Tue Dec 30 18:33:35 2025
+Units          : Millimeters
+==========  DRC Rules for RUN  ==========
+Track To Pad   : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Tue Dec 30 18:33:35 2025
+
+-----------------------------------------
+Track To Pad Distance:<0.0736> @
+  Line:(8.7711:3.6289), (8.7711:8.0828) Net:"$Net0" - (8.7856:2.5553) Net:"$Net2"
+-----------------------------------------
+Track To Pad   : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 1
+=============  END DRC Run  =============
+
+==========  DRC Rules for RUN  ==========
+Pad To Pad     : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Tue Dec 30 18:33:36 2025
+
+-----------------------------------------
+-----------------------------------------
+Pad To Pad     : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 0
+=============  END DRC Run  =============
+
+
+Design         : c:\1\222land_cut_execute.pcb
+Start Time/Date: Tue Dec 30 18:33:35 2025
+End   Time/Date: Tue Dec 30 18:33:37 2025
+Total Time -  0:02
+>>>>>>>>>>>> END report file <<<<<<<<<<<<
+>
+>
+>   END OF PREVIOUS FILE
+>
+>
+>>>>>>>>>>>> DRC report file <<<<<<<<<<<<
+Design         : c:\1\222land_cut_execute.pcb
+Time/Date      : Tue Dec 30 18:33:34 2025
+Units          : Millimeters
+==========  DRC Rules for RUN  ==========
+Track To Track : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Tue Dec 30 18:33:34 2025
+
+-----------------------------------------
+-----------------------------------------
+Track To Track : min. Clearance: 0.2 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 0
+=============  END DRC Run  =============
+
+
+Design         : c:\1\222land_cut_execute.pcb
+Start Time/Date: Tue Dec 30 18:33:34 2025
+End   Time/Date: Tue Dec 30 18:33:35 2025
+Total Time -  0:01
+>>>>>>>>>>>> END report file <<<<<<<<<<<<

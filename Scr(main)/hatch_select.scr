@@ -1,0 +1,463 @@
+;;== hatch select
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\slave_or_master.scr"
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\dbname.scr"
+!include "c:\act_60\scr(main)\cam_info_load.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+!include "c:\act_60\scr(main)\board_attrib.scr"
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+!include "c:\act_60\scr(main)\cam_info_create.scr"
+!include "c:\act_60\scr(main)\gnd_info_load.scr"
+!include "c:\act_60\scr(main)\gnd_info_create.scr"
+!include "c:\act_60\scr(main)\check_pcb_size.scr"
+
+extract_out_hatch% = 0
+;;== hatch_mask_over$
+hatch_mask_over$ = "0.10"
+openform #1,30,3, "헤치마스크 보정(UNIT : MM)#", character, ok
+	addform #1,1,1, "키울값#", print
+	addform #1,19,1, "☞", print
+	addform #1,22,1, "", input, hatch_mask_over$, 5
+	addform #1,1,2,"외층해치선택", check, extract_out_hatch%
+displayform #1
+deleteform #1
+hatch_mask_over# = val(hatch_mask_over$)
+
+pcb_xmin# = pcb_xstart# - 1
+pcb_xmax# = pcb_xend# + 1
+pcb_ymin# = pcb_ystart# - 1
+pcb_ymax# = pcb_yend# + 1
+
+;;== 원본 마스크 생성
+for layer% = 1 to 2
+	if mask%(layer%) <> 1000 and outer%(layer%) <> 1000 then
+		;;== create org mask
+		if org_mask%(layer%) = 1000 then
+			org_mask%(layer%) = blanklayer!
+			edit_layer@ org_mask%(layer%),0,0,4,1, org_mask$(layer%)
+
+			setlayer@ mask%(layer%)
+			layer_alloff@ 1
+			view_window@
+			setsnap@ 0
+				axy@ visminx!, visminy!
+				axy@ vismaxx!, vismaxy!
+			back@
+			!include "c:\act_60\scr(main)\pad_optimize.scr"
+
+			edit_copy@
+				edit_selectall2@
+				setcoplayer@ org_mask%(layer%),1
+			copy_to_layer@
+			back@
+			back@
+		end if
+	end if
+next
+
+;;== 1 미크롬 이하의 외곽은 만들어지지 않는다.
+close_border_dcode% = blankdcode!
+close_border_dcode# = 0.001
+edit_aperture@ close_border_dcode%,1,close_border_dcode#,close_border_dcode#,close_border_dcode%,""
+
+poly_clearance# = 0.002
+
+;;== 마스크에서 셀렉트
+for layer% = 1 to 2
+	if mask%(layer%) <> 1000 then
+		temp_layer% = blanklayer!
+		edit_layer@ temp_layer%,2,2,4,1, "temp"
+		temp2_layer% = blanklayer!
+		edit_layer@ temp2_layer%,2,2,4,1, "temp2"
+		hatch_mask%(layer%) = blanklayer!
+		edit_layer@ hatch_mask%(layer%),4,4,4,1, hatch_mask$(layer%)
+
+		setlayer@ mask%(layer%)
+		layer_alloff@ 1
+
+		edit_move@
+			seteditdraw@ 1
+			seteditflash@ 0
+			edit_selectall2@
+			movetolayer@ temp_layer%
+		back@
+		back@
+
+		setlayer@ temp_layer%
+		layer_alloff@ 1
+		if layerblank! = 1 then
+			setlayer@ mask%(layer%)
+			edit_removelyr@ temp_layer%
+			edit_removelyr@ temp2_layer%
+			edit_removelyr@ hatch_mask%(layer%)
+			hatch_mask%(layer%) = 1000
+		elseif layerblank! = 0 then
+			;;util_remove_covered_data@
+			;;remove_covered_data_layer@ 0.0001,0,0,0
+
+			;;== temp_layer 좌표 얻기
+			temp_output_file$ = temp_export_dir$ + model_name$ + "_temp"
+			!include "c:\act_60\scr(main)\setup.scr"
+			setup_fmtunit@ 0,1
+			setup_fmtdigits@ 0,3,6
+			setup_fmtmode@ 0,0
+			setup_fmtzero@ 0,2
+			exportgbrfile@ temp_layer%,-1,temp_output_file$
+			gerber_file$ = temp_output_file$
+			!include "c:\act_60\scr(main)\input_gerber.scr"
+
+			j% = 0
+			exit% = 0
+			do
+				j% = j% + 1
+				setlayer@ temp_layer%
+				layer_alloff@ 1
+				query_all@
+					setsnap@ 0
+					setsnapdist@ 5
+					axy@ gbr_coord_x#(j%), gbr_coord_y#(j%)
+					query_found% = queryfound!
+				back@
+
+				if query_found% = 1 then
+					util_draw2border@
+					setsnap@ 0
+						axy@ gbr_coord_x#(j%), gbr_coord_y#(j%)
+					back@
+
+					tol# = gbr_size_x#(j%) / 2 + 0.020
+					Draw2Border_Set_Border@ tol#
+
+					donot_move% = 0
+					if (Borderminx! = gbr_coord_x#(j%)) and (Borderminy! = gbr_coord_y#(j%)) then
+						donot_move% = 1
+					end if
+					if (Borderminx! = gbr_coord_x#(j%)) and (Bordermaxy! = gbr_coord_y#(j%)) then
+						donot_move% = 1
+					end if
+					if (Bordermaxx! = gbr_coord_x#(j%)) and (Borderminy! = gbr_coord_y#(j%)) then
+						donot_move% = 1
+					end if
+					if (Bordermaxx! = gbr_coord_x#(j%)) and (Bordermaxy! = gbr_coord_y#(j%)) then
+						donot_move% = 1
+					end if
+
+					if donot_move% = 0 then
+						edit_move@
+							set_border_filter@ 0,1,0
+							edit_selectall2@
+							movetolayer@ temp2_layer%
+						back@
+					end if
+
+					setlayer@ temp2_layer%
+					layer_alloff@ 1
+					if layerblank! then
+						setlayer@ temp_layer%
+						layer_alloff@ 1
+						edit_move@
+							axy@ gbr_coord_x#(j%), gbr_coord_y#(j%)
+							movetolayer@ mask%(layer%)
+						back@
+						back@
+					else
+						setlayer@ temp2_layer%
+						layer_alloff@ 1
+						edit_move@
+							edit_selectall2@
+							movetolayer@ hatch_mask%(layer%)
+						back@
+						back@
+					end if
+
+					setlayer@ temp_layer%
+					layer_alloff@ 1
+					if layerblank! = 1 then
+						setlayer@ mask%(layer%)
+						edit_removelyr@ temp_layer%
+						edit_removelyr@ temp2_layer%
+						temp_layer% = 1000
+						temp2_layer% = 1000
+						exit% = 1
+					end if
+
+				end if
+
+				if j% = coordinate_count% then
+					exit% = 1
+				end if
+			loop until exit% = 1
+
+			setlayer@ hatch_mask%(layer%)
+			layer_alloff@ 1
+			if layerblank! = 1 then
+				setlayer@ mask%(layer%)
+				edit_removelyr@ hatch_mask%(layer%)
+				hatch_mask%(layer%) = 1000
+			end if
+
+			if temp_layer% <> 1000 then
+				setlayer@ temp_layer%
+				layer_alloff@ 1
+				edit_move@
+					edit_selectall2@
+					movetolayer@ hatch_mask%(layer%)
+				back@
+				setlayer@ mask%(layer%)
+				edit_removelyr@ temp_layer%
+				edit_removelyr@ temp2_layer%
+			end if
+		end if
+	end if
+next
+
+;;== 외층에서 셀렉트
+if extract_out_hatch% = 1 then
+	for layer% = 1 to 2
+		if hatch_mask%(layer%) <> 1000 then
+			setlayer@ hatch_mask%(layer%)
+			layer_alloff@ 1
+
+			hatch_outer%(layer%) = blanklayer!
+			edit_layer@ hatch_outer%(layer%),2,2,4,1, hatch_outer$(layer%)
+
+			;;== hatch_mask%(layer%) 좌표 얻기
+			hatch_mask_output_file$ = temp_export_dir$ + model_name$ + "_hatch_mask"
+			!include "c:\act_60\scr(main)\setup.scr"
+			setup_fmtunit@ 0,1
+			setup_fmtdigits@ 0,3,6
+			setup_fmtmode@ 0,0
+			setup_fmtzero@ 0,2
+			exportgbrfile@ hatch_mask%(layer%),-1,hatch_mask_output_file$
+
+			gerber_file$ = hatch_mask_output_file$
+			!include "c:\act_60\scr(main)\input_gerber.scr"
+
+			for j% = 1 to coordinate_count%
+				j% = j% + 1
+				j$ =  j%; coordinate_count$ = coordinate_count%
+
+				setlayer@ outer%(layer%)
+				layer_alloff@ 1
+
+				query_string$ = ""
+				query_all@
+					setsnap@ 0
+					setsnapdist@ 5
+					axy@ gbr_coord_x#(j%), gbr_coord_y#(j%)
+					query_found% = queryfound!
+				back@
+
+				move_work% = 0
+				query_string$ = querystring!
+				start_point_x# = 0
+				start_point_y# = 0
+				end_point_x# = 0
+				end_point_y# = 0
+
+				if query_string$ <> "Query All, Item, not found" then
+					if instr(1, query_string$, "Line") <> 0 then
+						coord_f_xstart% = instr(1, query_string$ , "Pt:,") + 5
+						coord_f_xend% = instr(coord_f_xstart%, query_string$ , ":")
+						trim_size% = coord_f_xend% - coord_f_xstart%
+						coord_f_x$ = mid$(query_string$, coord_f_xstart%, trim_size%)
+						coord_f_x# = val(coord_f_x$)
+
+						coord_f_ystart% = coord_f_xend% + 1
+						coord_f_yend% = instr(coord_f_ystart%, query_string$ , ",")
+						trim_size% = coord_f_yend% - coord_f_ystart%
+						coord_f_y$ = mid$(query_string$, coord_f_ystart%, trim_size%)
+						coord_f_y# = val(coord_f_y$)
+
+						coord_s_xstart% = instr(coord_f_yend%, query_string$ , "Pt:,") + 5
+						coord_s_xend% = instr(coord_s_xstart%, query_string$ , ":")
+						trim_size% = coord_s_xend% - coord_s_xstart%
+						coord_s_x$ = mid$(query_string$, coord_s_xstart% , trim_size%)
+						coord_s_x# = val(coord_s_x$)
+
+						coord_s_ystart% = coord_s_xend% + 1
+						coord_s_yend% = instr(coord_s_ystart%, query_string$ , ",")
+						trim_size% = coord_s_yend% - coord_s_ystart%
+						coord_s_yend% = coord_s_yend% - coord_s_ystart%
+						coord_s_y$ = mid$(query_string$, coord_s_ystart% , trim_size%)
+						coord_s_y# = val(coord_s_y$)
+
+						a# = gbr_coord_x#(j%) - 0.0001
+						b# = gbr_coord_x#(j%) + 0.0001
+						c# = gbr_coord_y#(j%) - 0.0001
+						d# = gbr_coord_y#(j%) + 0.0001
+
+						if a# < coord_f_x# and b# > coord_f_x# then
+							if c# < coord_f_y# and d# > coord_f_y# then
+								move_work% = 1
+							end if
+						end if
+						if coord_s_x# = 0 and coord_s_x# = 0 then
+							move_work% = 1
+						elseif a# < coord_s_x# and b# > coord_s_x# then
+							if c# < coord_s_y# and d# > coord_s_y# then
+								move_work% = 1
+							end if
+						end if
+
+					end if
+				end if
+
+				if query_found% = 1 and move_work% = 1 then
+					current_dcode% = Activedcode!
+					current_dcode_shape% = Dcodeshape!
+					if version! = 6.000000 then
+						current_xsize# = dcodesizex!
+						current_ysize# = dcodesizey!
+					else
+						current_xsize# = DcodeExtentsx!
+						current_ysize# = DcodeExtentsy!
+					end if
+
+					if current_dcode_shape% = 1 then
+						setlayer@ hatch_mask%(layer%)
+						layer_alloff@ 1
+
+						view_window@
+							axy@ gbr_coord_x#(j%)-5, gbr_coord_y#(j%)-5
+							axy@ gbr_coord_x#(j%)+5, gbr_coord_y#(j%)+5
+						back@
+
+						util_draw2border@
+						setsnap@ 0
+							axy@ gbr_coord_x#(j%), gbr_coord_y#(j%)
+						back@
+
+						tol# = gbr_size_x#(j%) / 2 + 0.010
+						Draw2Border_Set_Border@  tol#
+
+						donot_move% = 0
+						if (Borderminx! = gbr_coord_x#(j%)) and (Borderminy! = gbr_coord_y#(j%)) then
+							donot_move% = 1
+						end if
+						if (Borderminx! = gbr_coord_x#(j%)) and (Bordermaxy! = gbr_coord_y#(j%)) then
+							donot_move% = 1
+						end if
+						if (Bordermaxx! = gbr_coord_x#(j%)) and (Borderminy! = gbr_coord_y#(j%)) then
+							donot_move% = 1
+						end if
+						if (Bordermaxx! = gbr_coord_x#(j%)) and (Bordermaxy! = gbr_coord_y#(j%)) then
+							donot_move% = 1
+						end if
+
+						if donot_move% = 0 then
+							temp_layer% = blanklayer!
+							edit_layer@ temp_layer%,2,2,4,1, "temp"
+
+							setlayer@ outer%(layer%)
+							layer_alloff@ 1
+
+							edit_move@
+								setsnap@ 0
+								setbydcode@ current_dcode%
+								edit_group@
+									axy@ Borderminx!,Borderminy!
+									axy@ Bordermaxx!,Bordermaxy!
+								back@
+								movetolayer@ temp_layer%
+							back@
+
+							setlayer@ temp_layer%
+							layer_alloff@ 1
+							edit_move@
+								seteditdraw@ 1
+								seteditflash@ 0
+								setbydcode@ current_dcode%
+								set_border_filter@ 0,1,0
+								set_border_filter@ 0,1,0
+								edit_selectall2@
+								movetolayer@ hatch_outer%(layer%)
+							back@
+
+							setlayer@ temp_layer%
+							layer_alloff@ 1
+							edit_move@
+								edit_selectall2@
+								movetolayer@ outer%(layer%)
+							back@
+							setlayer@ outer%(layer%)
+							layer_alloff@ 1
+							edit_removelyr@ temp_layer%
+						end if
+
+					end if
+				end if
+			next
+
+			setlayer@ hatch_outer%(layer%)
+			layer_alloff@ 1
+			if layerblank! then
+				setlayer@ outer%(layer%)
+				edit_removelyr@ hatch_outer%(layer%)
+				hatch_outer%(layer%) = 1000
+			end if
+
+		end if
+	next
+end if
+
+for layer% = 1 to 2
+	if hatch_outer%(layer%) <> 1000 then
+		setlayer@ hatch_outer%(layer%)
+		layer_alloff@ 1
+
+		edit_copy@
+			edit_selectall2@
+			setcoplayer@ outer%(layer%),1
+		copy_to_layer@
+		back@
+		back@
+	end if
+next
+
+temp_layer% = blanklayer!
+edit_layer@ temp_layer%,2,2,4,1, "temp"
+
+for layer% = 1 to 2
+	if hatch_mask%(layer%) <> 1000 then
+		setlayer@ hatch_mask%(layer%)
+		layer_alloff@ 1
+		;; 0 키움, 1 줄임
+		util_over_under@
+			set_over_under@ hatch_mask%(layer%), temp_layer%, hatch_mask_over#,0,0
+			gen_selectall2@
+		back@
+
+		setlayer@ hatch_mask%(layer%)
+		layer_alloff@ 1
+		edit_delete@
+			edit_selectall2@
+			delete_edits@ 4,1
+		back@
+		back@
+
+		setlayer@ temp_layer%
+		layer_alloff@ 1
+		edit_move@
+			edit_selectall2@
+			movetolayer@ hatch_mask%(layer%)
+		back@
+		back@
+	end if
+next
+
+add_border@
+	axy@ -100, -100
+	axy@ -101, -100
+	axy@ -101, -101
+	axy@ -100, -101
+	axy@ -100, -100
+back@
+back@
+
+setlayer@ out_layer%
+edit_removelyr@ temp_layer%
+
+print "해치를 구분 했습니다."

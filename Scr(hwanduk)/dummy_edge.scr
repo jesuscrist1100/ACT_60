@@ -1,0 +1,18 @@
+;;== panel dummy
+inn_edge_xstart# = pcb_area_xmin# - 3
+inn_edge_ystart# = pcb_area_ymin# - 3
+inn_edge_xend# = pcb_area_xmax# + 3
+inn_edge_yend# = pcb_area_ymax# + 3
+
+out_edge_xstart# = pcb_area_xmin# - 4
+out_edge_ystart# = pcb_area_ymin# - 4
+out_edge_xend# = pcb_area_xmax# + 4
+out_edge_yend# = pcb_area_ymax# + 4
+
+mask_edge_xstart# = pcb_area_xmin# - 3
+mask_edge_ystart# = pcb_area_ymin# - 3
+mask_edge_xend# = pcb_area_xmax# + 3
+mask_edge_yend# = pcb_area_ymax# + 3
+
+mask_edge_xend# = panel_xend# - mask_edge_xstart#
+mask_edge_yend# = panel_yend# - mask_edge_ystart#

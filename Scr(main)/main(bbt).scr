@@ -1,0 +1,84 @@
+;;== BBT 메인 실행
+play_file$ = "c:\Act_60\scr(main)\work.scr"
+kill play_file$
+
+app_dcode% = Activedcode!
+app_dcode$ = app_dcode%
+
+!include "c:\act_60\scr(main)\inithalize.scr"
+
+!include "c:\act_60\scr(main)\inithal_file_load.scr"
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\drl_tag.scr"
+
+openform #1,90,12, "Auto CAM Work V3", charACTer, ok
+  addform #1,1,0, "레포트인풋(ACT)", check, report_input%
+  addform #1,1,1, "머지피씨비(Other)", check, pcb_merge_other_layer%
+  addform #1,1,2, "머지피씨비(Same)", check, pcb_merge_same_layer%
+  addform #1,1,3, "레이어이름변경", check, layer_name_arrange%
+
+  addform #1,1,5, "레이어순서", check, layer_reorder%
+  addform #1,1,6, "레이어색상", check, layer_color%
+
+  addform #1,1,8, "★Divide PTH,NTH", check, pth_nth_share%
+  addform #1,1,9, "★Bit Change(ACT)", check, bit_change%
+  addform #1,1,10, "★Slot Creation(ACT)", check, slot_creation%
+  addform #1,1,11, "★Tool Sort(ACT)", check, tool_sort%
+
+  addform #1,30,0, "★Outline & NTH Erase", check,erase_nth_outline%
+  addform #1,30,1, "외곽생성(ACT)", check, draw_border%
+  addform #1,30,2, "벡터패드(ACT)", check,create_vector_pad%
+
+  addform #1,30,4, "★Mask Componsation", check,mask_componsation%
+  addform #1,30,5, "★Auto Mask", check,auto_mask%
+  addform #1,30,6, "해치마스크", check, hatch_select%
+
+  addform #1,30,8, "넷리스트", print
+  addform #1,30,9, "★넷생성", check,netlist_extract%
+  addform #1,30,10, "★넷저장", check, netlist_extract_save%
+  addform #1,30,11, "★넷비교", check, netlist_compare%
+
+  addform #1,60,0, "★Composite", check,composite%
+  addform #1,60,1, "★Export As Layer Name", check,layer_name_export%
+  addform #1,60,2, "★Repeat", check,repeat%
+  addform #1,60,3, "★Mirror Array", check,layer_name_reverse%
+  addform #1,60,5, "★Select By Shape", check,extract_shape%
+
+displayform #1
+deleteform #1
+
+open play_file$ for output as #1
+  if report_input% = 1 then print #1, "macro_play " + chr$(34) + "report_input.scr" + chr$(34)
+  if pcb_merge_other_layer% = 1 then print #1, "macro_play " + chr$(34) + "pcb_merge_other_layer.scr" + chr$(34)
+  if pcb_merge_same_layer% = 1 then print #1, "macro_play " + chr$(34) + "pcb_merge_same_layer.scr" + chr$(34)
+  if layer_name_arrange% = 1 then print #1, "macro_play " + chr$(34) + "layer_name_arrange.scr" + chr$(34)
+
+  if pth_nth_share% = 1 then print #1, "macro_play " + chr$(34) + "pth_nth_share.scr" + chr$(34)
+  if bit_change% = 1 then print #1, "macro_play " + chr$(34) + "bit_change.scr" + chr$(34)
+  if slot_creation% = 1 then print #1, "macro_play " + chr$(34) + "slot_creation.scr" + chr$(34)
+  if tool_sort% = 1 then print #1, "macro_play " + chr$(34) + "tool_sort.scr" + chr$(34)
+
+  if layer_reorder% = 1 then print #1, "macro_play " + chr$(34) + "layer_reorder.scr" + chr$(34)
+  if layer_color% = 1 then print #1, "macro_play " + chr$(34) + "layer_color.scr" + chr$(34)
+
+  if erase_nth_outline% = 1 then print #1, "macro_play " + chr$(34) + "erase_nth_outline.scr" + chr$(34)
+  if draw_border% = 1 then print #1, "macro_play " + chr$(34) + "draw_border.scr" + chr$(34)
+  if create_vector_pad% = 1 then print #1, "macro_play " + chr$(34) + "create_vector_pad.scr" + chr$(34)
+
+  if mask_componsation% = 1 then print #1, "macro_play " + chr$(34) + "mask_componsation.scr" + chr$(34)
+  if auto_mask% = 1 then print #1, "macro_play " + chr$(34) + "auto_mask.scr" + chr$(34)
+  if hatch_select% = 1 then print #1, "macro_play " + chr$(34) + "hatch_select.scr" + chr$(34)
+
+  if netlist_extract% = 1 then print #1, "macro_play " + chr$(34) + "netlist_extract.scr" + chr$(34)
+  if netlist_extract_save% = 1 then print #1, "macro_play " + chr$(34) + "netlist_extract_save.scr" + chr$(34)
+  if netlist_compare% = 1 then print #1, "macro_play " + chr$(34) + "netlist_compare.scr" + chr$(34)
+
+  if layer_name_export% = 1 then print #1, "macro_play " + chr$(34) + "layer_name_export.scr" + chr$(34)
+  if composite% = 1 then print #1, "macro_play " + chr$(34) + "composite.scr" + chr$(34)
+  if repeat% = 1 then print #1, "macro_play " + chr$(34) + "repeat.scr" + chr$(34)
+  if layer_name_reverse% = 1 then print #1, "macro_play " + chr$(34) + "layer_name_reverse.scr" + chr$(34)
+  if extract_shape% = 1 then print #1, "macro_play " + chr$(34) + "extract_shape.scr" + chr$(34)
+
+close #1
+
+macro_play "work.scr"

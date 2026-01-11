@@ -1,0 +1,255 @@
+;;== layer name arrange any
+!include "c:\act_60\scr(main)\company_file_load.scr"
+util_camed@
+layer_renumber@
+print_msg "Layer Structure Analysis"
+
+art_exist% = 0
+for layer% = 0 to highestlayer!
+	setlayer@ layer%
+	layer_alloff@ 1
+	layer_name$ = lcase$(layername!)
+	if len(layer_name$) <> 0 then
+		if instr(1, layer_name$, "art") then
+			art_exist% = art_exist% + 1
+		end if
+	end if
+next
+
+;; 캐드의 종류가 확인되면 해당 캐드로 진행 하고, 나머지는 pass
+if art_exist% > 0 then
+	!include "c:\act_60\scr(main)\layer_name_arrange_pads_art.scr"
+	exit macro
+end if
+
+dim inner_text$ (1 to 10)
+dim inner_text_len% (1 to 10)
+for i% = 1 to 10
+	inner_text$(i%) = "1000"
+	inner_text_len%(i%) = len(inner_text$(i%))
+next
+
+inner_text$(1) = "layer"
+inner_text_len%(1) = len(inner_text$(1))
+inner_text$(2) = "inner"
+inner_text_len%(2) = len(inner_text$(2))
+inner_text$(2) = "gl"
+inner_text_len%(2) = len(inner_text$(2))
+
+inner_min% = 1000
+inner_max% = 0
+
+dim org_layer_name$(0 to highestlayer!)
+dim org_layer_name_2$(0 to highestlayer!)
+for layer% = 0 to highestlayer!
+	setlayer@ layer%
+	org_layer_name$(layer%) = lcase$(layername!)
+	comma_tag% = instr(1, org_layer_name$(layer%), ".")
+	if comma_tag% <> 0 then
+		org_layer_name$(layer%) = left$(org_layer_name$(layer%),comma_tag% - 1)
+	elseif comma_tag% = 0 then
+		org_layer_name$(layer%) = org_layer_name$(layer%)
+		edit_layer@ layer%,0,0,-1,1, org_layer_name$(layer%)
+	end if
+
+	int% = 0
+	for i% = 1 to 10
+		int% = instr(1, org_layer_name$(layer%), inner_text$(i%))
+		if int% <> 0 then
+			layer_int_start% = instr(i%, org_layer_name$(layer%), inner_text$(i%)) + inner_text_len%(i%)
+			layer_int_end% = comma_tag% - layer_int_start%
+			current_layer$ = mid$(org_layer_name$(layer%), layer_int_start%, layer_int_end%)
+			current_layer% = current_layer$
+			edit_layer@ layer%,0,0,-1,1, current_layer$
+
+			if current_layer% < inn_layer_min% then
+				inn_layer_min% = current_layer%
+			end if
+			if inn_layer_min% <> 1000 then
+				if current_layer% > inn_layer_max% then
+					inn_layer_max% = current_layer%
+				end if
+			end if
+
+		end if
+	next
+next
+
+if inn_layer_max% = 0 then
+	for layer% = 0 to highestlayer!
+		setlayer@ layer%
+		org_layer_name_2$(layer%) = lcase$(layername!)
+		comma_tag% = instr(1, org_layer_name_2$(layer%), ".")
+		str_len% = len(org_layer_name_2$(layer%)) - comma_tag% + 1
+		if comma_tag% <> 0 then
+			org_layer_name_2$(layer%) = right$(org_layer_name_2$(layer%), str_len%)
+		end if
+
+		int% = 0
+		for i% = 1 to 10
+			int% = instr(1, org_layer_name_2$(layer%), inner_text$(i%))
+			if int% <> 0 then
+				layer_int_start% = instr(i%, org_layer_name_2$(layer%), inner_text$(i%)) + inner_text_len%(i%)
+				layer_int_end% = comma_tag% - layer_int_start%
+				current_layer$ = mid$(org_layer_name_2$(layer%), layer_int_start%, layer_int_end%)
+				current_layer% = current_layer$
+				edit_layer@ layer%,0,0,-1,1, current_layer$
+
+				if current_layer% < inn_layer_min% then
+					inn_layer_min% = current_layer%
+				end if
+				if inn_layer_min% <> 1000 then
+					if current_layer% > inn_layer_max% then
+						inn_layer_max% = current_layer%
+					end if
+				end if
+
+			end if
+		next
+	next
+end if
+
+if max_layer% = 0 then
+	layer_max% = 2
+else
+	layer_max% = max_layer% + 1
+	inn_layer_min% = 2
+	inn_layer_max% = layer_max% - 1
+end if
+layer_min% = 1
+layer_min$ = layer_min%
+layer_max$ = layer_max%
+
+dim top_text$(1 to 10)
+dim bot_text$(1 to 10)
+dim mask_text$(1 to 10)
+dim silk_text$(1 to 10)
+dim out_text$(1 to 10)
+dim ignore_text$(1 to 10)
+dim drill_text$(1 to 10)
+
+for i% = 1 to 10
+	top_text$(i%) = "1000"
+	bot_text$(i%) = "1000"
+	mask_text$(i%) = "1000"
+	silk_text$(i%) = "1000"
+	out_text$(i%) = "1000"
+	drill_text$(i%) = "1000"
+	ignore_text$(i%) = "&&&&"
+next
+
+top_text$(1) = "top"
+top_text$(2) = "comp"
+top_text$(2) = "1"
+
+bot_text$(1) = "bot"
+bot_text$(2) = "sol"
+bot_text$(3) = "btm"
+bot_text$(4) = "bottom"
+bot_text$(4) = "2"
+
+mask_text$(1) = "res"
+mask_text$(2) = "mask"
+mask_text$(3) = "sol"
+
+silk_text$(1) = "silk"
+silk_text$(2) = "slk"
+silk_text$(3) = "sik"
+
+
+out_text$(1) = "holeinfo"
+out_text$(2) = "board"
+out_text$(3) = "out"
+
+drill_text$(1) = "drill"
+drill_text$(2) = "nc"
+
+ignore_text$(1) = "met"
+ignore_text$(2) = "sten"
+
+for layer% = 0 to highestlayer!
+	setlayer@ layer%
+
+	top_tag% = 0
+	bot_tag% = 0
+	signal_tag% = 1
+	mask_tag% = 0
+	silk_tag% = 0
+	out_tag% = 0
+	drill_tag% = 0
+	ignore_tag% = 0
+
+	top_tag_counter% = 0
+	bot_tag_counter% = 0
+
+	for i% = 1 to 10
+		if (instr(1, org_layer_name$(layer%), top_text$(i%)) <> 0) then
+			top_tag% = 1
+			top_tag_counter% = top_tag_counter% + 1
+		end if
+		if (instr(1, org_layer_name$(layer%), bot_text$(i%)) <> 0) then
+			bot_tag% = 1
+			bot_tag_counter% = bot_tag_counter% + 1
+		end if
+		if (instr(1, org_layer_name$(layer%), mask_text$(i%)) <> 0) then
+			mask_tag% = 1
+			signal_tag% = 0
+		end if
+		if (instr(1, org_layer_name$(layer%), silk_text$(i%)) <> 0) then
+			silk_tag% = 1
+			signal_tag% = 0
+		end if
+		if (instr(1, org_layer_name$(layer%), out_text$(i%)) <> 0) then
+			out_tag% = 1
+			signal_tag% = 0
+		end if
+		if (instr(1, org_layer_name$(layer%), drill_text$(i%)) <> 0) then
+			drill_tag% = 1
+			signal_tag% = 0
+		end if
+		if (instr(1, org_layer_name$(layer%), ignore_text$(i%)) <> 0) then
+			ignore_tag% = 1
+			signal_tag% = 0
+		end if
+
+		;;예외처리
+		if (top_tag_counter% = 1) and (bot_tag_counter% = 1) then
+			signal_tag% = 0
+			top_tag% = 1
+			bot_tag% = 0
+			mask_tag% = 1
+		end if
+		if bot_tag_counter% >= 2 then
+			signal_tag% = 0
+			top_tag% = 0
+			bot_tag% = 1
+			mask_tag% = 1
+		end if
+	next
+
+	!include "c:\act_60\scr(main)\semi_layer_control_dim.scr"
+	if ignore_tag% = 0 then
+		if (signal_tag% = 0) and (top_tag% = 1) and (bot_tag% = 0) and (mask_tag% = 0) and (silk_tag% = 1) and (out_tag% = 0) then
+			edit_layer@ layer%,0,0,-1,1, semi_silk$(1)
+		elseif (signal_tag% = 0) and (top_tag% = 0) and (bot_tag% = 1) and (mask_tag% = 0) and (silk_tag% = 1) and (out_tag% = 0) then
+			edit_layer@ layer%,0,0,-1,1, semi_silk$(2)
+		elseif (signal_tag% = 0) and (top_tag% = 1) and (bot_tag% = 0) and (mask_tag% = 1) and (silk_tag% = 0) and (out_tag% = 0) then
+			edit_layer@ layer%,0,0,-1,1, semi_mask$(1)
+		elseif (signal_tag% = 0) and (top_tag% = 0) and (bot_tag% = 1) and (mask_tag% = 1) and (silk_tag% = 0) and (out_tag% = 0) then
+			edit_layer@ layer%,0,0,-1,1, semi_mask$(2)
+		elseif (signal_tag% = 1) and (top_tag% = 1) and (bot_tag% = 0) and (mask_tag% = 0) and (silk_tag% = 0) and (out_tag% = 0) and (signal_tag% = 1)then
+			edit_layer@ layer%,0,0,-1,1, semi_outer$(1)
+		elseif (signal_tag% = 1) and (top_tag% = 0) and (bot_tag% = 1) and (mask_tag% = 0) and (silk_tag% = 0) and (out_tag% = 0) and (signal_tag% = 1)then
+			edit_layer@ layer%,0,0,-1,1, semi_outer$(2)
+		elseif (signal_tag% = 0) and (top_tag% = 0) and (bot_tag% = 0) and (mask_tag% = 0) and (silk_tag% = 0) and (out_tag% = 1) then
+			edit_layer@ layer%,0,0,-1,1, out_layer$
+		elseif (signal_tag% = 0) and drill_tag% = 1 and layertype! <> 21 then
+			edit_layer@ layer%,0,0,-1,1, out_layer$
+		elseif (signal_tag% = 0) and drill_tag% = 1 and layertype! = 21 then
+			edit_layer@ layer%,0,0,-1,1, drill_layer$
+		end if
+	end if
+next
+
+!include "c:\act_60\scr(main)\layer_reorder.scr"
+!include "c:\act_60\scr(main)\layer_color.scr"

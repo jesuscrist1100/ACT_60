@@ -1,0 +1,184 @@
+;;== Add mercine hole Circular pcb
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\drl_tag.scr"
+
+layer_renumber@
+mc_hole% = blankdcode!
+mc_hole_size# = 0.5 + nth_tag_plus#
+edit_aperture@ mc_hole%,1,mc_hole_size#,mc_hole_size#,mc_hole%,""
+
+temp_dcode% = blankdcode!
+edit_aperture@ temp_dcode%,1,0.2,0.2,temp_dcode%,""
+
+out_layer% = activelayer!
+setlayer@ out_layer%
+layer_alloff@ 1
+view_window@
+setsnap@ 0
+	axy@ visminx!, visminy!
+	axy@ vismaxx!, vismaxy!
+back@
+
+edit_layer@ out_layer%,14,14,6,0,""
+change_origin@ visminx!,visminy!
+pcb_xsize# = vismaxx!
+pcb_ysize# = vismaxy!
+
+if pcb_xsize# >= pcb_ysize# then
+	pcb_size# = pcb_xsize#
+elseif pcb_xsize# < pcb_ysize# then
+	pcb_size# = pcb_ysize#
+end if
+pcb_center# = pcb_size# / 2
+
+mc_hole_layer% = blanklayer!
+edit_layer@ mc_hole_layer%,2,2,4,1,"mc_hole"
+
+setlayer@ mc_hole_layer%
+layer_alloff@ 1
+
+;;== 1 set 만들기
+setdcode@ mc_hole%
+add_flash@
+	axy@ pcb_center#,0
+back@
+back@
+
+edit_copy@
+	edit_selectall2@
+	setcopies@ 1
+	axy@ pcb_center#, pcb_center#
+	axy@ pcb_center#, pcb_center#
+back@
+back@
+
+;;== Rotation은 여기서 수정 하시오.
+rotation$ = 200
+
+;;== rotation?
+openform #1,30,3, "회전각", character, ok
+	addform #1,1,1, "회전각#", print
+	addform #1,19,1, "☞", print
+	addform #1,22,1, "", input, rotation$, 5
+displayform #1
+deleteform #1
+
+rotation# = val(rotation$)
+
+edit_rotate@
+	addprevious@
+	back@
+	setrot100angle@ rotation#
+	axy@ pcb_center#, pcb_center#
+back@
+back@
+
+edit_copy@
+	edit_selectall2@
+	setcopies@ 1
+	axy@ pcb_center#, pcb_center#
+	axy@ pcb_center#, pcb_center#
+back@
+back@
+
+rotation2# = rotation# * 2
+edit_rotate@
+	addprevious@
+	back@
+	setrot100angle@ rotation2#
+	axy@ pcb_center#, pcb_center#
+back@
+
+edit_copy@
+	edit_selectall2@
+	setcopies@ 1
+	axy@ pcb_center#, pcb_center#
+	axy@ pcb_center#, pcb_center#
+back@
+back@
+
+edit_mirv@
+	addprevious@
+	back@
+	axy@ pcb_center#, pcb_center#
+back@
+back@
+
+setdcode@ temp_dcode%
+add_arc@
+	axy@ pcb_center#,-1
+	axy@ pcb_center#,0
+	axy@ pcb_center#,-2
+back@
+
+rotation3# = rotation# * 3
+edit_rotate@
+	seteditdraw@ 0
+	seteditdraw@ 1
+	seteditflash@ 0
+	seteditdrill@ 0
+	seteditmill@ 0
+	edit_selectall2@
+	setrot100angle@ rotation3#
+	axy@ pcb_center#, pcb_center#
+back@
+
+edit_copy@
+	seteditdraw@ 0
+	seteditdraw@ 1
+	seteditflash@ 0
+	seteditdrill@ 0
+	seteditmill@ 0
+	setcopies@ 1
+	edit_selectall2@
+	axy@ pcb_center#, pcb_center#
+	axy@ pcb_center#, pcb_center#
+back@
+back@
+
+edit_mirv@
+	addprevious@
+	back@
+	axy@ pcb_center#, pcb_center#
+back@
+
+;;== 4 방향으로 카피
+edit_rotate@
+	edit_selectall2@
+	setrot100angle@ 4500
+	axy@ pcb_center#, pcb_center#
+back@
+
+edit_copy@
+	edit_selectall2@
+	setcopies@ 1
+	axy@ pcb_center#, pcb_center#
+	axy@ pcb_center#, pcb_center#
+back@
+back@
+
+edit_rotate@
+	addprevious@
+	back@
+	setrot100angle@ 9000
+	axy@ pcb_center#, pcb_center#
+back@
+
+edit_copy@
+	edit_selectall2@
+	setcopies@ 1
+	axy@ pcb_center#, pcb_center#
+	axy@ pcb_center#, pcb_center#
+back@
+back@
+
+edit_rotate@
+	addprevious@
+	back@
+	setrot100angle@ 18000
+	axy@ pcb_center#, pcb_center#
+back@
+
+print_msg "Circular machine hole insertion Done"
+delay (500)
+close_msg

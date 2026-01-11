@@ -1,0 +1,14 @@
+NAME CADSTAR
+HEADER 63
+
+VERSION 1
+FILE_EXTENSION usr
+
+# Shape definitions:
+S_ROUND         1
+S_SQUARE        2
+
+# Line formats:
+FMT_ROUND      $dcode   $shape    $skip     $xsize
+FMT_SQUARE     $dcode   $shape    $skip     $xsize
+FMT_SKIPEOF    USER

@@ -1,0 +1,78 @@
+;;== calc_exect_rectangle
+;;== 사각형의 직선을 각도가 같으면 한 선으로 통일
+new_coordinate_count% = 0
+prev_angle# = 1000
+if coordinate_count% <> 0 then
+	for j% = 2 to coordinate_count%
+		diff_x# = gbr_coord_x#(j%) - gbr_coord_x#(j-1%)
+		diff_y# = gbr_coord_y#(j%) - gbr_coord_y#(j-1%)
+
+		distance# = sqr(diff_x#^2 + diff_y#^2)
+
+		;;== 선의 각도 구하기
+		if diff_x# = 0 then
+			angle# = 90
+		elseif diff_y# = 0 then
+			angle# = 0
+		else
+			diff# = diff_y# / diff_x#
+	    radian# = atn(diff#)
+			angle# = radian# * 180 / pi#
+		end if
+
+		if angle# < 0 then angle# = 360 + angle#
+
+		if prev_angle# = 1000 then
+			new_coordinate_count% = new_coordinate_count% + 2
+			new_gbr_coord_x#(new_coordinate_count%-1) = gbr_coord_x#(j-1%)
+			new_gbr_coord_y#(new_coordinate_count%-1) = gbr_coord_y#(j-1%)
+			new_gbr_coord_x#(new_coordinate_count%) = gbr_coord_x#(j%)
+			new_gbr_coord_y#(new_coordinate_count%) = gbr_coord_y#(j%)
+			new_line_angle#(1) = angle#
+			new_line_angle#(2) = angle#
+		elseif prev_angle# <> 1000 then
+			diff_angle# = abs(prev_angle# - angle#)
+			same_angle% = 0
+
+			if diff_angle# < diff_angle_tolerance# then same_angle% = 1
+
+			if same_angle% = 1 then
+				new_gbr_coord_x#(new_coordinate_count%) = gbr_coord_x#(j%)
+				new_gbr_coord_y#(new_coordinate_count%) = gbr_coord_y#(j%)
+			else
+				new_coordinate_count% = new_coordinate_count% + 1
+				new_gbr_coord_x#(new_coordinate_count%) = gbr_coord_x#(j%)
+				new_gbr_coord_y#(new_coordinate_count%) = gbr_coord_y#(j%)
+				new_line_angle#(new_coordinate_count%) = angle#
+			end if
+		end if
+		prev_angle# = angle#
+	next
+end if
+
+;;== 각도가 같은 첫라인과 끝라인의 연결
+exit% = 0
+temp% = new_coordinate_count%
+do
+	connect% = 0
+	connect_case_1% = 0
+	connect_case_2% = 0
+
+	if abs((new_line_angle#(2) - new_line_angle#(temp%))) < diff_angle_tolerance# then
+		connect_case_1% = 1
+	end if
+	if (new_gbr_coord_x#(1) = new_gbr_coord_x#(temp%)) and (new_gbr_coord_y#(1) = new_gbr_coord_y#(temp%)) then
+		connect_case_2% = 1
+	end if
+	connect% = connect_case_1% * connect_case_2%
+
+	if connect% then
+		new_gbr_coord_x#(1) = new_gbr_coord_x#(temp% - 1)
+		new_gbr_coord_y#(1) = new_gbr_coord_y#(temp% - 1)
+		new_coordinate_count% = new_coordinate_count% - 1
+	else
+		exit% = 1
+	end if
+	temp% = temp% - 1
+	if temp% = 1 then exit% = 1
+loop until exit% = 1

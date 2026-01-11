@@ -1,0 +1,24 @@
+;;== Input model & tool & operator
+if outer_posi%(1) <> 1000 or outer_posi%(2) <> 1000 then
+	register_spec% = 1
+else
+	register_spec% = 2
+end if
+
+if silk_posi%(1) <> 1000 or silk_posi%(2) <> 1000 then
+	silk_exposure% = 1
+else
+	silk_exposure% = 0
+end if
+
+reg1$ = "Panel도금(D/F Regist)"
+reg2$ = "Pattern도금(SnPb Regist)"
+
+if panel_work% = 0 then
+  openform #1,36,5, "모델명 & 층수 & 작업자", character, ok
+  	addform #1,1,0, "동도금 방법 : ", choice, register_spec%, reg1$, reg2$
+  	addform #1,1,3, "실크 노광용", check, silk_exposure%, ""
+  	addform #1,1,4, "MLB OUT CORE", check, mlb_out_core%, ""
+  displayform #1
+  deleteform #1
+end if

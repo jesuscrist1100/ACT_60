@@ -1,0 +1,60 @@
+;;== Guide Sensing
+;;== Panel Size Verification
+setlayer@ border_layer%
+layer_alloff@ 1
+change_origin@ visminx!, visminy!
+
+xsize# = abs(vismaxx!)
+ysize# = abs(vismaxy!)
+panel_xsize# = xsize#
+panel_ysize# = ysize#
+panel_x$ = panel_xsize#
+panel_y$ = panel_ysize#
+panel_xsize$ = left$(panel_x$,3)
+panel_ysize$ = left$(panel_y$,3)
+panel_size$ = panel_xsize$ + "X" + panel_ysize$
+ppanel_xsize# = panel_xsize# + 20
+ppanel_ysize# = panel_ysize# + 20
+
+;;== Panel Position
+panel_xstart# = 0
+panel_ystart# = 0
+panel_xend# = panel_xsize#
+panel_yend# = panel_ysize#
+panel_xcenter# = panel_xsize# / 2
+panel_ycenter# = panel_ysize# / 2
+
+setlayer@ out_layer%
+layer_alloff@ 1
+;;	view_all@
+pcb_area_xmin# = visminx!
+pcb_area_ymin# = visminy!
+pcb_area_xmax# = vismaxx!
+pcb_area_ymax# = vismaxy!
+panel_xdummy# = (panel_xsize# - (pcb_area_xmax# - pcb_area_xmin#)) / 2
+panel_ydummy# = (panel_ysize# - (pcb_area_ymax# - pcb_area_ymin#)) / 2
+pcb_xarea# = panel_xsize# - panel_xdummy# * 2
+pcb_xarea$ = pcb_xarea#
+pcb_xarea$ = left$(pcb_xarea$, 6)
+pcb_yarea# = panel_ysize# - panel_ydummy# * 2
+pcb_yarea$ = pcb_yarea#
+pcb_yarea$ = left$(pcb_yarea$, 6)
+
+panel_xstart# = 0
+panel_ystart# = 0
+panel_xend# = panel_xsize#
+panel_yend# = panel_ysize#
+ppanel_xstart# = panel_xstart# - 10
+ppanel_ystart# = panel_ystart# - 10
+ppanel_xend# = panel_xend# + 10
+ppanel_yend# = panel_yend# + 10
+pcb_area_xmin# = panel_xdummy#
+pcb_area_ymin# = panel_ydummy#
+pcb_area_xmax# = panel_xsize# - panel_xdummy#
+pcb_area_ymax# = panel_ysize# - panel_ydummy#
+panel_xcenter# = panel_xsize# / 2
+panel_ycenter# = panel_ysize# / 2
+
+setlayer@ border_layer%
+layer_alloff@ 1
+change_origin@ pcb_area_xmin#, pcb_area_ymin#

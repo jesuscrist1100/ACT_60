@@ -1,0 +1,16 @@
+NAME ORCAD_1
+FILE_EXTENSION TOL
+
+VERSION 1
+UNIT INCH
+
+# Shape definitions:
+S_ROUND		ROUND
+S_SQUARE	SQUARE
+S_RECTANGLE	RECTANGLE
+
+# Line formats:
+FMT_SKIPUNTIL +1 # D Shape $skipe
+FMT_ROUND	D$dcode $shape $xsize $ysize TH $skipe
+FMT_SQUARE	D$dcode $shape $xsize $ysize TH $skipe
+FMT_RECTANGLE	D$dcode $shape $xsize $ysize TH $skip $skip $skip $rot90

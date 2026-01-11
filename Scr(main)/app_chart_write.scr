@@ -1,0 +1,255 @@
+;;== App chart write
+util_nced@
+app_drill_layer% = activelayer!
+app_drill_layer$ = layername!
+app_drill_table% = tooltable!
+ref_max% = highesttoolref!
+
+;;== Drill reading
+set_nc_table@ app_drill_table%
+for j% = 1 to ref_max%
+	set_drill_tool@ j%
+	k% = toolnum!
+	drill_tcount%(k%) = lyrdrillcount!
+	drill_tcount$(k%) = drill_tcount%(k%)
+	drill_bit#(k%) = toolsize!
+	drill_t$ = drill_bit#(k%)
+	drill_th$ = mid$ (drill_t$, 5, 1)
+	drill_bit$(k%) = left$ (drill_t$, 5)
+
+	if drill_th$ = "0" then
+		drill_pth$(k%) = "Y"
+	elseif drill_th$ = "1" then
+		drill_pth$(k%) = "N"
+	elseif drill_th$ = "2" then
+		drill_pth$(k%) = "Y(G85)"
+	elseif drill_th$ = "3" then
+		drill_pth$(k%) = "N(G85)"
+	elseif drill_th$ = "4" then
+		drill_pth$(k%) = "SY(G85)"
+	elseif drill_th$ = "5" then
+		drill_pth$(k%) = "SN(G85)"
+	elseif drill_th$ = "6" then
+		drill_pth$(k%) = "HPL"
+	elseif drill_th$ = "7" then
+		drill_pth$(k%) = "COMPANY"
+	elseif drill_th$ = "8" or drill_th$ = "9" then
+		drill_pth$(k%) = "SPECIAL"
+	end if
+next
+
+;;== Calc finished
+for j% = 1 to ref_max%
+	if drill_pth$(j%) = "Y" or drill_pth$(j%) = "Y(G85)" or drill_pth$(j%) = "SY(G85)" or drill_pth$(j%) = "SPECIAL" then
+		drill_tsize#(j%) = drill_bit#(j%) - pth_plus#
+	elseif drill_pth$(j%) = "N" or drill_pth$(j%) = "N(G85)" or drill_pth$(j%) = "SN(G85)" or drill_pth$(j%) = "HPL" then
+		drill_tsize#(j%) = drill_bit#(j%) - nth_plus#
+	elseif drill_pth$(j%) = "COMPANY" then
+		drill_tsize#(j%) = drill_bit#(j%)
+	end if
+	drill_tt$ = drill_tsize#(j%)
+	drill_tsize$(j%) = mid$(drill_tt$,1,5)
+next
+
+;;== change to custom
+for i% = 1 to ref_max%
+	set_drill_tool@ i%
+	j% = toolnum!
+	openlibitem@ 1,symbol$(j%)
+	nc_set_tool_usesize@ app_drill_table%,i%,0
+	nc_set_tool_shape@ app_drill_table%,i%,6
+	nc_set_tool_cap@ app_drill_table%,i%,symbol$(j%)
+next
+
+;;== Via hole input
+if app_drill_layer$ = drill_layer$ then
+	for i% = 1 to drill_tool_max%
+		via_hole#(i%) = val(drill_bit$(i%))
+		via_hole$(i%) = via_hole#(i%)
+	next
+
+	screen_size_min% = 22
+	if ref_max% <= 10 then
+		screen_size% = screen_size_min%
+	elseif ref_max% > 10 and ref_max% <= 20 then
+		screen_size% = screen_size_min% * 2
+	elseif ref_max% > 20 then
+		screen_size% = screen_size_min% * 3
+	end if
+
+	openform #1,screen_size%,12, "Via Hole Choice", character, ok
+		for x% = 0 to screen_size% - screen_size_min% step screen_size_min%
+			x_line% = x%
+			tool_line% = x_line%
+			size_line% = tool_line% + 3
+			via_line% = size_line% + 7
+			share_line% = via_line% + 4
+			addform #1, tool_line%, 0, "T", print
+			addform #1, size_line%, 0, "Size", print
+			addform #1, via_line%, 0, "VIA", print
+			addform #1, share_line%, 0, "", print
+			for y% = 1 to 10
+				if x% = 0 then
+					tool% = x% + y%
+				else
+					tool# = x% / (screen_size_min% / 10) + y%
+					tool% = tool#
+				end if
+				tool$ = tool%
+				if tool% <= ref_max% then
+					addform #1, tool_line%, y%, tool$, print
+					addform #1, size_line%, y%, drill_bit$(tool%), print
+					addform #1, via_line%, y%, "", check, via_hole%(tool%)
+					addform #1, share_line%, y%, "", print
+				end if
+			next
+		next
+	displayform #1
+	deleteform #1
+
+	screen_size% = 30
+	via_yline% = 1
+	openform #1,screen_size%,12, "Via Size Input", character, ok
+		x% = 0
+		x_line% = 0
+		tool_line% = x_line%
+		size_line% = tool_line% + 3
+		via_line% = size_line% + 7
+		share_line% = via_line% + 4
+		addform #1, tool_line%, 0, "T", print
+		addform #1, size_line%, 0, "Size", print
+		addform #1, via_line%, 0, "VIA Size Input", print
+		for y% = 1 to ref_max%
+			tool% = y%
+			tool$ = tool%
+			if (tool% <= ref_max%) and (via_hole%(tool%) = 1) then
+				addform #1, tool_line%, via_yline%, tool$, print
+				addform #1, size_line%, via_yline%, drill_bit$(tool%), print
+				addform #1, via_line%, via_yline%, "", input, via_hole#(tool%)
+				via_yline% = via_yline% + 1
+			end if
+		next
+	displayform #1
+	deleteform #1
+
+	for i% = 1 to drill_tool_max%
+		aa$ = via_hole#(i%)
+		via_hole$(i%) = left$(aa$,5)
+		if via_hole%(i%) = 1 then
+			drill_tsize$(i%) = via_hole$(i%)
+		end if
+	next
+end if
+
+;;== copy to chart layer
+util_camed@
+drill_chart_name$ = "FAB"
+drill_chart_layer% = blanklayer!
+edit_layer@ drill_chart_layer%,4,4,4,0,drill_chart_name$
+
+setlayer@ app_drill_layer%
+layer_alloff@ 1
+setlayer@ out_layer%
+edit_copy@
+	edit_selectall2@
+	setcoplayer@ drill_chart_layer%,1
+	copy_to_layer@
+back@
+
+;;== Create chart
+setlayer@ drill_chart_layer%
+layer_alloff@ 1
+
+hight# = 5
+rect_y1# = rect_ystart# + hight#
+rect_y2# = rect_y1# - hight#
+
+num_size# = 6; symbol_size# = 7; size_size# = 13; pth_size# = 7; count_size# = 9; tolerance_size# = 16; bit_size# = 10
+txtpos_y# = rect_y1# - (hight# / 2)
+
+txtpos_ychart# = rect_y2# + (hight# * 1.5)
+start_xchart# = rect_xstart#
+end_xchart# = start_xchart# + num_size# + symbol_size# + size_size# + pth_size# + count_size#
+
+start_xnum# = rect_xstart#
+end_xnum# = start_xnum# + num_size#
+start_xsymbol# = end_xnum#
+end_xsymbol# = start_xsymbol# + symbol_size#
+symbol_xpos# = start_xsymbol# + (symbol_size# / 2)
+start_xsize# = end_xsymbol#
+end_xsize# = start_xsize# + size_size#
+start_xpth# = end_xsize#
+end_xpth# = start_xpth# + pth_size#
+start_xcount# = end_xpth#
+end_xcount# = start_xcount# + count_size#
+start_xtolerance# = end_xcount#
+end_xtolerance# = start_xtolerance# + tolerance_size#
+start_xbit# = end_xtolerance#
+end_xbit# = start_xbit# + bit_size#
+
+;;== header write
+setdcode@ apptext_dcode%
+add_rectangle@
+	axy@ start_xnum#, rect_y1#
+	axy@ end_xnum#, rect_y2#
+	axy@ start_xsymbol#, rect_y1#
+	axy@ end_xsymbol#, rect_y2#
+	axy@ start_xsize#, rect_y1#
+	axy@ end_xsize#, rect_y2#
+	axy@ start_xpth#, rect_y1#
+	axy@ end_xpth#, rect_y2#
+	axy@ start_xcount#, rect_y1#
+	axy@ end_xcount#, rect_y2#
+back@
+
+chart_name$ = "***** HOLE CHART OF " + ucase$(app_drill_layer$) + "_LAYER (UNIT : MM) *****"
+setdcode@ apptext_dcode%
+add_text@
+	addtext@ start_xchart#, txtpos_ychart#,end_xchart#, txtpos_ychart#,chart_name$
+	addtext@ start_xnum#, txtpos_y#, end_xnum#, txtpos_y#, "NO."
+	addtext@ start_xsymbol#, txtpos_y#, end_xsymbol#, txtpos_y#, "SYM"
+	addtext@ start_xsize#, txtpos_y#, end_xsize#, txtpos_y#, "BIT"
+	addtext@ start_xpth#, txtpos_y#, end_xpth#, txtpos_y#, "PTH"
+	addtext@ start_xcount#, txtpos_y#, end_xcount#, txtpos_y#, "COUNT"
+back@
+
+;;== Chart write
+for i% = 1 to ref_max%
+	i$ = i%
+	rect_y1# = rect_ystart# - ((i% - 1) * hight#)
+	rect_y2# = rect_y1# - hight#
+	txtpos_y# = rect_y1# - (hight# / 2)
+
+	setdcode@ apptext_dcode%
+	add_rectangle@
+		axy@ start_xnum#, rect_y1#
+		axy@ end_xnum#, rect_y2#
+		axy@ start_xsymbol#, rect_y1#
+		axy@ end_xsymbol#, rect_y2#
+		axy@ start_xsize#, rect_y1#
+		axy@ end_xsize#, rect_y2#
+		axy@ start_xpth#, rect_y1#
+		axy@ end_xpth#, rect_y2#
+		axy@ start_xcount#, rect_y1#
+		axy@ end_xcount#, rect_y2#
+	back@
+
+	add_text@
+		addtext@ start_xnum#, txtpos_y#, end_xnum#, txtpos_y#, i$
+		addtext@ start_xsize#, txtpos_y#, end_xsize#, txtpos_y#, drill_bit$(i%)
+		;;drill_tsize$(i%)
+		addtext@ start_xpth#, txtpos_y#, end_xpth#, txtpos_y#, drill_pth$(i%)
+		addtext@ start_xcount#, txtpos_y#, end_xcount#, txtpos_y#, drill_tcount$(i%)
+	back@
+
+	setdcode@ symbol%(i%)
+	add_flash@
+		axy@ symbol_xpos#,txtpos_y#
+	back@
+next
+
+for i% = 1 to ref_max%
+	nc_set_tool_shape@ app_drill_table%,i%,1
+	nc_set_tool_cap@ app_drill_table%,i%,
+next
+

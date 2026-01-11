@@ -1,0 +1,134 @@
+;;== layer_back layer edit
+for i% = layer_min% to layer_max%
+  if out_core% = 1 or mlb_out_core% = 1 then
+    layer_back%(i%) = blanklayer!
+    edit_layer@ layer_back%(i%),15,15,4,1, layer_back$(i%)
+  end if
+
+  if layer_back%(i%) <> 1000 then
+    i$ = i%
+    setlayer@ layer_back%(i%)
+    layer_alloff@ 1
+
+    ;;== Adding text
+    if i% = 1 then
+      txtr$ = model_name$ + "/INNER-L" + i$ + "/" + korean_date$ + "/" + operator$ + "/" + pcb_xarea$ + "X" + pcb_yarea$ + "/MJT"
+      txtlayer$ = "L" + i$
+    elseif i% = 2 then
+      txtr$ = model_name$ + "/INNER-L" + layer_max$ + "/" + korean_date$ + "/" + operator$ + "/" + pcb_xarea$ + "X" + pcb_yarea$ + "/MJT"
+      txtlayer$ = "L" + layer_max$
+    end if
+
+    mirror_state% = cumask_mirror_state%(i%)
+    text_font$ = "roman.efn"; text_height# = 3.5; text_fitting% = 0; text_mirror% = mirror_state%
+    !include "c:\act_60\scr(main)\text_setting.scr"
+
+    setdcode@ apptext_dcode%
+    update_dcodebar@
+    add_text@
+      addtext@ txt_pos_r_x#,txt_pos_r_y1#,txt_pos_r_x#,txt_pos_r_y2#,txtr$
+      addtext@ txt_tg_x#,txt_tg_y1#,txt_tg_x#,txt_tg_y2#,stack_dist$
+      if i% mod 2 = 0 then
+        addtext@ txt_layer_x#,txt_layer_y1#,txt_layer_x#,txt_layer_y2#,txtlayer$
+      else
+        addtext@ txt_layer_x#,txt_layer_y3#,txt_layer_x#,txt_layer_y4#,txtlayer$
+      end if
+    back@
+    back@
+
+    ;;== °¡ÀÌµå »ðÀÔ
+    setdcode@ x_ray_n_dcode%
+    update_dcodebar@
+    add_flash@
+      axy@ x_ray_x1#,x_ray_y1#
+      axy@ x_ray_x1#,x_ray_y2#
+      axy@ x_ray_x2#,x_ray_y1#
+    back@
+
+    setdcode@ arrow_r_n_dcode%
+    update_dcodebar@
+    add_flash@
+      axy@ arrow_x1#,arrow_y1#
+    back@
+    back@
+    setdcode@ arrow_l_n_dcode%
+    update_dcodebar@
+    add_flash@
+      axy@ arrow_x2#,arrow_y1#
+    back@
+    back@
+
+    if layer_max% > 3 then
+      rbm_play$ = "adding_guide"
+      rbm_play_layer_back% = 1
+      !include "C:\act_60\scr(mjt)\rbm.scr"
+    end if
+
+    if punch_direction% = 1 then
+      setdcode@ punch_inner_dcode%
+      add_flash@
+        axy@ punchdu_x3#,punchdu_y1#
+        axy@ punchdu_x4#,punchdu_y1#
+        axy@ punchdu_x5#,punchdu_y1#
+
+        axy@ punchdu_x8#,punchdu_y1#
+        axy@ punchdu_x9#,punchdu_y1#
+
+        axy@ punchdu_x3#,punchdu_y2#
+        axy@ punchdu_x4#,punchdu_y2#
+
+        axy@ punchdu_x9#,punchdu_y2#
+        axy@ punchdu_x10#,punchdu_y2#
+      back@
+      back@
+
+      if outer_mirror_state%(i%) = 0 then
+        setdcode@ inner_auto_fiducial_even_dcode%
+      elseif outer_mirror_state%(i%) = 1 then
+        setdcode@ inner_auto_fiducial_odd_dcode%
+      end if
+      add_flash@
+        axy@ punchdu_x1#,punchdu_y1#
+        axy@ punchdu_x6#,punchdu_y1#
+        axy@ punchdu_x1#,punchdu_y2#
+        axy@ punchdu_x7#,punchdu_y2#
+      back@
+      back@
+
+    elseif punch_direction% = 2 then
+      setdcode@ punch_inner_dcode%
+      add_flash@
+        axy@ punchlr_x1#,punchlr_y1#
+        axy@ punchlr_x1#,punchlr_y2#
+        axy@ punchlr_x1#,punchlr_y4#
+        axy@ punchlr_x1#,punchlr_y5#
+
+        axy@ punchlr_x1#,punchlr_y6#
+        axy@ punchlr_x1#,punchlr_y8#
+        axy@ punchlr_x1#,punchlr_y9#
+
+        axy@ punchlr_x2#,punchlr_y1#
+        axy@ punchlr_x2#,punchlr_y3#
+        axy@ punchlr_x2#,punchlr_y4#
+
+        axy@ punchlr_x2#,punchlr_y7#
+        axy@ punchlr_x2#,punchlr_y9#
+        axy@ punchlr_x2#,punchlr_y10#
+      back@
+      back@
+
+      if outer_mirror_state%(i%) = 0 then
+        setdcode@ inner_auto_fiducial_even_dcode%
+      elseif outer_mirror_state%(i%) = 1 then
+        setdcode@ inner_auto_fiducial_odd_dcode%
+      end if
+      add_flash@
+        axy@ punchlr_x1#,punchlr_y3#
+        axy@ punchlr_x1#,punchlr_y7#
+        axy@ punchlr_x2#,punchlr_y2#
+        axy@ punchlr_x2#,punchlr_y8#
+      back@
+      back@
+    end if
+  end if
+next

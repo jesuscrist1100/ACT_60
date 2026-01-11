@@ -1,0 +1,30 @@
+;;== Make positive layer
+!include "c:\act_60\scr(main)\setup.scr"
+setup_fmtunit@ 0,1
+setup_fmtdigits@ 0,3,6
+setup_fmtmode@ 0,0
+setup_fmtzero@ 0,0
+layer_alloff@ 0
+;;	view_all@
+if poly_layer% = 1000 then
+	poly_layer% = blanklayer!
+	edit_layer@ poly_layer%,1,1,4,1,poly_layer$
+	polylayer@ -1
+	poly_dcode% = blankdcode!
+	edit_aperture@ poly_dcode%,1,0.2,0.2,poly_dcode%,""
+	polyfilldcode@ poly_dcode%
+	polyclearance@ 0
+	polyfillpattern@ "SOLID"
+	polyfillmethod@ "RASTER"
+	polyaddtype@ "DRAWBORDER"
+	polydeleteislands@ "No"
+	setlayer@ poly_layer%
+	layer_alloff@ 1
+	add_poly_pouring@
+		axy@ poly_xstart#,poly_ystart#
+		axy@ poly_xend#,poly_ystart#
+		axy@ poly_xend#,poly_yend#
+		axy@ poly_xstart#,poly_yend#
+	back@
+	back@
+end if

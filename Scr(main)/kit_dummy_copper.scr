@@ -1,0 +1,165 @@
+;;== kit_dummy_copper
+'view_SuppressGrphcs@ 1
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\drl_tag.scr"
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\slave_or_master.scr"
+!include "c:\act_60\scr(main)\dbname.scr"
+!include "c:\act_60\scr(main)\cam_info_load.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+!include "c:\act_60\scr(main)\board_attrib.scr"
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+!include "c:\act_60\scr(main)\cam_info_create.scr"
+!include "c:\act_60\scr(main)\gnd_info_load.scr"
+!include "c:\act_60\scr(main)\gnd_info_create.scr"
+!include "c:\act_60\scr(main)\check_pcb_size.scr"
+
+if company_name$ = "hwanduk" then
+	;;== Default
+	border_line_dcode% = blankdcode!
+	edit_aperture@ border_line_dcode%,1,0.2,0.2,0,""
+
+	guide_bar_size$ = "8"
+	guide_bar_loc1$ = "»óÇÏ"
+	guide_bar_loc2$ = "ÁÂ¿ì"
+
+	;;== From Open
+	openform #1,52,4, "Array Infomation Input (UNIT : MM)", character, ok
+		addform #1,1,1, "BAR SIZE", print
+		addform #1,12,1, "¢Ñ", print
+		addform #1,17,1, "", input, guide_bar_size$, 7
+		addform #1,27,1, "Bar Location", choice, guide_bar_loc%,guide_bar_loc1$,guide_bar_loc2$
+	displayform #1
+	deleteform #1
+	guide_bar_size# = val(guide_bar_size$)
+end if
+
+;;== fill raster outer layer
+setlayer@ out_layer%
+layer_alloff@ 1
+for i% = 1 to 2
+	if mask%(i%) <> 1000 then
+		setlayer@ mask%(i%)
+	end if
+next
+
+if nth_layer% <> 1000 then
+	setlayer@ nth_layer%
+end if
+
+outer_temp_layer% = blanklayer!
+edit_layer@ outer_temp_layer%,15,15,4,0,"outer_temp"
+
+edit_copy@
+	edit_selectall2@
+	setcoplayer@ outer_temp_layer%,1
+	copy_to_layer@
+back@
+
+setlayer@ outer_temp_layer%
+layer_alloff@ 1
+
+if company_name$ = "hwanduk" then
+	setdcode@ border_line_dcode%
+	if guide_bar_loc% = 1 then
+		add_line@
+			axy@ 0, guide_bar_size# - 1.5
+			axy@ pcb_xsize#, guide_bar_size# - 1.5
+		back@
+			axy@ 0, pcb_ysize# - guide_bar_size# + 1.5
+			axy@ pcb_xsize#, pcb_ysize# - guide_bar_size# + 1.5
+		back@
+		back@
+	elseif guide_bar_loc% = 2 then
+		add_line@
+			axy@ guide_bar_size# - 1.5, 0
+			axy@ guide_bar_size# - 1.5, pcb_ysize#
+		back@
+			axy@ pcb_xsize# - guide_bar_size# + 1.5, 0
+			axy@ pcb_xsize# - guide_bar_size# + 1.5, pcb_ysize#
+		back@
+		back@
+	end if
+end if
+
+polylayer@ -1
+polyfilldcode@ 10
+polyclearance@ border_to_clearence#
+polyfillpattern@ "SOLID"
+polyfillmethod@ "RASTER"
+polyaddtype@ "DRAWBORDER"
+polydeleteislands@ "No"
+add_poly_pouring@
+	axy@ 0,0
+	axy@ pcb_xsize#,0
+	axy@ pcb_xsize#,pcb_ysize#
+	axy@ 0,pcb_ysize#
+	back@
+back@
+
+;;== fill raster inner layer
+if layer_max% > 3 then
+	setlayer@ out_layer%
+	layer_alloff@ 1
+
+	if nth_layer% <> 1000 then
+		setlayer@ nth_layer%
+	end if
+
+	inner_temp_layer% = blanklayer!
+	edit_layer@ inner_temp_layer%,15,15,4,0,"inner_temp"
+
+	edit_copy@
+		edit_selectall2@
+		setcoplayer@ inner_temp_layer%,1
+		copy_to_layer@
+	back@
+
+	setlayer@ inner_temp_layer%
+	layer_alloff@ 1
+
+	if company_name$ = "hwanduk" then
+		setdcode@ border_line_dcode%
+		if guide_bar_loc% = 1 then
+			add_line@
+				axy@ 0, guide_bar_size# - 1.5
+				axy@ pcb_xsize#, guide_bar_size# - 1.5
+			back@
+				axy@ 0, pcb_ysize# - guide_bar_size# + 1.5
+				axy@ pcb_xsize#, pcb_ysize# - guide_bar_size# + 1.5
+			back@
+			back@
+		elseif guide_bar_loc% = 2 then
+			add_line@
+				axy@ guide_bar_size# - 1.5, 0
+				axy@ guide_bar_size# - 1.5, pcb_ysize#
+			back@
+				axy@ pcb_xsize# - guide_bar_size# + 1.5, 0
+				axy@ pcb_xsize# - guide_bar_size# + 1.5, pcb_ysize#
+			back@
+			back@
+		end if
+	end if
+
+	polylayer@ -1
+	polyfilldcode@ 10
+	polyclearance@ border_to_clearence#
+	polyfillpattern@ "SOLID"
+	polyfillmethod@ "RASTER"
+	polyaddtype@ "DRAWBORDER"
+	polydeleteislands@ "No"
+	add_poly_pouring@
+		axy@ 0,0
+		axy@ pcb_xsize#,0
+		axy@ pcb_xsize#,pcb_ysize#
+		axy@ 0,pcb_ysize#
+		back@
+	back@
+end if
+
+'view_SuppressGrphcs@ 0
+print_msg "Kit Dummy_Copper Done"
+delay (500)
+close_msg
+

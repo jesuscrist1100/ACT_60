@@ -1,0 +1,53 @@
+;;== 메인 실행
+play_file$ = "c:\Act_60\scr(main)\work.scr"
+kill play_file$
+
+app_dcode% = Activedcode!
+app_dcode$ = app_dcode%
+
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\drl_tag.scr"
+
+openform #1,40,22, "Auto Flex Work V3", charACTer, ok
+	addform #1,1,0, "Layer", print
+	addform #1,1,1, "Pre_or_surfix_layer", check, pre_or_surfix_layer%
+
+	addform #1,1,3, "Signal", print
+	addform #1,1,4, "Trimming_ground(Act)", check, trimming_ground%
+	addform #1,1,5, "Create_Add_flash(Act)", check, create_add_flash%
+	addform #1,1,6, "ACF_Pitch(Act)", check, acf_pitch%
+	addform #1,1,7, "Rectangle_Teardrop(Act)", check, rectangle_teardrop%
+	addform #1,1,8, "Join_line(Act)", check, join_line%
+
+	addform #1,1,10, "Coverlay", print
+	addform #1,1,11, "Mask To Coverlay", check, convert_mask_to_coverlay%
+	addform #1,1,12, "Cov_line_change(Act)", check, coverlay_line_change%
+	addform #1,1,13, "Single_line_change(Act)", check, single_line_change%
+
+	addform #1,1,15, "silk", print
+	addform #1,1,16, "Text Change(Act)", check, read_ocr_change_text%
+
+	addform #1,1,18, "Body", print
+	addform #1,1,19, "Create Body12", check, create_body12%
+displayform #1
+deleteform #1
+
+open play_file$ for output as #1
+	if pre_or_surfix_layer% = 1 then print #1, "macro_play " + chr$(34) + "C:\ACT_60\scr(main)\pre_or_surfix_layer.scr" + chr$(34)
+	if convert_mask_to_coverlay% = 1 then print #1, "macro_play " + chr$(34) + "C:\ACT_60\scr(main)\convert_mask_to_coverlay.scr" + chr$(34)
+
+	if coverlay_line_change% = 1 then print #1, "macro_play " + chr$(34) + "C:\ACT_60\Scr(main)\coverlay_line_change.scr" + chr$(34)
+	if single_line_change% = 1 then print #1, "macro_play " + chr$(34) + "C:\ACT_60\Scr(main)\single_line_change.scr" + chr$(34)
+	if trimming_ground% = 1 then print #1, "macro_play " + chr$(34) + "C:\ACT_60\Scr(main)\trimming_ground.scr" + chr$(34)
+	if create_add_flash% = 1 then print #1, "macro_play " + chr$(34) + "C:\ACT_60\Scr(main)\create_add_flash.scr" + chr$(34)
+	if acf_pitch% = 1 then print #1, "macro_play " + chr$(34) + "C:\ACT_60\Scr(main)\acf_pitch.scr" + chr$(34)
+	if rectangle_teardrop% = 1 then print #1, "macro_play " + chr$(34) + "C:\ACT_60\Scr(main)\rectangle_teardrop.scr" + chr$(34)
+	if join_line% = 1 then print #1, "macro_play " + chr$(34) + "C:\ACT_60\Scr(main)\join_line.scr" + chr$(34)
+
+	if read_ocr_change_text% = 1 then print #1, "macro_play " + chr$(34) + "C:\ACT_60\Scr(main)\read_ocr_change_text.scr" + chr$(34)
+
+	if create_body12% = 1 then print #1, "macro_play " + chr$(34) + "C:\ACT_60\Scr(main)\create_body12.scr" + chr$(34)
+close #1
+
+macro_play "work.scr"

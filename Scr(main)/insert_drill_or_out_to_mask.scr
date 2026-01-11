@@ -1,0 +1,240 @@
+;;== Auto mask
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\slave_or_master.scr"
+messege_1$ = "insert_drill_or_out_to_mask"
+messege_2$ = "insert_drill_or_out_to_mask start"
+!include "c:\act_60\scr(main)\write_process_text.scr"
+
+view_SuppressGrphcs@ 1
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\dbname.scr"
+!include "c:\act_60\scr(main)\cam_info_load.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+!include "c:\act_60\scr(main)\board_attrib.scr"
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+!include "c:\act_60\scr(main)\cam_info_create.scr"
+!include "c:\act_60\scr(main)\gnd_info_load.scr"
+!include "c:\act_60\scr(main)\gnd_info_create.scr"
+
+spec_info_usage$ = "load"
+spec_info_file$ = db_dir$ + model_name$ + "_working_spec"
+if fileexists (spec_info_file$) then
+	!include "c:\act_60\scr(main)\specinfo_load_write.scr"
+end if
+
+!include "c:\act_60\scr(main)\drill_dim.scr"
+
+if auto_mode% <> 1 then
+	via_open% = 0
+	via_open_max_bit_size$ = "0.5"
+	via_open_plus$ = "0.15"
+
+	open_over_bit% = 1
+	open_over_bit_size$ = "0.55"
+	open_over_bit_plus$ = "0.15"
+
+	outline_to_mask_copy% = 0
+	outline_to_mask_size$ = "0.15"
+
+	openform #1,39,13, "마스크에 넣을 크기(UNIT : MM)", character, ok
+		addform #1,1,0, "==== 비아오픈", print
+		addform #1,1,1, "비아오픈", check, via_open%
+		addform #1,1,2, "비아 비트 <= ?", print
+		addform #1,29,2, "☞", print
+		addform #1,33,2, "", input, via_open_max_bit_size$, 5
+		addform #1,1,3, "마스크에 넣을 크기(+?)", print
+		addform #1,29,3, "☞", print
+		addform #1,33,3, "", input, via_open_plus$, 5
+
+		addform #1,1,5, "==== 부픔홀", print
+		addform #1,1,6, "부품홀", check, open_over_bit%
+		addform #1,1,7, "부품홀 비트 >= ?", print
+		addform #1,29,7, "☞", print
+		addform #1,33,7, "", input, open_over_bit_size$, 5
+		addform #1,1,8, "마스크에 넣을 크기(+?)", print
+		addform #1,29,8, "☞", print
+		addform #1,33,8, "", input, open_over_bit_plus$, 5
+
+		addform #1,1,10, "==== 외형선 마스크 넣기", print
+		addform #1,1,11, "외형선 마스크 넣기?", print
+		addform #1,29,11, "☞", print
+		addform #1,33,11, "", check, outline_to_mask_copy%
+		addform #1,1,12, "넣을 디코드 크기", print
+		addform #1,29,12, "☞", print
+		addform #1,33,12, "", input, outline_to_mask_size$, 5
+	displayform #1
+	deleteform #1
+end if
+via_open_plus# = val(via_open_plus$)
+via_open_max_bit_size# = val(via_open_max_bit_size$)
+
+open_over_bit_size# = val(open_over_bit_size$)
+open_over_bit_plus# = val(open_over_bit_plus$)
+
+outline_to_mask_size# = val(outline_to_mask_size$)
+
+;;== Drill copy
+util_nced@
+;;== Table reading
+setlayer@ drill_layer%
+layer_alloff@ 1
+
+!include "C:\ACT_60\Scr(main)\read_bit_info.scr"
+util_camed@
+
+if via_open% = 1 then
+	via_open_layer% = blanklayer!
+	edit_layer@ via_open_layer%,15,15,4,1, "via_open"
+end if
+
+if open_over_bit% = 1 then
+	open_over_bit_layer% = blanklayer!
+	edit_layer@ open_over_bit_layer%,15,15,4,1, "open_over_bit"
+end if
+
+if (via_open% = 1) or (open_over_bit% = 1) then
+	for bit% = 1 to drill_ref_max%
+		setlayer@ drill_layer%
+		layer_alloff@ 1
+		if (via_open% = 1) and (drill_tsize#(bit%) <= via_open_max_bit_size#) then
+			edit_copy@
+				setbytoolref@ drill_ref%(bit%)
+				setbytabid@ ""
+				edit_selectall2@
+				setcoplayer@ via_open_layer%,1
+				copy_to_layer@
+			back@
+ 		end if
+		if (open_over_bit% = 1) and (drill_tsize#(bit%) >= open_over_bit_size#) then
+			setlayer@ drill_layer%
+			layer_alloff@ 1
+			edit_copy@
+				setbytoolref@ drill_ref%(bit%)
+				setbytabid@ ""
+				edit_selectall2@
+				setcoplayer@ open_over_bit_layer%,1
+				copy_to_layer@
+			back@
+ 		end if
+	next
+end if
+
+if via_open% = 1 then
+	for layer% = 1 to 2
+		if mask%(layer%) <> 1000 then
+			setlayer@ over_drill_layer%
+			layer_alloff@ 1
+			util_over_under@
+				set_over_under@ via_open_layer%,mask%(layer%),open_over_bit_plus#,0,0
+			gen_selectall2@
+			back@
+		end if
+	next
+	edit_removelyr@ via_open_layer%
+	via_open_layer% = 1000
+end if
+
+if open_over_bit% = 1 then
+	for layer% = 1 to 2
+		if mask%(layer%) <> 1000 then
+			setlayer@ over_drill_layer%
+			layer_alloff@ 1
+			util_over_under@
+				set_over_under@ open_over_bit_layer%,mask%(layer%),via_open_plus#,0,0
+			gen_selectall2@
+			back@
+		end if
+	next
+	edit_removelyr@ open_over_bit_layer%
+	open_over_bit_layer% = 1000
+
+end if
+
+if (via_open% = 1) or (open_over_bit% = 1) then
+	for layer% = 1 to 2
+		if mask%(layer%) <> 1000 then
+			setlayer@ mask%(layer%)
+			layer_alloff@ 1
+			!include "c:\act_60\scr(main)\pad_optimize.scr"
+		end if
+	next
+end if
+
+if outline_to_mask_copy% = 1 then
+	outline_mask_layer% = blanklayer!
+	outline_mask_layer$ = "outline_mask"
+	edit_layer@ outline_mask_layer%,0,0,4,1, outline_mask_layer$
+
+	outline_mask_dcode% = blankdcode!
+	edit_aperture@ outline_mask_dcode%,1,outline_to_mask_size#,outline_to_mask_size#,outline_mask_dcode%,""
+
+	setlayer@ out_layer%
+	layer_alloff@ 1
+	edit_copy@
+		edit_selectall2@
+		setcoplayer@ outline_mask_layer%,1
+	copy_to_layer@
+	back@
+
+	setlayer@ outline_mask_layer%
+	layer_alloff@ 1
+	change_dcode@
+		edit_selectall2@
+		edit_chgdcode@ outline_mask_dcode%
+	back@
+
+	setlayer@ outline_mask_layer%
+	layer_alloff@ 1
+	edit_copy@
+		edit_selectall2@
+		if mask%(1) <> 1000 then
+			setcoplayer@ mask%(1),1
+		end if
+		if insert_outline_to_mask_method% = 2 then
+			if mask%(2) <> 1000 then
+				setcoplayer@ mask%(2),1
+			end if
+		end if
+	copy_to_layer@
+	back@
+
+	edit_removelyr@ outline_mask_layer%
+	outline_mask_layer% = 1000
+end if
+
+if nc_2_rt_layer% <> 1000 then
+	if mask%(2) <> 1000 then
+		setlayer@ nc_2_rt_layer%
+		layer_alloff@ 1
+		util_over_under@
+			set_over_under@ nc_2_rt_layer%, mask%(2), 0.2, 1,0
+			gen_selectall2@
+		back@
+	end if
+	if silk%(1) <> 1000 then
+		setlayer@ nc_2_rt_layer%
+		layer_alloff@ 1
+		edit_copy@
+			edit_selectall2@
+			setcoplayer@ silk%(1),1
+		copy_to_layer@
+		back@
+	end if
+	edit_removelyr@ nc_2_rt_layer%
+	nc_2_rt_layer% = 1000
+end if
+if auto_mode% = 0 then
+	spec_info_usage$ = "write"
+	spec_info_file$ = db_dir$ + model_name$ + "_working_spec"
+	kill working_spec_info_file$
+	!include "c:\act_60\scr(main)\specinfo_load_write.scr"
+end if
+
+
+setsnap@ 0
+setsnapdist@ 20
+view_SuppressGrphcs@ 0
+
+messege_2$ = "insert_drill_or_out_to_mask completed"
+!include "c:\act_60\scr(main)\write_process_text.scr"

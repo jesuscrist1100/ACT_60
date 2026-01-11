@@ -1,0 +1,10 @@
+;; Chain 0 SHIFTED Body Seg 0 (shift=0.041864, offset_vec=[ 4.18640000e-02 -2.56343068e-18])
+add_line@
+axy@ 30.718206, 28.309586
+axy@ 30.718206, 33.778489
+back@
+;; Chain 1 SHIFTED Body Seg 0 (shift=-0.041864, offset_vec=[-4.18640000e-02  2.56343068e-18])
+add_line@
+axy@ 30.998206, 31.211536
+axy@ 30.998206, 33.650388
+back@

@@ -1,0 +1,515 @@
+;;== Annularring
+!include "c:\act_60\scr(main)\inithalize.scr"
+messege_1$ = "annularring"
+messege_2$ = "annularring start"
+!include "c:\act_60\scr(main)\write_process_text.scr"
+
+if version! = 6.000000 then
+	aptable_remunused@
+	aptable_compress@
+end if
+
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\slave_or_master.scr"
+!include "c:\act_60\scr(main)\dbname.scr"
+!include "c:\act_60\scr(main)\cam_info_load.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+!include "c:\act_60\scr(main)\board_attrib.scr"
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+!include "c:\act_60\scr(main)\cam_info_create.scr"
+!include "c:\act_60\scr(main)\check_pcb_size.scr"
+!include "c:\act_60\scr(main)\gnd_info_create.scr"
+!include "c:\act_60\scr(main)\gnd_info_load.scr"
+
+spec_info_usage$ = "load"
+spec_info_file$ = db_dir$ + model_name$ + "_working_spec"
+if fileexists (spec_info_file$) then
+	!include "c:\act_60\scr(main)\specinfo_load_write.scr"
+end if
+
+if annularring_dim% = 0 then
+	dim layer_to_annularring%(layer_min% to layer_max%)
+	for layer% = layer_min% to layer_max%
+		layer_to_annularring%(layer%) = 0
+	next
+	annularring_dim% = 1
+end if
+
+;;== choice annularring layer
+if build_up% = 1 or out_core% = 1 then
+	remove_isolate% = 0
+end if
+
+k% = 1; l% = 0; j% = 0
+if version! <> 6.000000 then
+	pad_to_smt% = 0
+else
+	if build_up% = 0 then
+		pad_to_smt% = 0
+	else
+		pad_to_smt% = 1
+	end if
+	aptable_remunused@
+	aptable_compress@
+end if
+
+if (layer_serial%(layer_min%) <> 1000) and (outer%(1) <> 1000) then
+	layer_to_annularring%(1) = annularring_outer%
+end if
+
+if layer_max% > 3 then
+	for layer% = inn_layer_min% to inn_layer_max%
+		if layer_serial%(layer%) <> 1000 then
+			if inner_gndpwr%(layer%) = 0 then
+				if inner%(layer%) <> 1000 then
+					layer_to_annularring%(layer%) = annularring_inner%
+				end if
+
+				;;== ivh ann
+				if build_up% = 1 then
+					if (ivh_comp% <> 0 and ivh_sold% <> 0) and (layer% <= ivh_comp% or layer% >= ivh_sold%) then
+						layer_to_annularring%(layer%) = annularring_outer%
+					end if
+				end if
+			elseif inner_gndpwr%(layer%) = 1 then
+				layer_to_annularring%(layer%) = 0
+			end if
+		end if
+	next
+end if
+
+if (layer_serial%(layer_max%) <> 1000) and (outer%(2) <> 1000) then
+	layer_to_annularring%(layer_max%) = annularring_outer%
+end if
+
+if auto_mode% <> 1 then
+	annularring_outer% = 1
+	annularring_inner% = 1
+
+	win_xextent% = layer_max% * 5 + 10
+	openform #1,win_xextent%,14, "Choice Annularring Layer.", character, ok
+		if layer_serial%(layer_min%) <> 1000 then
+      j% = 0
+			j% = j% mod 10
+			if j% = 1 then
+				k% = k% + 10
+			end if
+			k% = 1
+			j% = j% + 1
+			if outer%(1) <> 1000 then
+				layer_to_annularring%(1) = annularring_outer%
+			end if
+			addform #1, k%, j%, layer_serial$(1), check, layer_to_annularring%(1)
+		end if
+		if layer_max% > 3 then
+			for layer% = inn_layer_min% to inn_layer_max%
+				if layer_serial%(layer%) <> 1000 then
+					j% = j% mod 10
+					if j% = 0 then
+						k% = k% + 10
+					end if
+					if layer% < 11 then
+						k% = 1
+					end if
+					j% = j% + 1
+					if inner_gndpwr%(layer%) = 0 then
+						if inner%(layer%) <> 1000 then
+							layer_to_annularring%(layer%) = annularring_inner%
+						end if
+						addform #1, k%, j%, layer_serial$(layer%), check, layer_to_annularring%(layer%)
+					elseif inner_gndpwr%(layer%) = 1 then
+						layer_to_annularring%(layer%) = 0
+						addform #1, k%, j%, "Negative", print
+					end if
+				end if
+			next
+		end if
+		if layer_serial%(layer_max%) <> 1000 then
+			j% = j% mod 10
+			if j% = 0 then
+				k% = k% + 10
+			end if
+			j% = j% + 1
+			if outer%(2) <> 1000 then
+				layer_to_annularring%(layer_max%) = annularring_outer%
+			end if
+			addform #1, k%, j%, layer_serial$(layer_max%), check, layer_to_annularring%(layer_max%)
+		end if
+		if core_exist% = 1 then
+			addform #1, 1, 12, "내층단독패드삭제", check, remove_isolate%
+			addform #1, 1, 13, "PAD TO SMT", check, pad_to_smt%
+		end if
+	displayform #1
+	deleteform #1
+end if
+
+;;== ann layer 확인
+if pth_layer% <> 1000 and ann_layer% = 1000 then
+	print "에눌러링레이어가 없습니다."
+	exit macro
+end if
+
+;;== bvh
+if build_up% = 1 then
+	if ivh_comp% <> 0 then
+		for id% = inn_layer_min% to ivh_comp%
+			if ivh_drill%(id%) <> 1000 and ivh_ann%(id%) = 1000 then
+				messege$ = ivh_ann$(id%) + "를 만드시오."
+				print messege$
+				exit macro
+			end if
+		next
+	end if
+	for bd% = 1 to bvh_and_ivh_layer_max%
+		if bvh_drill%(bd%) <> 1000 and bvh_ann%(bd%) = 1000 then
+			messege$ = bvh_ann$(bd%) + "를 만드시오."
+			print messege$
+			exit macro
+		end if
+	next
+end if
+
+;;== 외층
+for i% = 1 to 2
+	if outer%(i%) <> 1000 then
+		if ann_layer% <> 1000 then
+			setlayer@ ann_layer%
+			layer_alloff@ 1
+			if i% = 1 then
+				layer% = layer_min%
+			else
+				layer% = layer_max%
+			end if
+
+			if layer_to_annularring%(layer%) = 1 then
+				edit_copy@
+					edit_selectall2@
+					setcoplayer@ layer_serial%(layer%),1
+				copy_to_layer@
+				back@
+			end if
+		end if
+	end if
+next
+
+;;== 내층일때 드릴로 패드 생성
+if core_exist% = 1 and layer_max% > 3 then
+	for layer% = inn_layer_min% to inn_layer_max%
+		if layer_to_annularring%(layer%) = 1 then
+			if pth_layer% <> 1000 and inner_gndpwr%(layer%) <> 1 then
+				setlayer@ pth_layer%
+				layer_alloff@ 1
+				edit_copy@
+					edit_selectall2@
+					setcoplayer@ layer_serial%(layer%),1
+				copy_to_layer@
+				back@
+			end if
+
+			if build_up% = 1 then
+				if ivh_comp% <> 0 then
+					for id% = inn_layer_min% to ivh_comp%
+						if ivh_drill%(id%) <> 1000 then
+							cut% = instr(1,ivh_drill$(id%),"-")
+							start_layer$ = mid$(ivh_drill$(id%), 4, cut% - 4)
+							start_layer% = val(start_layer$)
+							end_layer$ = mid$(ivh_drill$(id%), cut% + 1, 2)
+							end_layer% = val(end_layer$)
+							if layer% >= start_layer% and layer% <= end_layer% then
+								setlayer@ ivh_drill%(id%)
+								layer_alloff@ 1
+								edit_copy@
+									edit_selectall2@
+									setcoplayer@ layer_serial%(layer%),1
+								copy_to_layer@
+								back@
+							end if
+						end if
+					next
+				end if
+
+				for bd% = 1 to bvh_and_ivh_layer_max%
+					if bvh_drill%(bd%) <> 1000 then
+						cut% = instr(1,bvh_drill$(bd%),"-")
+						start_layer$ = mid$(bvh_drill$(bd%), 4, cut% - 4)
+						start_layer% = val(start_layer$)
+						end_layer$ = mid$(bvh_drill$(bd%), cut% + 1, 2)
+						end_layer% = val(end_layer$)
+						if layer% >= start_layer% and layer% <= end_layer% then
+							setlayer@ bvh_drill%(bd%)
+							layer_alloff@ 1
+							edit_copy@
+								edit_selectall2@
+								setcoplayer@ layer_serial%(layer%),1
+							copy_to_layer@
+							back@
+						end if
+					end if
+				next
+
+			end if
+		end if
+	next
+end if
+
+;;== out core drill
+if out_core% = 1 then
+	for i% = 1 to oc_max%
+		if oc_drill%(i%) <> 1000 then
+			cut% = instr(1,oc_drill$(i%),"-")
+			start_layer$ = mid$(oc_drill$(i%), 4, cut% - 4)
+			start_layer% = val(start_layer$)
+			end_layer$ = mid$(oc_drill$(i%), cut% + 1, 2)
+			end_layer% = val(end_layer$)
+
+			for layer% = start_layer% to end_layer%
+				setlayer@ oc_ann_layer%(i%)
+				layer_alloff@ 1
+				edit_copy@
+					edit_selectall2@
+					setcoplayer@ layer_serial%(layer%),1
+				copy_to_layer@
+				back@
+			next
+		end if
+	next
+
+end if
+
+messege_2$ = "원본 net 생성"
+!include "c:\act_60\scr(main)\write_process_text.scr"
+
+;;== Netlist Extract
+if auto_mode% = 1 then
+	org_net_reuse% = 2
+else
+	org_net_reuse% = 1
+end if
+
+export_org_net$ = temp_export_dir$ + model_name$ + "_org.net"
+if fileexists (export_org_net$) and auto_mode% <> 1 then
+	reuse1$ = "그대로 사용"
+	reuse2$ = "새로 생성"
+	if auto_mode% <> 1 then
+		openform #1,27,3, "넷트가 있습니다.", character, ok
+			addform #1,3,0, "", choice, org_net_reuse%,reuse1$,reuse2$
+		displayform #1
+		deleteform #1
+	end if
+end if
+
+if (org_net_reuse% = 2) or (fileexists (export_org_net$) = 0) then
+	netlist_extract% = 1
+	!include "c:\act_60\scr(main)\netlist_extract.scr"
+
+;;== org net export
+	export_nl_setparms@ 9,0,0,0,""
+	export_nl_writout@ export_org_net$
+	back@
+
+	;;== explode all
+	setlayer@ out_layer%
+	layer_alloff@ 0
+	explode_net@
+		edit_selectall2@
+		explode_FillCustPoly@ -1
+	end@
+	explode_padstack@
+		edit_selectall2@
+	back@
+	;;padstack_remunused@
+end if
+
+;;== 가온 내층
+gaon_inner_ann% = 1000
+if layer_max% > 3 and pth_layer% <> 1000 then
+	gaon_inner_ann% = blanklayer!
+	edit_layer@ gaon_inner_ann%,-2,-2,4,1,"gaon_inner_ann"
+
+	setlayer@ pth_layer%
+	layer_alloff@ 1
+	util_over_under@
+		set_over_under@ pth_layer%,gaon_inner_ann%,0.2,0,0
+		gen_selectall2@
+	back@
+end if
+
+;;== copy ann to layer
+for layer% = layer_min% to layer_max%
+	if layer_to_annularring%(layer%) = 1 then
+		if ann_layer% <> 1000 then
+			if ((layer% >= inn_layer_min%) and (layer% <= inn_layer_max%)) then
+				if use_02_inner_ann% = 1 and (build_up% = 0) then
+					setlayer@ gaon_inner_ann%
+					layer_alloff@ 1
+					edit_copy@
+						edit_selectall2@
+						setcoplayer@ layer_serial%(layer%),1
+						copy_to_layer@
+					back@
+				else
+					setlayer@ ann_layer%
+					layer_alloff@ 1
+					edit_copy@
+						edit_selectall2@
+						setcoplayer@ layer_serial%(layer%),1
+						copy_to_layer@
+					back@
+				end if
+			end if
+		end if
+
+		if build_up% = 1 then
+			if ivh_comp% <> 0 then
+				for id% = inn_layer_min% to ivh_comp%
+					if ivh_drill%(id%) <> 1000 then
+						cut% = instr(1,ivh_drill$(id%),"-")
+						start_layer$ = mid$(ivh_drill$(id%), 4, cut% - 4)
+						start_layer% = val(start_layer$)
+						end_layer$ = mid$(ivh_drill$(id%), cut% + 1, 2)
+						end_layer% = val(end_layer$)
+						if layer% >= start_layer% and layer% <= end_layer% then
+							setlayer@ ivh_ann%(id%)
+							layer_alloff@ 1
+							edit_copy@
+								edit_selectall2@
+								setcoplayer@ layer_serial%(layer%),1
+								copy_to_layer@
+							back@
+						end if
+					end if
+				next
+			end if
+			for bd% = 1 to bvh_and_ivh_layer_max%
+				if bvh_drill%(bd%) <> 1000 then
+					cut% = instr(1,bvh_drill$(bd%),"-")
+					start_layer$ = mid$(bvh_drill$(bd%), 4, cut% - 4)
+					start_layer% = val(start_layer$)
+					end_layer$ = mid$(bvh_drill$(bd%), cut% + 1, 2)
+					end_layer% = val(end_layer$)
+					if layer% >= start_layer% and layer% <= end_layer% then
+						setlayer@ bvh_ann%(bd%)
+						layer_alloff@ 1
+						edit_copy@
+							edit_selectall2@
+							setcoplayer@ layer_serial%(layer%),1
+							copy_to_layer@
+						back@
+					end if
+				end if
+			next
+		end if
+	end if
+next
+
+if layer_max% > 3 and gaon_inner_ann% <> 1000 then
+	edit_removelyr@ gaon_inner_ann%
+	gaon_inner_ann% = 1000
+end if
+
+messege_2$ = "작업본 net 생성"
+!include "c:\act_60\scr(main)\write_process_text.scr"
+
+;;== New netlist extract
+export_work_net$ = temp_export_dir$ + model_name$ + "_work.net"
+netlist_extract% = 1
+!include "c:\act_60\scr(main)\netlist_extract.scr"
+back@
+
+messege_2$ = "네트 비교"
+!include "c:\act_60\scr(main)\write_process_text.scr"
+
+;;== ORG net import
+import_netlist_ipc356A@ export_org_net$
+net_err_file$ = dbdir$ + "netlist.err"
+kill net_err_file$
+kill export_work_net$
+
+;;== Net Error save
+error_name$ = "netcheck_annularring."
+!include "c:\act_60\scr(main)\net_error_save.scr"
+
+;;== Explode all
+for layer% = layer_min% to layer_max%
+	if layer_serial%(layer%) <> 1000 then
+		edit_layer@ layer_serial%(layer%),-2,-2,4,1,-2
+	end if
+next
+setlayer@ out_layer%
+layer_alloff@ 0
+explode_net@
+	edit_selectall2@
+	explode_FillCustPoly@ -1
+end@
+explode_padstack@
+	edit_selectall2@
+back@
+;;padstack_remunused@
+
+messege_2$ = "pad_optmize"
+!include "c:\act_60\scr(main)\write_process_text.scr"
+
+;;== Pad Optimize
+for layer% = layer_min% to layer_max%
+	if layer_to_annularring%(layer%) = 1 then
+		setlayer@ layer_serial%(layer%)
+		layer_alloff@ 1
+		!include "c:\act_60\scr(main)\pad_optimize.scr"
+	end if
+next
+
+messege_2$ = "독립랜드 삭제"
+!include "c:\act_60\scr(main)\write_process_text.scr"
+
+;;== non func pad removal
+if remove_isolate% = 1 then
+	if layer_max% > 3 then
+		for layer% = inn_layer_min% to inn_layer_max%
+			if inner_gndpwr%(layer%) = 0 then
+				setlayer@ layer_serial%(layer%)
+				layer_alloff@ 1
+
+				remove_x1# = -10
+				remove_y1# = -10
+				remove_x2# = pcb_xsize# + 10
+				remove_y2# = pcb_ysize# + 10
+
+				util_padremoval@
+				axy@ remove_x1#,remove_y1#
+				axy@ remove_x2#, remove_y2#
+				back@
+				padremoval@
+			end if
+		next
+	end if
+end if
+
+if nc_pth_layer% <> 1000 then
+	edit_removelyr@ nc_pth_layer%
+	nc_pth_layer% = 1000
+	nc_delete_table@ nc_pth_table%
+	nc_pth_layer% = 1000
+end if
+
+for layer% = layer_min% to layer_max%
+	if layer_serial%(layer%) <> 1000 then
+		setlayer@ layer_serial%(layer%)
+		if layer% = layer_min% then
+			layer_alloff@ 1
+		end if
+	end if
+next
+
+if auto_mode% = 0 then
+	spec_info_usage$ = "write"
+	spec_info_file$ = db_dir$ + model_name$ + "_working_spec"
+	kill working_spec_info_file$
+	!include "c:\act_60\scr(main)\specinfo_load_write.scr"
+end if
+
+view_redraw@
+view_SuppressGrphcs@ 0
+
+messege_2$ = "annularring completed"
+!include "c:\act_60\scr(main)\write_process_text.scr"

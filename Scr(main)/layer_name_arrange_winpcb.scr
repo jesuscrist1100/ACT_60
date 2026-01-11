@@ -1,0 +1,39 @@
+;;== layer name change winpcb
+!include "c:\act_60\scr(main)\company_file_load.scr"
+util_camed@
+layer_renumber@
+print_msg "Layer Structure Analysis"
+
+dim org_layer_name$(0 to highestlayer!)
+for layer% = 0 to highestlayer!
+setlayer@ layer%
+org_layer_name$(layer%) = lcase$(layername!)
+next
+
+for layer% = 0 to highestlayer!
+	setlayer@ layer%
+	if org_layer_name$(layer%) = "g03.gbr" then
+		edit_layer@ layer%,0,0,-1,1,
+	elseif org_layer_name$(layer%) = "g07.gbr" then
+		edit_layer@ layer%,0,0,-1,1, "2"
+	elseif org_layer_name$(layer%) = "g08.gbr" then
+		edit_layer@ layer%,0,0,-1,1, "3"
+	elseif org_layer_name$(layer%) = "g04.gbr" then
+		edit_layer@ layer%,0,0,-1,1, "4"
+	elseif org_layer_name$(layer%) = "g01.gbr" then
+		edit_layer@ layer%,0,0,-1,1, "cslk"
+	elseif org_layer_name$(layer%) = "g06.gbr" then
+		edit_layer@ layer%,0,0,-1,1, "sslk"
+	elseif org_layer_name$(layer%) = "g02.gbr" then
+		edit_layer@ layer%,0,0,-1,1, "csm"
+	elseif org_layer_name$(layer%) = "g05.gbr" then
+		edit_layer@ layer%,0,0,-1,1, "ssm"
+	elseif org_layer_name$(layer%) = "g09.gbr" then
+		edit_layer@ layer%,0,0,-1,1, "all"
+	elseif org_layer_name$(layer%) = "g10.gbr" then
+		edit_layer@ layer%,0,0,-1,1, "out"
+	elseif layertype! = 21 then
+		edit_layer@ layer%,0,0,-1,1, "drill"
+	end if
+next
+

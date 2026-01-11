@@ -1,0 +1,13 @@
+NAME TEMP1
+FILE_EXTENSION 001
+
+VERSION 1
+UNIT MILS
+
+# Shape definitions
+S_ROUND             ROUND
+S_SQUARE            SQUARE
+
+# Line formats:
+FMT_ROUND   D$dcode   $shape  $xsize
+FMT_SQUARE  D$dcode   $shape  $xsize

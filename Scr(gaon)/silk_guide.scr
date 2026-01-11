@@ -1,0 +1,39 @@
+;;== silk guide change
+	for serch_dcode% = 10 to highestdcode!
+		setdcode@ serch_dcode%
+		if Dcodeshape! = 6 and Dcodename! = "punch_new_silk" then
+	 		punch_new_silk_dcode% = serch_dcode%
+		elseif Dcodeshape! = 6 and Dcodename! = "punch_n" then
+	 		punch_n_dcode% = serch_dcode%
+		end if
+	next
+
+	setlayer@ out_layer%
+	layer_alloff@ 1
+	if silk%(1) <> 1000 then
+		setlayer@ silk%(1)
+	end if
+	if silk%(2) <> 1000 then
+		setlayer@ silk%(2)
+	end if
+
+	if ((silk_exposure% = 1) and (punch_new_silk_dcode% <> 0))	then
+		change_dcode@
+			setbydcode@ punch_new_silk_dcode%
+			seteditdraw@ 0
+			seteditflash@ 1
+			edit_selectall2@
+			edit_chgdcode@ punch_n_dcode%
+		back@
+	end if
+	if ((silk_exposure% = 0) and (punch_n_dcode% <> 0)) then
+		change_dcode@
+			setbydcode@ punch_n_dcode%
+			seteditdraw@ 0
+			seteditflash@ 1
+			edit_selectall2@
+			edit_chgdcode@ punch_new_silk_dcode%
+		back@
+	end if
+
+;;== end of silk guide change

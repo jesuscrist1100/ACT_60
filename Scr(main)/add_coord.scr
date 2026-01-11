@@ -1,0 +1,34 @@
+view_redraw@
+y_shift# = 0
+count% = 0
+
+do
+  suspend "ÁÂÇ¥ Å¬¸¯"
+  setsnap@ 1
+  setsnapdist@ 20
+  getmousepos@ "ÁÂÇ¥ Å¬¸¯"
+
+  if button! = 1 then
+    first_coord_x# = Coordx!
+    first_coord_y# = Coordy!
+    query_all@
+      axy@ first_coord_x#,first_coord_y#
+      query_found% = queryfound!
+    back@
+  end if
+
+  if query_found% then
+    first_coord_x$ = first_coord_x#
+    first_coord_y$ = first_coord_y#
+
+    count% = count% + 1
+    y_shift# = y_shift# - (2.5 * count%)
+
+    txt$ = first_coord_x$ + ", " + first_coord_y$
+    text_font$ = "roman.efn"; text_height# = 2.5; text_fitting% = 0; text_mirror% = 0
+    !include "c:\act_60\scr(main)\text_setting.scr"
+    add_text@
+      addtext@ first_coord_x#,first_coord_y# + y_shift#,first_coord_x#+5, first_coord_y# + y_shift#,txt$
+    back@
+  end if
+loop while 1

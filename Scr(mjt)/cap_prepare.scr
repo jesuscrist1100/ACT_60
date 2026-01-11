@@ -1,0 +1,206 @@
+;;== Job data loading
+lib_setextlib@ 1,1,0,"c:\act_60\clb\mjt_job.clb"
+set_caplib@ 1
+openlibitem@ 1,"x_ray"
+openlibitem@ 1,"x_ray_n"
+openlibitem@ 1,"punch"
+openlibitem@ 1,"punch_n"
+openlibitem@ 1,"punch_inner"
+openlibitem@ 1,"rbm"
+openlibitem@ 1,"rbm_n"
+openlibitem@ 1,"rbm_guide1"
+openlibitem@ 1,"rbm_guide1_n"
+openlibitem@ 1,"rbm_guide2"
+openlibitem@ 1,"rbm_guide2_n"
+openlibitem@ 1,"arrow_r"
+openlibitem@ 1,"arrow_r_n"
+openlibitem@ 1,"arrow_l"
+openlibitem@ 1,"arrow_l_n"
+openlibitem@ 1,"co2"
+openlibitem@ 1,"co2_n"
+
+openlibitem@ 1,"etch_test_top"
+openlibitem@ 1,"etch_test_bot"
+openlibitem@ 1,"kit_edge_ld"
+openlibitem@ 1,"kit_edge_lu"
+openlibitem@ 1,"kit_edge_rd"
+openlibitem@ 1,"kit_edge_ru"
+
+openlibitem@ 1,"mjt_logo_top"
+openlibitem@ 1,"mjt_logo_bot"
+
+openlibitem@ 1,"mjt_auto"
+openlibitem@ 1,"mjt_auto_n"
+
+;;== Guide loading
+x_ray_dcode% = blankdcode!
+edit_aperture@ x_ray_dcode%,6,9,9,0,"x_ray"
+if version! <> 6.000000 then set_aperture@ x_ray_dcode%,"Custom nm:x_ray a:0.000000"
+
+x_ray_n_dcode% = blankdcode!
+edit_aperture@ x_ray_n_dcode%,6,9,9,0,"x_ray_n"
+if version! <> 6.000000 then set_aperture@ x_ray_n_dcode%,"Custom nm:x_ray_n a:0.000000"
+
+x_ray_plug_dcode% = blankdcode!
+edit_aperture@ x_ray_plug_dcode%,1,3.175,3.175,0,""
+
+punch_dcode% = blankdcode!
+edit_aperture@ punch_dcode%,6,2.9,5.9,0,"punch"
+if version! <> 6.000000 then set_aperture@ punch_dcode%,"Custom nm:punch a:0.000000"
+
+punch_n_dcode% = blankdcode!
+edit_aperture@ punch_n_dcode%,6,2.9,5.9,0,"punch_n"
+if version! <> 6.000000 then set_aperture@ punch_n_dcode%,"Custom nm:punch_n a:0.000000"
+
+mjt_auto_dcode% = blankdcode!
+edit_aperture@ mjt_auto_dcode%,6,5,5,0,"mjt_auto"
+if version! <> 6.000000 then set_aperture@ mjt_auto_dcode%,"Custom nm:mjt_auto a:0.000000"
+
+mjt_auto_n_dcode% = blankdcode!
+edit_aperture@ mjt_auto_n_dcode%,6,5,5,0,"mjt_auto_n"
+if version! <> 6.000000 then set_aperture@ mjt_auto_n_dcode%,"Custom nm:mjt_auto_n a:0.000000"
+
+punch_inner_dcode% = blankdcode!
+edit_aperture@ punch_inner_dcode%,6,2.9,5.9,0,"punch_inner"
+if version! <> 6.000000 then set_aperture@ punch_inner_dcode%,"Custom nm:punch_inner a:0.000000"
+
+co2_dcode% = blankdcode!
+edit_aperture@ co2_dcode%,6,1.1,1.1,co2_dcode%,"co2"
+if version! <> 6.000000 then set_aperture@ co2_dcode%,"Custom nm:co2 a:0.000000"
+
+co2_n_dcode% = blankdcode!
+edit_aperture@ co2_n_dcode%,6,1.1,1.1,co2_n_dcode%,"co2_n"
+if version! <> 6.000000 then set_aperture@ co2_n_dcode%,"Custom nm:co2_n a:0.000000"
+
+etch_test_top_dcode% = blankdcode!
+edit_aperture@ etch_test_top_dcode%,6,15.152,3.152,0,"etch_test_top"
+if version! <> 6.000000 then set_aperture@ etch_test_top_dcode%,"Custom nm:etch_test_top a:0.000000"
+
+etch_test_bot_dcode% = blankdcode!
+edit_aperture@ etch_test_bot_dcode%,6,15.152,3.152,0,"etch_test_bot"
+if version! <> 6.000000 then set_aperture@ etch_test_bot_dcode%,"Custom nm:etch_test_bot a:0.000000"
+
+kit_edge_ld_dcode% = blankdcode!
+edit_aperture@ kit_edge_ld_dcode%,6,15.152,3.152,0,"kit_edge_ld"
+if version! <> 6.000000 then set_aperture@ kit_edge_ld_dcode%,"Custom nm:kit_edge_ld a:0.000000"
+kit_edge_lu_dcode% = blankdcode!
+edit_aperture@ kit_edge_lu_dcode%,6,15.152,3.152,0,"kit_edge_lu"
+if version! <> 6.000000 then set_aperture@ kit_edge_lu_dcode%,"Custom nm:kit_edge_lu a:0.000000"
+kit_edge_rd_dcode% = blankdcode!
+edit_aperture@ kit_edge_rd_dcode%,6,15.152,3.152,0,"kit_edge_rd"
+if version! <> 6.000000 then set_aperture@ kit_edge_rd_dcode%,"Custom nm:kit_edge_rd a:0.000000"
+kit_edge_ru_dcode% = blankdcode!
+edit_aperture@ kit_edge_ru_dcode%,6,15.152,3.152,0,"kit_edge_ru"
+if version! <> 6.000000 then set_aperture@ kit_edge_ru_dcode%,"Custom nm:kit_edge_ru a:0.000000"
+
+mjt_logo_top_dcode% = blankdcode!
+edit_aperture@ mjt_logo_top_dcode%,6,15.152,3.152,0,"mjt_logo_top"
+if version! <> 6.000000 then set_aperture@ mjt_logo_top_dcode%,"Custom nm:mjt_logo_top a:0.000000"
+mjt_logo_bot_dcode% = blankdcode!
+edit_aperture@ mjt_logo_bot_dcode%,6,15.152,3.152,0,"mjt_logo_bot"
+if version! <> 6.000000 then set_aperture@ mjt_logo_bot_dcode%,"Custom nm:mjt_logo_bot a:0.000000"
+
+regist_outer_dcode% = blankdcode!
+edit_aperture@ regist_outer_dcode%,1,1.2,1.2,0,""
+
+regist_mask_dcode% = blankdcode!
+edit_aperture@ regist_mask_dcode%,1,1.5,1.5,0,""
+
+rbm_dcode% = blankdcode!
+edit_aperture@ rbm_dcode%,6,16,31,0,"rbm"
+if version! <> 6.000000 then set_aperture@ rbm_dcode%,"Custom nm:rbm a:0.000000"
+
+rbm_n_dcode% = blankdcode!
+edit_aperture@ rbm_n_dcode%,6,16,31,0,"rbm_n"
+if version! <> 6.000000 then set_aperture@ rbm_n_dcode%,"Custom nm:rbm_n a:0.000000"
+
+rbm_guide1_dcode% = blankdcode!
+edit_aperture@ rbm_guide1_dcode%,6,11.05,11.05,0,"rbm_guide1"
+if version! <> 6.000000 then set_aperture@ rbm_guide1_dcode%,"Custom nm:rbm_guide1 a:0.000000"
+
+rbm_guide1_n_dcode% = blankdcode!
+edit_aperture@ rbm_guide1_n_dcode%,6,11.05,11.05,0,"rbm_guide1_n"
+if version! <> 6.000000 then set_aperture@ rbm_guide1_n_dcode%,"Custom nm:rbm_guide1_n a:0.000000"
+
+rbm_guide2_dcode% = blankdcode!
+edit_aperture@ rbm_guide2_dcode%,6,11.05,11.05,0,"rbm_guide2"
+if version! <> 6.000000 then set_aperture@ rbm_guide2_dcode%,"Custom nm:rbm_guide2 a:0.000000"
+
+rbm_guide2_n_dcode% = blankdcode!
+edit_aperture@ rbm_guide2_n_dcode%,6,11.05,11.05,0,"rbm_guide2_n"
+if version! <> 6.000000 then set_aperture@ rbm_guide2_n_dcode%,"Custom nm:rbm_guide2_n a:0.000000"
+
+arrow_r_dcode% = blankdcode!
+edit_aperture@ arrow_r_dcode%,6,2.4,3.9,0,"arrow_r"
+if version! <> 6.000000 then set_aperture@ arrow_r_dcode%,"Custom nm:arrow_r a:0.000000"
+arrow_r_n_dcode% = blankdcode!
+edit_aperture@ arrow_r_n_dcode%,6,2.4,3.9,0,"arrow_r_n"
+if version! <> 6.000000 then set_aperture@ arrow_r_n_dcode%,"Custom nm:arrow_r_n a:0.000000"
+
+arrow_l_dcode% = blankdcode!
+edit_aperture@ arrow_l_dcode%,6,2.4,3.9,0,"arrow_l"
+if version! <> 6.000000 then set_aperture@ arrow_l_dcode%,"Custom nm:arrow_l a:0.000000"
+arrow_l_n_dcode% = blankdcode!
+edit_aperture@ arrow_l_n_dcode%,6,2.4,3.9,0,"arrow_l_n"
+if version! <> 6.000000 then set_aperture@ arrow_l_n_dcode%,"Custom nm:arrow_l_n a:0.000000"
+
+inner_auto_fiducial_even_dcode% = blankdcode!
+edit_aperture@ inner_auto_fiducial_even_dcode%,7,5,1,inner_auto_fiducial_even_dcode%,""
+inner_auto_fiducial_odd_dcode% = blankdcode!
+edit_aperture@ inner_auto_fiducial_odd_dcode%,1,3,3,inner_auto_fiducial_odd_dcode%,""
+
+;;== Pre guide loading
+x_ray_d% = blankdcode!
+edit_aperture@ x_ray_d%,3,9,9,0,""
+
+punch_d% = blankdcode!
+edit_aperture@ punch_d%,3,7,7,0,""
+
+punch_inner_d% = blankdcode!
+edit_aperture@ punch_inner_d%,3,2.9,5.9,0,""
+
+rbm_d% = blankdcode!
+edit_aperture@ rbm_d%,3,16,31,0,"rbm"
+
+rbm_guide_d% = blankdcode!
+edit_aperture@ rbm_guide_d%,3,11.05,11.05,0,""
+
+co2_d% = blankdcode!
+edit_aperture@ co2_d%,2,1.1,1.1,co2_d%,""
+
+etch_test_d% = blankdcode!
+edit_aperture@ etch_test_d%,3,2.2,7.2,0,""
+
+arrow_d% = blankdcode!
+edit_aperture@ arrow_d%,3,2.25,2,0,""
+
+if surface_treatment% = 2 then
+	elec_line% = blankdcode!
+	edit_aperture@ elec_line%,1,1,1,elec_line%,""
+	elec_xpad_size# = panel_xdummy# - 1
+	elec_xpad% = blankdcode!
+	edit_aperture@ elec_xpad%,2,elec_xpad_size#,elec_xpad_size#,elec_xpad%,""
+	elec_ypad_size# = panel_ydummy# - 1
+	elec_ypad% = blankdcode!
+	edit_aperture@ elec_ypad%,2,elec_ypad_size#,elec_ypad_size#,elec_ypad%,""
+
+	if panel_xdummy# <= 10 then
+		elec_mask_size# = panel_xdummy# - 1
+	elseif panel_xdummy# > 10 then
+		elec_mask_size# = 9
+	end if
+	elec_mask% = blankdcode!
+	edit_aperture@ elec_mask%,2,elec_mask_size#,elec_mask_size#,elec_mask%,""
+end if
+
+apptext_dcode% = blankdcode!
+edit_aperture@ apptext_dcode%,1,0.3,0.3,apptext_dcode%,""
+txt_dlcode% = blankdcode!
+edit_aperture@ txt_dlcode%,2,4,4,txt_dlcode%,""
+temp_dcode% = blankdcode!
+edit_aperture@ temp_dcode%,1,0.2,0.2,temp_dcode%,""
+temp1_dcode% = blankdcode!
+edit_aperture@ temp1_dcode%,1,0.6,0.6,temp1_dcode%,""
+poly_dcode% = blankdcode!
+edit_aperture@ poly_dcode%,1,0.6,0.6,poly_dcode%,""
+

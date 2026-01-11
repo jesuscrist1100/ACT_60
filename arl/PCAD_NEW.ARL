@@ -1,0 +1,14 @@
+NAME  PCAD_new
+FILE_EXTENSION RPT
+UNIT MILS
+
+# Shape definitions:
+HEADER 2
+S_ROUND             Round
+S_RECTANGLE         Square
+
+# Line formats:
+FMT_SKIPUNTIL ----------------------------------------------------
+FMT_ROUND      $skip  D-$dcode  $shape  $xsize  $skipe
+FMT_RECTANGLE  $skip  D-$dcode  $shape  $xsize  $skip $ysize  $skipe
+FMT_SKIPEOF ----------------------------------------------------

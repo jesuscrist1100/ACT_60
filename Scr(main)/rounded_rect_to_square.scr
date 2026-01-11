@@ -1,0 +1,789 @@
+;;== coverlay over
+rounded_rect_to_square_ex% = 1
+app_layer% = activelayer!
+layer_alloff@ 1
+
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\drl_tag.scr"
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\dbname.scr"
+!include "c:\act_60\scr(main)\cam_info_load.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+!include "c:\act_60\scr(main)\board_attrib.scr"
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+!include "c:\act_60\scr(main)\cam_info_create.scr"
+!include "c:\act_60\scr(main)\check_pcb_size.scr"
+
+setlayer@ app_layer%
+layer_alloff@ 1
+
+diff_angle_tolerance# = 0.05
+pi# = 3.1415926235; static_rot# = 180 / pi#
+scoring# = 0.0127; half_scoring# = 0.00635
+to_radian_static# = pi# / 180
+slope_limit# = 999999
+intercept_limit# = 999999
+
+coord_tolerance# = 0.005
+lr_extend_line_plus# = 2.5
+top_extend_line_plus# = 4
+
+outline_dcode% = blankdcode!
+edit_aperture@ outline_dcode%,1,0.030,0.030,outline_dcode%,""
+
+dim bot_angle#(1 to 1000)
+dim	bot_radian#(1 to 1000)
+dim bot_slope#(1 to 1000)
+dim bot_length#(1 to 1000)
+dim bot_start_x#(1 to 1000)
+dim bot_start_y#(1 to 1000)
+dim bot_end_x#(1 to 1000)
+dim bot_end_y#(1 to 1000)
+dim bot_mid_x#(1 to 1000)
+dim bot_mid_y#(1 to 1000)
+
+dim l_angle#(1 to 1000)
+dim	l_radian#(1 to 1000)
+dim l_slope#(1 to 1000)
+dim l_length#(1 to 1000)
+dim l_start_x#(1 to 1000)
+dim l_start_y#(1 to 1000)
+dim l_end_x#(1 to 1000)
+dim l_end_y#(1 to 1000)
+dim l_mid_x#(1 to 1000)
+dim l_mid_y#(1 to 1000)
+dim l_intercept#(1 to 1000)
+
+dim r_angle#(1 to 1000)
+dim	r_radian#(1 to 1000)
+dim r_slope#(1 to 1000)
+dim r_length#(1 to 1000)
+dim r_start_x#(1 to 1000)
+dim r_start_y#(1 to 1000)
+dim r_end_x#(1 to 1000)
+dim r_end_y#(1 to 1000)
+dim r_mid_x#(1 to 1000)
+dim r_mid_y#(1 to 1000)
+dim r_intercept#(1 to 1000)
+
+dim top_angle#(1 to 1000)
+dim	top_radian#(1 to 1000)
+dim top_slope#(1 to 1000)
+dim top_length#(1 to 1000)
+dim top_start_x#(1 to 1000)
+dim top_start_y#(1 to 1000)
+dim top_end_x#(1 to 1000)
+dim top_end_y#(1 to 1000)
+dim top_mid_x#(1 to 1000)
+dim top_mid_y#(1 to 1000)
+dim top_intercept#(1 to 1000)
+
+dim new_gbr_coord_x#(1 to 1000)
+dim new_gbr_coord_y#(1 to 1000)
+dim new_line_jump%(1 to 1000)
+
+dim cross_bl_x#(1 to 1000)
+dim cross_bl_y#(1 to 1000)
+dim cross_br_x#(1 to 1000)
+dim cross_br_y#(1 to 1000)
+
+overed_sizex$ = "1.00"
+overed_sizey$ = "1.00"
+shift_coverlay$ = "0.25"
+
+do
+	setlayer@ app_layer%
+	layer_alloff@ 1
+	view_redraw@
+
+	;;== 좌표 Input 받기
+	suspend "영역을 선택 하시오."
+	view_redraw@
+	setsnap@ 0
+
+	getmousepos@
+	If Button! = 1 then
+		first_coord_x# = mouseposx!
+		first_coord_y# = mouseposy!
+	end if
+	addmarker@ 1,first_coord_x#,first_coord_y#,2
+
+	getmousepos@
+	If Button! = 1 then
+		second_coord_x# = mouseposx!
+		second_coord_y# = mouseposy!
+	end if
+	addmarker@ 2,second_coord_x#,second_coord_y#,2
+	clearmarkers@
+
+	temp_layer% = blanklayer!
+	edit_layer@ temp_layer%,0,0,4,1, "temp"
+	bot_line_layer% = blanklayer!
+	edit_layer@ bot_line_layer%,2,2,4,1, "bot_line"
+	l_line_layer% = blanklayer!
+	edit_layer@ l_line_layer%,4,4,4,1, "l_line"
+	r_line_layer% = blanklayer!
+	edit_layer@ r_line_layer%,4,4,4,1, "r_line"
+	top_line_layer% = blanklayer!
+	edit_layer@ top_line_layer%,4,4,4,1, "top_line"
+
+	setlayer@ app_layer%
+	layer_alloff@ 1
+	edit_move@
+		setsnap@ 0
+		edit_group@
+			axy@ first_coord_x#,first_coord_y#
+			axy@ second_coord_x#,second_coord_y#
+		back@
+		movetolayer@ temp_layer%
+	back@
+
+	setlayer@ temp_layer%
+	layer_alloff@ 1
+
+	;;== gerber_file$ 좌표 얻기
+	gerber_file$ = temp_export_dir$ + model_name$ + ".gerber"
+	!include "c:\act_60\scr(main)\setup.scr"
+	setup_fmtunit@ 0,1
+	setup_fmtdigits@ 0,3,6
+	setup_fmtzero@ 0,2
+	setup_fmtmode@ 0,0
+
+	coordinate_layer% = temp_layer%
+	exportgbrfile@ coordinate_layer%,-1,gerber_file$
+	!include "c:\act_60\scr(main)\input_gerber.scr"
+	;;== 1=Round, 2=Square, 3=Rectangle, 4=Target, 5=Thermal, 6=Custom, 7=Donut, 8=Octagon, 9=Oblong
+	bot_line_count% = 0
+
+	;;== 사각형의 직선을 각도가 같으면 한 선으로 통일
+	new_coordinate_count% = 0
+	prev_angle# = 1000
+	if coordinate_count% <> 0 then
+		for j% = 2 to coordinate_count%
+			diff_x# = gbr_coord_x#(j%) - gbr_coord_x#(j-1%)
+			diff_y# = gbr_coord_y#(j%) - gbr_coord_y#(j-1%)
+
+			;;== 선의 각도 구하기
+			if diff_x# = 0 then
+				angle# = 90
+			elseif diff_y# = 0 then
+				angle# = 0
+			else
+				diff# = diff_y# / diff_x#
+		    radian# = atn(diff#)
+  			angle# = radian# * 180 / pi#
+			end if
+
+			if angle# < 0 then angle# = 360 + angle#
+
+			if prev_angle# = 1000 then
+				new_coordinate_count% = new_coordinate_count% + 2
+				new_gbr_coord_x#(new_coordinate_count%-1) = gbr_coord_x#(j-1%)
+				new_gbr_coord_y#(new_coordinate_count%-1) = gbr_coord_y#(j-1%)
+				new_gbr_coord_x#(new_coordinate_count%) = gbr_coord_x#(j%)
+				new_gbr_coord_y#(new_coordinate_count%) = gbr_coord_y#(j%)
+			elseif prev_angle# <> 1000 then
+				diff_angle# = abs(prev_angle# - angle#)
+				same_angle% = 0
+
+				if diff_angle# < diff_angle_tolerance# then same_angle% = 1
+
+				if same_angle% = 1 then
+					new_line_jump%(new_coordinate_count%) = 1
+					new_gbr_coord_x#(new_coordinate_count%) = gbr_coord_x#(j%)
+					new_gbr_coord_y#(new_coordinate_count%) = gbr_coord_y#(j%)
+
+				else
+					new_coordinate_count% = new_coordinate_count% + 1
+					new_line_jump%(new_coordinate_count%) = 0
+					new_gbr_coord_x#(new_coordinate_count%) = gbr_coord_x#(j%)
+					new_gbr_coord_y#(new_coordinate_count%) = gbr_coord_y#(j%)
+				end if
+			end if
+			prev_angle# = angle#
+		next
+	end if
+
+	;;== temp 삭제 후 라인 그리기
+	setlayer@ temp_layer%
+	layer_alloff@ 1
+	edit_delete@
+		edit_selectall2@
+		delete_edits@ 4,1
+	back@
+
+	setdcode@ outline_dcode%
+	add_line@
+	for i% = 1 to new_coordinate_count%
+		if new_line_jump%(i%) = 0 then
+			axy@ new_gbr_coord_x#(i%), new_gbr_coord_y#(i%)
+		elseif new_line_jump%(i%) = 1 then
+			axy@ new_gbr_coord_x#(i%), new_gbr_coord_y#(i%)
+			back@
+		end if
+	next
+	back@
+	back@
+
+	util_remove_covered_data@
+	remove_covered_data_layer@ 0.0020,0,0,0
+
+	setlayer@ temp_layer%
+	layer_alloff@ 1
+	if layerblank! = 1 then
+		suspend "데이터가 잡히지 않았습니다."
+		exit macro
+	end if
+
+	setlayer@ temp_layer%
+	layer_alloff@ 1
+
+	area_minx# = Visminx_tshape!
+	area_miny# = Visminy_tshape!
+	area_maxx# = Vismaxx_tshape!
+	area_maxy# = Vismaxy_tshape!
+	area_center_x# = area_minx# + (area_maxx# - area_minx#) / 2
+	area_center_y# = area_miny# + (area_maxy# - area_miny#) / 2
+
+
+
+
+
+	;;== 직선 선택하기
+	suspend "직선 하나를 선택 하세요."
+	view_redraw@
+
+	setsnap@ 1
+	setsnapdist@ 20
+
+	getmousepos@
+	If Button! = 1 then
+		first_coord_x# = mouseposx!
+		first_coord_y# = mouseposy!
+	end if
+
+	edit_move@
+		setsnap@ 1
+		setsnapdist@ 20
+		axy@ first_coord_x#,first_coord_y#
+ 		movetolayer@ bot_line_layer%
+	back@
+	back@
+
+	setlayer@ bot_line_layer%
+	layer_alloff@ 1
+	;;== gerber_file$ 좌표 얻기
+	gerber_file$ = temp_export_dir$ + model_name$ + ".gerber"
+	!include "c:\act_60\scr(main)\setup.scr"
+	setup_fmtunit@ 0,1
+	setup_fmtdigits@ 0,3,6
+	setup_fmtzero@ 0,2
+	setup_fmtmode@ 0,0
+
+	coordinate_layer% = bot_line_layer%
+	exportgbrfile@ coordinate_layer%,-1,gerber_file$
+	!include "c:\act_60\scr(main)\input_gerber.scr"
+	;;== 1=Round, 2=Square, 3=Rectangle, 4=Target, 5=Thermal, 6=Custom, 7=Donut, 8=Octagon, 9=Oblong
+	bot_line_count% = 0
+
+	;;== 사각형의 직선의 좌표 얻기
+	if coordinate_count% <> 0 then
+		for j% = 2 to coordinate_count% step 2
+			bot_line_count% = bot_line_count% + 1
+			if flash_or_vector$(j%) = "vector" then
+				;;== 선의 각도 구하기
+				diff_x# = gbr_coord_x#(j%) - gbr_coord_x#(j%-1)
+				diff_y# = gbr_coord_y#(j%) - gbr_coord_y#(j%-1)
+
+				bot_length#(bot_line_count%) = sqr (diff_x# ^ 2 + diff_y# ^ 2)
+
+				if diff_x# = 0 then
+					angle# = 90
+					if gbr_coord_y#(j%) < gbr_coord_y#(j%-1) then
+						swap gbr_coord_x#(j%), gbr_coord_x#(j%-1)
+						swap gbr_coord_y#(j%), gbr_coord_y#(j%-1)
+					end if
+				elseif diff_y# = 0 then
+					angle# = 0
+					if gbr_coord_x#(j%) < gbr_coord_x#(j%-1) then
+						swap gbr_coord_x#(j%), gbr_coord_x#(j%-1)
+						swap gbr_coord_y#(j%), gbr_coord_y#(j%-1)
+					end if
+				else
+					diff# = diff_y# / diff_x#
+			    radian# = atn(diff#)
+    			angle# = radian# * 180 / pi#
+					if gbr_coord_y#(j%) < gbr_coord_y#(j%-1) then
+						swap gbr_coord_x#(j%), gbr_coord_x#(j%-1)
+						swap gbr_coord_y#(j%), gbr_coord_y#(j%-1)
+					end if
+				end if
+				bot_angle#(bot_line_count%) = angle#
+				if bot_angle#(bot_line_count%) = 90 then
+					bot_radian#(bot_line_count%) = bot_angle#(bot_line_count%) * (pi# / 180)
+					bot_slope#(bot_line_count%) = slope_limit#
+				else
+					bot_radian#(bot_line_count%) = bot_angle#(bot_line_count%) * (pi# / 180)
+					bot_slope#(bot_line_count%) = TAN(bot_radian#(bot_line_count%))
+				end if
+
+				bot_start_x#(bot_line_count%) = gbr_coord_x#(j% - 1)
+				bot_start_y#(bot_line_count%) = gbr_coord_y#(j% - 1)
+				bot_end_x#(bot_line_count%) = gbr_coord_x#(j%)
+				bot_end_y#(bot_line_count%) = gbr_coord_y#(j%)
+				bot_mid_x#(bot_line_count%) = (bot_start_x#(bot_line_count%) + bot_end_x#(bot_line_count%)) / 2
+				bot_mid_y#(bot_line_count%) = (bot_start_y#(bot_line_count%) + bot_end_y#(bot_line_count%)) / 2
+			end if
+		next
+	end if
+
+	if bot_line_count% <> 1 then
+		print "아래선이 1개가 아닙니다."
+	end if
+
+	setlayer@ bot_line_layer%
+	layer_alloff@ 1
+	edit_delete@
+		edit_selectall2@
+		delete_edits@ 4,1
+	back@
+
+	;;== extend_line
+	x1# = gbr_coord_x#(1)
+	y1# = gbr_coord_y#(1)
+	x2# = gbr_coord_x#(2)
+	y2# = gbr_coord_y#(2)
+	extend_distance# = lr_extend_line_plus#
+	!include "C:\Act_60\Scr(Main)\calc_extend_line.scr"
+	extend_x1# = extend_x1#
+	extend_y1# = extend_y1#
+	extend_x2# = extend_x2#
+	extend_y2# = extend_y2#
+
+	;;== extend_line to center
+	extend_x1# = extend_x1#
+	extend_y1# = extend_y1#
+	extend_x2# = extend_x2#
+	extend_y2# = extend_y2#
+	center_x# = area_center_x#
+	center_y# = area_center_y#
+	!include "C:\Act_60\Scr(Main)\calc_extend_to_center.scr"
+	extend_x1# = moved_extend_x1#
+	extend_y1# = moved_extend_y1#
+	extend_x2# = moved_extend_x2#
+	extend_y2# = moved_extend_y2#
+
+	setdcode@ outline_dcode%
+	setlayer@ bot_line_layer%
+	layer_alloff@ 1
+	add_line@
+		axy@ extend_x1#, extend_y1#
+		axy@ extend_x2#, extend_y2#
+	back@
+	back@
+
+	;;== 좌측 연장선 그리기
+	setlayer@ l_line_layer%
+	layer_alloff@ 1
+	setdcode@ outline_dcode%
+	add_line@
+		axy@ area_center_x#, area_center_y#
+		axy@ extend_x1#, extend_y1#
+	back@
+	back@
+
+	;;== touch_select
+	select_layer% = temp_layer%
+	reference_layer% = l_line_layer%
+	!include "c:\act_60\scr(main)\touch_select.scr"
+
+	coordinate_layer% = l_line_layer%
+	exportgbrfile@ coordinate_layer%,-1,gerber_file$
+	!include "c:\act_60\scr(main)\input_gerber.scr"
+	;;== 1=Round, 2=Square, 3=Rectangle, 4=Target, 5=Thermal, 6=Custom, 7=Donut, 8=Octagon, 9=Oblong
+
+	l_line_count% = 0
+	;;== 사각형의 직선의 좌표 얻기
+	if coordinate_count% <> 0 then
+		for j% = 2 to coordinate_count% step 2
+			l_line_count% = l_line_count% + 1
+			if flash_or_vector$(j%) = "vector" then
+				;;== 선의 각도 구하기
+				diff_x# = gbr_coord_x#(j%) - gbr_coord_x#(j%-1)
+				diff_y# = gbr_coord_y#(j%) - gbr_coord_y#(j%-1)
+
+				bot_length#(l_line_count%) = sqr (diff_x# ^ 2 + diff_y# ^ 2)
+
+				if diff_x# = 0 then
+					angle# = 90
+					if gbr_coord_y#(j%) < gbr_coord_y#(j%-1) then
+						swap gbr_coord_x#(j%), gbr_coord_x#(j%-1)
+						swap gbr_coord_y#(j%), gbr_coord_y#(j%-1)
+					end if
+				elseif diff_y# = 0 then
+					angle# = 0
+					if gbr_coord_x#(j%) < gbr_coord_x#(j%-1) then
+						swap gbr_coord_x#(j%), gbr_coord_x#(j%-1)
+						swap gbr_coord_y#(j%), gbr_coord_y#(j%-1)
+					end if
+				else
+					diff# = diff_y# / diff_x#
+			    radian# = atn(diff#)
+    			angle# = radian# * 180 / pi#
+					if gbr_coord_y#(j%) < gbr_coord_y#(j%-1) then
+						swap gbr_coord_x#(j%), gbr_coord_x#(j%-1)
+						swap gbr_coord_y#(j%), gbr_coord_y#(j%-1)
+					end if
+
+				end if
+				l_angle#(l_line_count%) = angle#
+				if l_angle#(l_line_count%) = 90 then
+					l_radian#(l_line_count%) = l_angle#(l_line_count%) * (pi# / 180)
+					l_slope#(l_line_count%) = slope_limit#
+				else
+					l_radian#(l_line_count%) = l_angle#(l_line_count%) * (pi# / 180)
+					l_slope#(l_line_count%) = TAN(l_radian#(l_line_count%))
+				end if
+
+				l_start_x#(l_line_count%) = gbr_coord_x#(j% - 1)
+				l_start_y#(l_line_count%) = gbr_coord_y#(j% - 1)
+				l_end_x#(l_line_count%) = gbr_coord_x#(j%)
+				l_end_y#(l_line_count%) = gbr_coord_y#(j%)
+
+				l_mid_x#(l_line_count%) = (l_start_x#(l_line_count%) + l_end_x#(l_line_count%)) / 2
+				l_mid_y#(l_line_count%) = (l_start_y#(l_line_count%) + l_end_y#(l_line_count%)) / 2
+			end if
+		next
+	end if
+
+	;;== 우측 연장선 그리기
+	setlayer@ r_line_layer%
+	layer_alloff@ 1
+	setdcode@ outline_dcode%
+	add_line@
+		axy@ area_center_x#, area_center_y#
+		axy@ extend_x2#, extend_y2#
+	back@
+	back@
+
+	;;== touch_select
+	select_layer% = temp_layer%
+	reference_layer% = r_line_layer%
+	!include "c:\act_60\scr(main)\touch_select.scr"
+
+	coordinate_layer% = r_line_layer%
+	exportgbrfile@ coordinate_layer%,-1,gerber_file$
+	!include "c:\act_60\scr(main)\input_gerber.scr"
+	;;== 1=Round, 2=Square, 3=Rectangle, 4=Target, 5=Thermal, 6=Custom, 7=Donut, 8=Octagon, 9=Oblong
+
+	r_line_count% = 0
+	;;== 사각형의 직선의 좌표 얻기
+	if coordinate_count% <> 0 then
+		for j% = 2 to coordinate_count% step 2
+			r_line_count% = r_line_count% + 1
+			if flash_or_vector$(j%) = "vector" then
+				;;== 선의 각도 구하기
+				diff_x# = gbr_coord_x#(j%) - gbr_coord_x#(j%-1)
+				diff_y# = gbr_coord_y#(j%) - gbr_coord_y#(j%-1)
+
+				bot_length#(r_line_count%) = sqr (diff_x# ^ 2 + diff_y# ^ 2)
+
+				if diff_x# = 0 then
+					angle# = 90
+					if gbr_coord_y#(j%) < gbr_coord_y#(j%-1) then
+						swap gbr_coord_x#(j%), gbr_coord_x#(j%-1)
+						swap gbr_coord_y#(j%), gbr_coord_y#(j%-1)
+					end if
+				elseif diff_y# = 0 then
+					angle# = 0
+					if gbr_coord_x#(j%) < gbr_coord_x#(j%-1) then
+						swap gbr_coord_x#(j%), gbr_coord_x#(j%-1)
+						swap gbr_coord_y#(j%), gbr_coord_y#(j%-1)
+					end if
+				else
+					diff# = diff_y# / diff_x#
+			    radian# = atn(diff#)
+    			angle# = radian# * 180 / pi#
+					if gbr_coord_y#(j%) < gbr_coord_y#(j%-1) then
+						swap gbr_coord_x#(j%), gbr_coord_x#(j%-1)
+						swap gbr_coord_y#(j%), gbr_coord_y#(j%-1)
+					end if
+
+				end if
+				r_angle#(r_line_count%) = angle#
+				if r_angle#(r_line_count%) = 90 then
+					r_radian#(r_line_count%) = r_angle#(r_line_count%) * (pi# / 180)
+					r_slope#(r_line_count%) = slope_limit#
+				else
+					r_radian#(r_line_count%) = r_angle#(r_line_count%) * (pi# / 180)
+					r_slope#(r_line_count%) = TAN(r_radian#(r_line_count%))
+				end if
+
+				r_start_x#(r_line_count%) = gbr_coord_x#(j% - 1)
+				r_start_y#(r_line_count%) = gbr_coord_y#(j% - 1)
+				r_end_x#(r_line_count%) = gbr_coord_x#(j%)
+				r_end_y#(r_line_count%) = gbr_coord_y#(j%)
+
+				r_mid_x#(r_line_count%) = (r_start_x#(r_line_count%) + r_end_x#(r_line_count%)) / 2
+				r_mid_y#(r_line_count%) = (r_start_y#(r_line_count%) + r_end_y#(r_line_count%)) / 2
+			end if
+		next
+	end if
+
+	;;== top line 얻어내기 ==;;
+	setlayer@ top_line_layer%
+	layer_alloff@ 1
+
+	angle_rad# = (bot_angle#(1) + 90) * (pi# / 180)
+	dx# = top_extend_line_plus# * COS(angle_rad#)
+	dy# = top_extend_line_plus# * SIN(angle_rad#)
+
+	extend_x1# = area_center_x# + dx#
+	extend_y1# = area_center_y# + dy#
+	extend_x2# = area_center_x# - dx#
+	extend_y2# = area_center_y# - dy#
+
+	;;== top 연장선 그리기
+	setdcode@ outline_dcode%
+	setlayer@ top_line_layer%
+	layer_alloff@ 1
+	add_line@
+		axy@ extend_x1#, extend_y1#
+		axy@ extend_x2#, extend_y2#
+	back@
+	back@
+
+	;;== touch_select
+	select_layer% = temp_layer%
+	reference_layer% = top_line_layer%
+	!include "c:\act_60\scr(main)\touch_select.scr"
+
+	coordinate_layer% = top_line_layer%
+	exportgbrfile@ coordinate_layer%,-1,gerber_file$
+	!include "c:\act_60\scr(main)\input_gerber.scr"
+	;;== 1=Round, 2=Square, 3=Rectangle, 4=Target, 5=Thermal, 6=Custom, 7=Donut, 8=Octagon, 9=Oblong
+
+	top_line_count% = 0
+	;;== 사각형의 직선의 좌표 얻기
+	if coordinate_count% <> 0 then
+		for j% = 2 to coordinate_count% step 2
+			top_line_count% = top_line_count% + 1
+			if flash_or_vector$(j%) = "vector" then
+				;;== 선의 각도 구하기
+				diff_x# = gbr_coord_x#(j%) - gbr_coord_x#(j%-1)
+				diff_y# = gbr_coord_y#(j%) - gbr_coord_y#(j%-1)
+
+				bot_length#(top_line_count%) = sqr (diff_x# ^ 2 + diff_y# ^ 2)
+
+				if diff_x# = 0 then
+					angle# = 90
+					if gbr_coord_y#(j%) < gbr_coord_y#(j%-1) then
+						swap gbr_coord_x#(j%), gbr_coord_x#(j%-1)
+						swap gbr_coord_y#(j%), gbr_coord_y#(j%-1)
+					end if
+				elseif diff_y# = 0 then
+					angle# = 0
+					if gbr_coord_x#(j%) < gbr_coord_x#(j%-1) then
+						swap gbr_coord_x#(j%), gbr_coord_x#(j%-1)
+						swap gbr_coord_y#(j%), gbr_coord_y#(j%-1)
+					end if
+				else
+					diff# = diff_y# / diff_x#
+			    radian# = atn(diff#)
+    			angle# = radian# * 180 / pi#
+					if gbr_coord_y#(j%) < gbr_coord_y#(j%-1) then
+						swap gbr_coord_x#(j%), gbr_coord_x#(j%-1)
+						swap gbr_coord_y#(j%), gbr_coord_y#(j%-1)
+					end if
+				end if
+				top_angle#(top_line_count%) = angle#
+				if top_angle#(top_line_count%) = 90 then
+					top_radian#(top_line_count%) = top_angle#(top_line_count%) * (pi# / 180)
+					top_slope#(top_line_count%) = slope_limit#
+				else
+					top_radian#(top_line_count%) = top_angle#(top_line_count%) * (pi# / 180)
+					top_slope#(top_line_count%) = TAN(top_radian#(top_line_count%))
+				end if
+				top_start_x#(top_line_count%) = gbr_coord_x#(j% - 1)
+				top_start_y#(top_line_count%) = gbr_coord_y#(j% - 1)
+				top_end_x#(top_line_count%) = gbr_coord_x#(j%)
+				top_end_y#(top_line_count%) = gbr_coord_y#(j%)
+
+				top_mid_x#(top_line_count%) = (top_start_x#(top_line_count%) + top_end_x#(top_line_count%)) / 2
+				top_mid_y#(top_line_count%) = (top_start_y#(top_line_count%) + top_end_y#(top_line_count%)) / 2
+			end if
+		next
+	end if
+
+	;;== 각각의 y 절편 계산
+	slope# = bot_slope#(1)
+	x# = bot_start_x#(1)
+	y# = bot_start_y#(1)
+	!include "C:\Act_60\Scr(Main)\calc_intercept.scr"
+	bot_intercept# = intercept#
+
+	for i% = 1 to l_line_count%
+		slope# = l_slope#(i%)
+		x# = l_start_x#(i%)
+		y# = l_start_y#(i%)
+		!include "C:\Act_60\Scr(Main)\calc_intercept.scr"
+		l_intercept#(i%) = intercept#
+	next
+
+	for i% = 1 to r_line_count%
+		slope# = r_slope#(i%)
+		x# = r_start_x#(i%)
+		y# = r_start_y#(i%)
+		!include "C:\Act_60\Scr(Main)\calc_intercept.scr"
+		r_intercept#(i%) = intercept#
+	next
+
+	for i% = 1 to top_line_count%
+		slope# = top_slope#(1)
+		x# = top_start_x#(1)
+		y# = top_start_y#(1)
+		!include "C:\Act_60\Scr(Main)\calc_intercept.scr"
+		top_intercept#(i%) = intercept#
+	next
+
+	;;== top_line 중 area_center# 에 가장 가까운선 고르기
+	distance# = 1000
+	if top_line_count% = 1 then
+		top_line_cloest% = 1
+	elseif top_line_count% > 1 then
+		for i% = 1 to r_line_count%
+			dx# = area_center_x# - top_mid_x#(1)
+			dy# = area_center_y# - top_mid_y#(1)
+			dist# = sqr(dx#^2 + dy#^2)
+			if dist# < distance# then
+				top_line_cloest% = i%
+				distance# = dist#
+			end if
+		next
+	end if
+
+	;;== bot & l_line
+	for i% = 1 to l_line_count%
+		if bot_slope#(1) = slope_limit# then
+			cross_bl_x#(i%) = bot_start_x#(1)
+			cross_bl_y#(i%) = l_start_y#(i%)
+		else
+			if l_intercept#(i%) = intercept_limit# then
+				cross_bl_x#(i%) = l_start_x#(i%)
+				cross_bl_y#(i%) = bot_start_y#(1)
+			else
+				cross_bl_x#(i%) = (l_intercept#(i%) - bot_intercept#) / (bot_slope#(1) - l_slope#(i%))
+				cross_bl_y#(i%) = bot_slope#(1) * cross_bl_x#(i%) + bot_intercept#
+			end if
+		end if
+	next
+
+	;;== l 선중 가장 가까운선 고르기
+	distance# = 1000
+	if l_line_count% = 1 then
+		l_line_cloest% = 1
+	elseif l_line_count% > 1 then
+		for i% = 1 to l_line_count%
+			dx# = bot_mid_x#(1) - cross_bl_x#(i%)
+			dy# = bot_mid_y#(1) - cross_bl_y#(i%)
+
+			dist# = sqr(dx#^2 + dy#^2)
+			if dist# < distance# then
+				l_line_cloest% = i%
+				distance# = dist#
+			end if
+		next
+	end if
+
+	;;== bot & r_line
+	for i% = 1 to r_line_count%
+		if bot_slope#(1) = slope_limit# then
+			cross_br_x#(i%) = bot_start_x#(1)
+			cross_br_y#(i%) = r_start_y#(i%)
+		else
+			if r_intercept#(i%) = intercept_limit# then
+				cross_br_x#(i%) = r_start_x#(i%)
+				cross_br_y#(i%) = bot_start_y#(1)
+			else
+				cross_br_x#(i%) = (r_intercept#(i%) - bot_intercept#) / (bot_slope#(1) - r_slope#(i%))
+				cross_br_y#(i%) = bot_slope#(1) * cross_br_x#(i%) + bot_intercept#
+			end if
+		end if
+	next
+
+	;;== r 선중 가장 가까운선 고르기
+	distance# = 1000
+	if r_line_count% = 1 then
+		r_line_cloest% = 1
+	elseif r_line_count% > 1 then
+		for i% = 1 to r_line_count%
+			dx# = bot_mid_x#(1) - cross_br_x#(i%)
+			dy# = bot_mid_y#(1) - cross_br_y#(i%)
+			dist# = sqr(dx#^2 + dy#^2)
+			if dist# < distance# then
+				r_line_cloest% = i%
+				distance# = dist#
+			end if
+		next
+	end if
+
+	;;== top & l_line
+	if top_slope#(1) = slope_limit# then
+		cross_tl_x# = top_start_x#(1)
+		cross_tl_y# = l_start_y#(l_line_cloest%)
+	else
+		if l_intercept#(l_line_cloest%) = intercept_limit# then
+			cross_tl_x# = l_start_x#(l_line_cloest%)
+			cross_tl_y# = top_start_y#(1)
+		else
+			cross_tl_x# = (l_intercept#(l_line_cloest%) - top_intercept#(top_line_cloest%)) / (top_slope#(1) - l_slope#(l_line_cloest%))
+			cross_tl_y# = top_slope#(1) * cross_tl_x# + top_intercept#(top_line_cloest%)
+		end if
+	end if
+
+	;;== top & r_line
+	if top_slope#(1) = slope_limit# then
+		cross_tr_x# = top_start_x#(1)
+		cross_tr_y# = r_start_y#(r_line_cloest%)
+	else
+		if r_intercept#(r_line_cloest%) = intercept_limit# then
+			cross_tr_x# = r_start_x#(r_line_cloest%)
+			cross_tr_y# = top_start_y#(1)
+		else
+			cross_tr_x# = (r_intercept#(r_line_cloest%) - top_intercept#(top_line_cloest%)) / (top_slope#(1) - r_slope#(r_line_cloest%))
+			cross_tr_y# = top_slope#(1) * cross_tr_x# + top_intercept#(top_line_cloest%)
+		end if
+	end if
+
+	setlayer@ app_layer%
+	layer_alloff@ 1
+	setsnap@ 0
+	add_line@
+		axy@ cross_bl_x#(l_line_cloest%), cross_bl_y#(l_line_cloest%)
+		axy@ cross_br_x#(r_line_cloest%), cross_br_y#(r_line_cloest%)
+	back@
+		axy@ cross_br_x#(r_line_cloest%), cross_br_y#(r_line_cloest%)
+		axy@ cross_tr_x#, cross_tr_y#
+	back@
+		axy@ cross_tr_x#, cross_tr_y#
+		axy@ cross_tl_x#, cross_tl_y#
+	back@
+		axy@ cross_tl_x#, cross_tl_y#
+		axy@ cross_bl_x#(l_line_cloest%), cross_bl_y#(l_line_cloest%)
+	back@
+	back@
+
+	setlayer@ app_layer%
+	layer_alloff@ 1
+	view_redraw@
+	edit_removelyr@ temp_layer%
+	edit_removelyr@ bot_line_layer%
+	edit_removelyr@ l_line_layer%
+	edit_removelyr@ r_line_layer%
+	edit_removelyr@ top_line_layer%
+
+loop until 0
+;;== 무한 루프

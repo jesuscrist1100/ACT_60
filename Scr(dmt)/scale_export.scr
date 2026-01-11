@@ -1,0 +1,1200 @@
+;;== Single Layer Scaling
+;;== Inithalize
+scale_export% = 1
+view_SuppressGrphcs@ 1
+
+!include "c:\act_60\scr(main)\pnl_dbname.scr"
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\day.scr"
+!include "c:\act_60\scr(main)\cam_info_load.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+!include "c:\act_60\scr(main)\board_attrib.scr"
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+!include "c:\act_60\scr(main)\cam_info_create.scr"
+!include "c:\act_60\scr(main)\gnd_info_load.scr"
+
+!include "c:\act_60\scr(main)\gnd_info_create.scr"
+film_export_dir$ = db_dir$ + model_name$ + "(FILM)\"
+mkdir film_export_dir$
+
+drill_export_dir$ = db_dir$ + model_name$ + "(DRILL_ROUTER)\"
+mkdir drill_export_dir$
+
+!include "C:\act_60\scr(dmt)\explode_panel.scr"
+!include "C:\act_60\scr(dmt)\oringviamaster.scr"
+!include "C:\act_60\scr(dmt)\ip_mdtlop.scr"
+!include "c:\act_60\scr(main)\mirror_state_dim.scr"
+!include "C:\act_60\scr(dmt)\guide_sensing.scr"
+!include "C:\act_60\scr(dmt)\layer_to_scale.scr"
+!include "C:\act_60\scr(dmt)\guide_position.scr"
+!include "C:\act_60\scr(dmt)\make_posi.scr"
+!include "C:\act_60\scr(dmt)\drl_info_pnl.scr"
+!include "C:\act_60\scr(dmt)\merged_tool.scr"
+!include "C:\act_60\scr(dmt)\header.scr"
+
+;;== Drill Data Export
+!include "C:\act_60\scr(dmt)\drill_export.scr"
+
+;;== Insert Check Hole
+!include "C:\act_60\scr(dmt)\insert_check_hole.scr"
+
+;;== Open PCB
+!include "C:\act_60\scr(dmt)\open_pcb.scr"
+view_SuppressGrphcs@ 1
+
+;;== Change Scale Text
+!include "C:\act_60\scr(dmt)\change_scale_txt.scr"
+
+;;== Save PCB
+!include "C:\act_60\scr(dmt)\save_pcb.scr"
+
+;;== Explode Panel and Text
+!include "C:\act_60\scr(dmt)\explode_panelandtext.scr"
+
+;;== Change Film Area To Origin
+!include "C:\act_60\scr(dmt)\change_film_origin.scr"
+
+;;== Mirror and Scale
+if build_up% = 1 then
+;;== Window Layer
+;;== Mirror
+	for i% = 1 to bvh_and_ivh_layer_max%
+		if window_scale_ex%(i%) = 1 then
+			setlayer@ window%(i%)
+			layer_alloff@ 1
+			if exp_window_mirror_state%(i%) = 1 then
+				edit_mirv@
+					edit_selectall2@
+					axy@ 0,0
+				back@
+				back@
+			end if
+		end if
+	next
+
+;;== Scale
+	for i% = 1 to bvh_and_ivh_layer_max%
+		if window_scale_ex%(i%) = 1 then
+			if (scale_windowxfactor#(i%) <> 100000000) or (scale_windowyfactor#(i%) <> 100000000) then
+				setlayer@ window%(i%)
+				layer_alloff@ 1
+				temp_layer% = blanklayer!
+				edit_layer@ temp_layer%,1,5,6,1,"temp"
+				edit_scale@ window%(i%),temp_layer%,scale_windowxfactor#(i%),scale_windowyfactor#(i%)
+				layer_alloff@ 1
+				edit_delete@
+					seteditcmp@ 1
+					seteditvia@ 1
+					edit_selectall2@
+				delete_edits@ 4,1
+				setlayer@ temp_layer%
+				layer_alloff@ 1
+				edit_copy@
+				edit_selectall2@
+				setcopies@ 1
+				setcoplayer@ window%(i%),1
+				copy_to_layer@
+				back@
+				back@
+				setlayer@ window%(i%)
+				edit_removelyr@ temp_layer%
+			end if
+		end if
+	next
+end if
+
+;;== Inner Layer
+if layer_max% > 3 then
+	for i% = inn_layer_min% to inn_layer_max%
+		i$ = i%
+		setlayer@ inner%(i%)
+		layer_alloff@ 1
+		if build_up% = 1 then
+			oap_bool% = 0
+			if ivh_comp% <> 0 then
+				for id% = inn_layer_min% to ivh_comp% then
+					if (oap$(id%,1) = i$) or (oap$(id%,2) = i$) then
+						oap_bool% = id%
+					end if
+				next
+			end if
+			if oap_bool% <> 0 then
+				scale_x# = scale_oapxfactor#(oap_bool%)
+				scale_y# = scale_oapyfactor#(oap_bool%)
+			elseif oap_bool% = 0 then
+				scale_x# = scale_corexfactor#
+				scale_y# = scale_coreyfactor#
+			end if
+		elseif build_up% = 0 then
+			scale_x# = scale_corexfactor#
+			scale_y# = scale_coreyfactor#
+		end if
+		scale_execute% = 0
+		if (oap_bool% = 0) and (core_scale_ex% = 1) then
+			scale_execute% = 1
+		elseif oap_bool% <> 0 then
+			if oap_scale_ex%(oap_bool%) = 1 then
+				scale_execute% = 1
+			end if
+		end if
+		if scale_execute% = 1 then
+;;== Scale
+			if (scale_x# <> 100000000) or (scale_y# <> 100000000) then
+				setlayer@ inner%(i%)
+				layer_alloff@ 1
+				temp_layer% = blanklayer!
+				edit_layer@ temp_layer%,1,5,6,1,"temp"
+				edit_scale@ inner%(i%),temp_layer%,scale_x#,scale_y#
+				layer_alloff@ 1
+				edit_delete@
+					seteditcmp@ 1
+					seteditvia@ 1
+					edit_selectall2@
+				delete_edits@ 4,1
+				setlayer@ temp_layer%
+				layer_alloff@ 1
+				edit_copy@
+					edit_selectall2@
+					setcopies@ 1
+					setcoplayer@ inner%(i%),1
+				copy_to_layer@
+				back@
+				back@
+				setlayer@ inner%(i%)
+				edit_removelyr@ temp_layer%
+				for j% = 1 to 20
+					if inner_compo%(i%,j%) <> 1000 then
+						setlayer@ inner_compo%(i%, j%)
+						layer_alloff@ 1
+						temp_layer% = blanklayer!
+						edit_layer@ temp_layer%,1,5,6,1,"temp"
+						edit_scale@ inner_compo%(i%, j%),temp_layer%,scale_x#,scale_y#
+						layer_alloff@ 1
+						edit_delete@
+							seteditcmp@ 1
+							seteditvia@ 1
+							edit_selectall2@
+						delete_edits@ 4,1
+						setlayer@ temp_layer%
+						layer_alloff@ 1
+						edit_copy@
+							edit_selectall2@
+							setcopies@ 1
+							setcoplayer@ inner_compo%(i%,j%),1
+						copy_to_layer@
+						back@
+						setlayer@ inner_compo%(i%, j%)
+						edit_removelyr@ temp_layer%
+					end if
+				next
+			end if
+
+;;== Mirror
+			setlayer@ inner%(i%)
+			layer_alloff@ 1
+			if exp_inn_mirror_state%(i%) = 1 then
+				if build_up% = 1 and oap_bool% <> 0 then
+					for j% = 1 to 20
+							if inner_compo%(i%,j%) <> 1000 then
+								setlayer@ inner_compo%(i%, j%)
+						end if
+					next
+						edit_mirv@
+							edit_selectall2@
+							axy@ 0,0
+						back@
+					back@
+				elseif (build_up% = 1 and oap_bool% = 0) or (build_up% = 0) then
+					for j% = 1 to 20
+						if inner_compo%(i%,j%) <> 1000 then
+							setlayer@ inner_compo%(i%, j%)
+						end if
+					next
+					edit_mirv@
+						edit_selectall2@
+						axy@ 0,0
+					back@
+					back@
+				end if
+			end if
+		end if
+	next
+end if
+
+;;== Outer Layer
+;;== Mirror
+for i% = 1 to 2
+	if (outer_scale_ex% = 1) and (outer%(i%) <> 1000) then
+		if exp_outer_mirror_state%(i%) = 1 then
+			setlayer@ outer%(i%)
+			layer_alloff@ 1
+			for j% = 1 to 20
+				if outer_compo%(i%,j%) <> 1000 then
+					setlayer@ outer_compo%(i%, j%)
+				end if
+			next
+			edit_mirv@
+				edit_selectall2@
+				axy@ 0,0
+			back@
+			back@
+		end if
+	end if
+next
+
+;;== Scale
+for i% = 1 to 2
+	if (outer_scale_ex% = 1) and (outer%(i%) <> 1000) then
+		if (scale_outxfactor# <> 100000000) or (scale_outyfactor# <> 100000000) then
+			setlayer@ outer%(i%)
+			layer_alloff@ 1
+			temp_layer% = blanklayer!
+			edit_layer@ temp_layer%,1,5,6,1,"temp"
+			edit_scale@ outer%(i%),temp_layer%,scale_outxfactor#,scale_outyfactor#
+			layer_alloff@ 1
+			edit_delete@
+				seteditcmp@ 1
+				seteditvia@ 1
+				edit_selectall2@
+			delete_edits@ 4,1
+			setlayer@ temp_layer%
+			layer_alloff@ 1
+			edit_copy@
+			edit_selectall2@
+			setcopies@ 1
+			setcoplayer@ outer%(i%),1
+			copy_to_layer@
+			back@
+			back@
+			setlayer@ outer%(i%)
+			edit_removelyr@ temp_layer%
+			for j% = 1 to 20
+				if outer_compo%(i%,j%) <> 1000 then
+					setlayer@ outer_compo%(i%, j%)
+					layer_alloff@ 1
+					temp_layer% = blanklayer!
+					edit_layer@ temp_layer%,1,5,6,1,"temp"
+					edit_scale@ outer_compo%(i%,j%),temp_layer%,scale_outxfactor#,scale_outyfactor#
+					layer_alloff@ 1
+					edit_delete@
+						seteditcmp@ 1
+						seteditvia@ 1
+						edit_selectall2@
+					delete_edits@ 4,1
+					setlayer@ temp_layer%
+					layer_alloff@ 1
+					edit_copy@
+					edit_selectall2@
+					setcopies@ 1
+					setcoplayer@ outer_compo%(i%,j%),1
+					copy_to_layer@
+					back@
+					back@
+					setlayer@ outer_compo%(i%, j%)
+					edit_removelyr@ temp_layer%
+				end if
+			next
+		end if
+	end if
+next
+
+;;== Mask Layer
+;;== Mirror
+for i% = 1 to 2
+	if (mask_scale_ex% = 1) and (mask%(i%) <> 1000) then
+		if exp_mask_mirror_state%(i%) = 1 then
+			setlayer@ mask%(i%)
+			layer_alloff@ 1
+			for j% = 1 to 20
+				if mask_compo%(i%,j%) <> 1000 then
+					setlayer@ mask_compo%(i%, j%)
+				end if
+			next
+			edit_mirv@
+				edit_selectall2@
+				axy@ 0,0
+			back@
+			back@
+		end if
+	end if
+next
+
+;;== Scale
+for i% = 1 to 2
+	if (mask_scale_ex% = 1) and (mask%(i%) <> 1000) then
+		if (scale_maskxfactor# <> 100000000) or (scale_maskyfactor# <> 100000000) then
+			setlayer@ mask%(i%)
+			layer_alloff@ 1
+			temp_layer% = blanklayer!
+			edit_layer@ temp_layer%,1,5,6,1,"temp"
+			edit_scale@ mask%(i%),temp_layer%,scale_maskxfactor#,scale_maskyfactor#
+			layer_alloff@ 1
+			edit_delete@
+				seteditcmp@ 1
+				seteditvia@ 1
+				edit_selectall2@
+			delete_edits@ 4,1
+			setlayer@ temp_layer%
+			layer_alloff@ 1
+			edit_copy@
+			edit_selectall2@
+			setcopies@ 1
+			setcoplayer@ mask%(i%),1
+			copy_to_layer@
+			back@
+			back@
+			setlayer@ mask%(i%)
+			edit_removelyr@ temp_layer%
+			for j% = 1 to 20
+				if mask_compo%(i%,j%) <> 1000 then
+					setlayer@ mask_compo%(i%, j%)
+					layer_alloff@ 1
+					temp_layer% = blanklayer!
+					edit_layer@ temp_layer%,1,5,6,1,"temp"
+					edit_scale@ mask_compo%(i%,j%),temp_layer%,scale_maskxfactor#,scale_maskyfactor#
+					layer_alloff@ 1
+					edit_delete@
+						seteditcmp@ 1
+						seteditvia@ 1
+						edit_selectall2@
+					delete_edits@ 4,1
+					setlayer@ temp_layer%
+					layer_alloff@ 1
+					edit_copy@
+					edit_selectall2@
+					setcopies@ 1
+					setcoplayer@ mask_compo%(i%,j%),1
+					copy_to_layer@
+					back@
+					back@
+					setlayer@ mask_compo%(i%,j%)
+					edit_removelyr@ temp_layer%
+				end if
+			next
+		end if
+	end if
+next
+
+;;== CUMask Layer
+;;== Mirror
+for i% = 1 to 2
+	if (cumask_scale_ex% = 1) and (cumask%(i%) <> 1000) then
+		if exp_cumask_mirror_state%(i%) = 1 then
+			setlayer@ cumask%(i%)
+			layer_alloff@ 1
+			for j% = 1 to 20
+				if cumask_compo%(i%,j%) <> 1000 then
+					setlayer@ cumask_compo%(i%, j%)
+				end if
+			next
+			edit_mirv@
+				edit_selectall2@
+				axy@ 0,0
+			back@
+			back@
+		end if
+	end if
+next
+
+;;== Scale
+for i% = 1 to 2
+	if (cumask_scale_ex% = 1) and (cumask%(i%) <> 1000) then
+		if (scale_cumaskxfactor# <> 100000000) or (scale_cumaskyfactor# <> 100000000) then
+			setlayer@ cumask%(i%)
+			layer_alloff@ 1
+			temp_layer% = blanklayer!
+			edit_layer@ temp_layer%,1,5,6,1,"temp"
+			edit_scale@ cumask%(i%),temp_layer%,scale_cumaskxfactor#,scale_cumaskyfactor#
+			layer_alloff@ 1
+			edit_delete@
+				seteditcmp@ 1
+				seteditvia@ 1
+				edit_selectall2@
+			delete_edits@ 4,1
+			setlayer@ temp_layer%
+			layer_alloff@ 1
+			edit_copy@
+			edit_selectall2@
+			setcopies@ 1
+			setcoplayer@ cumask%(i%),1
+			copy_to_layer@
+			back@
+			back@
+			setlayer@ cumask%(i%)
+			edit_removelyr@ temp_layer%
+			for j% = 1 to 20
+				if cumask_compo%(i%,j%) <> 1000 then
+					setlayer@ cumask_compo%(i%, j%)
+					layer_alloff@ 1
+					temp_layer% = blanklayer!
+					edit_layer@ temp_layer%,1,5,6,1,"temp"
+					edit_scale@ cumask_compo%(i%,j%),temp_layer%,scale_cumaskxfactor#,scale_cumaskyfactor#
+					layer_alloff@ 1
+					edit_delete@
+						seteditcmp@ 1
+						seteditvia@ 1
+						edit_selectall2@
+					delete_edits@ 4,1
+					setlayer@ temp_layer%
+					layer_alloff@ 1
+					edit_copy@
+					edit_selectall2@
+					setcopies@ 1
+					setcoplayer@ cumask_compo%(i%,j%),1
+					copy_to_layer@
+					back@
+					back@
+					setlayer@ cumask_compo%(i%,j%)
+					edit_removelyr@ temp_layer%
+				end if
+			next
+		end if
+	end if
+next
+
+;;== Etchback Layer
+;;== Mirror
+for i% = 1 to 2
+	if (etchback_scale_ex% = 1) and (etchback%(i%) <> 1000) then
+		if exp_etchback_mirror_state%(i%) = 1 then
+			setlayer@ etchback%(i%)
+			layer_alloff@ 1
+			for j% = 1 to 20
+				if etchback_compo%(i%,j%) <> 1000 then
+					setlayer@ etchback_compo%(i%, j%)
+				end if
+			next
+			edit_mirv@
+				edit_selectall2@
+				axy@ 0,0
+			back@
+			back@
+		end if
+	end if
+next
+
+;;== Scale
+for i% = 1 to 2
+	if (etchback_scale_ex% = 1) and (etchback%(i%) <> 1000) then
+		if (scale_etchbackxfactor# <> 100000000) or (scale_etchbackyfactor# <> 100000000) then
+			setlayer@ etchback%(i%)
+			layer_alloff@ 1
+			temp_layer% = blanklayer!
+			edit_layer@ temp_layer%,1,5,6,1,"temp"
+			edit_scale@ etchback%(i%),temp_layer%,scale_etchbackxfactor#,scale_etchbackyfactor#
+			layer_alloff@ 1
+			edit_delete@
+				seteditcmp@ 1
+				seteditvia@ 1
+				edit_selectall2@
+			delete_edits@ 4,1
+			setlayer@ temp_layer%
+			layer_alloff@ 1
+			edit_copy@
+			edit_selectall2@
+			setcopies@ 1
+			setcoplayer@ etchback%(i%),1
+			copy_to_layer@
+			back@
+			back@
+			setlayer@ etchback%(i%)
+			edit_removelyr@ temp_layer%
+			for j% = 1 to 20
+				if etchback_compo%(i%,j%) <> 1000 then
+					setlayer@ etchback_compo%(i%, j%)
+					layer_alloff@ 1
+					temp_layer% = blanklayer!
+					edit_layer@ temp_layer%,1,5,6,1,"temp"
+					edit_scale@ etchback_compo%(i%,j%),temp_layer%,scale_etchbackxfactor#,scale_etchbackyfactor#
+					layer_alloff@ 1
+					edit_delete@
+						seteditcmp@ 1
+						seteditvia@ 1
+						edit_selectall2@
+					delete_edits@ 4,1
+					setlayer@ temp_layer%
+					layer_alloff@ 1
+					edit_copy@
+					edit_selectall2@
+					setcopies@ 1
+					setcoplayer@ etchback_compo%(i%,j%),1
+					copy_to_layer@
+					back@
+					back@
+					setlayer@ etchback_compo%(i%,j%)
+					edit_removelyr@ temp_layer%
+				end if
+			next
+		end if
+	end if
+next
+
+;;== Silk layer
+;;== Mirror
+for i% = 1 to 2
+	if (silk_scale_ex% = 1) and (silk%(i%) <> 1000) then
+		if exp_silk_mirror_state%(i%) = 1 then
+			setlayer@ silk%(i%)
+			layer_alloff@ 1
+			for j% = 1 to 20
+				if silk_compo%(i%,j%) <> 1000 then
+					setlayer@ silk_compo%(i%, j%)
+				end if
+			next
+			edit_mirv@
+				edit_selectall2@
+				axy@ 0,0
+			back@
+			back@
+		end if
+	end if
+next
+
+;;== Scale
+for i% = 1 to 2
+	if (silk_scale_ex% = 1) and (silk%(i%) <> 1000) then
+		if (scale_silkxfactor# <> 100000000) or (scale_silkyfactor# <> 100000000) then
+			setlayer@ silk%(i%)
+			layer_alloff@ 1
+			temp_layer% = blanklayer!
+			edit_layer@ temp_layer%,1,5,6,1,"temp"
+			edit_scale@ silk%(i%),temp_layer%,scale_silkxfactor#,scale_silkyfactor#
+			layer_alloff@ 1
+			edit_delete@
+				seteditcmp@ 1
+				seteditvia@ 1
+				edit_selectall2@
+			delete_edits@ 4,1
+			setlayer@ temp_layer%
+			layer_alloff@ 1
+			edit_copy@
+				edit_selectall2@
+				setcopies@ 1
+				setcoplayer@ silk%(i%),1
+			copy_to_layer@
+			back@
+			back@
+			setlayer@ silk%(i%)
+			edit_removelyr@ temp_layer%
+			for j% = 1 to 20
+				if silk_compo%(i%,j%) <> 1000 then
+					setlayer@ silk_compo%(i%, j%)
+					layer_alloff@ 1
+					temp_layer% = blanklayer!
+					edit_layer@ temp_layer%,1,5,6,1,"temp"
+					edit_scale@ silk_compo%(i%,j%),temp_layer%,scale_silkxfactor#,scale_silkyfactor#
+					layer_alloff@ 1
+					edit_delete@
+						seteditcmp@ 1
+						seteditvia@ 1
+						edit_selectall2@
+					delete_edits@ 4,1
+					setlayer@ temp_layer%
+					layer_alloff@ 1
+					edit_copy@
+					edit_selectall2@
+					setcopies@ 1
+					setcoplayer@ silk_compo%(i%,j%),1
+					copy_to_layer@
+					back@
+					back@
+					setlayer@ silk_compo%(i%,j%)
+					edit_removelyr@ temp_layer%
+				end if
+			next
+		end if
+	end if
+next
+
+;;== Psr layer
+;;== Mirror
+for i% = 1 to 2
+	if (psr_scale_ex% = 1) and (psr%(i%) <> 1000) then
+		if exp_psr_mirror_state%(i%) = 1 then
+			setlayer@ psr%(i%)
+			layer_alloff@ 1
+			for j% = 1 to 20
+				if psr_compo%(i%, j%) <> 1000 then
+					setlayer@ psr_compo%(i%, j%)
+				end if
+			next
+			edit_mirv@
+			edit_selectall2@
+				axy@ 0,0
+			back@
+			back@
+		end if
+	end if
+next
+
+;;== Scale
+for i% = 1 to 2
+	if (psr_scale_ex% = 1) and (psr%(i%) <> 1000) then
+		if (scale_psrxfactor# <> 100000000) or (scale_psryfactor# <> 100000000) then
+			setlayer@ psr%(i%)
+			layer_alloff@ 1
+			temp_layer% = blanklayer!
+			edit_layer@ temp_layer%,1,5,6,1,"temp"
+			edit_scale@ psr%(i%),temp_layer%,scale_psrxfactor#,scale_psryfactor#
+			layer_alloff@ 1
+			edit_delete@
+				seteditcmp@ 1
+				seteditvia@ 1
+				edit_selectall2@
+			delete_edits@ 4,1
+			setlayer@ temp_layer%
+			layer_alloff@ 1
+			edit_copy@
+			edit_selectall2@
+			setcopies@ 1
+			setcoplayer@ psr%(i%),1
+			copy_to_layer@
+			back@
+			back@
+			setlayer@ psr%(i%)
+			edit_removelyr@ temp_layer%
+			for j% = 1 to 20
+				if psr_compo%(i%,j%) <> 1000 then
+					setlayer@ psr_compo%(i%, j%)
+					layer_alloff@ 1
+					temp_layer% = blanklayer!
+					edit_layer@ temp_layer%,1,5,6,1,"temp"
+					edit_scale@ psr_compo%(i%,j%),temp_layer%,scale_psrxfactor#,scale_psryfactor#
+					layer_alloff@ 1
+					edit_delete@
+						seteditcmp@ 1
+						seteditvia@ 1
+						edit_selectall2@
+					delete_edits@ 4,1
+					setlayer@ temp_layer%
+					layer_alloff@ 1
+					edit_copy@
+					edit_selectall2@
+					setcopies@ 1
+					setcoplayer@ psr_compo%(i%,j%),1
+					copy_to_layer@
+					back@
+					back@
+					setlayer@ psr_compo%(i%,j%)
+					edit_removelyr@ temp_layer%
+				end if
+			next
+		end if
+	end if
+next
+
+;;== Plug Layer
+;;== Mirror
+for i% = 1 to 2
+	if (plug_scale_ex% = 1) and (plug%(i%) <> 1000) then
+		if exp_plug_mirror_state%(i%) = 1 then
+			setlayer@ plug%(i%)
+			layer_alloff@ 1
+			for j% = 1 to 20
+				if plug_compo%(i%,j%) <> 1000 then
+					setlayer@ plug_compo%(i%, j%)
+				end if
+			next
+			edit_mirv@
+				edit_selectall2@
+				axy@ 0,0
+			back@
+			back@
+		end if
+	end if
+next
+
+;;== Scale
+
+for i% = 1 to 2
+	if (plug_scale_ex% = 1) and (plug%(i%) <> 1000) then
+		if (scale_plugxfactor# <> 100000000) or (scale_plugyfactor# <> 100000000) then
+			setlayer@ plug%(i%)
+			layer_alloff@ 1
+			temp_layer% = blanklayer!
+			edit_layer@ temp_layer%,1,5,6,1,"temp"
+			edit_scale@ plug%(i%),temp_layer%,scale_plugxfactor#,scale_plugyfactor#
+			layer_alloff@ 1
+			edit_delete@
+				seteditcmp@ 1
+				seteditvia@ 1
+				edit_selectall2@
+			delete_edits@ 4,1
+			setlayer@ temp_layer%
+			layer_alloff@ 1
+			edit_copy@
+			edit_selectall2@
+			setcopies@ 1
+			setcoplayer@ plug%(i%),1
+			copy_to_layer@
+			back@
+			back@
+			setlayer@ plug%(i%)
+			edit_removelyr@ temp_layer%
+			for j% = 1 to 20
+				if plug_compo%(i%,j%) <> 1000 then
+					setlayer@ plug_compo%(i%, j%)
+					layer_alloff@ 1
+					temp_layer% = blanklayer!
+					edit_layer@ temp_layer%,1,5,6,1,"temp"
+					edit_scale@ plug_compo%(i%,j%),temp_layer%,scale_plugxfactor#,scale_plugyfactor#
+					layer_alloff@ 1
+					edit_delete@
+						seteditcmp@ 1
+						seteditvia@ 1
+						edit_selectall2@
+					delete_edits@ 4,1
+					setlayer@ temp_layer%
+					layer_alloff@ 1
+					edit_copy@
+					edit_selectall2@
+					setcopies@ 1
+					setcoplayer@ plug_compo%(i%,j%),1
+					copy_to_layer@
+					back@
+					back@
+					setlayer@ plug_compo%(i%,j%)
+					edit_removelyr@ temp_layer%
+				end if
+			next
+		end if
+	end if
+next
+
+;;== ivh_plug Layer
+;;== Mirror
+if build_up% = 1 and ivh_comp% <> 0 then
+	for i% = inn_layer_min% to ivh_comp%
+		if (ivh_plug_scale_ex%(i%) = 1) and (ivh_plug%(i%) <> 1000) then
+			if exp_ivh_plug_mirror_state%(i%) = 1 then
+				setlayer@ ivh_plug%(i%)
+				layer_alloff@ 1
+				edit_mirv@
+					edit_selectall2@
+					axy@ 0,0
+				back@
+				back@
+			end if
+		end if
+	next
+
+;;== Scale
+	for i% = inn_layer_min% to ivh_comp%
+		if (ivh_plug_scale_ex%(i%) = 1) and (ivh_plug%(i%) <> 1000) then
+			if (scale_ivh_plugxfactor#(i%) <> 100000000) or (scale_ivh_plugyfactor#(i%) <> 100000000) then
+				setlayer@ ivh_plug%(i%)
+				layer_alloff@ 1
+				temp_layer% = blanklayer!
+				edit_layer@ temp_layer%,1,5,6,1,"temp"
+				edit_scale@ ivh_plug%(i%),temp_layer%,scale_ivh_plugxfactor#(i%),scale_ivh_plugyfactor#(i%)
+				layer_alloff@ 1
+				edit_delete@
+					seteditcmp@ 1
+					seteditvia@ 1
+					edit_selectall2@
+				delete_edits@ 4,1
+				setlayer@ temp_layer%
+				layer_alloff@ 1
+				edit_copy@
+				edit_selectall2@
+				setcopies@ 1
+				setcoplayer@ ivh_plug%(i%),1
+				copy_to_layer@
+				back@
+				back@
+				setlayer@ ivh_plug%(i%)
+				edit_removelyr@ temp_layer%
+			end if
+		end if
+	next
+end if
+
+;;== Exporting Data
+!include "c:\act_60\scr(main)\setup.scr"
+setup_fmtunit@ 0,1
+setup_fmtdigits@ 0,3,5
+setup_fmtmode@ 0,0
+setup_fmtzero@ 0,0
+
+;;==== export data
+com_counter% = 0
+if build_up% = 1 then
+
+;;== Window Layer
+	for i% = 1 to bvh_and_ivh_layer_max%
+		if window_scale_ex%(i%) = 1 then
+			reset_composite@ com_counter%
+			edit_compo@ com_counter%,-2,-2,-2,window$(i%)
+			edit_compo_bkg@ com_counter%, -1
+			edit_compo@ com_counter%,0,window%(i%),1
+			window_export_dir$ = export_dir$ + "WX" + stretch_windowx$(i%) + "Y" + stretch_windowy$(i%) + "\"
+			mkdir window_export_dir$
+			export$ = window_export_dir$ + window$(i%)
+			exportgbrfile@ window%(i%),com_counter%,export$
+			setcompo@ com_counter%
+			com_counter% = com_counter% + 1
+		end if
+	next
+end if
+
+;;== Inner Layer
+if layer_max% > 3 then
+	if core_scale_ex% = 1 then
+		for i% = core_comp% to core_sold%
+			reset_composite@ com_counter%
+			edit_compo@ com_counter%,-2,-2,-2,inner$(i%)
+			edit_compo_bkg@ com_counter%, -1
+			edit_compo@ com_counter%,0,poly_layer%,1
+			edit_compo@ com_counter%,1,inner%(i%),-1
+			for compo_counter% = 1 to 20
+				if inner_compo%(i%, compo_counter%) <> 1000 then
+					position% = compo_counter% + 1
+					pol% = position% mod 2
+					if pol% = 0 then
+						edit_compo@ com_counter%,position%,inner_compo%(i%, compo_counter%),1
+					elseif pol% = 1 then
+						edit_compo@ com_counter%,position%,inner_compo%(i%, compo_counter%),-1
+					end if
+				end if
+			next
+			core_export_dir$ = export_dir$ + core_comp$ + "-" + core_sold$ + "X" + stretch_corex$ + "Y" + stretch_corey$ + "\"
+			mkdir core_export_dir$
+			export$ = core_export_dir$ + inner$(i%)
+			exportgbrfile@ poly_layer%,com_counter%,export$
+			setcompo@ com_counter%
+			com_counter% = com_counter% + 1
+		next
+	end if
+end if
+if layer_max% > 3 and build_up% = 1 then
+	if ivh_comp% <> 0 then
+		for i% = inn_layer_min% to ivh_comp%
+			if oap_scale_ex%(i%) = 1 then
+
+;;== oap first layer
+				reset_composite@ com_counter%
+				edit_compo@ com_counter%,-2,-2,-2,inner$(i%)
+				edit_compo_bkg@ com_counter%, -1
+				edit_compo@ com_counter%,0,poly_layer%,1
+				edit_compo@ com_counter%,1,inner%(i%),-1
+				for compo_counter% = 1 to 20
+					if inner_compo%(i%, compo_counter%) <> 1000 then
+						position% = compo_counter% + 1
+						pol% = position% mod 2
+						if pol% = 0 then
+							edit_compo@ com_counter%,position%,inner_compo%(i%, compo_counter%),1
+						elseif pol% = 1 then
+							edit_compo@ com_counter%,position%,inner_compo%(i%, compo_counter%),-1
+						end if
+					end if
+				next
+				oap_export_dir$ = export_dir$ + oap$(i%,1) + oap$(i%,2) + "X" + stretch_oapx$(i%) + "Y" + stretch_oapy$(i%) + "\"
+				mkdir oap_export_dir$
+				export$ = oap_export_dir$ + inner$(i%)
+				exportgbrfile@ poly_layer%,com_counter%,export$
+				setcompo@ com_counter%
+				com_counter% = com_counter% + 1
+
+;;== oap second layer
+				opposite% = layer_max% - i% + 1
+				reset_composite@ com_counter%
+				edit_compo@ com_counter%,-2,-2,-2,inner$(opposite%)
+				edit_compo_bkg@ com_counter%, -1
+				edit_compo@ com_counter%,0,poly_layer%,1
+				edit_compo@ com_counter%,1,inner%(opposite%),-1
+				for compo_counter% = 1 to 20
+					if inner_compo%(opposite%, compo_counter%) <> 1000 then
+						position% = compo_counter% + 1
+						pol% = position% mod 2
+						if pol% = 0 then
+							edit_compo@ com_counter%,position%,inner_compo%(opposite%, compo_counter%),1
+						elseif pol% = 1 then
+							edit_compo@ com_counter%,position%,inner_compo%(opposite%, compo_counter%),-1
+						end if
+					end if
+				next
+				oap_export_dir$ = export_dir$ + oap$(i%,1) + oap$(i%,2) + "X" + stretch_oapx$(i%) + "Y" + stretch_oapy$(i%) + "\"
+				mkdir oap_export_dir$
+				export$ = oap_export_dir$ + inner$(opposite%)
+				exportgbrfile@ poly_layer%,com_counter%,export$
+				setcompo@ com_counter%
+				com_counter% = com_counter% + 1
+			end if
+		next
+	end if
+end if
+
+;;== Outer Layer
+for i% = 1 to 2
+	if (outer_scale_ex% = 1) and (outer%(i%) <> 1000) then
+		reset_composite@ com_counter%
+		edit_compo@ com_counter%,-2,-2,-2,outer$(i%)
+		edit_compo_bkg@ com_counter%, -1
+		if register_spec% = 1 then
+			edit_compo@ com_counter%,0,poly_layer%,1
+			edit_compo@ com_counter%,1,outer%(i%),-1
+		elseif register_spec% = 2 then
+				edit_compo@ com_counter%,0,outer%(i%),1
+		end if
+		for compo_counter% = 1 to 20
+			if outer_compo%(i%, compo_counter%) <> 1000 then
+				if register_spec% = 1 then
+					position% = compo_counter% + 1
+					pol% = position% mod 2
+					if pol% = 0 then
+						edit_compo@ com_counter%,position%,outer_compo%(i%, compo_counter%),1
+					elseif pol% = 1 then
+						edit_compo@ com_counter%,position%,outer_compo%(i%, compo_counter%),-1
+					end if
+				elseif register_spec% = 2 then
+					position% = compo_counter%
+					pol% = position% mod 2
+					if pol% = 0 then
+						edit_compo@ com_counter%,position%,outer_compo%(i%, compo_counter%),1
+					elseif pol% = 1 then
+						edit_compo@ com_counter%,position%,outer_compo%(i%, compo_counter%),-1
+					end if
+				end if
+			end if
+		next
+		outer_export_dir$ = export_dir$ + "PX" + stretch_outx$ + "Y" + stretch_outy$ + "\"
+		mkdir outer_export_dir$
+		export$ = outer_export_dir$ + outer$(i%)
+		if register_spec% = 1 then
+			exportgbrfile@ poly_layer%,com_counter%,export$
+		elseif register_spec% = 2 then
+			exportgbrfile@ outer%(i%),com_counter%,export$
+		end if
+		setcompo@ com_counter%
+		com_counter% = com_counter% + 1
+	end if
+next
+
+;;== Mask Layer
+for i% = 1 to 2
+	if (mask_scale_ex% = 1) and (mask%(i%) <> 1000) then
+		reset_composite@ com_counter%
+		edit_compo@ com_counter%,-2,-2,-2,mask$(i%)
+		edit_compo_bkg@ com_counter%, -1
+		edit_compo@ com_counter%,0,mask%(i%),1
+		for compo_counter% = 1 to 20
+			if mask_compo%(i%, compo_counter%) <> 1000 then
+				position% = compo_counter%
+				pol% = position% mod 2
+				if pol% = 0 then
+					edit_compo@ com_counter%,position%,mask_compo%(i%, compo_counter%),1
+				elseif pol% = 1 then
+					edit_compo@ com_counter%,position%,mask_compo%(i%, compo_counter%),-1
+				end if
+			end if
+		next
+		mask_export_dir$ = export_dir$ + "MX" + stretch_maskx$ + "Y" + stretch_masky$ + "\"
+		mkdir mask_export_dir$
+		export$ = mask_export_dir$ + mask$(i%)
+		exportgbrfile@ mask%(i%),com_counter%,export$
+		setcompo@ com_counter%
+		com_counter% = com_counter% + 1
+	end if
+next
+
+;;== CUmask Layer
+for i% = 1 to 2
+	if (cumask_scale_ex% = 1) and (cumask%(i%) <> 1000) then
+		reset_composite@ com_counter%
+		edit_compo@ com_counter%,-2,-2,-2,cumask$(i%)
+		edit_compo_bkg@ com_counter%, -1
+		edit_compo@ com_counter%,0,cumask%(i%),1
+		for compo_counter% = 1 to 20
+			if cumask_compo%(i%, compo_counter%) <> 1000 then
+				position% = compo_counter%
+				pol% = position% mod 2
+				if pol% = 0 then
+					edit_compo@ com_counter%,position%,cumask_compo%(i%, compo_counter%),1
+				elseif pol% = 1 then
+					edit_compo@ com_counter%,position%,cumask_compo%(i%, compo_counter%),-1
+				end if
+			end if
+		next
+		cumask_export_dir$ = export_dir$ + "CMX" + stretch_cumaskx$ + "Y" + stretch_cumasky$ + "\"
+		mkdir cumask_export_dir$
+		export$ = cumask_export_dir$ + cumask$(i%)
+		exportgbrfile@ cumask%(i%),com_counter%,export$
+		setcompo@ com_counter%
+		com_counter% = com_counter% + 1
+	end if
+next
+
+;;== etchback Layer
+for i% = 1 to 2
+	if (etchback_scale_ex% = 1) and (etchback%(i%) <> 1000) then
+		reset_composite@ com_counter%
+		edit_compo@ com_counter%,-2,-2,-2,etchback$(i%)
+		edit_compo_bkg@ com_counter%, -1
+		edit_compo@ com_counter%,0,etchback%(i%),1
+		for compo_counter% = 1 to 20
+			if etchback_compo%(i%, compo_counter%) <> 1000 then
+				position% = compo_counter%
+				pol% = position% mod 2
+				if pol% = 0 then
+					edit_compo@ com_counter%,position%,etchback_compo%(i%, compo_counter%),1
+				elseif pol% = 1 then
+					edit_compo@ com_counter%,position%,etchback_compo%(i%, compo_counter%),-1
+				end if
+			end if
+		next
+		etchback_export_dir$ = export_dir$ + "CMX" + stretch_etchbackx$ + "Y" + stretch_etchbacky$ + "\"
+		mkdir etchback_export_dir$
+		export$ = etchback_export_dir$ + etchback$(i%)
+		exportgbrfile@ etchback%(i%),com_counter%,export$
+		setcompo@ com_counter%
+		com_counter% = com_counter% + 1
+	end if
+next
+
+;;== Silk Layer
+for i% = 1 to 2
+	if (silk_scale_ex% = 1) and (silk%(i%) <> 1000) then
+		reset_composite@ com_counter%
+		edit_compo@ com_counter%,-2,-2,-2,silk$(i%)
+		edit_compo_bkg@ com_counter%, -1
+		if silk_exposure% = 1 then
+			edit_compo@ com_counter%,0,poly_layer%,1
+			edit_compo@ com_counter%,1,silk%(i%),-1
+		elseif silk_exposure% = 0 then
+			edit_compo@ com_counter%,0,silk%(i%),1
+		end if
+		for compo_counter% = 1 to 20
+			if silk_compo%(i%, compo_counter%) <> 1000 then
+				if silk_exposure% = 1 then
+					position% = compo_counter% + 1
+					pol% = position% mod 2
+					if pol% = 0 then
+						edit_compo@ com_counter%,position%,silk_compo%(i%, compo_counter%),1
+					elseif pol% = 1 then
+						edit_compo@ com_counter%,position%,silk_compo%(i%, compo_counter%),-1
+					end if
+				elseif silk_exposure% = 0 then
+					position% = compo_counter%
+					pol% = position% mod 2
+					if pol% = 0 then
+						edit_compo@ com_counter%,position%,silk_compo%(i%, compo_counter%),1
+					elseif pol% = 1 then
+						edit_compo@ com_counter%,position%,silk_compo%(i%, compo_counter%),-1
+					end if
+				end if
+			end if
+		next
+		silk_export_dir$ = export_dir$ + "SX" + stretch_silkx$ + "Y" + stretch_silky$ + "\"
+		mkdir silk_export_dir$
+		export$ = silk_export_dir$ + silk$(i%)
+		if silk_exposure% = 1 then
+			exportgbrfile@ poly_layer%,com_counter%,export$
+		elseif silk_exposure% = 0 then
+			exportgbrfile@ silk%(i%),com_counter%,export$
+		end if
+		setcompo@ com_counter%
+		com_counter% = com_counter% + 1
+	end if
+next
+
+;;== Psr Layer
+for i% = 1 to 2
+	if (psr_scale_ex% = 1) and (psr%(i%) <> 1000) then
+		reset_composite@ com_counter%
+		edit_compo@ com_counter%,-2,-2,-2,psr$(i%)
+		edit_compo_bkg@ com_counter%, -1
+		edit_compo@ com_counter%,0,poly_layer%,1
+		edit_compo@ com_counter%,1,psr%(i%),-1
+		for compo_counter% = 1 to 20
+			if psr_compo%(i%, compo_counter%) <> 1000 then
+				position% = compo_counter% + 1
+				pol% = position% mod 2
+				if pol% = 0 then
+					edit_compo@ com_counter%,position%,psr_compo%(i%, compo_counter%),1
+				elseif pol% = 1 then
+					edit_compo@ com_counter%,position%,psr_compo%(i%, compo_counter%),-1
+				end if
+			end if
+		next
+		psr_export_dir$ = export_dir$ + "JX" + stretch_psrx$ + "Y" + stretch_psry$ + "\"
+		mkdir psr_export_dir$
+		export$ = psr_export_dir$ + psr$(i%)
+		exportgbrfile@ poly_layer%,com_counter%,export$
+		setcompo@ com_counter%
+		com_counter% = com_counter% + 1
+	end if
+next
+
+;;== Plug Layer
+for i% = 1 to 2
+	if (plug_scale_ex% = 1) and (plug%(i%) <> 1000) then
+		reset_composite@ com_counter%
+		edit_compo@ com_counter%,-2,-2,-2,plug$(i%)
+		edit_compo_bkg@ com_counter%, -1
+		edit_compo@ com_counter%,0,plug%(i%),1
+		for compo_counter% = 1 to 20
+			if plug_compo%(i%, compo_counter%) <> 1000 then
+				position% = compo_counter%
+				pol% = position% mod 2
+				if pol% = 0 then
+					edit_compo@ com_counter%,position%,plug_compo%(i%, compo_counter%),1
+				elseif pol% = 1 then
+					edit_compo@ com_counter%,position%,plug_compo%(i%, compo_counter%),-1
+				end if
+			end if
+		next
+		plug_export_dir$ = export_dir$ + "PLUGX" + stretch_plugx$ + "Y" + stretch_plugy$ + "\"
+		mkdir plug_export_dir$
+		export$ = plug_export_dir$ + plug$(i%)
+		exportgbrfile@ plug%(i%),com_counter%,export$
+		setcompo@ com_counter%
+		com_counter% = com_counter% + 1
+	end if
+next
+
+;;== ivh_plug Layer
+if build_up% = 1 and ivh_comp% <> 0 then
+	for i% = inn_layer_min% to ivh_comp%
+		if (ivh_plug_scale_ex%(i%) = 1) and (ivh_plug%(i%) <> 1000) then
+			reset_composite@ com_counter%
+			edit_compo@ com_counter%,-2,-2,-2,ivh_plug$(i%)
+			edit_compo_bkg@ com_counter%, -1
+			edit_compo@ com_counter%,0,ivh_plug%(i%),1
+
+			ivh_plug_export_dir$ = export_dir$ + ivh_plug$(i%) + "X" + stretch_ivh_plugx$(i%) + "Y" + stretch_ivh_plugy$(i%) + "\"
+			mkdir ivh_plug_export_dir$
+			export$ = ivh_plug_export_dir$ + ivh_plug$(i%)
+			exportgbrfile@ ivh_plug%(i%),com_counter%,export$
+			setcompo@ com_counter%
+			com_counter% = com_counter% + 1
+		end if
+	next
+end if
+
+;;== Router Layer
+if router_scale_ex% = 1 then
+ 	router_export_dir$ = db_dir$ + model_name$ + "(DRILL_ROUTER)\"
+ 	mkdir router_export_dir$
+
+ 	router_export_dir2$ = db_dir$ + model_name$ + "(BBT)\"
+ 	mkdir router_export_dir2$
+
+ 	router_export_name$ = router_export_dir$ + model_name$ + ".gbr"
+ 	router_export_name2$ = router_export_dir2$ + model_name$ + ".gbr"
+
+ 	exportgbrfile@ border_layer%,-1,router_export_name$
+ 	exportgbrfile@ border_layer%,-1,router_export_name2$
+end if
+
+;;== Open File
+!include "C:\act_60\scr(dmt)\open_pcb.scr"
+
+;;== Resume Setting
+!include "c:\act_60\scr(main)\setup.scr"
+update_buttonbars@
+update_dcodebar@
+view_SuppressGrphcs@ 0
+print "스케일 데이터를 출력 하였습니다."
+
+;;== End of Scale Exporting

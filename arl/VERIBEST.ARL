@@ -1,0 +1,21 @@
+NAME VERIBEST
+FILE_EXTENSION map
+
+VERSION 1
+U_MIL ENGLISH
+U_MM  METRIC
+DELIMITER ,
+HEADER 6
+
+# Shape definitions
+S_ROUND        Round
+S_SQUARE       Square
+S_RECTANGLE    Rectangle
+
+# Line formats:
+FMT_SKIPUNTIL +0 % $skipe 
+FMT_UNIT       %$unit $skipe
+FMT_ROUND      D$dcode   $shape    $xsize    $skipe
+FMT_SQUARE     D$dcode   $shape    $xsize    $skipe
+FMT_RECTANGLE  D$dcode   $shape    $xsize    $ysize   $skipe
+

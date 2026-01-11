@@ -1,0 +1,29 @@
+NAME ALLEGRO_2
+FILE_EXTENSION txt
+
+VERSION 1
+UNIT INCH
+
+# Shape definitions
+S_ROUND        ROUND
+S_SQUARE       SQUARE
+S_RECTANGLE    RECT
+S_THERMAL      THERMAL
+
+FMT_UNIT       INPUT-UNITS $unit
+
+# English Line formats:
+IF UNIT=U_MIL
+FMT_SKIPUNTIL +3 TYPE WIDTH LENGTH $skipe
+FMT_ROUND      D$dcode   $shape    $xsize    $skipe
+FMT_SQUARE     D$dcode   $shape    $xsize    $skipe
+FMT_RECTANGLE  D$dcode   $shape    $xsize    $skip    $ysize   $skipe
+FMT_THERMAL    D$dcode   $shape    $od       $skip    $id      $skipe
+
+# Metric Line formats:
+IF UNIT=U_MM
+FMT_SKIPUNTIL +3 TYPE WIDTH LENGTH $skipe
+FMT_ROUND      D$dcode   $shape    $skip     $xsize    $skipe
+FMT_SQUARE     D$dcode   $shape    $skip     $xsize    $skipe
+FMT_RECTANGLE  D$dcode   $shape    $skip     $xsize    $skip     $ysize    $skipe
+FMT_THERMAL    D$dcode   $shape    $skip     $od       $skip     $id       $skipe

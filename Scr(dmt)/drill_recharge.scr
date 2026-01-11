@@ -1,0 +1,79 @@
+;;== Drill recharging
+	util_nced@
+	temp_export_dir$ = "c:\act_60\scr(main)\scrtemp\"
+	drill_recharge% = 0
+	!include "C:\ACT_60\Scr(main)\drill_dim.scr"
+
+;;== Drill reading
+;;== Entire Drill
+	if drill_layer% <> 1000 then
+		setlayer@ drill_layer%
+		layer_alloff@ 1
+		drill_table% = tooltable!
+		nc_exp_tool_order_by_toolnum@ drill_table%
+		drill_ref_max% = highesttoolref!
+		drill_firstlast@ 0
+		drill_sort_set@ 2,0,1.2700,drill_layer%
+		drill_sort@ 0,0,0,0
+		for i% = 1 to drill_ref_max%
+			set_drill_tool@ i%
+			j% = toolreference!
+			if i% <> j% then
+				drill_recharge% = 1
+			end if
+		next
+		if drill_recharge% = 1 then
+			print "Erase ", drill_layer$, " Blank Tool"
+			exit macro
+		end if
+		setlayer@ drill_layer%
+		layer_alloff@ 1
+		drill_table% = tooltable!
+		nc_exp_tool_order_by_toolnum@ drill_table%
+		drill_ref_max% = highesttoolref!
+
+		bar_type_guide% = 0
+		bar_type_guide_size% = 0
+
+		for i% = 1 to drill_ref_max%
+			set_drill_tool@ i%
+			j% = toolnum!
+			drill_merge_size#(j%) = toolsize! + 0.3
+			drill_merge_dcode%(j%) = blankdcode!
+			edit_aperture@ drill_merge_dcode%(j%),1,drill_merge_size#(j%),drill_merge_size#(j%),drill_merge_dcode%(j%),""
+			drill_border_size#(j%) = toolsize!
+			drill_border_dcode%(j%) = blankdcode!
+			edit_aperture@ drill_border_dcode%(j%),1,drill_border_size#(j%),drill_border_size#(j%),drill_border_dcode%(j%),""
+			drill_tcount% (i%) = lyrdrillcount!
+			drill_tsize#(j%) = toolsize!
+ 			drill_tsize$(j%) = drill_tsize#(j%)
+			if mid$(drill_tsize$(j%), 5, 1) = "1" and bar_type_guide_size# < drill_tsize#(j%) then
+				bar_type_guide% = i%
+			end if
+		next
+
+		size# = 0
+		for i% = 1 to drill_ref_max%
+			drill_tt$ = drill_tsize#(i%)
+			drill_th$ = mid$ (drill_tt$,5,1)
+			if drill_tcount% (i%) = 0 then
+				print i%, "Drill Count is Zero"
+				exit macro
+			end if
+			if size# > drill_tsize#(i%) then
+				print drill_layer$, " Sort Tool"
+				exit macro
+			elseif size# = drill_tsize#(i%) then
+				suspend "Exist Same Tool Size"
+				exit macro
+			else
+				size# = drill_tsize#(i%)
+			end if
+			if (drill_th$ <> "0") and (drill_th$ <> "1") and (drill_th$ <> "2") and (drill_th$ <> "3") and (drill_th$ <> "4") and (drill_th$ <> "5") and (drill_th$ <> "6") then
+				suspend "Special Bit Use?"
+			end if
+		next
+	end if
+	util_camed@
+
+;;== End of Drill recharging

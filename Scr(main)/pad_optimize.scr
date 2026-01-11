@@ -1,0 +1,33 @@
+;;== Pad Optimize
+opt_layer% = activelayer!
+tmp_layer% = blanklayer!
+edit_layer@ tmp_layer%,10,10,4,0,"tmp"
+
+setlayer@ opt_layer%
+layer_alloff@ 1
+edit_move@
+	seteditdraw@ 0
+	edit_selectall2@
+	movetolayer@ tmp_layer%
+back@
+
+setlayer@ tmp_layer%
+layer_alloff@ 1
+util_remove_covered_data@
+	remove_covered_data_layer@ 0.002,0,0,0
+back@
+
+edit_move@
+	edit_selectall2@
+	movetolayer@ opt_layer%
+back@
+back@
+
+setlayer@ opt_layer%
+layer_alloff@ 1
+edit_removelyr@ tmp_layer%
+tmp_layer% = 1000
+print_msg "Pad Optimize Done"
+delay (500)
+close_msg
+

@@ -1,0 +1,24 @@
+NAME CADSTAR_1
+FILE_EXTENSION usr
+
+VERSION 1
+UNIT MILS
+
+# Shape definitions:
+S_OBLONG        0
+S_ROUND         1
+S_SQUARE        2
+S_DONUT         3
+S_OCTAGON       5
+S_RECTANGLE     6
+
+# Line formats:
+FMT_SKIPUNTIL +0 POSITION SHAPE USAGE $skipe
+FMT_OBLONG     $dcode   $shape   $skip   $ysize   $rot90   $xsize  $skipe
+FMT_ROUND      $dcode   $shape   $skip   $xsize   $skipe
+FMT_SQUARE     $dcode   $shape   $skip   $xsize   $skipe
+FMT_DONUT      $dcode   $shape   $skip   $od      $skipe
+FMT_OCTAGON    $dcode   $shape   $skip   $xsize   $skipe
+FMT_RECTANGLE  $dcode   $shape   $skip   $ysize   $rot90   $xsize   $skipe
+FMT_SKIPEOF    USER
+FMT_SKIPEOF    THE

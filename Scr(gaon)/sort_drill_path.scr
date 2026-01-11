@@ -1,0 +1,28 @@
+;;== Sort drill path
+;;== Drill Layer
+if drill_layer% <> 1000 then
+	setlayer@ drill_layer%
+	layer_alloff@ 1
+	drill_firstlast@ 0
+	drill_sort_set@ 2,0,1.2700,drill_layer%
+	drill_sort@ 0,0,0,0
+end if
+
+;;== fdrill Layer
+if fdrill_layer% <> 1000 then
+	setlayer@ fdrill_layer%
+	layer_alloff@ 1
+	drill_firstlast@ 0
+	drill_sort_set@ 2,0,1.2700,fdrill_layer%
+	drill_sort@ 0,0,0,0
+end if
+
+;;== sdrill Layer
+if sdrill_layer% <> 1000 then
+	setlayer@ sdrill_layer%
+	layer_alloff@ 1
+	drill_firstlast@ 0
+	drill_sort_set@ 2,0,1.2700,sdrill_layer%
+	drill_sort@ 0,0,0,0
+end if
+

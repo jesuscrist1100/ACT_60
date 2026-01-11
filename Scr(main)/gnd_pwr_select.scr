@@ -1,0 +1,31 @@
+;;== gnd pwr select
+if inner_gndpwr_dim% = 0 and layer_max% > 3 then
+	dim inner_gndpwr%(inn_layer_min% to inn_layer_max%)
+	inner_gndpwr_dim% = 1
+end if
+
+if layer_max% > 3 then
+	j% = 0
+	win_xextent% = layer_max% * 5 + 10
+	if win_xextent% < 40 then
+		win_xextent% = 40
+	end if
+
+	openform #1,win_xextent%,11, "네거티브레이어선택", character, ok
+		addform #1, 1, 0, "네거티브레이어선택", print
+		for i% = inn_layer_min% to inn_layer_max%
+			if inner%(i%) <> 1000 then
+				j% = j% mod 10
+				if j% = 0 then
+					k% = k% + 10
+				end if
+				if i% < 11 then
+					k% = 1
+				end if
+				j% = j% + 1
+				addform #1, k%, j%, inner$(i%), check, inner_gndpwr%(i%)
+			end if
+		next
+	displayform #1
+	deleteform #1
+end if

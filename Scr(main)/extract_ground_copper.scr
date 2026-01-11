@@ -1,0 +1,118 @@
+;;== Extract gnd Copper
+view_SuppressGrphcs@ 1
+gnd_dcode% = Activedcode!
+gnd_dcode$ = gnd_dcode%
+
+gnd_dcode_sizex# = DcodeExtentsx!
+gnd_dcode_sizey# = DcodeExtentsy!
+
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\slave_or_master.scr"
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\dbname.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+!include "c:\act_60\scr(main)\gnd_info_load.scr"
+!include "c:\act_60\scr(main)\gnd_info_create.scr"
+
+;;== Extract gnd Copper dim
+if extract_ground_copper_dim% = 0 then
+  dim extract%(1 to layer_max%)
+  for i% = 1 to layer_max%
+    extract%(i%) = 0
+  next
+  extract_ground_copper_dim% = 1
+end if
+
+;;== GND Dcode 입력
+openform #1,45,5, "Ground Dcode%", character, ok
+  addform #1,10,1, "Ground Dcode%", print
+  addform #1,25,1, "☞", print
+  addform #1,30,1, "", input, gnd_dcode$, 5
+displayform #1
+deleteform #1
+
+gnd_dcode% = val(gnd_dcode$)
+setdcode@ gnd_dcode%
+
+gnd_dcode_sizex# = DcodeExtentsx!
+gnd_dcode_sizey# = DcodeExtentsy!
+
+;;== Select extract layer
+k% = 1; l% = 0; j% = 0
+win_xextent% = layer_max% * 5 + 10
+if win_xextent% < 40 then
+  win_xextent% = 40
+end if
+openform #1,win_xextent%,11, "레이어선택.", character, ok
+  addform #1, 1, 0, "레이어선택.", print
+  for i% = 1 to layer_max%
+    if layer_serial%(i%) <> 1000 then
+      j% = j% mod 10
+      if j% = 0 then
+        k% = k% + 10
+      end if
+      if i% < 11 then k% = 1
+      j% = j% + 1
+      extract%(i%) = 0
+      addform #1, k%, j%, layer_serial$(i%), check, extract%(i%)
+    end if
+  next
+displayform #1
+deleteform #1
+
+;;==== 외부 프로그램으로 추출
+for layer% = 1 to layer_max%
+  if layer_serial%(layer%) <> 1000 and extract%(layer%) = 1 then
+    reference_layer% = blanklayer!
+    edit_layer@ reference_layer%,2,2,4,1,"ref"
+
+    setlayer@ layer_serial%(layer%)
+    layer_alloff@ 1
+    edit_move@
+      setbydcode@ gnd_dcode%
+      seteditdraw@ 1
+      seteditflash@ 0
+      set_polyraster_filter@ 0
+      set_polyvector_filter@ 0
+      set_polyoutline_filter@ 0
+      edit_selectall2@
+      movetolayer@ reference_layer%
+    back@
+    back@
+
+    setlayer@ reference_layer%
+    layer_alloff@ 1
+
+    if layerblank! = 0 then
+      setlayer@ reference_layer%
+      layer_alloff@ 1
+      target_layer% = reference_layer%
+
+      rs_mode$ = "thin_thick"
+      !include "c:\act_60\scr(main)\reference_selection_execute.scr"
+
+      target_uncov_untou_layer$ = layer_serial$(layer%) + "_sig"
+      cov_layer% = blanklayer!
+      edit_layer@ cov_layer%,2,2,4,1,target_cov_tou_layer$
+      importgbrfile@ cov_layer%,0.0000,0.0000,cov_tou_file$
+
+      target_cov_tou_layer$ = layer_serial$(layer%) + "_gnd"
+      uncov_layer% = blanklayer!
+      edit_layer@ uncov_layer%,0,0,4,1,target_uncov_untou_layer$
+      importgbrfile@ uncov_layer%,0.0000,0.0000,uncov_untou_file$
+
+      setsnap@ 0
+      update_layerbar@
+    end if
+    ;;== 원본레이어 삭제시만 활성화
+    edit_removelyr@ reference_layer%
+    ;;================================
+  end if
+next
+
+view_SuppressGrphcs@ 0
+print_msg "Classify ground_copper and signal completed"
+delay (500)
+close_msg

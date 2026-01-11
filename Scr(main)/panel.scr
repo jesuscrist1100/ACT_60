@@ -1,0 +1,11 @@
+;;== Panel
+;;== From Open
+!include "c:\act_60\scr(main)\company_file_load.scr"
+scr_file_name$ = "C:\ACT_60\Scr(" + company_name$ + ")\" + company_name$ + ".scr"
+
+if fileexists (scr_file_name$) then
+	macro_play scr_file_name$
+else
+	print "판넬이 준비되어 있지 않습니다."
+	exit macro
+end if

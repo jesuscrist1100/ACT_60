@@ -1,0 +1,32 @@
+;;== layer name arrange
+util_camed@
+layer_renumber@
+
+cad1$ = "Allegro"
+cad2$ = "Cadstar"
+cad3$ = "Winpcb"
+cad4$ = "PADS"
+cad5$ = "PADS(ART)"
+cad6$ = "CR5000"
+cad7$ = "Other"
+
+openform #1,20,8, "캐드 선택", character, ok
+	addform #1,1,0, "캐드 선택", choice, cad%, cad1$, cad2$, cad3$, cad4$, cad5$, cad6$, cad7$
+displayform #1
+deleteform #1
+
+if cad% = 1 then
+	!include "c:\act_60\scr(main)\layer_name_arrange_allegro.scr"
+elseif cad% = 2 then
+	!include "c:\act_60\scr(main)\layer_name_arrange_cadstar.scr"
+elseif cad% = 3 then
+	!include "c:\act_60\scr(main)\layer_name_arrange_winpcb.scr"
+elseif cad% = 4 then
+	!include "c:\act_60\scr(main)\layer_name_arrange_pads_comp.scr"
+elseif cad% = 5 then
+	!include "c:\act_60\scr(main)\layer_name_arrange_pads_art.scr"
+elseif cad% = 6 then
+	!include "c:\act_60\scr(main)\layer_name_arrange_cr5000.scr"
+elseif cad% = 7 then
+	!include "c:\act_60\scr(main)\layer_name_arrange_any.scr"
+end if

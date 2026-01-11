@@ -1,0 +1,855 @@
+;;== Land cut
+!include "c:\act_60\scr(main)\inithalize.scr"
+;;== progress_text_file에 쓰기
+progress_text_file$ = temp_export_dir$ + "progress_text_file"
+if fileexists (progress_text_file$) then
+  kill progress_text_file$
+end if
+open progress_text_file$ for output as #1
+  _print #1, "land_cut.scr"
+  _print #1, "land_cut 시작"
+close #1
+;;==
+
+;;== Inithalize
+view_SuppressGrphcs@ 1
+nc_pth_layer% = 1000
+util_camed@
+
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\drl_tag.scr"
+!include "c:\act_60\scr(main)\dbname.scr"
+
+if land_cut% <> 1 then
+  !include "c:\act_60\scr(main)\cam_info_load.scr"
+  !include "c:\act_60\scr(main)\layer_max.scr"
+  !include "c:\act_60\scr(main)\board_attrib.scr"
+  !include "c:\act_60\scr(main)\layup_dim.scr"
+  !include "c:\act_60\scr(main)\layer_control.scr"
+  !include "c:\act_60\scr(main)\cam_info_create.scr"
+  !include "c:\act_60\scr(main)\check_pcb_size.scr"
+  !include "c:\act_60\scr(main)\gnd_info_create.scr"
+  !include "c:\act_60\scr(main)\gnd_info_load.scr"
+end if
+
+spec_info_usage$ = "load"
+spec_info_file$ = temp_export_dir$ + model_name$ + "_working_spec"
+if fileexists (spec_info_file$) then
+  !include "c:\act_60\scr(main)\specinfo_load_write.scr"
+end if
+
+!include "c:\act_60\scr(cut)\land_cut_dim.scr"
+;;== Global variable setting
+pi# = 3.1415926235; static_rot# = 180 / pi#
+scoring# = 0.0127; half_scoring# = 0.00635
+to_radian_static# = pi# / 180
+coord_tolerance# = 0.003
+
+;;== Check out area
+setlayer@ out_layer%
+layer_alloff@ 1
+
+view_window@
+setsnap@ 0
+  axy@ visminx!, visminy!
+  axy@ vismaxx!, vismaxy!
+back@
+
+pcb_xmin# = visminx! - 10
+pcb_ymin# = visminy! - 10
+pcb_xmax# = vismaxx! + 10
+pcb_ymax# = vismaxy! + 10
+
+if (land_cut% <> 1 or auto_mode% = 0) and mask_cut% = 0 then
+  ;;== Drc data input
+  recover_line% = 0
+  if auto_mode% = 0 then
+    cut_size$ = "0.100"
+    if version! <> 6.000000 then
+      pad_to_smt% = 0
+    else
+      if build_up% = 0 then
+        pad_to_smt% = 0
+      else
+        ;;== 빌드업 일 때도 변경 안함
+        pad_to_smt% = 0
+      end if
+    end if
+    openform #1,33,6, "Input Land Cut Option (UNIT : MM) #1", character, OK
+      addform #1,1,0, "Cut Size#", print
+      addform #1,20,0, "", input, cut_size$, 10
+      addform #1,1,2, "회로살리기", print
+      addform #1,20,2, "☞", print
+      addform #1,20,2, "", check, recover_line%, 15
+      addform #1,1,3, "recover line Dcode#", print
+      addform #1,20,3, "", input, recover_line_Dcode$, 10
+      addform #1,1,5, "PAD TO SMT", check, pad_to_smt%
+    displayform #1
+    deleteform #1
+  end if
+
+  cut_size# = val(cut_size$)
+
+  ;;== Include layer select(포함 레이어 선택)
+  if layer_max% > 3 then
+    for i% = inn_layer_min% to inn_layer_max%
+      if inner_gndpwr%(i%) = 0 then inner_cutlyr%(i%) = 1
+    next
+  end if
+
+  for i% = 1 to 2
+    if outer%(i%) <> 1000 then
+      outer_cutlyr%(i%) = 1
+    end if
+  next
+
+  if auto_mode% = 0 then
+    j% = 0
+    k% = 1
+    win_xextent% = layer_max% * 5 + 10
+    if win_xextent% < 40 then win_xextent% = 40
+
+    openform #1,win_xextent%,13, "레이어선택", character, ok
+    addform #1, 1, 0, "레이어선택", print
+    if outer%(1) <> 1000 then
+      j% = j% mod 10
+      if j% = 0 then k% = k% + 10
+      j% = j% + 1
+      addform #1, k%, j%, outer$(1), check, outer_cutlyr%(1)
+    end if
+
+    if layer_max% > 3 then
+      for i% = inn_layer_min% to inn_layer_max%
+        if inner%(i%) <> 1000 then
+          j% = j% mod 10
+          if j% = 0 then k% = k% + 10
+          j% = j% + 1
+          addform #1, k%, j%, inner$(i%), check, inner_cutlyr%(i%)
+        end if
+      next
+    end if
+
+    if outer%(2) <> 1000 then
+      j% = j% mod 10
+      if j% = 0 then k% = k% + 10
+      j% = j% + 1
+      addform #1, k%, j%, outer$(2), check, outer_cutlyr%(2)
+    end if
+
+    for i% = 1 to 2
+      if mask%(i%) <> 1000 then
+        j% = j% mod 10
+        if j% = 0 then k% = k% + 10
+        j% = j% + 1
+        addform #1, k%, j%, mask$(i%), check, mask_cutlyr%(i%)
+      end if
+    next
+    displayform #1
+    deleteform #1
+  end if
+
+  ;;=== 실행 해야할 레이어 1, 아닌것 0
+  for i% = 1 to 2
+    if outer_cutlyr%(i%) = 1 then
+      outer_executed% (i%) = 1
+    else
+      outer_executed% (i%) = 0
+    end if
+  next
+
+  if layer_max% > 3 then
+    for i% = inn_layer_min% to inn_layer_max%
+      if inner_cutlyr%(i%) = 1 then
+        inner_executed% (i%) = 1
+      else
+        inner_executed% (i%) = 0
+      end if
+    next
+  end if
+
+  for i% = 1 to 2
+    if mask_cutlyr%(i%) = 1 then
+      mask_executed% (i%) = 1
+    else
+      mask_executed% (i%) = 0
+    end if
+  next
+end if
+
+;;== create pth drill
+if nc_pth_layer% = 1000 and pth_layer% <> 1000 then
+  nc_pth_layer% = highestlayer! + 1
+  util_nced@
+  setlayer@ pth_layer%
+  layer_alloff@ 1
+  nc_gerber_to_drill@ pth_layer%,nc_pth_layer%,0,1,1,""
+  edit_layer@ nc_pth_layer%,10,10,21,1,"nc_pth"
+  setlayer@ nc_pth_layer%
+  layer_alloff@ 1
+  nc_pth_table% = tooltable!
+  util_camed@
+end if
+
+do
+  view_SuppressGrphcs@ 1
+  if land_cut% <> 1 then
+    execute% = 0; iii% = 1
+    do
+      execute% = execute% + outer_executed% (iii%)
+      if execute% = 1 then
+        execute_layer% = outer% (iii%)
+        execute_layer$ = outer$ (iii%)
+        outer_executed% (iii%) = 0
+      end if
+      iii% = iii% + 1
+    loop until execute% = 1 or iii% = 3
+
+    if execute% = 0 then
+      if layer_max% > 3 then
+        iii% = inn_layer_min%
+        do
+          execute% = execute% + inner_executed% (iii%)
+          if execute% = 1 then
+            execute_layer% = inner% (iii%)
+            execute_layer$ = inner$ (iii%)
+            inner_executed%(iii%) = 0
+          end if
+            iii% = iii% + 1
+        loop until execute% = 1 or iii% = layer_max%
+      end if
+    end if
+
+    if execute% = 0 then
+      iii% = 1
+      do
+        execute% = execute% + mask_executed% (iii%)
+        if execute% = 1 then
+          execute_layer% = mask% (iii%)
+          execute_layer$ = mask$ (iii%)
+          mask_executed%(iii%) = 0
+        end if
+        iii% = iii% + 1
+      loop until execute% = 1 or iii% = 3
+    end if
+  end if
+
+  if execute% <> 0 then
+    app_layer% = execute_layer%
+    setlayer@ app_layer%
+
+    app_layer$ = layername!
+    layer_alloff@ 1
+    app_layer_name$ = layername!
+
+    ;;== sectorize
+    change_sector@
+      edit_group@
+        axy@ pcb_xmin#,pcb_ymin#
+        axy@ pcb_xmax#,pcb_ymax#
+      back@
+      setsectorize@ 1,1000
+      edit_sectorize@
+    back@
+
+    ;;== progress_text_file에 쓰기
+    progress_text_file$ = temp_export_dir$ + "progress_text_file"
+    if fileexists (progress_text_file$) then
+      kill progress_text_file$
+    end if
+    open progress_text_file$ for output as #1
+      _print #1, "land_cut.scr"
+      _print #1, "DRC를 위한net 생성 시작"
+    close #1
+    ;;==
+
+    ;;== 마스크 일때는 단면네트로 작업 해야 함
+    if (netlist_extract_mode% = 1) or (app_layer$ = mask$(1) or app_layer$ = mask$(2)) then
+      !include "c:\act_60\scr(main)\netlist_extract_current_layer.scr"
+    elseif netlist_extract_mode% = 2 then
+      !include "c:\act_60\scr(main)\netlist_extract.scr"
+    end if
+
+    ;;== progress_text_file에 쓰기
+    progress_text_file$ = temp_export_dir$ + "progress_text_file"
+    if fileexists (progress_text_file$) then
+      kill progress_text_file$
+    end if
+    open progress_text_file$ for output as #1
+      _print #1, "land_cut.scr"
+      _print #1, "DRC를 위한net 생성 완료, trktrk 저장 시작"
+    close #1
+    ;;==
+
+    ;;== trktrk 저장
+    input_file$ = temp_export_dir$ + model_name$ + "error.drc"
+
+    drc_error_layer$ = "DRCtrack" + app_layer_name$
+    drc_error_layer% = blanklayer!
+
+    if version! = 6.000000 then
+      !include "C:\ACT_60\Scr(cut)\drctrk60.scr"
+    else
+      !include "C:\ACT_60\Scr(cut)\drctrk90.scr"
+    end if
+
+    edit_layer@ drc_error_layer%,6,6,-1,-1,drc_error_layer$
+
+    setlayer@ drc_error_layer%
+    layer_alloff@ 1
+    layer_blank% = layerblank!
+    if layer_blank% = 1 then
+      edit_removelyr@ drc_error_layer%
+    end if
+
+    ;;== progress_text_file에 쓰기
+    progress_text_file$ = temp_export_dir$ + "progress_text_file"
+    if fileexists (progress_text_file$) then
+      kill progress_text_file$
+    end if
+    open progress_text_file$ for output as #1
+      _print #1, "land_cut.scr"
+      _print #1, "trktrk 저장 완료, 컷트 시작"
+    close #1
+    ;;==
+
+    setlayer@ app_layer%
+    layer_alloff@ 1
+
+    ;;== cutlayer 생성
+    drc_error_layer$ = "DRC" + app_layer_name$
+    drc_error_layer% = blanklayer!
+
+    if version! = 6.000000 then
+      !include "C:\ACT_60\Scr(cut)\drc60.scr"
+    else
+      !include "C:\ACT_60\Scr(cut)\drc90.scr"
+    end if
+
+    edit_layer@ drc_error_layer%,6,6,-1,-1,drc_error_layer$
+
+    setlayer@ drc_error_layer%
+    layer_alloff@ 1
+    setlayer@ drc_error_layer%
+    ;;;!include "c:\act_60\scr(main)\pad_optimize.scr"
+
+    ;;== Explode net
+    setlayer@ out_layer%
+    layer_alloff@ 0
+    explode_net@
+      edit_selectall2@
+      explode_FillCustPoly@ -1
+    back@
+
+    explode_padstack@
+      edit_selectall2@
+    back@
+    padstack_remunused@
+
+    ;;== Land cut을 실행 할것인가를 결정
+    setlayer@ drc_error_layer%
+    layer_alloff@ 1
+    layer_blank% = layerblank!
+
+    if layer_blank% = 1 then
+      print_msg "DRC rule에 위배 되는 부위가 없습니다."
+      delay (1000)
+      close_msg
+      edit_layer@ app_layer%,-2,-2,4,1, ""
+      if pth_layer% <> 1000 then
+        edit_layer@ pth_layer%,-2,-2,4,1, ""
+      end if
+      edit_removelyr@ drc_error_layer%
+      view_SuppressGrphcs@ 0
+      layer_blank% = 1
+    end if
+
+    ;;== Land cut을 실행
+    if layer_blank% = 0 then
+      ;;== Check work area
+      setlayer@ drc_error_layer%
+      layer_alloff@ 1
+      view_window@
+      setsnap@ 0
+        axy@ visminx!, visminy!
+        axy@ vismaxx!, vismaxy!
+      back@
+
+      work_xmin# = visminx! - 5
+      work_ymin# = visminy! - 5
+      work_xmax# = vismaxx! + 5
+      work_ymax# = vismaxy! + 5
+
+      temp_layer% = blanklayer!
+      edit_layer@ temp_layer%,-2,-2,4,-2,"temp"
+      setgridsnap@ 0
+      setlayer@ drc_error_layer%
+      layer_alloff@ 1
+
+      ;;== input coordnate
+      if version! = 6.000000 then
+        !include "c:\act_60\scr(cut)\input_coordinate60.scr"
+      else
+        !include "c:\act_60\scr(cut)\input_coordinate90.scr"
+      end if
+      close_msg
+      messege = "Cutting"
+      print_msg messege$
+
+      if fileexists(cutting_file$) then kill cutting_file$
+
+      land_cut_execute_var_file$ = temp_export_dir$ + model_name$ + "_land_cut_execute_var"
+      kill land_cut_execute_var_file$
+      open land_cut_execute_var_file$ for output as # 1
+        model_nnn$ = lcase$(model_name$)
+        land_cut_nnn$ = lcase$(land_cut_execute_file_name$)
+        _print # 1, model_nnn$
+        _print # 1, land_cut_nnn$
+        _print # 1, auto_mode%
+        _print # 1, cut_size$
+        _print # 1, create_rounded_rect%
+        _print # 1, mask_to_mask_cut_size$
+        _print # 1, mask_to_pattern_cut_size$
+      close # 1
+
+      land_cut_execute_file_name$ = db_dir$ + model_name$ + "land_cut_execute.pcb"
+      current_cut_file$ = temp_export_dir$ + "current_cut_file"
+      if fileexists (current_cut_file$) then
+        kill current_cut_file$
+      end if
+      open current_cut_file$ for output as #1
+        land_cut_nnn$ = lcase$(land_cut_execute_file_name$)
+        _print #1, land_cut_nnn$
+      close #1
+
+      land_cut_model_name$ = model_name$
+      current_cut_model_file$ = temp_export_dir$ + "current_cut_model"
+      if fileexists (current_cut_file$) then
+        kill current_cut_model_file$
+      end if
+      open current_cut_model_file$ for output as #1
+        _print #1, model_name$
+      close #1
+
+      ;;== cutting
+      cutting_file$ = temp_export_dir$ + model_name$ + "drc_cut.gbr"
+      kill cutting_file$
+      if version! <> 6.000000 then
+        execute_file$ = "C:\ACT_60\Tools\auto_cut.exe"
+        wincall execute_file$
+      else
+        macro_play "C:\ACT_60\scr(cut)\create_cutting_data.scr"
+        notepad_file$ = "C:\windows\notepad.exe"
+        settexteditor@ notepad_file$
+        do
+          delay (500)
+        loop until fileexists (cutting_file$)
+      end if
+
+      error_file$ = db_dir$ + "basic.err"
+      if fileexists (error_file$) then
+        kill error_file$
+      end if
+
+      land_cut_layer% = blanklayer!
+      edit_layer@ land_cut_layer%,15,15,4,1,"land_cut"
+      importgbrfile@ land_cut_layer%,0.0000,0.0000,cutting_file$
+      setsnap@ 0
+      update_layerbar@
+
+      setlayer@ land_cut_layer%
+      layer_alloff@ 1
+      if layerblank! = 1 then
+        edit_removelyr@ land_cut_layer%
+        land_cut_layer% = 1000
+      end if
+
+      ;;== Start move custom
+      setlayer@ drc_error_layer%
+      layer_alloff@ 1
+
+      ;;커스텀 에러 레이어 생성
+      custom_error_layer$ = "Custom_err_" + app_layer_name$
+      custom_error_layer% = blanklayer!
+      edit_layer@ custom_error_layer%,6,6,-1,-1,custom_error_layer$
+
+      if have_custom% = 1 then
+        for count% = 1 to cut_count%
+          setlayer@ drc_error_layer%
+          layer_alloff@ 1
+
+          cut_count$ = cut_count%; count$ = count%
+          messege$ = app_layer_name$ + " Layer, " + count$ + "/" + cut_count$ + " Move Custom"
+          print_msg messege$
+          ptop_or_ltop$ = save_ptop_or_ltop$(count%)
+          distance# = save_distance#(count%)
+          lx1# = save_lx1#(count%)
+          ly1# = save_ly1#(count%)
+          lx2# = save_lx2#(count%)
+          ly2# = save_ly2#(count%)
+          rx1# = save_rx1#(count%)
+          ry1# = save_ry1#(count%)
+          rx2# = save_rx2#(count%)
+          ry2# = save_ry2#(count%)
+          line1_dcode_shape% = save_line1_dcode_shape%(count%)
+          pad1_dcode_shape% = save_pad1_dcode_shape%(count%)
+          pad2_dcode_shape% = save_pad2_dcode_shape%(count%)
+
+          if ptop_or_ltop$ = "linetopad" then
+            is_custom% = 0
+
+            ;;==custom
+            if pad1_dcode_shape% = 6 or pad2_dcode_shape% = 6 then is_custom% = 3
+            if is_custom% = 3 then
+              edit_copy@
+                setsnap@ 0
+                seteditdraw@ 1
+                seteditflash@ 0
+                edit_group@
+                box_coord_xmin# = lx1# - coord_tolerance#
+                box_coord_ymin# = ly1# - coord_tolerance#
+                box_coord_xmax# = lx1# + coord_tolerance#
+                box_coord_ymax# = ly1# + coord_tolerance#
+                axy@ box_coord_xmin#, box_coord_ymin#
+                axy@ box_coord_xmax#, box_coord_ymax#
+                edit_cross@
+                axy@ box_coord_xmin#, box_coord_ymin#
+                axy@ box_coord_xmax#, box_coord_ymax#
+                setcoplayer@ custom_error_layer%,1
+                copy_to_layer@
+              back@
+              edit_copy@
+                setsnap@ 0
+                seteditdraw@ 0
+                seteditflash@ 1
+                edit_group@
+                box_coord_xmin# = rx1# - coord_tolerance#
+                box_coord_ymin# = ry1# - coord_tolerance#
+                box_coord_xmax# = rx1# + coord_tolerance#
+                box_coord_ymax# = ry1# + coord_tolerance#
+                axy@ box_coord_xmin#, box_coord_ymin#
+                axy@ box_coord_xmax#, box_coord_ymax#
+                edit_cross@
+                axy@ box_coord_xmin#, box_coord_ymin#
+                axy@ box_coord_xmax#, box_coord_ymax#
+                setcoplayer@ custom_error_layer%,1
+                copy_to_layer@
+              back@
+            end if
+          end if
+
+          if ptop_or_ltop$ = "padtopad" then
+            is_custom% = 0
+            if pad1_dcode_shape% = 6 or pad2_dcode_shape% = 6 then is_custom% = 3
+            if is_custom% = 3 then
+              edit_copy@
+                setsnap@ 0
+                seteditdraw@ 0
+                seteditflash@ 1
+                edit_group@
+                box_coord_xmin# = rx1# - coord_tolerance#
+                box_coord_ymin# = ry1# - coord_tolerance#
+                box_coord_xmax# = rx1# + coord_tolerance#
+                box_coord_ymax# = ry1# + coord_tolerance#
+                axy@ box_coord_xmin#, box_coord_ymin#
+                axy@ box_coord_xmax#, box_coord_ymax#
+                edit_cross@
+                axy@ box_coord_xmin#, box_coord_ymin#
+                axy@ box_coord_xmax#, box_coord_ymax#
+                setcoplayer@ custom_error_layer%,1
+                copy_to_layer@
+              back@
+              back@
+              edit_copy@
+                setsnap@ 0
+                seteditdraw@ 0
+                seteditflash@ 1
+                edit_group@
+                box_coord_xmin# = rx2# - coord_tolerance#
+                box_coord_ymin# = ry2# - coord_tolerance#
+                box_coord_xmax# = rx2# + coord_tolerance#
+                box_coord_ymax# = ry2# + coord_tolerance#
+                axy@ box_coord_xmin#, box_coord_ymin#
+                axy@ box_coord_xmax#, box_coord_ymax#
+                edit_cross@
+                axy@ box_coord_xmin#, box_coord_ymin#
+                axy@ box_coord_xmax#, box_coord_ymax#
+                setcoplayer@ custom_error_layer%,1
+                copy_to_layer@
+              back@
+              back@
+            end if
+          end if
+        next
+      end if
+
+      setlayer@ custom_error_layer%
+      layer_alloff@ 1
+      if layerblank! = 1 then
+        setlayer@ app_layer%
+        layer_alloff@ 1
+        edit_removelyr@ custom_error_layer%
+        custom_error_layer% = 1000
+      end if
+
+      ;;== 잘려 나가는 회로 살리기
+      recover_layer% = 1000
+      if recover_line% = 1 then
+        over_land_cut_layer% = blanklayer!
+        edit_layer@ over_land_cut_layer%,4,4,4,1, "over_land_cut"
+        setlayer@ land_cut_layer%
+        layer_alloff@ 1
+        edit_copy@
+          edit_selectall2@
+          setcoplayer@ over_land_cut_layer%,1
+        copy_to_layer@
+        back@
+        back@
+
+        back_layer% = blanklayer!
+        edit_layer@ back_layer%,-2,-2,4,-2,"back"
+        setlayer@ back_layer%
+        layer_alloff@ 1
+
+        polylayer@ -1
+        polyfilldcode@ 10
+        polyclearance@ 0.0000
+        polyfillpattern@ "SOLID"
+        polyfillmethod@ "RASTER"
+        polyaddtype@ "DRAWBORDER"
+        polydeleteislands@ "No"
+        add_poly_pouring@
+          axy@ pcb_xmin#, pcb_ymin#
+          axy@ pcb_xmax#, pcb_ymin#
+          axy@ pcb_xmax#, pcb_ymax#
+          axy@ pcb_xmin#, pcb_ymax#
+        back@
+        back@
+
+        reset_composite@ 0
+        edit_compo@ 0,-2,-2,-2,"recover"
+        edit_compo_bkg@ 0, -1
+        edit_compo@ 0,0,back_layer%,1
+        edit_compo@ 0,1,over_land_cut_layer%,-1
+
+        recover_layer% = blanklayer!
+        edit_layer@ recover_layer%,15,15,4,1, "recover"
+        setcompo@ 0
+        composite2layer@ 0,recover_layer%,0.0125
+
+        setlayer@ drc_error_layer%
+        layer_alloff@ 1
+        edit_copy@
+          seteditflash@ 0
+          seteditdraw@ 1
+          edit_selectall2@
+          setcoplayer@ recover_layer%,1
+        copy_to_layer@
+        back@
+        back@
+
+        if recover_line_dcode$ <> "" then
+          setlayer@ app_layer%
+          layer_alloff@ 1
+          edit_copy@
+            seteditflash@ 0
+            seteditdraw@ 1
+            setbydcode@ recover_line_dcode$
+            edit_selectall2@
+            setcoplayer@ recover_layer%,1
+          copy_to_layer@
+          back@
+          back@
+        end if
+
+        setlayer@ recover_layer%
+        layer_alloff@ 1
+        util_remove_covered_data@
+          remove_covered_data_layer@ 0.0020,0,0,0
+        back@
+
+        edit_delete@
+          setbydcode@ "-10:99999"
+          edit_selectall2@
+          delete_edits@ 4,1
+        back@
+
+        edit_removelyr@ back_layer%
+        edit_removelyr@ over_land_cut_layer%
+      end if
+
+      ;;== arrange layer
+      if land_cut_layer% <> 1000 then
+        ;;== outer layer
+        for jjj% = 1 to 2
+          if app_layer_name$ = outer$ (jjj%) then
+            if outer_compo% (jjj%, 1) <> 1000 then
+              setlayer@ land_cut_layer%
+              layer_alloff@ 1
+              edit_copy@
+                edit_selectall2@
+                setcoplayer@ outer_compo%(jjj%, 1),1
+                copy_to_layer@
+              back@
+              edit_removelyr@ land_cut_layer%
+            else
+              edit_layer@ land_cut_layer%,2,2,4,1, outer_compo$ (jjj%, 1)
+              outer_compo% (jjj%, 1) = land_cut_layer%
+            end if
+            if recover_line% = 1 then
+              if outer_compo% (jjj%, 2) <> 1000 then
+                setlayer@ recover_layer%
+                layer_alloff@ 1
+                edit_copy@
+                  edit_selectall2@
+                  setcoplayer@ outer_compo% (jjj%, 2),1
+                  copy_to_layer@
+                back@
+                edit_removelyr@ recover_layer%
+              elseif outer_compo% (jjj%, 2) = 1000 then
+                edit_layer@ recover_layer%,4,4,4,1, outer_compo$ (jjj%, 2)
+                outer_compo% (jjj%,2) = recover_layer%
+              end if
+            end if
+          end if
+        next
+
+        ;;== inner layer
+        if layer_max% > 3 then
+          for jjj% = inn_layer_min% to inn_layer_max%
+            if app_layer_name$ = inner$ (jjj%) then
+              if inner_compo% (jjj%, 1) <> 1000 then
+                setlayer@ land_cut_layer%
+                layer_alloff@ 1
+                edit_copy@
+                  edit_selectall2@
+                  setcoplayer@ inner_compo% (jjj%, 1),1
+                  copy_to_layer@
+                back@
+                edit_removelyr@ land_cut_layer%
+              else
+                edit_layer@ land_cut_layer%,2,2,4,1, inner_compo$ (jjj%, 1)
+                inner_compo% (jjj%, 1) = land_cut_layer%
+              end if
+              if recover_line% = 1 then
+                if inner_compo%(jjj%, 2) <> 1000 then
+                  setlayer@ recover_layer%
+                  layer_alloff@ 1
+                  edit_copy@
+                    edit_selectall2@
+                    setcoplayer@ inner_compo%(jjj%, 2),1
+                    copy_to_layer@
+                  back@
+                  edit_removelyr@ recover_layer%
+                elseif inner_compo%(jjj%, 2) = 1000 then
+                  edit_layer@ recover_layer%,4,4,4,1, inner_compo$(jjj%, 2)
+                  inner_compo%(jjj%, 2) = recover_layer%
+                end if
+              end if
+            end if
+          next
+        end if
+
+        ;;== mask layer
+        for jjj% = 1 to 2
+          if app_layer_name$ = mask$ (jjj%) then
+            if mask_compo% (jjj%, 1) <> 1000 then
+              setlayer@ land_cut_layer%
+              layer_alloff@ 1
+              edit_copy@
+                edit_selectall2@
+                setcoplayer@ mask_compo%(jjj%, 1),1
+                copy_to_layer@
+              back@
+              edit_removelyr@ land_cut_layer%
+            else
+              edit_layer@ land_cut_layer%,4,4,4,1, mask_compo$ (jjj%, 1)
+              mask_compo% (jjj%, 1) = land_cut_layer%
+            end if
+            if recover_line% = 1 then
+              if mask_compo% (jjj%, 2) <> 1000 then
+                setlayer@ recover_layer%
+                layer_alloff@ 1
+                edit_copy@
+                  edit_selectall2@
+                  setcoplayer@ mask_compo% (jjj%, 2),1
+                copy_to_layer@
+                back@
+                edit_removelyr@ recover_layer%
+              elseif mask_compo% (jjj%, 2) = 1000 then
+                edit_layer@ recover_layer%,4,4,4,1, mask_compo$ (jjj%, 2)
+                mask_compo%(jjj%,2) = recover_layer%
+              end if
+            end if
+          end if
+        next
+      end if
+
+
+      edit_removelyr@ temp_layer%
+      edit_removelyr@ drc_error_layer%
+      setlayer@ app_layer%
+      layer_alloff@ 1
+      edit_layer@ app_layer%,-2,-2,4,1, ""
+      if pth_layer% <> 1000 then
+        edit_layer@ pth_layer%,-2,-2,4,1, ""
+      end if
+    end if
+  end if
+
+  if land_cut% = 1 then
+    execute% = 0
+  end if
+
+loop until execute% = 0
+
+if nc_pth_layer% <> 1000 then
+  edit_removelyr@ nc_pth_layer%
+  nc_delete_table@ nc_pth_table%
+end if
+
+if land_cut% <> 1 then
+  setlayer@ drill_layer%
+  layer_alloff@ 1
+  for layer% = 1 to 2
+    if outer_cutlyr%(layer%) = 1 and outer_compo%(layer%,1) <> 1000 then
+      setlayer@ outer_compo%(layer%,1)
+    end if
+  next
+  if layer_max% > 3 then
+    if inner_cutlyr%(layer%) = 1 and inner_compo%(layer%,1) <> 1000 then
+      setlayer@ inner_compo%(layer%,1)
+    end if
+  end if
+  for layer% = 1 to 2
+    if mask_cutlyr%(layer%) = 1 and mask_compo%(layer%,1) <> 1000 then
+      setlayer@ mask_compo%(layer%,1)
+    end if
+  next
+end if
+
+if auto_mode% = 0 then
+  spec_info_usage$ = "write"
+  spec_info_file$ = temp_export_dir$ + model_name$ + "_working_spec"
+  kill working_spec_info_file$
+  !include "c:\act_60\scr(main)\specinfo_load_write.scr"
+end if
+
+;;== Resume setting
+setsnap@ 1
+setsnapdist@ 20
+edit_rotate@
+  setrot100angle@ 9000
+back@
+
+view_SuppressGrphcs@ 0
+
+;;== progress_text_file에 쓰기
+progress_text_file$ = temp_export_dir$ + "progress_text_file"
+if fileexists (progress_text_file$) then
+  kill progress_text_file$
+end if
+open progress_text_file$ for output as #1
+  _print #1, "land_cut.scr"
+  _print #1, "land_cut 완료"
+close #1
+;;==

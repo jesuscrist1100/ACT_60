@@ -1,0 +1,8 @@
+;;== coord_count_dim
+if coord_count_dim% = 0 then
+	dim gbr_coordinate_count%(1 to 200000)
+	dim gbr_coordinate_x#(1 to 200000)
+	dim gbr_coordinate_y#(1 to 200000)
+	coord_count_dim% = 1
+end if
+

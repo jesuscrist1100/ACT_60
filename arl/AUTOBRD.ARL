@@ -1,0 +1,12 @@
+NAME AUTOBRD
+FILE_EXTENSION apt
+
+VERSION 1
+UNIT INCH
+
+# Shape definitions
+S_ROUND        =
+
+# English Line formats:
+FMT_ROUND      D$dcode   $shape    $xsize    $skipe
+FMT_SKIPEOF    D$skip = D$skip M

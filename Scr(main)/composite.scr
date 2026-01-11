@@ -1,0 +1,258 @@
+;;== Composite
+!include "c:\act_60\scr(main)\dbname.scr"
+!include "c:\act_60\scr(main)\day.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+!include "c:\act_60\scr(main)\board_attrib.scr"
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+
+;;== Gerber data Export
+!include "c:\act_60\scr(main)\setup.scr"
+setup_fmtunit@ 0,1
+setup_fmtdigits@ 0,3,6
+setup_fmtmode@ 0,0
+setup_fmtzero@ 0,0
+
+com_counter% = 0
+;;== Inner layer
+if layer_max% > 3 then
+  for i% = inn_layer_min% to inn_layer_max%
+    reset_composite@ com_counter%
+    edit_compo@ com_counter%,-2,-2,-2,inner$(i%)
+    edit_compo_bkg@ com_counter%, -1
+
+    if inner_posi%(i%) <> 1000 then
+      edit_compo@ com_counter%,0,inner_posi%(i%),1
+      edit_compo@ com_counter%,1,inner%(i%),-1
+      counter% = 2
+    else
+      edit_compo@ com_counter%,0,inner%(i%),1
+      counter% = 1
+    end if
+
+    for compo_counter% = counter% to compo_max%
+      if inner_compo%(i%, compo_counter%) <> 1000 then
+        position% = compo_counter% + 1
+        pol% = position% mod 2
+        if inner_posi%(i%) <> 1000 then
+          if pol% = 0 then
+            edit_compo@ com_counter%,position%,inner_compo%(i%, compo_counter%),1
+          elseif pol% = 1 then
+            edit_compo@ com_counter%,position%,inner_compo%(i%, compo_counter%),-1
+          end if
+        else
+          if pol% = 0 then
+            edit_compo@ com_counter%,position%,inner_compo%(i%, compo_counter%),-1
+          elseif pol% = 1 then
+            edit_compo@ com_counter%,position%,inner_compo%(i%, compo_counter%),1
+          end if
+        end if
+      end if
+    next
+    setcompo@ com_counter%
+    com_counter% = com_counter% + 1
+  next
+end if
+
+;;== outer layer
+for i% = 1 to 2
+  if outer%(i%) <> 1000 then
+    reset_composite@ com_counter%
+    edit_compo@ com_counter%,-2,-2,-2,outer$(i%)
+    edit_compo_bkg@ com_counter%, -1
+
+    if outer_posi%(i%) <> 1000 then
+      edit_compo@ com_counter%,0,outer_posi%(i%),1
+      edit_compo@ com_counter%,1,outer%(i%),-1
+      counter% = 2
+    else
+      edit_compo@ com_counter%,0,outer%(i%),1
+      counter% = 1
+    end if
+    for compo_counter% = counter% to compo_max%
+      if outer_compo%(i%, compo_counter%) <> 1000 then
+        position% = compo_counter%
+        pol% = position% mod 2
+
+        if outer_posi%(i%) <> 1000 then
+          if pol% = 0 then
+            edit_compo@ com_counter%,position%,outer_compo%(i%, compo_counter%),-1
+          elseif pol% = 1 then
+            edit_compo@ com_counter%,position%,outer_compo%(i%, compo_counter%),1
+          end if
+        else
+          if pol% = 0 then
+            edit_compo@ com_counter%,position%,outer_compo%(i%, compo_counter%),1
+          elseif pol% = 1 then
+            edit_compo@ com_counter%,position%,outer_compo%(i%, compo_counter%),-1
+          end if
+        end if
+      end if
+    next
+    setcompo@ com_counter%
+    com_counter% = com_counter% + 1
+  end if
+next
+
+;;== cumask layer
+for i% = 1 to 2
+  if cumask%(i%) <> 1000 then
+    reset_composite@ com_counter%
+    edit_compo@ com_counter%,-2,-2,-2,cumask$(i%)
+    edit_compo_bkg@ com_counter%, -1
+    edit_compo@ com_counter%,0,cumask%(i%),1
+    for compo_counter% = 1 to compo_max%
+      if cumask_compo%(i%, compo_counter%) <> 1000 then
+        position% = compo_counter%
+        pol% = position% mod 2
+        if pol% = 0 then
+          edit_compo@ com_counter%,position%,cumask_compo%(i%, compo_counter%),1
+        elseif pol% = 1 then
+          edit_compo@ com_counter%,position%,cumask_compo%(i%, compo_counter%),-1
+        end if
+      end if
+    next
+    setcompo@ com_counter%
+    com_counter% = com_counter% + 1
+  end if
+next
+
+;;== etchback layer
+for i% = 1 to 2
+  if etchback%(i%) <> 1000 then
+    reset_composite@ com_counter%
+    edit_compo@ com_counter%,-2,-2,-2,etchback$(i%)
+    edit_compo_bkg@ com_counter%, -1
+    edit_compo@ com_counter%,0,etchback%(i%),1
+    for compo_counter% = 1 to compo_max%
+      if etchback_compo%(i%, compo_counter%) <> 1000 then
+        position% = compo_counter%
+        pol% = position% mod 2
+        if pol% = 0 then
+          edit_compo@ com_counter%,position%,etchback_compo%(i%, compo_counter%),1
+        elseif pol% = 1 then
+          edit_compo@ com_counter%,position%,etchback_compo%(i%, compo_counter%),-1
+        end if
+      end if
+    next
+    setcompo@ com_counter%
+    com_counter% = com_counter% + 1
+  end if
+next
+
+;;== PSR layer
+for i% = 1 to 2
+  if psr%(i%) <> 1000 then
+    reset_composite@ com_counter%
+    edit_compo@ com_counter%,-2,-2,-2,psr$(i%)
+    edit_compo_bkg@ com_counter%, -1
+    odd% = i% mod 2
+    edit_compo@ com_counter%,0,psr%(i%),1
+    for compo_counter% = 1 to compo_max%
+      if psr_compo%(i%, compo_counter%) <> 1000 then
+        position% = compo_counter%
+        pol% = position% mod 2
+        if pol% = 0 then
+          edit_compo@ com_counter%,position%,psr_compo%(i%, compo_counter%),1
+        elseif pol% = 1 then
+          edit_compo@ com_counter%,position%,psr_compo%(i%, compo_counter%),-1
+        end if
+      end if
+    next
+    setcompo@ com_counter%
+    com_counter% = com_counter% + 1
+  end if
+next
+
+;;== Mask layer
+for i% = 1 to 2
+  if mask%(i%) <> 1000 then
+    reset_composite@ com_counter%
+    edit_compo@ com_counter%,-2,-2,-2,mask$(i%)
+    edit_compo_bkg@ com_counter%, -1
+    edit_compo@ com_counter%,0,mask%(i%),1
+    for compo_counter% = 1 to compo_max%
+      if mask_compo%(i%, compo_counter%) <> 1000 then
+        position% = compo_counter%
+        pol% = position% mod 2
+        if pol% = 0 then
+          edit_compo@ com_counter%,position%,mask_compo%(i%, compo_counter%),1
+        elseif pol% = 1 then
+          edit_compo@ com_counter%,position%,mask_compo%(i%, compo_counter%),-1
+        end if
+      end if
+    next
+    setcompo@ com_counter%
+    com_counter% = com_counter% + 1
+  end if
+next
+
+;;== Silk layer
+for i% = 1 to 2
+  if silk%(i%) <> 1000 then
+    reset_composite@ com_counter%
+    edit_compo@ com_counter%,-2,-2,-2,silk$(i%)
+    edit_compo_bkg@ com_counter%, -1
+
+    if silk_posi%(i%) <> 1000 then
+      edit_compo@ com_counter%,0,silk_posi%(i%),1
+      edit_compo@ com_counter%,1,silk%(i%),-1
+      counter% = 2
+    else
+      edit_compo@ com_counter%,0,silk%(i%),1
+      counter% = 1
+    end if
+
+    for compo_counter% = counter% to compo_max%
+      if silk_compo%(i%, compo_counter%) <> 1000 then
+        position% = compo_counter%
+        pol% = position% mod 2
+        if silk_posi%(i%) <> 1000 then
+          if pol% = 0 then
+            edit_compo@ com_counter%,position%,silk_compo%(i%, compo_counter%),-1
+          elseif pol% = 1 then
+            edit_compo@ com_counter%,position%,silk_compo%(i%, compo_counter%),1
+          end if
+        else
+          if pol% = 0 then
+            edit_compo@ com_counter%,position%,silk_compo%(i%, compo_counter%),1
+          elseif pol% = 1 then
+            edit_compo@ com_counter%,position%,silk_compo%(i%, compo_counter%),-1
+          end if
+        end if
+      end if
+    next
+    setcompo@ com_counter%
+    com_counter% = com_counter% + 1
+  end if
+next
+
+;;== Border layer
+reset_composite@ com_counter%
+edit_compo@ com_counter%,-2,-2,-2,out_layer$
+edit_compo_bkg@ com_counter%, -1
+edit_compo@ com_counter%,0,out_layer%,1
+set_layermirrorstate@ out_layer%,0
+layer_setimagepolarity@ out_layer%,0
+export$ = bbt_export_dir$ + out_layer$
+setcompo@ com_counter%
+com_counter% = com_counter% + 1
+
+;;== add_slot layer
+if add_slot_layer% <> 1000 then
+  reset_composite@ com_counter%
+  edit_compo@ com_counter%,-2,-2,-2,add_slot_layer$
+  edit_compo_bkg@ com_counter%, -1
+  edit_compo@ com_counter%,0,add_slot_layer%,1
+  set_layermirrorstate@ add_slot_layer%,0
+  layer_setimagepolarity@ add_slot_layer%,0
+  export$ = bbt_export_dir$ + add_slot_layer$
+  setcompo@ com_counter%
+  com_counter% = com_counter% + 1
+end if
+
+;;==
+print_msg "Composite Done"
+delay (500)
+close_msg
+

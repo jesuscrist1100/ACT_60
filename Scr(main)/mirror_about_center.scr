@@ -1,0 +1,48 @@
+;;== Mirror about center
+app_layer% = activelayer!
+layer_alloff@ 1
+view_window@
+setsnap@ 0
+	axy@ visminx!, visminy!
+	axy@ vismaxx!, vismaxy!
+back@
+
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\dbname.scr"
+!include "c:\act_60\scr(main)\cam_info_load.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+if caminfo_file_exist% = 0 then
+	!include "c:\act_60\scr(main)\board_attrib.scr"
+end if
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+if caminfo_file_exist% = 0 then
+	!include "c:\act_60\scr(main)\cam_info_create.scr"
+end if
+
+dire1$ = "좌우로뒤집기"
+dire2$ = "상하로뒤집기"
+openform #1,25,3, "미러 방향", character, ok
+	addform #1,1,0, "미러 방향", choice, dire%,dire1$,dire2$
+displayform #1
+deleteform #1
+
+setlayer@ out_layer%
+layer_alloff@ 1
+change_origin@ visminx!,visminy!
+
+pcb_xsize# = vismaxx!
+pcb_ysize# = vismaxy!
+
+pcb_center_x# = pcb_xsize# / 2
+pcb_center_y# = pcb_ysize# / 2
+
+setlayer@ app_layer%
+layer_alloff@ 1
+edit_mirv@
+	edit_selectall2@
+	setmirroraxis@ dire%
+	axy@ pcb_center_x#,pcb_center_y#
+back@
+back@

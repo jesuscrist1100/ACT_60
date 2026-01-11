@@ -1,0 +1,18 @@
+NAME ORCAD_3
+FILE_EXTENSION apr
+
+VERSION 1
+IGNORE_CHAR ,
+UNIT INCH
+
+# Shape definitions:
+S_ROUND		L
+S_ROUND		C
+S_RECTANGLE	R
+S_OBLONG	O
+
+# Line formats:
+FMT_SKIPUNTIL   +1 Ver Hor $skipe
+FMT_ROUND	$ysize  $xsize  $shape  D$dcode
+FMT_RECTANGLE	$ysize  $xsize  $shape  D$dcode
+FMT_OBLONG	$ysize  $xsize  $shape  D$dcode

@@ -1,0 +1,6 @@
+;;== Change Film Origin
+	change_origin@ panel_xcenter#, panel_ycenter#
+	setlayer@ border_layer%
+	layer_alloff@ 1
+
+;;== End of Change Film Origin

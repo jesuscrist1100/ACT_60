@@ -1,0 +1,197 @@
+;;== Window Layer Edit
+  if build_up% = 1 then
+    for i% = 1 to bvh_and_ivh_layer_max%
+      if (bvh_drill%(i%) <> 1000) then
+        if win_create% = 1 then
+          window%(i%) = blanklayer!
+          edit_layer@ window%(i%),2,2,4,1,window$(i%)
+        end if
+        setlayer@ window_thiev%
+        layer_alloff@ 1
+        edit_copy@
+        edit_selectall2@
+        setcopies@ 1
+        setcoplayer@ window%(i%),1
+        copy_to_layer@
+        back@
+        setlayer@ window%(i%)
+        layer_alloff@ 1
+
+;;== Adding Guide
+        setdcode@ p_area_dcode%
+        update_dcodebar@
+        add_flash@
+          axy@ 0,0
+          axy@ 0,panel_ysize#
+          axy@ panel_xsize#,panel_ysize#
+          axy@ panel_xsize#,0
+        back@
+        if mid$ (window$(i%),8,1) = "-" then
+          temp1$ = mid$ (window$(i%), 7,1)
+          temp2$ = mid$ (window$(i%), 9,2)
+        elseif mid$ (window$(i%),9,1) = "-" then
+          temp1$ = mid$ (window$(i%), 7,2)
+          temp2$ = mid$ (window$(i%), 10,2)
+        end if
+        if val(temp1$) < core_comp% then
+          temp2$ = "non"
+        elseif val(temp1$) >= core_sold% then
+          temp1$ = "non"
+        end if
+        if (temp1$ = layer_min$) or (temp2$ = layer_max$) then
+          setdcode@ auto_westsea_dcode%
+          update_dcodebar@
+          add_flash@
+            axy@ auto_x1#,auto_y1#
+            axy@ auto_x2#,auto_y1#
+            axy@ auto_x1#,auto_y2#
+            axy@ auto_x3#,auto_y2#
+          back@
+
+          setdcode@ punch_magic_dcode%
+          update_dcodebar@
+          add_flash@
+            axy@ punchdu_x1#,punchdu_y1#
+            axy@ punchdu_x2#,punchdu_y1#
+            axy@ punchdu_x3#,punchdu_y1#
+            axy@ punchdu_x4#,punchdu_y1#
+            axy@ punchdu_x1#,punchdu_y2#
+            axy@ punchdu_x2#,punchdu_y2#
+            axy@ punchdu_x5#,punchdu_y2#
+            axy@ punchdu_x6#,punchdu_y2#
+            axy@ punchdu_x7#,punchdu_y2#
+            axy@ punchlr_x1#,punchlr_y1#
+            axy@ punchlr_x1#,punchlr_y2#
+            axy@ punchlr_x1#,punchlr_y3#
+            axy@ punchlr_x1#,punchlr_y4#
+            axy@ punchlr_x2#,punchlr_y1#
+            axy@ punchlr_x2#,punchlr_y2#
+            axy@ punchlr_x2#,punchlr_y5#
+            axy@ punchlr_x2#,punchlr_y6#
+            axy@ rbm_guide_new_x1#, rbm_guide_new_y3#
+            axy@ rbm_guide_new_x2#, rbm_guide_new_y3#
+            axy@ rbm_guide_new_x1#, rbm_guide_new_y4#
+            axy@ rbm_guide_new_x2#, rbm_guide_new_y4#
+          back@
+          setdcode@ ar_check_win_dcode%
+          update_dcodebar@
+          add_flash@
+            axy@ ar_check_x1#,ar_check_y1#
+            axy@ ar_check_x1#,ar_check_yy1#
+            axy@ ar_check_x2#,ar_check_yy1#
+            axy@ ar_check_x1#,ar_check_y2#
+            axy@ ar_check_x1#,ar_check_yy2#
+            axy@ ar_check_x2#,ar_check_yy2#
+          back@
+        end if
+        if ivh_comp% <> 0 then
+          for j% = inn_layer_min% to ivh_comp%
+            if (oap$(j%,1) = temp1$) or (oap$(j%,2) = temp2$) then
+              setdcode@ auto_westsea_dcode%
+              update_dcodebar@
+              add_flash@
+                axy@ ivh_auto_x1#(j%),auto_y1#
+                axy@ ivh_auto_x2#(j%),auto_y1#
+                axy@ ivh_auto_x1#(j%),auto_y2#
+                axy@ ivh_auto_x3#(j%),auto_y2#
+              back@
+              setdcode@ punch_magic_dcode%
+              update_dcodebar@
+              add_flash@
+                axy@ punchdu_x1#,punchdu_y1#
+                axy@ punchdu_x2#,punchdu_y1#
+                axy@ punchdu_x3#,punchdu_y1#
+                axy@ punchdu_x4#,punchdu_y1#
+                axy@ punchdu_x1#,punchdu_y2#
+                axy@ punchdu_x2#,punchdu_y2#
+                axy@ punchdu_x5#,punchdu_y2#
+                axy@ punchdu_x6#,punchdu_y2#
+                axy@ punchdu_x7#,punchdu_y2#
+                axy@ punchlr_x1#,ivh_punchlr_y1#(j%)
+                axy@ punchlr_x1#,ivh_punchlr_y2#(j%)
+                axy@ punchlr_x1#,ivh_punchlr_y3#(j%)
+                axy@ punchlr_x1#,ivh_punchlr_y4#(j%)
+                axy@ punchlr_x2#,ivh_punchlr_y1#(j%)
+                axy@ punchlr_x2#,ivh_punchlr_y2#(j%)
+                axy@ punchlr_x2#,ivh_punchlr_y5#(j%)
+                axy@ punchlr_x2#,ivh_punchlr_y6#(j%)
+              back@
+              setdcode@ ar_check_win_dcode%
+              update_dcodebar@
+              add_flash@
+                axy@ ar_check_x1#,ivh_ar_check_y1#(j%)
+                axy@ ar_check_x1#,ivh_ar_check_yy1#(j%)
+                axy@ ar_check_x2#,ivh_ar_check_yy1#(j%)
+                axy@ ar_check_x1#,ivh_ar_check_y2#(j%)
+                axy@ ar_check_x1#,ivh_ar_check_yy2#(j%)
+                axy@ ar_check_x2#,ivh_ar_check_yy2#(j%)
+              back@
+            end if
+          next
+        end if
+        setdcode@ co2_n_dcode%
+        update_dcodebar@
+        add_flash@
+          axy@ co2_x1#,co2_y1#
+          axy@ co2_x2#,co2_y2#
+          axy@ co2_x3#,co2_y3#
+          axy@ co2_x4#,co2_y4#
+        back@
+        setdcode@ punch_magic_dcode%
+        update_dcodebar@
+        add_flash@
+          axy@ print_x1#,print_y1#
+          axy@ print_x2#,print_y1#
+          axy@ print_x1#,print_y2#
+          axy@ print_x3#,print_y2#
+        back@
+        if drill_layer% <> 1000 then
+          for check% = 1 to drill_ref_max%
+            y# = check_hole_y# + (5 * (check% - 1))
+            setdcode@ drill_merge_dcode%(check%)
+            update_dcodebar@
+            add_flash@
+              axy@ check_hole_x#,y#
+            back@
+          next
+        end if
+        setdcode@ hanauto_dcode%
+        update_dcodebar@
+        add_flash@
+          axy@ hanauto_x1#,hanauto_y1#
+          axy@ hanauto_x2#,hanauto_y2#
+        back@
+
+;;== Adding Text
+        txtld2$ = model_name$
+        txtld1$ = tool_no$ + "," + ucase$(window$(i%))
+        txtlu1$ = "X<" + stretch_windowx$(i%) + ">"
+        txtlu2$ = "Y<" + stretch_windowy$(i%) + ">"
+        txtlu3$ = "<" + panel_xsize$ + "X" + panel_ysize$ + ">"
+        txtlu4$ = "[ROOTCAM] " + date$
+    
+        mirror_state% = window_mirror_state%(i%)
+        text_font$ = "roman.efn"; text_height# = 2.5; text_fitting% = 0; text_mirror% = mirror_state%
+        !include "c:\act_60\scr(main)\text_setting.scr"
+
+        setdcode@ apptext_dcode%
+        update_dcodebar@
+        if window_mirror_state%(i%) = 0 then
+          !include "c:\act_60\scr(main)\text_setting25.scr"
+        elseif window_mirror_state%(i%) = 1 then
+          !include "c:\act_60\scr(main)\text_setting25_m.scr"
+        end if
+        add_text@
+          addtext@ txtpos_xl1#,txtpos_yld1#,txtpos_xl1#,txtpos_yld2#,txtld1$
+          addtext@ txtpos_xl2#,txtpos_yld1#,txtpos_xl2#,txtpos_yld2#,txtld2$
+          addtext@ txtpos_xl1#,txtpos_ylu1#,txtpos_xl1#,txtpos_ylu2#,txtlu1$
+          addtext@ txtpos_xl2#,txtpos_ylu1#,txtpos_xl2#,txtpos_ylu2#,txtlu2$
+          addtext@ txtpos_xl1#,txtpos_ylu3#,txtpos_xl1#,txtpos_ylu4#,txtlu3$
+          addtext@ txtpos_xl2#,txtpos_ylu3#,txtpos_xl2#,txtpos_ylu4#,txtlu4$
+        back@
+      end if
+    next
+    edit_removelyr@ window_thiev%
+  end if
+
+;;== End of Window Layer Edit

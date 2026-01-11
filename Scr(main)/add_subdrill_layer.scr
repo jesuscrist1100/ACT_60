@@ -1,0 +1,427 @@
+;;== add subdrill layer
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\drl_tag.scr"
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\slave_or_master.scr"
+!include "c:\act_60\scr(main)\dbname.scr"
+!include "c:\act_60\scr(main)\day.scr"
+!include "c:\act_60\scr(main)\cam_info_load.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+!include "c:\act_60\scr(main)\board_attrib.scr"
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+!include "c:\act_60\scr(main)\cam_info_create.scr"
+!include "c:\act_60\scr(main)\gnd_info_load.scr"
+!include "c:\act_60\scr(main)\gnd_info_create.scr"
+!include "c:\act_60\scr(main)\drill_dim.scr"
+
+make_merge% = 1
+if layer_max% > 3 then
+  gnd_to_org_layer% = 1
+end if
+
+if auto_mode% <> 1 then
+  openform #1,36,16, "에뉼러링 머지 코드 크기(UNIT : MM)", character, ok
+  ;;== annular ring
+  addform #1,1,0, "******* 에뉼러링#", print
+  addform #1,1,1, "1. 비트 + ?", print
+  addform #1,25,1, "☞", input, annular_ring$, 5
+  if build_up% = 1 then
+    addform #1,1,2, "2. 레이져비아 + ?", print
+    addform #1,25,2, "☞", input, bvh_annular_ring$, 5
+    if ivh_comp% <> 0 then
+      addform #1,1,0, "******* Annular ring#", print
+      addform #1,1,3, "3. 내층드릴 + ?", print
+      addform #1,25,3, "☞", input, ivh_annular_ring$, 5
+    end if
+  end if
+
+  ;;== merge
+  addform #1,1,5, "****** 머지생성?", print
+  addform #1,25,5, "", check, make_merge%
+  addform #1,1,6, "1. 넌쓰루홀", print
+  addform #1,4,7, "1) 회로 = 넌쓰루홀 + ? ", print
+  addform #1,25,7, "☞", input, signal_nth_merge_plus$, 5
+  addform #1,4,8, "2) GND/VCC = 쓰루홀 + ? ", print
+  addform #1,25,8, "☞", input, gnd_pth_merge_plus$, 5
+  addform #1,4,9, "2) GND/VCC = 넌쓰루홀 + ? ", print
+  addform #1,25,9, "☞", input, gnd_nth_merge_plus$, 5
+  addform #1,1,10, "2. 외형선", print
+  addform #1,4,11, "1) 회로 = 외형선 + ? ", print
+  addform #1,25,11, "☞", input, signal_out_merge_plus$, 5
+  addform #1,6,12, "(V-cut 포함)", print
+  addform #1,4,13, "2) GND/VCC = 외형선 + ? ", print
+  addform #1,25,13, "☞", input, gnd_out_merge_plus$, 5
+  addform #1,1,15, "****** GND 층에 외형삽입??", check, gnd_to_org_layer%
+  displayform #1
+  deleteform #1
+end if
+
+annular_ring# = val(annular_ring$)
+bvh_annular_ring# = val(bvh_annular_ring$)
+ivh_annular_ring# = val(ivh_annular_ring$)
+signal_nth_merge_plus# = val(signal_nth_merge_plus$)
+gnd_nth_merge_plus# = val(gnd_nth_merge_plus$)
+gnd_pth_merge_plus# = val(gnd_pth_merge_plus$)
+signal_out_merge_plus# = val(signal_out_merge_plus$)
+gnd_out_merge_plus# = val(gnd_out_merge_plus$)
+
+;;== Drill information
+util_nced@
+setlayer@ drill_layer%
+layer_alloff@ 1
+drill_table% = tooltable!
+drill_ref_max% = highesttoolref!
+nc_exp_tool_order_by_toolnum@ drill_table%
+
+setlayer@ drill_layer%
+layer_alloff@ 1
+!include "C:\ACT_60\Scr(main)\drl_info.scr"
+
+util_camed@
+
+;;== layer create
+pth_layer% = 1000
+nth_layer% = 1000
+merge_layer% = 1000
+ann_layer% = 1000
+
+pth$ = ""
+nth$ = ""
+via_list$ = ""
+
+for i% = 1 to drill_ref_max%
+  current_pth% = 0
+  if (drill_pth$(i%) = "Y") or (drill_pth$(i%) = "Y(G85)") or (drill_pth$(i%) = "SY(G85)") or (drill_pth$(i%) = "HPL") or (drill_pth$(i%) = "무공차") then
+    jj$ = drill_ref%(i%); pth$ = pth$ + "," + jj$
+    current_pth% = 1
+  end if
+  if (drill_pth$(i%) = "N") or (drill_pth$(i%) = "N(G85)") or (drill_pth$(i%) = "SN(G85)") or (drill_pth$(i%) = "V-CUT") then
+    jj$ = drill_ref%(i%); nth$ = nth$ + "," + jj$
+    current_pth% = 0
+  end if
+  if drill_tsize#(i%) < 0.45 and current_pth% = 1 and operator$ = "LBS" then
+    jj$ = drill_ref%(i%); via_list$ = via_list$ + "," + jj$
+  end if
+next
+
+;;== pth layer
+if pth$ <> "" then
+  pth_layer% = blanklayer!
+  edit_layer@ pth_layer%,15,15,4,1, pth_layer$
+  for i% = 1 to drill_ref_max%
+    setlayer@ drill_layer%
+    layer_alloff@ 1
+    if (drill_pth$(i%) = "Y") or (drill_pth$(i%) = "Y(G85)") or (drill_pth$(i%) = "SY(G85)") or (drill_pth$(i%) = "HPL") or (drill_pth$(i%) = "무공차") then
+      jj$ = drill_ref%(i%)
+      edit_copy@
+        setbydcode@ ""
+        setbytoolref@ jj$
+        setbytabid@ ""
+        edit_selectall2@
+        setcoplayer@ pth_layer%,1
+      copy_to_layer@
+      back@
+    end if
+  next
+
+  setlayer@ pth_layer%
+  layer_renumber@
+  pth_layer% = activelayer!
+end if
+
+;;== nth layer
+if nth$ <> "" then
+  nth_layer% = blanklayer!
+  edit_layer@ nth_layer%,2,2,4,1, nth_layer$
+  for i% = 1 to drill_ref_max%
+    setlayer@ drill_layer%
+    layer_alloff@ 1
+    if (drill_pth$(i%) = "N") or (drill_pth$(i%) = "N(G85)") or (drill_pth$(i%) = "SN(G85)") or (drill_pth$(i%) = "V-CUT") then
+      jj$ = drill_ref%(i%)
+      edit_copy@
+        setbydcode@ ""
+        setbytoolref@ jj$
+        setbytabid@ ""
+        edit_selectall2@
+        setcoplayer@ nth_layer%,1
+      copy_to_layer@
+      back@
+    end if
+  next
+
+  setlayer@ nth_layer%
+  layer_renumber@
+  nth_layer% = activelayer!
+end if
+
+;;== ann layer
+if pth$ <> "" then
+  ann_layer% = blanklayer!
+  edit_layer@ ann_layer%,2,2,4,1, ann_layer$
+
+  via_layer% = blanklayer!
+  edit_layer@ via_layer%,2,2,4,1, "via_layer"
+
+  non_via_layer% = blanklayer!
+  edit_layer@ non_via_layer%,2,2,4,1, "non_via_layer"
+
+  setlayer@ drill_layer%
+  layer_alloff@ 1
+
+  for i% = 1 to drill_ref_max%
+    setlayer@ drill_layer%
+    layer_alloff@ 1
+    jj% = drill_ref%(i%)
+    current_tool_via% = 0
+
+    if via_annularring_method% = 1 then
+      if (drill_tsize#(jj%) < 0.5) and ((drill_pth$(jj%) = "Y") or (drill_pth$(jj%) = "Y(G85)") or (drill_pth$(jj%) = "SY(G85)") or (drill_pth$(jj%) = "HPL") or (drill_pth$(jj%) = "무공차")) then
+        current_tool_via% = 1
+      end if
+    elseif via_annularring_method% = 2 then
+      if drill_pth$(jj%) = "무공차" then
+        current_tool_via% = 1
+      end if
+    end if
+
+    if current_tool_via% = 1 then
+      edit_copy@
+        setbydcode@ ""
+        setbytoolref@ jj%
+        setbytabid@ ""
+        edit_selectall2@
+        setcoplayer@ via_layer%,1
+      copy_to_layer@
+      back@
+
+      if via_annularring_method% = 1 then
+        via_annularring# = drill_tsize#(jj%) + 0.05
+      elseif via_annularring_method% = 2 then
+        via_annularring# = via_annularring#
+      end if
+
+      setlayer@ via_layer%
+      layer_alloff@ 1
+      util_over_under@
+        set_over_under@ via_layer%,ann_layer%,via_annularring#,0,0
+      gen_selectall2@
+      back@
+
+      setlayer@ via_layer%
+      layer_alloff@ 1
+      edit_delete@
+        edit_selectall2@
+        delete_edits@ 4,1
+      back@
+
+    elseif ((drill_pth$(jj%) = "Y") or (drill_pth$(jj%) = "Y(G85)") or (drill_pth$(jj%) = "SY(G85)") or (drill_pth$(jj%) = "HPL") or (drill_pth$(jj%) = "무공차")) then
+      edit_copy@
+        setbydcode@ ""
+        setbytoolref@ i%
+        setbytabid@ ""
+        edit_selectall2@
+        setcoplayer@ non_via_layer%,1
+      copy_to_layer@
+      back@
+
+      non_via_annularring# = annular_ring#
+
+      setlayer@ non_via_layer%
+      layer_alloff@ 1
+      util_over_under@
+        set_over_under@ non_via_layer%,ann_layer%,non_via_annularring#,0,0
+      gen_selectall2@
+      back@
+
+      setlayer@ non_via_layer%
+      layer_alloff@ 1
+      edit_delete@
+        edit_selectall2@
+        delete_edits@ 4,1
+      back@
+    end if
+  next
+
+  edit_removelyr@ via_layer%
+  via_layer% = 1000
+  edit_removelyr@ non_via_layer%
+  non_via_layer% = 1000
+
+  setlayer@ ann_layer%
+  layer_renumber@
+  ann_layer% = activelayer!
+else
+  print_msg "PTH Layer Not Exist"
+  close_msg
+end if
+
+;;== oc ann layer
+if out_core% = 1 then
+  for i% = 1 to oc_max%
+    if oc_drill%(i%) <> 1000 then
+      temp_layer% = blanklayer!
+      edit_layer@ temp_layer%,2,2,4,1, "temp"
+      setlayer@ oc_drill%(i%)
+      layer_alloff@ 1
+      edit_copy@
+        edit_selectall2@
+        setcoplayer@ temp_layer%,1
+      copy_to_layer@
+      back@
+      oc_ann_layer%(i%) = blanklayer!
+      edit_layer@ oc_ann_layer%(i%),2,2,4,1, oc_ann_layer$(i%)
+      setlayer@ temp_layer%
+      layer_alloff@ 1
+      util_over_under@
+        set_over_under@ temp_layer%,oc_ann_layer%(i%),via_annularring#,0,0
+        gen_selectall2@
+      back@
+      setlayer@ oc_ann_layer%(i%)
+      edit_removelyr@ temp_layer%
+      temp_layer% = 1000
+      setlayer@ oc_ann_layer%(i%)
+      layer_renumber@
+      oc_ann_layer%(i%) = activelayer!
+    end if
+  next
+end if
+
+if build_up% = 1 then
+  ;;== ivh ann layer
+  if ivh_comp% <> 0 then
+    for id% = inn_layer_min% to ivh_comp%
+      if ivh_drill%(id%) <> 1000 then
+        temp_layer% = blanklayer!
+        edit_layer@ temp_layer%,2,2,4,1, "temp"
+        setlayer@ ivh_drill%(id%)
+        layer_alloff@ 1
+        edit_copy@
+          edit_selectall2@
+          setcoplayer@ temp_layer%,1
+        copy_to_layer@
+        back@
+        ivh_ann%(id%) = blanklayer!
+        edit_layer@ ivh_ann%(id%),2,2,4,1, ivh_ann$(id%)
+        setlayer@ temp_layer%
+        layer_alloff@ 1
+        util_over_under@
+          set_over_under@ temp_layer%,ivh_ann%(id%),ivh_annular_ring#,0,0
+          gen_selectall2@
+        back@
+        setlayer@ ivh_ann%(id%)
+        edit_removelyr@ temp_layer%
+        temp_layer% = 1000
+        setlayer@ ivh_ann%(id%)
+        layer_renumber@
+        ivh_ann%(id%) = activelayer!
+      end if
+    next
+  end if
+
+  ;;== bvh ann layer
+  for bd% = 1 to bvh_and_ivh_layer_max%
+    if bvh_drill%(bd%) <> 1000 and out_core% <> 1 then
+      temp_layer% = blanklayer!
+      edit_layer@ temp_layer%,2,2,4,1, "temp"
+      setlayer@ bvh_drill%(bd%)
+      layer_alloff@ 1
+      edit_copy@
+        edit_selectall2@
+        setcoplayer@ temp_layer%,1
+        copy_to_layer@
+      back@
+
+      bvh_ann%(bd%) = blanklayer!
+      edit_layer@ bvh_ann%(bd%),2,2,4,1, bvh_ann$(bd%)
+      setlayer@ temp_layer%
+      layer_alloff@ 1
+      util_over_under@
+        set_over_under@ temp_layer%,bvh_ann%(bd%),bvh_annular_ring#,0,0
+      gen_selectall2@
+      back@
+      setlayer@ bvh_ann%(bd%)
+      edit_removelyr@ temp_layer%
+      temp_layer% = 1000
+
+      setlayer@ bvh_ann%(bd%)
+      layer_renumber@
+      bvh_ann%(bd%) = activelayer!
+    end if
+  next
+end if
+
+;;== Merge layer
+if make_merge% = 1 then
+  for i% = 1 to 2
+    if outer%(i%) <> 1000 then
+      merge_layer$ = outer_compo$(i%, 1)
+      merging_inn_or_out$ = "outer"
+      !include "c:\act_60\scr(main)\merge_layer_create.scr"
+      outer_compo$(i%, 1) = activelayer!
+    end if
+  next
+  if layer_max% > 3 then
+    for i% = inn_layer_min% to inn_layer_max%
+      if inner%(i%) <> 1000 then
+        merge_layer$ = inner_compo$(i%, 1)
+        merging_inn_or_out$ = "inner"
+        if inner_gndpwr%(i%) = 0 then
+          !include "c:\act_60\scr(main)\merge_layer_create.scr"
+        elseif inner_gndpwr%(i%) = 1 then
+          !include "c:\act_60\scr(main)\merge_layer_create_gndpwr.scr"
+        end if
+        inner_compo$(i%, 1) = activelayer!
+      end if
+    next
+  end if
+end if
+
+;;== oc pth, ann
+if out_core% = 1 then
+  ;;== oc_pth layer
+  for j% = 1 to oc_max%
+    if oc_drill%(j%) <> 1000 then
+      pth$ = ""
+      nth$ = ""
+      via_list$ = ""
+
+      for i% = 1 to oc_ref_max%(j%)
+        if (oc_pth$(j%, i%) = "Y") or (oc_pth$(j%, i%) = "Y(G85)") or (oc_pth$(j%, i%) = "SY(G85)") or (oc_pth$(j%, i%) = "HPL") or (oc_pth$(j%, i%) = "무공차") then
+          jj$ = oc_ref%(j%, i%); pth$ = pth$ + "," + jj$
+        end if
+        if (oc_pth$(j%, i%) = "N") or (oc_pth$(j%, i%) = "N(G85)") or (oc_pth$(j%, i%) = "SN(G85)") or (oc_pth$(j%, i%) = "V-CUT") then
+          jj$ = oc_ref%(j%, i%); nth$ = nth$ + "," + jj$
+        end if
+        if oc_tsize#(j%, i%) < 0.45 then
+          jj$ = oc_ref%(j%, i%); via_list$ = via_list$ + "," + jj$
+        end if
+      next
+
+      if pth$ <> "" then
+        oc_pth_layer%(j%) = blanklayer!
+        edit_layer@ oc_pth_layer%(j%),15,15,4,1, oc_pth_layer$(j%)
+        for i% = 1 to oc_ref_max%(j%)
+          setlayer@ oc_drill%(j%)
+          layer_alloff@ 1
+          if (oc_pth$(j%, i%) = "Y") or (oc_pth$(j%, i%) = "Y(G85)") or (oc_pth$(j%, i%) = "SY(G85)") or (oc_pth$(j%, i%) = "HPL") or (oc_pth$(j%, i%) = "무공차") then
+            jj$ = oc_ref%(j%, i%)
+            edit_copy@
+              setbydcode@ ""
+              setbytoolref@ jj$
+              setbytabid@ ""
+              edit_selectall2@
+              setcoplayer@ oc_pth_layer%(j%),1
+            copy_to_layer@
+            back@
+          end if
+        next
+      end if
+
+    end if
+  next
+
+end if
+
+!include "C:\ACT_60\Scr(main)\layer_reorder.scr"
+!include "c:\act_60\scr(main)\setup.scr"

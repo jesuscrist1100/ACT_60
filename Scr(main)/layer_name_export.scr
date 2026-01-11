@@ -1,0 +1,75 @@
+;;== Export As Layer Name
+layer_renumber@
+!include "c:\act_60\scr(main)\inithal_file_load.scr"
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\setup.scr"
+if scale_export% = 0 then
+	!include "c:\act_60\scr(main)\dbname.scr"
+else
+	!include "c:\act_60\scr(main)\pnl_dbname.scr"
+end if
+
+;;== Export As Layer Name dim
+if layer_name_export_dim% = 0 then
+	dim layer_export_name$(0 to 1000)
+	dim layer_export_type%(0 to 1000)
+	for layer% = 0 to highestlayer!
+		layer_export_name$(layer%) = "1000"
+		layer_export_type%(layer%) = 1000
+	next
+	layer_name_export_dim% = 1
+end if
+
+lyr_export_dir$ = db_dir$ + "PNL\"
+mkdir lyr_export_dir$
+
+for layer% = 0 to highestlayer!
+	setlayer@ layer%
+	layer_alloff@ 1
+	layer_export_name$(layer%) = layername!
+	layer_export_type%(layer%) = layertype!
+next
+
+for layer% = 0 to highestlayer!
+	lyr_export_name$ = lyr_export_dir$ + layer_export_name$(layer%)
+  setlayer@ layer%
+  layer_alloff@ 1
+	if layer_export_type%(layer%) = 21 then
+	  if operator$ = "AUTO2" or operator$ = "Q1" then
+      temp_layer% = blanklayer!
+      edit_layer@ temp_layer%,15,15,4,1,layer_export_name$(layer%)
+
+  		edit_copy@
+  			edit_selectall2@
+  			setcoplayer@ temp_layer%,1
+  		copy_to_layer@
+  		back@  
+    	!include "c:\act_60\scr(main)\setup.scr"
+  
+			export_name$ = lyr_export_dir$ + layer_export_name$(layer%)
+			exportgbrfile@ temp_layer%,-1,export_name$
+
+      setlayer@ out_layer%
+      layer_alloff@ 1
+      edit_removelyr@ temp_layer% 
+	  else
+  		export_name$ = lyr_export_dir$ + layer_export_name$(layer%)
+  		!include "c:\act_60\scr(main)\setup.scr"
+  		setup_fmtype@ 1,5
+  		setup_fmtdigits@ 1,3,3
+  		setup_fmtmode@ 1,0
+  		setup_fmtzero@ 1,0
+  		drill_out@ layer%,export_name$
+    end if
+	else
+		if layer_export_name$(layer%) <> "PTH" and layer_export_name$(layer%) <> "NTH" and layer_export_name$(layer%) <> "ANN" then
+			export_name$ = lyr_export_dir$ + layer_export_name$(layer%)
+			exportgbrfile@ layer%,-1,export_name$
+		end if
+	end if
+next
+
+print_msg "Layer Name Export Done"
+delay (500)
+close_msg
+

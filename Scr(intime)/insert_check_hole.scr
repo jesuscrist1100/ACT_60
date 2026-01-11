@@ -1,0 +1,281 @@
+;;== Adding Check Hole
+;;== Drill Layer
+	if drill_scale_ex% = 1 then
+		print_msg "Molding Hole Inserting"
+		input_file$ = temp_export_dir$ + model_name$ + ".drl"
+		output_file$ = drill_export_dir$ + model_name$ + ".drl"
+		x_pos# = panel_xend# - (panel_xdummy# / 2)
+		if outer%(1) = 1000 and outer%(2) <> 1000 then
+			x_pos# = panel_xdummy# / 2
+		end if
+		x% = (x_pos# - x_ray_x1#) * 100
+		x_pos$ = str$(x%)
+		ystart# = 60
+		open input_file$ for input as #1
+		open output_file$ for output as #2
+		count_tt% = 0
+		do
+			input #1, input_data$
+			if input_data$ <> "" then
+				if (input_data$ <> "METRIC") and (input_data$ <> "TZ") and (input_data$ <> "VER") and (input_data$ <> "1") and (input_data$ <> "FMAT") and (input_data$ <> "2") then
+					_print #2, input_data$
+				end if
+			end if
+		loop until (input_data$ = "%")
+
+		do
+			input #1, input_data$
+			input_data_left$ = left$(input_data$, 1)
+			input_data_right$ = mid$(input_data$,2,2)
+			input_data_right% = val(input_data_right$)
+			i% = input_data_right%
+ 			if (input_data_left$ = "T") and (input_data_right$ <> "00") then
+				if merged_tool%(i%) = 1000 then
+					count_tt% = count_tt% + 1
+					if (input_data_right% >= 4) and (input_data_right% <= drill_ref_max% - 3) then
+						y% = ((ystart# + (5 * (count_tt% - 3))) - x_ray_y1#) * 100
+						y_pos$ = str$(y%)
+						dt_data$ = "X" + x_pos$ + "Y" + y_pos$
+						_print #2, dt_data$
+					end if
+				end if
+				if input_data$ = "T01" and (layer_max% > 3 or cob% = 1) then
+					_print #2, "/" + input_data$
+					input #1, input_data$
+					if input_data$ <> "X0Y0" then
+						print "스크립트 버젼을 확인 하세요."
+					end if
+					_print #2, "/" + input_data$
+					end_point% = 2
+					for k% = 1 to end_point%
+						input #1, input_data$
+						_print #2, "/" + input_data$
+					next
+				else
+					count_tt$ = count_tt%
+					if count_tt% < 10 then
+						tempdt$ = "T0" + count_tt$
+					elseif count_tt% >= 10 then
+						tempdt$ = "T" + count_tt$
+					end if
+
+					if merged_tool%(i%) = 1000 then
+						_print #2, tempdt$
+					end if
+				end if
+			elseif instr(1, input_data$, "G93X") <> 0 then
+				print_msg "Drill Origin Delete."
+				;;==== 드릴원점 삭제
+			else
+				_print #2, input_data$
+			end if
+		loop until eof (1)
+		close #1
+		close #2
+		print_msg "Molding Hole Done"
+	end if
+
+;;== fdrill Layer
+	if fdrill_scale_ex% = 1 then
+		print_msg "Molding Hole Inserting"
+		input_file$ = temp_export_dir$ + model_name$ + "_first.drl"
+		output_file$ = drill_export_dir$ + model_name$ + "_first.drl"
+		x_pos# = panel_xend# - (panel_xdummy# / 2)
+		if outer%(1) = 1000 and outer%(2) <> 1000 then
+			x_pos# = panel_xdummy# / 2
+		end if
+		x% = (x_pos# - x_ray_x1#) * 100
+		x_pos$ = str$(x%)
+		ystart# = 60
+		open input_file$ for input as #1
+		open output_file$ for output as #2
+		count_tt% = 0
+		do
+			input #1, input_data$
+			if (input_data$ <> "METRIC") and (input_data$ <> "TZ") and (input_data$ <> "VER") and (input_data$ <> "1") and (input_data$ <> "FMAT") and (input_data$ <> "2") then
+				_print #2, input_data$
+			end if
+		loop until (input_data$ = "%")
+
+		do
+			input #1, input_data$
+			input_data_left$ = left$(input_data$, 1)
+			input_data_right$ = mid$(input_data$,2,2)
+			input_data_right% = val(input_data_right$)
+			i% = input_data_right%
+ 			if (input_data_left$ = "T") and (input_data_right$ <> "00") then
+				count_tt% = count_tt% + 1
+				if (input_data_right% >= 4) and (input_data_right% <= fdrill_ref_max% - 3) then
+					y% = ((ystart# + (5 * (count_tt% - 3))) - x_ray_y1#) * 100
+					y_pos$ = str$(y%)
+					dt_data$ = "X" + x_pos$ + "Y" + y_pos$
+					_print #2, dt_data$
+				end if
+				if input_data$ = "T01" and (layer_max% > 3 or cob% = 1) then
+					_print #2, "/" + input_data$
+					input #1, input_data$
+					if input_data$ <> "X0Y0" then
+						print "스크립트 버젼을 확인 하세요."
+					end if
+					_print #2, "/" + input_data$
+					end_point% = 2
+					for k% = 1 to end_point%
+						input #1, input_data$
+						_print #2, "/" + input_data$
+					next
+				else
+					count_tt$ = count_tt%
+					if count_tt% < 10 then
+						tempdt$ = "T0" + count_tt$
+					elseif count_tt% >= 10 then
+						tempdt$ = "T" + count_tt$
+					end if
+					if merged_tool%(i%) = 1000 then
+						_print #2, tempdt$
+					end if
+				end if
+			elseif instr(1, input_data$, "G93X") <> 0 then
+				print_msg "Drill Origin Delete."
+				;;==== 드릴원점 삭제
+			else
+				_print #2, input_data$
+			end if
+		loop until eof (1)
+		close #1
+		close #2
+		print_msg "Molding Hole Done"
+	end if
+
+;;== sdrill Layer
+	if sdrill_scale_ex% = 1 then
+		print_msg "Molding Hole Inserting"
+		input_file$ = temp_export_dir$ + model_name$ + "_second.drl"
+		output_file$ = drill_export_dir$ + model_name$ + "_second.drl"
+		x_pos# = panel_xend# - (panel_xdummy# / 2)
+		if outer%(1) = 1000 and outer%(2) <> 1000 then
+			x_pos# = panel_xdummy# / 2
+		end if
+		x% = (x_pos# - x_ray_x1#) * 100
+		x_pos$ = str$(x%)
+		ystart# = 60
+		open input_file$ for input as #1
+		open output_file$ for output as #2
+		count_tt% = 0
+		do
+			input #1, input_data$
+			if (input_data$ <> "METRIC") and (input_data$ <> "TZ") and (input_data$ <> "VER") and (input_data$ <> "1") and (input_data$ <> "FMAT") and (input_data$ <> "2") then
+				_print #2, input_data$
+			end if
+		loop until (input_data$ = "%")
+
+		do
+			input #1, input_data$
+			input_data_left$ = left$(input_data$, 1)
+			input_data_right$ = mid$(input_data$,2,2)
+			input_data_right% = val(input_data_right$)
+			i% = input_data_right%
+ 			if (input_data_left$ = "T") and (input_data_right$ <> "00") then
+				count_tt% = count_tt% + 1
+				if (input_data_right% >= 4) and (input_data_right% <= sdrill_ref_max% - 3) then
+					y% = ((ystart# + (5 * (count_tt% - 3))) - x_ray_y1#) * 100
+					y_pos$ = str$(y%)
+					dt_data$ = "X" + x_pos$ + "Y" + y_pos$
+					_print #2, dt_data$
+				end if
+
+				if input_data$ = "T01" and (layer_max% > 3 or cob% = 1) then
+					_print #2, "/" + input_data$
+					input #1, input_data$
+					if input_data$ <> "X0Y0" then
+						print "스크립트 버젼을 확인 하세요."
+					end if
+					_print #2, "/" + input_data$
+					end_point% = 2
+					for k% = 1 to end_point%
+						input #1, input_data$
+						_print #2, "/" + input_data$
+					next
+				else
+					count_tt$ = count_tt%
+					if count_tt% < 10 then
+						tempdt$ = "T0" + count_tt$
+					elseif count_tt% >= 10 then
+						tempdt$ = "T" + count_tt$
+					end if
+					if merged_tool%(i%) = 1000 then
+						_print #2, tempdt$
+					end if
+				end if
+			elseif instr(1, input_data$, "G93X") <> 0 then
+				print_msg "Drill Origin Delete."
+				;;==== 드릴원점 삭제
+			else
+				_print #2, input_data$
+			end if
+		loop until eof (1)
+		close #1
+		close #2
+		print_msg "Molding Hole Done"
+	end if
+
+;;== IVH Drill Layer
+	if build_up% = 1 and ivh_comp% <> 0 then
+		for id% = inn_layer_min% to ivh_comp%
+			if ivh_scale_ex%(id%) = 1 then
+				ext$ = mid$(ivh_drill$(id%), 4, 5)
+				input_file$ = temp_export_dir$ + model_name$ + " " + ext$ + ".drl"
+				output_file$ = drill_export_dir$ + model_name$ + " " + ext$ + ".drl"
+				x_pos# = panel_xend# - (panel_xdummy# / 2)
+				x% = (x_pos# - ivh_x_ray_x1#(id%)) * 100
+				x_pos$ = str$(x%)
+				ystart# = 60
+				open input_file$ for input as #1
+				open output_file$ for output as #2
+				do
+					input #1, input_data$
+					if (input_data$ <> "METRIC") and (input_data$ <> "TZ") and (input_data$ <> "VER") and (input_data$ <> "1") and (input_data$ <> "FMAT") and (input_data$ <> "2") then
+						_print #2, input_data$
+					end if
+				loop until (input_data$ = "%")
+				do
+					input #1, input_data$
+					input_data_left$ = left$(input_data$, 1)
+					input_data_right$ = mid$(input_data$,2,2)
+					input_data_right% = val(input_data_right$)
+		 			if (input_data_left$ = "T") and (input_data_right$ <> "00") then
+						if (input_data_right% >= 4) and (input_data_right% <= ivh_ref_max%(id%) - 3) then
+							y% = ((ystart# + (5 * (input_data_right% - 4))) - x_ray_y1#) * 100
+							y_pos$ = str$(y%)
+							dt_data$ = "X" + x_pos$ + "Y" + y_pos$
+							_print #2, dt_data$
+						end if
+						if input_data$ = "T01" then
+							_print #2, "/" + input_data$
+							input #1, input_data$
+							if input_data$ <> "X0Y0" then
+								print "스크립트 버젼을 확인 하세요."
+							end if
+							_print #2, "/" + input_data$
+							for k% = 1 to 2
+								input #1, input_data$
+								_print #2, "/" + input_data$
+							next
+						else
+							_print #2, input_data$
+						end if
+
+					elseif instr(1, input_data$, "G93X") <> 0 then
+						print_msg "Drill Origin Delete."
+						;;==== 드릴원점 삭제
+					else
+						_print #2, input_data$
+					end if
+				loop until eof (1)
+				close #1
+				close #2
+			end if
+		next
+	end if
+	close
+
+;;== end of insert check hole

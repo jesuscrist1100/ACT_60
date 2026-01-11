@@ -1,0 +1,240 @@
+;;== fDrill Layer Editeing
+	if fdrill_layer% <> 1000 then
+		util_nced@
+		setlayer@ fdrill_layer%
+		layer_alloff@ 1
+		pre_drill_table% = tooltable!
+		set_nc_table@ pre_drill_table%
+		ref_max% = highesttoolref!
+
+;=== Adding tool id
+		if ((layer_max% > 3) and (build_up% = 0)) or cob% = 1 then
+			for i% = 1 to ref_max%
+				set_drill_tool@ i%
+				j% = toolnum!
+				new_tool% = j% + 2
+				nc_set_tool_id@ pre_drill_table%,i%,new_tool%
+			next
+			new_ref_max% = ref_max% + 6
+			x_ray_ref% = ref_max% + 1
+			x_ray_id% = 1
+			x_ray_pi# = 3.175
+			nc_add_tool@ pre_drill_table%,x_ray_ref%
+			nc_set_tool_id@ pre_drill_table%,x_ray_ref%,x_ray_id%
+			nc_set_tool_type@ pre_drill_table%,x_ray_ref%,3
+			nc_set_tool_size@ pre_drill_table%,x_ray_ref%,x_ray_pi#
+			ar_check_ref% = x_ray_ref% + 1
+			ar_check_id% = x_ray_id% + 1
+			if uv_laser% = 0 then
+				ar_check_pi# = 1.2
+			elseif uv_laser% = 1 then
+				ar_check_pi# = 0.5
+			end if
+			nc_add_tool@ pre_drill_table%,ar_check_ref%
+			nc_set_tool_id@ pre_drill_table%,ar_check_ref%,ar_check_id%
+			nc_set_tool_type@ pre_drill_table%,ar_check_ref%,3
+			nc_set_tool_size@ pre_drill_table%,ar_check_ref%,ar_check_pi#
+			print_ref% = ar_check_ref% + 1
+			print_id% = ref_max% + 3
+			print_pi# = 3.2
+			nc_add_tool@ pre_drill_table%,print_ref%
+			nc_set_tool_id@ pre_drill_table%,print_ref%,print_id%
+			nc_set_tool_type@ pre_drill_table%,print_ref%,3
+			nc_set_tool_size@ pre_drill_table%,print_ref%,print_pi#
+			punch_ref% = print_ref% + 1
+			punch_id% = print_id% + 1
+			punch_pi# = 3.2
+			nc_add_tool@ pre_drill_table%,punch_ref%
+			nc_set_tool_id@ pre_drill_table%,punch_ref%,punch_id%
+			nc_set_tool_type@ pre_drill_table%,punch_ref%,3
+			nc_set_tool_size@ pre_drill_table%,punch_ref%,punch_pi#
+			auto_ref% = punch_ref% + 1
+			auto_id% = punch_id% + 1
+			auto_pi# = 3.2
+			nc_add_tool@ pre_drill_table%,auto_ref%
+			nc_set_tool_id@ pre_drill_table%,auto_ref%,auto_id%
+			nc_set_tool_type@ pre_drill_table%,auto_ref%,3
+			nc_set_tool_size@ pre_drill_table%,auto_ref%,auto_pi#
+			hanauto_ref% = auto_ref% + 1
+			hanauto_id% = auto_id% + 1
+			hanauto_pi# = 3.0
+			nc_add_tool@ pre_drill_table%,hanauto_ref%
+			nc_set_tool_id@ pre_drill_table%,hanauto_ref%,hanauto_id%
+			nc_set_tool_type@ pre_drill_table%,hanauto_ref%,3
+			nc_set_tool_size@ pre_drill_table%,hanauto_ref%,hanauto_pi#
+		elseif (layer_max% > 3) and (build_up% = 1) then
+			for i% = 1 to ref_max%
+				set_drill_tool@ i%
+				j% = toolnum!
+				new_tool% = j% + 2
+				nc_set_tool_id@ pre_drill_table%,i%,new_tool%
+			next
+			new_ref_max% = ref_max% + 7
+			x_ray_ref% = ref_max% + 1
+			x_ray_id% = 1
+			x_ray_pi# = 3.175
+			nc_add_tool@ pre_drill_table%,x_ray_ref%
+			nc_set_tool_id@ pre_drill_table%,x_ray_ref%,x_ray_id%
+			nc_set_tool_type@ pre_drill_table%,x_ray_ref%,3
+			nc_set_tool_size@ pre_drill_table%,x_ray_ref%,x_ray_pi#
+			ar_check_ref% = x_ray_ref% + 1
+			ar_check_id% = x_ray_id% + 1
+			if uv_laser% = 0 then
+				ar_check_pi# = 1.2
+			elseif uv_laser% = 1 then
+				ar_check_pi# = 0.5
+			end if
+			nc_add_tool@ pre_drill_table%,ar_check_ref%
+			nc_set_tool_id@ pre_drill_table%,ar_check_ref%,ar_check_id%
+			nc_set_tool_type@ pre_drill_table%,ar_check_ref%,3
+			nc_set_tool_size@ pre_drill_table%,ar_check_ref%,ar_check_pi#
+			print_ref% = ar_check_ref% + 1
+			print_id% = ref_max% + 3
+			print_pi# = 3.2
+			nc_add_tool@ pre_drill_table%,print_ref%
+			nc_set_tool_id@ pre_drill_table%,print_ref%,print_id%
+			nc_set_tool_type@ pre_drill_table%,print_ref%,3
+			nc_set_tool_size@ pre_drill_table%,print_ref%,print_pi#
+			punch_ref% = print_ref% + 1
+			punch_id% = print_id% + 1
+			punch_pi# = 3.2
+			nc_add_tool@ pre_drill_table%,punch_ref%
+			nc_set_tool_id@ pre_drill_table%,punch_ref%,punch_id%
+			nc_set_tool_type@ pre_drill_table%,punch_ref%,3
+			nc_set_tool_size@ pre_drill_table%,punch_ref%,punch_pi#
+			auto_ref% = punch_ref% + 1
+			auto_id% = punch_id% + 1
+			auto_pi# = 3.2
+			nc_add_tool@ pre_drill_table%,auto_ref%
+			nc_set_tool_id@ pre_drill_table%,auto_ref%,auto_id%
+			nc_set_tool_type@ pre_drill_table%,auto_ref%,3
+			nc_set_tool_size@ pre_drill_table%,auto_ref%,auto_pi#
+			hanauto_ref% = auto_ref% + 1
+			hanauto_id% = auto_id% + 1
+			hanauto_pi# = 3.0
+			nc_add_tool@ pre_drill_table%,hanauto_ref%
+			nc_set_tool_id@ pre_drill_table%,hanauto_ref%,hanauto_id%
+			nc_set_tool_type@ pre_drill_table%,hanauto_ref%,3
+			nc_set_tool_size@ pre_drill_table%,hanauto_ref%,hanauto_pi#
+
+		elseif layer_max% < 3 then
+			for i% = 1 to ref_max%
+				set_drill_tool@ i%
+				j% = toolnum!
+				new_tool% = j% + 1
+				nc_set_tool_id@ pre_drill_table%,i%,new_tool%
+			next
+			new_ref_max% = ref_max% + 5
+			ar_check_ref% = ref_max% + 1
+			ar_check_id% = 1
+			if uv_laser% = 0 then
+				ar_check_pi# = 1.2
+			elseif uv_laser% = 1 then
+				ar_check_pi# = 0.5
+			end if
+			nc_add_tool@ pre_drill_table%,ar_check_ref%
+			nc_set_tool_id@ pre_drill_table%,ar_check_ref%,ar_check_id%
+			nc_set_tool_type@ pre_drill_table%,ar_check_ref%,3
+			nc_set_tool_size@ pre_drill_table%,ar_check_ref%,ar_check_pi#
+			print_ref% = ar_check_ref% + 1
+			print_id% = ref_max% + 2
+			print_pi# = 3.2
+			nc_add_tool@ pre_drill_table%,print_ref%
+			nc_set_tool_id@ pre_drill_table%,print_ref%,print_id%
+			nc_set_tool_type@ pre_drill_table%,print_ref%,3
+			nc_set_tool_size@ pre_drill_table%,print_ref%,print_pi#
+			punch_ref% = print_ref% + 1
+			punch_id% = print_id% + 1
+			punch_pi# = 3.2
+			nc_add_tool@ pre_drill_table%,punch_ref%
+			nc_set_tool_id@ pre_drill_table%,punch_ref%,punch_id%
+			nc_set_tool_type@ pre_drill_table%,punch_ref%,3
+			nc_set_tool_size@ pre_drill_table%,punch_ref%,punch_pi#
+			auto_ref% = punch_ref% + 1
+			auto_id% = punch_id% + 1
+			auto_pi# = 3.2
+			nc_add_tool@ pre_drill_table%,auto_ref%
+			nc_set_tool_id@ pre_drill_table%,auto_ref%,auto_id%
+			nc_set_tool_type@ pre_drill_table%,auto_ref%,3
+			nc_set_tool_size@ pre_drill_table%,auto_ref%,auto_pi#
+			hanauto_ref% = auto_ref% + 1
+			hanauto_id% = auto_id% + 1
+			hanauto_pi# = 3.0
+			nc_add_tool@ pre_drill_table%,hanauto_ref%
+			nc_set_tool_id@ pre_drill_table%,hanauto_ref%,hanauto_id%
+			nc_set_tool_type@ pre_drill_table%,hanauto_ref%,3
+			nc_set_tool_size@ pre_drill_table%,hanauto_ref%,hanauto_pi#
+		end if
+
+;;== Adding drill hit
+		if layer_max% > 3 or cob% = 1 then
+			set_current_toolref@ x_ray_ref%
+			nc_add_drill_hit@
+				axy@ x_ray_x1#,x_ray_y1#
+				axy@ x_ray_x1#,x_ray_y2#
+				axy@ x_ray_x2#,x_ray_y1#
+			back@
+		end if
+		set_current_toolref@ ar_check_ref%
+		nc_add_drill_hit@
+			axy@ ar_check_x1#,ar_check_y1#
+			axy@ ar_check_x1#,ar_check_yy1#
+			axy@ ar_check_x2#,ar_check_yy1#
+			axy@ ar_check_x1#,ar_check_y2#
+			axy@ ar_check_x1#,ar_check_yy2#
+			axy@ ar_check_x2#,ar_check_yy2#
+			if uv_laser% = 1 then
+				axy@ co2_x1#,co2_y1#
+				axy@ co2_x2#,co2_y2#
+				axy@ co2_x3#,co2_y3#
+				axy@ co2_x4#,co2_y4#
+			end if
+		back@
+		set_current_toolref@ print_ref%
+		nc_add_drill_hit@
+			axy@ print_x1#,print_y1#
+			axy@ print_x1#,print_y2#
+			axy@ print_x2#,print_y1#
+			axy@ print_x3#,print_y2#
+			if layer_max% <= 2 and cob% = 0 then
+				axy@ x_ray_x2#,x_ray_y1#
+			end if
+		back@
+		set_current_toolref@ punch_ref%
+		nc_add_drill_hit@
+			axy@ punchdu_x1#,punchdu_y1#
+			axy@ punchdu_x2#,punchdu_y1#
+			axy@ punchdu_x3#,punchdu_y1#
+			axy@ punchdu_x4#,punchdu_y1#
+			axy@ punchdu_x1#,punchdu_y2#
+			axy@ punchdu_x2#,punchdu_y2#
+			axy@ punchdu_x5#,punchdu_y2#
+			axy@ punchdu_x6#,punchdu_y2#
+			axy@ punchdu_x7#,punchdu_y2#
+			axy@ punchlr_x1#,punchlr_y1#
+			axy@ punchlr_x1#,punchlr_y2#
+			axy@ punchlr_x1#,punchlr_y3#
+			axy@ punchlr_x1#,punchlr_y4#
+			axy@ punchlr_x2#,punchlr_y1#
+			axy@ punchlr_x2#,punchlr_y2#
+			axy@ punchlr_x2#,punchlr_y5#
+			axy@ punchlr_x2#,punchlr_y6#
+		back@
+		set_current_toolref@ auto_ref%
+		nc_add_drill_hit@
+			axy@ auto_x1#,auto_y1#
+			axy@ auto_x1#,auto_y2#
+			axy@ auto_x2#,auto_y1#
+			axy@ auto_x3#,auto_y2#
+		back@
+		set_current_toolref@ hanauto_ref%
+		nc_add_drill_hit@
+			axy@ hanauto_x1#,hanauto_y1#
+			axy@ hanauto_x2#,hanauto_y2#
+		back@
+		nc_exp_tool_order_by_toolnum@ pre_drill_table%
+
+		nc_exp_tool_order_by_toolnum@ pre_drill_table%
+	end if
+
+;;== Drill Layer Editeing

@@ -1,0 +1,98 @@
+;;== Create O-ring Via
+;;== TOP
+	if (build_up% = 1) and (via_type% = 2) then
+		util_nced@
+		masterc% = 1000
+		mastercc% = 1000
+		i% = 1
+		ok% = 1
+		do
+			if bvh_drill%(i%) <> 1000 then
+				masterc% = i%
+				ok% = 0
+			end if
+			i% = i% + 2
+		loop while (ok% <> 0) and (i% < 50)
+
+		ok% = 1
+		for i% = masterc% + 2 to 49 step 2
+			if (bvh_drill%(i%) <> 1000) and ok% = 1 then
+				mastercc% = i%
+				ok% = 0
+			end if
+		next
+
+		if (masterc% <> mastercc%) and (mastercc% <> 1000) then
+			if bvh_drill%(mastercc%) <> 1000 then
+				setlayer@ bvh_drill%(mastercc%)
+				layer_alloff@ 1
+				drill_table% = tooltable!
+				edit_copy@
+				setcopies@ 1
+				edit_selectall2@
+				setcoplayer@ bvh_drill%(masterc%),1
+				copy_to_layer@
+				back@
+				edit_removelyr@ bvh_drill%(mastercc%)
+				nc_delete_table@ drill_table%
+			end if
+
+			edit_layer@ bvh_drill%(masterc%),-1,-1,-1,-1,bvh_drill$(mastercc%)
+		end if
+		if (masterc% <> 1000) and (mastercc% <> 1000) then
+			bvh_drill%(1) = bvh_drill%(masterc%)
+			bvh_drill$(1) = bvh_drill$(mastercc%)
+			window%(1) = window%(masterc%)
+			window$(1) = window$(mastercc%)
+			bvh_drill%(mastercc%) = 1000
+			bvh_drill$(mastercc%) = ""
+		end if
+
+;;== Bottom
+		masters% = 1000
+		masterss% = 1000
+		i% = 2
+		ok% = 1
+		do
+			if bvh_drill%(i%) <> 1000 then
+				masters% = i%
+				ok% = 0
+			end if
+			i% = i% + 2
+		loop while (ok% <> 0) and (i% < 51)
+		ok% = 1
+		for i% = masters% + 2 to 50 step 2
+			if bvh_drill%(i%) <> 1000 and ok% = 1 then
+				masterss% = i%
+				ok% = 0
+			end if
+		next
+
+		if (masters% <> masterss%) and (masterss% <> 1000) then
+			if bvh_drill%(masterss%) <> 1000 then
+				setlayer@ bvh_drill%(masterss%)
+				layer_alloff@ 1
+				drill_table% = tooltable!
+				edit_copy@
+				edit_selectall2@
+				setcopies@ 1
+				setcoplayer@ bvh_drill%(masters%),1
+				copy_to_layer@
+				back@
+				edit_removelyr@ bvh_drill%(masterss%)
+				nc_delete_table@ drill_table%
+			end if
+			edit_layer@ bvh_drill%(masters%),-1,-1,-1,-1,bvh_drill$(masterss%)
+		end if
+		if (masters% <> 1000) and (masterss% <> 1000) then
+			bvh_drill%(2) = bvh_drill%(masters%)
+			bvh_drill$(2) = bvh_drill$(masterss%)
+			window%(2) = window%(masters%)
+			window$(2) = window$(masterss%)
+			bvh_drill%(masterss%) = 1000
+			bvh_drill$(masterss%) = ""
+		end if
+		util_camed@
+	end if
+
+;;== End of O-ring Via Master

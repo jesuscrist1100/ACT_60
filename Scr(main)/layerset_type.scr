@@ -1,0 +1,65 @@
+;;== Layerset type
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\slave_or_master.scr"
+!include "c:\act_60\scr(main)\dbname.scr"
+!include "c:\act_60\scr(main)\cam_info_load.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+if caminfo_file_exist% = 0 then
+	!include "c:\act_60\scr(main)\board_attrib.scr"
+end if
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+if caminfo_file_exist% = 0 then
+	!include "c:\act_60\scr(main)\cam_info_create.scr"
+end if
+
+!include "c:\act_60\scr(main)\gnd_info_create.scr"
+!include "c:\act_60\scr(main)\gnd_info_load.scr"
+
+;;== erase layer_set
+for layer_set% = 1 to 1000
+	layerset_delete@ layer_set%
+next
+
+;;== layerset signal
+layerset_add@ 1,2,"signal"
+layerset_setThruDrill@ drill_layer%
+
+if outer%(1) <> 1000 then
+	layerset_setlyr@ 1,layer_min%,layer_serial%(1)
+end if
+
+if layer_max% > 3 then
+	for layer% = inn_layer_min% to inn_layer_max%
+		if inner_gndpwr%(layer%) = 0 then
+			layerset_setlyr@ 1,layer%,layer_serial%(layer%)
+		end if
+	next
+end if
+
+if outer%(2) <> 1000 then
+	layerset_setlyr@ 1,layer_max%,layer_serial%(layer_max%)
+end if
+
+;;== layerset gndpwr
+layerset_add@ 2,2,"gndpwr"
+layerset_setThruDrill@ drill_layer%
+
+if layer_max% > 3 then
+	for layer% = inn_layer_min% to inn_layer_max%
+		if inner_gndpwr%(layer%) = 1 then
+			if inner_compo%(layer%,1) = 1000 then
+				layerset_setlyr@ 2,layer%,layer_serial%(layer%)
+			elseif inner_compo%(layer%,1) <> 1000 then
+				layerset_setlyr@ 2,layer%,inner_compo%(layer%,1)
+			end if
+		end if
+	next
+end if
+
+layer_alloff@ 0
+setsnapdist@ 20
+'view_SuppressGrphcs@ 0
+print_msg "Share Signal & Gndpwr Done"
+delay (500)
+close_msg

@@ -1,0 +1,134 @@
+;;== Calc Film
+;;== setup
+!include "c:\act_60\scr(main)\inithalize.scr"
+clac_film% = 1
+!include "c:\act_60\scr(main)\setup.scr"
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\drl_tag.scr"
+
+setunit@ 1
+setresolution@ 10000
+
+if film_export_calc% <> 1 then
+	suspend "측정 할 필름을 띄우고 RESUME."
+end if
+
+data_xsize# = vismaxx! - visminx!
+data_ysize# = vismaxy! - visminy!
+
+!include "c:\act_60\scr(main)\filmsize_dim.scr"
+;;== 배열
+data_xsize_inch# = data_xsize# / 25.4
+data_ysize_inch# = data_ysize# / 25.4
+data_xsize_inch$ = data_xsize_inch#
+data_ysize_inch$ = data_ysize_inch#
+
+for i% = 1 to film_size_type%
+	x_ea# = film_xsize#(i%) / data_xsize#
+	x_ea$ = x_ea#
+	comma% = instr(1, x_ea$, ".")
+	x_ea$ = left$(x_ea$, comma% - 1)
+	film_array_x_ea%(i%) = x_ea$
+
+	y_ea# = film_ysize#(i%) / data_ysize#
+	y_ea$ = y_ea#
+	comma% = instr(1, y_ea$, ".")
+	y_ea$ = left$(y_ea$, comma% - 1)
+	film_array_y_ea%(i%) = y_ea$
+
+	film_array_max_ea%(i%) = film_array_x_ea%(i%) * film_array_y_ea%(i%)
+	film_array_max_ea$(i%) = film_array_max_ea%(i%)
+
+	total_film_array_max_ea%(i%) = film_array_max_ea%(i%)
+	total_film_array_max_ea$(i%) = total_film_array_max_ea%(i%)
+
+	if total_film_array_max_ea%(i%) <> 0 then
+		for x% = 1 to film_array_x_ea%(i%)
+			for y% = 1 to film_array_y_ea%(i%)
+				film_movepoint_x#(i%, x%, y%) = data_xsize# * (x% - 1) + film_gap# * x%
+				film_movepoint_y#(i%, x%, y%) = data_ysize# * (y% - 1) + film_gap# * y%
+			next
+		next
+	end if
+
+	extra_xsize# = film_xsize#(i%) - (film_array_x_ea%(i%) * data_xsize#)
+	extra_ysize# = film_ysize#(i%) - (film_array_y_ea%(i%) * data_ysize#)
+
+	adding_text$ = ""
+	if (extra_ysize# >= data_xsize#) then
+		extra_film_y_ea# = extra_ysize# / data_xsize#
+		extra_film_y_ea$ = extra_film_y_ea#
+		comma% = instr(1, extra_film_y_ea$, ".")
+		extra_film_y_ea$ = left$(extra_film_y_ea$, comma% - 1)
+		extra_film_y_ea%(i%) = extra_film_y_ea$
+
+		extra_film_x_ea# = film_xsize#(i%) / data_ysize#
+		extra_film_x_ea$ = extra_film_x_ea#
+		comma% = instr(1, extra_film_x_ea$, ".")
+		extra_film_x_ea$ = left$(extra_film_x_ea$, comma% - 1)
+		extra_film_x_ea%(i%) = extra_film_x_ea$
+
+		extra_film_array_max_ea%(i%) = extra_film_x_ea%(i%) * extra_film_y_ea%(i%)
+		extra_film_array_max_ea$(i%) = extra_film_array_max_ea%(i%)
+
+		if extra_film_array_max_ea%(i%) <> 0 then
+			for x% = 1 to extra_film_x_ea%(i%)
+				for y% = 1 to extra_film_y_ea%(i%)
+					extra_film_movepoint_x#(i%, x%, y%) = (data_ysize# * (x% - 1) + film_gap# * x%)
+					extra_film_movepoint_y#(i%, x%, y%) = (data_ysize# * film_array_y_ea%(i%) + film_gap# * film_array_y_ea%(i%)) + (data_xsize# * (y% - 1) + film_gap# * y%)
+				next
+			next
+		end if
+
+ 		total_film_array_max_ea%(i%) = total_film_array_max_ea%(i%) + extra_film_array_max_ea%(i%)
+		total_film_array_max_ea$(i%) = total_film_array_max_ea%(i%)
+
+		adding_text$ = ""
+		if extra_film_x_ea%(i%) * extra_film_y_ea%(i%) <> 0 then
+			adding_text$ = " (Ry)"
+			total_film_array_max_ea$(i%) = total_film_array_max_ea$(i%) + adding_text$
+		end if
+	end if
+next
+
+if film_export_calc% = 0 then
+	openform #1,100,3, "Film Size Choice", character, ok
+		print_msg$ = data_xsize_inch$ + " X " + data_ysize_inch$
+		addform #1,1,0, "\8,000", print,10
+		addform #1,25,0, "\11,000", print,10
+		addform #1,50,0, "\14,000", print,10
+		addform #1,75,0, "\17,000", print,10
+
+		for i% = 1 to film_size_type%
+			print_msg$ = film_size$(i%) + " / " + total_film_array_max_ea$(i%) + " Ea"
+			if i% <= 2 then
+				addform #1,1,i%,print_msg$, check, major_film_type%(i%), ""
+			elseif i% > 2 and i% <= 4 then
+				addform #1,25,i% - 2,print_msg$, check, major_film_type%(i%), ""
+			elseif i% > 4 and i% <= 6 then
+				addform #1,50,i% - 4,print_msg$, check, major_film_type%(i%), ""
+			elseif i% > 6 and i% <= 8 then
+				addform #1,75,i% - 6,print_msg$, check, major_film_type%(i%), ""
+			end if
+			if best% <> 0 then
+				print_msg$ = film_size$(best%) + " Recommend"
+				addform #1,1,8,print_msg$, PRINT
+			end if
+		next
+	displayform #1
+	deleteform #1
+end if
+
+for i% = 1 to film_size_type%
+	if major_film_type%(i%) = 1 then
+		major_film_size% = i%
+		major_film_size$ = film_size$(i%)
+	end if
+next
+
+;;== Resume Setting
+setunit@ 1
+update_dcodebar@
+update_buttonbars@
+setsnap@ 0
+setresolution@ 10000

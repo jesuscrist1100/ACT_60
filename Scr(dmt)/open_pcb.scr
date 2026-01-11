@@ -1,0 +1,9 @@
+;;== Open File
+	!include "c:\act_60\scr(main)\pnl_dbname.scr"
+	setlayer@ out_layer%
+	layer_alloff@ 1
+;;	view_all@
+	setopenfile@ save$
+	layer_renumber@
+
+;;== End of Open File

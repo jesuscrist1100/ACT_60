@@ -1,0 +1,14 @@
+;;== Text setting
+;;== text_font$, text_height#, text_fitting% = 0 or 1, text_mirror% = 0 or 1
+textfont@ text_font$
+textfullheight@ text_height#
+textangle@ 0
+textslant@ 0
+textxscale@ 100
+textfitting@ text_fitting%
+textmirror@ text_mirror%
+textvertical@ 0
+textjust@ 4
+textcspace@ 0
+textlspace@ 0.2
+textvertical@ 0

@@ -1,0 +1,18 @@
+;;== align layer
+layer_renumber@
+setlayer@ 0
+layer_alloff@ 1
+change_origin@ visminx!,visminy!
+for i% = 1 to highestlayer!
+	setlayer@ i%
+	layer_alloff@ 1
+	if layertype! <> 21 then
+		edit_move@
+			setortho@ 2
+			edit_selectall2@
+			axy@ visminx!,visminy!
+			axy@ 0,0
+		back@
+	end if
+next
+

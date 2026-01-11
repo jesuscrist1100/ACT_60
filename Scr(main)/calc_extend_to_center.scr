@@ -1,0 +1,16 @@
+;;== calc extend line to center
+;;== input : center_x#, center_y#, extend_x1#, extend_x2#, extend_y1#, extend_y2#
+;;== output : moved_extend_x1#, moved_extend_y1#, moved_extend_x2#, moved_extend_y2#
+
+center_line_x# = (extend_x1# + extend_x2#) / 2
+center_line_y# = (extend_y1# + extend_y2#) / 2
+
+;; Calculate the translation amounts to move to the new center
+translate_x# = center_x# - center_line_x#
+translate_y# = center_y# - center_line_y#
+
+;; Translate the extended points to the new center
+moved_extend_x1# = extend_x1# + translate_x#
+moved_extend_y1# = extend_y1# + translate_y#
+moved_extend_x2# = extend_x2# + translate_x#
+moved_extend_y2# = extend_y2# + translate_y#

@@ -1,0 +1,228 @@
+;;== Trim outline silk
+'view_SuppressGrphcs@ 1
+
+!include "c:\act_60\scr(main)\inithalize.scr"
+
+!include "c:\act_60\scr(main)\dbname.scr"
+!include "c:\act_60\scr(main)\cam_info_load.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+if caminfo_file_exist% = 0 then
+	!include "c:\act_60\scr(main)\board_attrib.scr"
+end if
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+if caminfo_file_exist% = 0 then
+	!include "c:\act_60\scr(main)\cam_info_create.scr"
+end if
+
+cut_out% = 0
+openform #1,50,5, "Cut Out?", character, ok
+	addform #1,1,0, "cut_out%", check, cut_out%
+	addform #1,1,2, "Note 1. 외형선을밖으로 잘라내어 폴리곤화", print
+	addform #1,1,3, "Note 2. 체크시 외형선 삭제 후 진행 하세요.", print
+	addform #1,1,4, "Note 3. 체크 헤제 하여도 trimming은 됩니다.", print
+displayform #1
+deleteform #1
+
+setlayer@ out_layer%
+layer_alloff@ 1
+view_window@
+setsnap@ 0
+	axy@ visminx!, visminy!
+	axy@ vismaxx!, vismaxy!
+back@
+change_origin@ visminx!,visminy!
+
+trim_area_xmin# = visminx!
+trim_area_ymin# = visminy!
+trim_area_xmax# = vismaxx!
+trim_area_ymax# = vismaxy!
+cut_area_xmin# = visminx! - 0.01
+cut_area_ymin# = visminy! - 0.01
+cut_area_xmax# = vismaxx! + 0.01
+cut_area_ymax# = vismaxy! + 0.01
+
+for cutsilk_layer% = 1 to 2
+	if silk%(cutsilk_layer%) <> 1000 then
+		setlayer@ silk%(cutsilk_layer%)
+	end if
+next
+
+;;== trimming
+setsnap@ 0
+edit_trimline@
+	axy@ trim_area_xmin#,trim_area_ymin#
+	axy@ trim_area_xmax#,trim_area_ymin#
+	axy@ trim_area_xmax#,trim_area_ymax#
+	axy@ trim_area_xmin#,trim_area_ymax#
+	axy@ trim_area_xmin#,trim_area_ymin#
+back@
+
+edit_group@
+	axy@ cut_area_xmin#,cut_area_ymin#
+	axy@ cut_area_xmax#,cut_area_ymin#
+	axy@ cut_area_xmax#,cut_area_ymin#
+	axy@ cut_area_xmax#,cut_area_ymax#
+	axy@ cut_area_xmax#,cut_area_ymax#
+	axy@ cut_area_xmin#,cut_area_ymax#
+	axy@ cut_area_xmin#,cut_area_ymax#
+	axy@ cut_area_xmin#,cut_area_ymin#
+back@
+back@
+back@
+
+;;== cut_out
+if cut_out% = 1 then
+	!include "c:\act_60\scr(main)\crash_polygon.scr"
+
+	for i% = 1 to 2
+		if silk%(i%) <> 1000 then
+			temp_layer% = blanklayer!
+			temp_name$ = "temp_" + silk$(i%)
+			edit_layer@ temp_layer%,15,15,4,1, temp_name$
+
+			setlayer@ silk%(i%)
+			layer_alloff@ 1
+
+			edit_move@
+				edit_group@
+				edit_cross@
+					axy@ trim_area_xmin#,trim_area_ymin#
+					axy@ trim_area_xmin#,trim_area_ymax#
+				edit_cross@
+					axy@ trim_area_xmin#,trim_area_ymin#
+					axy@ trim_area_xmin#,trim_area_ymax#
+				edit_cross@
+					axy@ trim_area_xmin#,trim_area_ymin#
+					axy@ trim_area_xmax#,trim_area_ymin#
+				edit_cross@
+					axy@ trim_area_xmin#,trim_area_ymin#
+					axy@ trim_area_xmax#,trim_area_ymin#
+				edit_cross@
+					axy@ trim_area_xmax#,trim_area_ymin#
+					axy@ trim_area_xmax#,trim_area_ymax#
+				edit_cross@
+					axy@ trim_area_xmax#,trim_area_ymin#
+					axy@ trim_area_xmax#,trim_area_ymax#
+				edit_cross@
+					axy@ trim_area_xmin#,trim_area_ymax#
+					axy@ trim_area_xmax#,trim_area_ymax#
+				edit_cross@
+					axy@ trim_area_xmin#,trim_area_ymax#
+					axy@ trim_area_xmax#,trim_area_ymax#
+			movetolayer@ temp_layer%
+			back@
+			back@
+
+			setlayer@ temp_layer%
+			layer_alloff@ 1
+
+			if layerblank! = 1 then
+				edit_removelyr@ temp_layer%
+				temp_layer% = 1000
+			else
+				temp2_layer% = blanklayer!
+				edit_layer@ temp2_layer%,15,15,4,1, "temp2"
+
+				setlayer@ temp2_layer%
+				layer_alloff@ 1
+				polylayer@ -1
+				polyclearance@ 0.0000
+				polyfillpattern@ "SOLID"
+				polyfillmethod@ "RASTER"
+				polyaddtype@ "DRAWBORDER"
+				polydeleteislands@ "No"
+				add_poly_pouring@
+					axy@ trim_area_xmin#-1,trim_area_ymin#-1
+					axy@ trim_area_xmax#+1,trim_area_ymin#-1
+					axy@ trim_area_xmax#+1,trim_area_ymax#+1
+					axy@ trim_area_xmin#-1,trim_area_ymax#+1
+				back@
+
+				setlayer@ temp_layer%
+				edit_move@
+					edit_selectall2@
+					movetolayer@ temp2_layer%
+				back@
+				back@
+
+				setlayer@ temp2_layer%
+				layer_alloff@ 1
+
+				util_remove_covered_data@
+				remove_covered_data_layer@ 0.0000,1,0,1
+
+				setlayer@ highestlayer!
+				layer_alloff@ 1
+				edit_move@
+					edit_selectall2@
+					movetolayer@ silk%(i%)
+				back@
+				back@
+				edit_removelyr@ highestlayer!
+
+				setlayer@ temp2_layer%
+				layer_alloff@ 1
+				edit_delete@
+					seteditdraw@ 1
+					setbydcode@ "-10:99999"
+					edit_selectall2@
+					delete_edits@ 4,1
+				back@
+
+				sc_dcode% = blankdcode!
+				edit_aperture@ sc_dcode%,1,4,4,sc_dcode%,""
+
+
+				setlayer@ temp_layer%
+				layer_alloff@ 1
+
+				setdcode@ sc_dcode%
+				add_line@
+					axy@ trim_area_xmin#-2.2,trim_area_ymin#-2.2
+					axy@ trim_area_xmax#+2.2,trim_area_ymin#-2.2
+					axy@ trim_area_xmax#+2.2,trim_area_ymax#+2.2
+					axy@ trim_area_xmin#-2.2,trim_area_ymax#+2.2
+					axy@ trim_area_xmin#-2.2,trim_area_ymin#-2.2
+				back@
+				back@
+
+				reset_composite@ 0
+				edit_compo@ 0,-2,-2,-2,"temp"
+				edit_compo_bkg@ com_counter%, -1
+				edit_compo@ com_counter%,0,temp2_layer%,1
+				edit_compo@ com_counter%,1,temp_layer%,-1
+
+				if version! = 6.000000 then
+					composite2layer@ 0,silk%(i%),0.025
+				elseif version! <> 6.000000 then
+					composite2layer@ 0,silk%(i%),0.0000,1
+				end if
+
+				edit_removelyr@ temp_layer%
+				edit_removelyr@ temp2_layer%
+				temp_layer% = 1000
+				temp2_layer% = 1000
+
+			end if
+		end if
+	next
+end if
+
+setlayer@ out_layer%
+layer_alloff@ 1
+for i% = 1 to 2
+	if silk%(i%) <> 1000 then
+		setlayer@ silk%(i%)
+	end if
+next
+view_redraw@ 1
+
+'view_SuppressGrphcs@ 0
+print_msg "Trim Outline Done"
+delay (500)
+close_msg
+
+textfullheight@ 1.2000
+textfitting@ 0
+

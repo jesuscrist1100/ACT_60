@@ -1,0 +1,125 @@
+;;== Ground Mask Fix
+gnd_mask_exec% = 1
+
+view_SuppressGrphcs@ 1
+!include "c:\act_60\scr(main)\inithalize.scr"
+messege_2$ = "ground_mask_fix start"
+!include "c:\act_60\scr(main)\write_process_text.scr"
+
+;;== query 를 7번은 해야 백터를 제대로 잡으니, 이 수치는 변경 하지 말것.
+max_query_count% = 7
+
+for layer% = 1 to 2
+  overed_outer%(layer%) = 1000
+next
+overed_bga_layer% = 1000
+pre_mask_layer% = 1000
+
+coord_tolerance$ = "0.02"
+default_size$ = "0.80"
+default_small_rect_size$ = "0.05"
+default_vector_diff_size$ = "0.2"
+exclude_nth% = 1
+
+;;== exclude_vector_pad% = 1 벡터패드는 원본유지 exclude_vector_pad% = 0 벡터패드도 작업함
+if auto_mode% = 0 then
+  exclude_vector_pad% = 0
+end if
+
+;;== From Open
+if auto_mode% <> 1 then
+  if auto_mask_over$ = "" then auto_mask_over$ = "0.10"
+  if auto_bga_over$ = "" then auto_bga_over$ = "0.05"
+
+  openform #1,39,9, "마스크정보 (UNIT : MM)#", character, ok
+    addform #1,1,0, "==== 마스크 옵션", print
+    addform #1,1,1, "마스크 = 패드 + ?", print
+    addform #1,29,1, "☞", print
+    addform #1,33,1, "", input, auto_mask_over$, 5
+    addform #1,1,2, "BGA 마스크 = 패드 + ?", print
+    addform #1,29,2, "☞", print
+    addform #1,33,2, "", input, auto_bga_over$, 5
+
+    addform #1,1,3, "원본채용크기", print
+    addform #1,29,3, "☞", print
+    addform #1,33,3, "", input, default_size$, 5
+
+    addform #1,1,4, "원본채용사각형", print
+    addform #1,29,4, "☞", print
+    addform #1,33,4, "", input, default_small_rect_size$, 5
+
+    addform #1,1,5, "좌표공차", print
+    addform #1,29,5, "☞", print
+    addform #1,33,5, "", input, coord_tolerance$, 5
+
+    addform #1,1,7, "벡터 제외", print
+    addform #1,29,7, "☞", print
+    addform #1,33,7, "", check, exclude_vector_pad%
+    addform #1,1,8, "Note1. 마스크와 회로좌표가 틀릴때는 제외에 체크", print
+  displayform #1
+  deleteform #1
+
+  if small_rect_m_over$ = "" then
+    if small_rect_m_over$ = "" then
+      small_rect_m_over$ = "0.03"
+      openform #1,39,2, "마스크 크기 (UNIT : MM)#", character, ok
+        addform #1,1,1, "원본채용사각형키울크기#", print
+        addform #1,29,1, "☞", print
+        addform #1,33,1, "", input, small_rect_m_over$, 5
+      displayform #1
+      deleteform #1
+    end if
+  end if
+
+end if
+
+auto_mask_over# = val(auto_mask_over$)
+auto_bga_over# = val(auto_bga_over$)
+default_size# = val(default_size$)
+default_vector_diff_size# = val(default_vector_diff_size$)
+default_small_rect_size# = val(default_small_rect_size$)
+coord_tolerance# = val(coord_tolerance$)
+small_rect_m_over# = val(small_rect_m_over$)
+
+temp_layer% = 1000
+
+messege_2$ = "겹친 마스크 제거"
+!include "c:\act_60\scr(main)\write_process_text.scr"
+;;== Pad Optimize
+for layer% = 1 to 2
+  if outer%(layer%) <> 1000 then
+    setlayer@ outer% (layer%)
+    layer_alloff@ 1
+    !include "c:\act_60\scr(main)\pad_optimize.scr"
+  end if
+next
+
+;;== auto mask execute
+if operator$ = "AUTO2" or operator$ = "Q1" then
+  am_mode$ = "same"
+else
+  am_mode$ = "cam"
+end if
+
+for layer% = 1 to 2
+  if gnd_mask%(layer%) <> 1000 and outer%(layer%) <> 1000 then
+    setlayer@ gnd_mask%(layer%)
+    layer_alloff@ 1
+
+    reference_layer% = outer%(layer%)
+    target_layer% = gnd_mask%(layer%)
+    target_layer$ = gnd_mask$(layer%)
+
+    !include "c:\act_60\scr(main)\target_over_confirm.scr"
+    !include "c:\act_60\scr(main)\auto_mask_execute.scr"
+  end if
+next
+
+setsnap@ 0
+setsnapdist@ 20
+view_SuppressGrphcs@ 0
+
+messege_1$ = "ground_mask_fix"
+messege_2$ = "ground_mask_fix completed"
+!include "c:\act_60\scr(main)\write_process_text.scr"
+gnd_mask_exec% = 0

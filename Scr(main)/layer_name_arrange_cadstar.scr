@@ -1,0 +1,47 @@
+;;== layer name arrange cadstar
+!include "c:\act_60\scr(main)\company_file_load.scr"
+util_camed@
+layer_renumber@
+print_msg "Layer Structure Analysis"
+
+dim org_layer_name$(0 to highestlayer!)
+for layer% = 0 to highestlayer!
+	setlayer@ layer%
+	org_layer_name$(layer%) = lcase$(layername!)
+	if org_layer_name$(layer%) = "gko.gko" then
+		out_layer% = layer%
+	end if
+next
+
+!include "c:\act_60\scr(main)\semi_layer_control_dim.scr"
+for layer% = 0 to highestlayer!
+	setlayer@ layer%
+	if org_layer_name$(layer%) = "gtl.gtl" then
+		edit_layer@ layer%,0,0,-1,1, outer$(1)
+	elseif org_layer_name$(layer%) = "gbl.gbl" then
+		edit_layer@ layer%,0,0,-1,1, outer$(2)
+	elseif org_layer_name$(layer%) = "gto.gto" then
+		edit_layer@ layer%,0,0,-1,1, silk$(1)
+	elseif org_layer_name$(layer%) = "gbo.gbo" then
+		edit_layer@ layer%,0,0,-1,1, silk$(2)
+	elseif org_layer_name$(layer%) = "gts.gts" then
+		edit_layer@ layer%,0,0,-1,1, mask$(1)
+	elseif org_layer_name$(layer%) = "gbs.gbs" then
+		edit_layer@ layer%,0,0,-1,1, mask$(2)
+	elseif org_layer_name$(layer%) = "gko.gko" then
+		edit_layer@ layer%,0,0,-1,1, out_layer$
+	elseif org_layer_name$(layer%) = "gd1.gd1" or org_layer_name$(layer%) = "gg1.gg1" then
+		setlayer@ layer%
+		layer_alloff@ 1
+			edit_move@
+				edit_selectall2@
+				movetolayer@ out_layer%
+			back@
+			back@
+		edit_removelyr@ layer%
+		layer% = 1000
+	elseif layertype! = 21 then
+		edit_layer@ layer%,0,0,-1,1, drill_layer$
+	end if
+next
+

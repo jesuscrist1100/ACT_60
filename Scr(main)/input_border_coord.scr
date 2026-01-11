@@ -1,0 +1,121 @@
+;;== Outline의 좌표 얻기
+if make_even_line% = 1 then
+  line_1_output2_file$ = temp_export_dir$ + model_name$ + "_line_11"
+  open line_1_output2_file$ for output as #2
+end if
+open border_output_file$ for input as #1
+  check_out% = 0
+;;== 시작점 잡기
+  do
+    line input #1, input_data$
+    if make_even_line% = 1 then
+      print #2, input_data$
+    end if
+    if input_data$ = "%LPD*%" then
+      check_out% = 1
+    end if
+  loop until check_out% = 1
+
+;;== 좌표데이터
+  check_out% = 0
+  border_count% = 0
+  even_line_count% = 0
+  do
+    first_coordnate$ = ""
+    second_coordnate$ = ""
+    do
+      print_msg "Analyze dcode & Coordinate"
+      line input #1, input_data$
+      l4$ = left$ (input_data$, 4)
+      r4$ = right$ (input_data$, 4)
+      length% = len (input_data$)
+      if make_even_line% = 1 then
+        if (left$(input_data$, 3) = "G54") or (r4$ = "M02*") or (input_data$ = "") then
+          print #2, input_data$
+        end if
+      end if
+
+      if r4$ <> "M02*" then
+        if r4$ = "D02*" then
+          cut% = length% - 4
+          first_coord$ = left$ (input_data$, cut%)
+          second_coord$ = ""
+        elseif r4$ = "D01*" then
+          if l4$ = "G01X" then
+            cut% = length% - 7
+            second_coord$ = mid$ (input_data$, 4, cut%)
+          else
+            cut% = length% - 4
+            second_coord$ = left$ (input_data$, cut%)
+          end if
+        end if
+
+        if first_coord$ <> "" and second_coord$ <> "" then
+          f_coord_length% = len (first_coord$)
+
+          p1_x_start% = instr(1, first_coord$, "X") + 1
+          p1_x_end% = instr(p1_x_start%, first_coord$, "Y") - 1
+          p1_x_length% = p1_x_end% - p1_x_start% + 1
+          p1_x$ = mid$ (first_coord$, p1_x_start%,p1_x_length%)
+          p1_x# = val(p1_x$)
+          p1_x# = p1_x# / (10 ^ var_decimal%)
+
+          p1_y_start% = p1_x_end% + 2
+          p1_y_length% = f_coord_length% - p1_y_start% + 1
+          p1_y$ = mid$ (first_coord$, p1_y_start%,p1_y_length%)
+          p1_y# = val(p1_y$)
+          p1_y# = p1_y# / (10 ^ var_decimal%)
+
+          s_coord_length% = len (second_coord$)
+
+          p2_x_start% = instr(1, second_coord$, "X") + 1
+          p2_x_end% = instr(p2_x_start%, second_coord$, "Y") - 1
+          p2_x_length% = p2_x_end% - p2_x_start% + 1
+          p2_x$ = mid$ (second_coord$, p2_x_start%,p2_x_length%)
+          p2_x# = val(p2_x$)
+          p2_x# = p2_x# / (10 ^ var_decimal%)
+
+          p2_y_start% = p2_x_end% + 2
+          p2_y_length% = s_coord_length% - p2_y_start% + 1
+          p2_y$ = mid$ (second_coord$, p2_y_start%,p2_y_length%)
+          p2_y# = val(p2_y$)
+          p2_y# = p2_y# / (10 ^ var_decimal%)
+
+          if make_even_line% = 0 then
+            border_count% = border_count% + 1
+            border_coord_dim_x# (border_count%) = p1_x#
+            border_coord_dim_y# (border_count%) = p1_y#
+            border_count% = border_count% + 1
+            border_coord_dim_x# (border_count%) = p2_x#
+            border_coord_dim_y# (border_count%) = p2_y#
+          elseif make_even_line% = 1 then
+            even_line_count% = even_line_count% + 1
+            even_line_coord_x# (even_line_count%) = p1_x#
+            even_line_coord_y# (even_line_count%) = p1_y#
+            even_line_count% = even_line_count% + 1
+            even_line_coord_x# (even_line_count%) = p2_x#
+            even_line_coord_y# (even_line_count%) = p2_y#
+            print_data$ = "X" + p1_x$ + "Y" + p1_y$ + "D02*"
+            print #2, print_data$
+            print_data$ = "G01X" + p2_x$ + "Y" + p2_y$ + "D01*"
+            print #2, print_data$
+          end if
+
+          first_coord$ = second_coord$
+          second_coord$ = ""
+        end if
+        else
+
+      end if
+    loop until ((left$(input_data$, 3) = "G54") or r4$ = "M02*")
+  loop until input_data$ = "M02*"
+close #1
+
+;;== 파일 지우기
+if fileexists (border_output_file$) then
+  kill border_output_file$
+end if
+
+if make_even_line% = 1 then
+  close #2
+end if

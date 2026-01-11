@@ -1,0 +1,292 @@
+;;== drill_error to new layer
+layer_renumber@
+app_layer% = activelayer!
+layer_alloff@ 1
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\drl_tag.scr"
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\slave_or_master.scr"
+!include "c:\act_60\scr(main)\dbname.scr"
+!include "c:\act_60\scr(main)\day.scr"
+!include "c:\act_60\scr(main)\cam_info_load.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+!include "c:\act_60\scr(main)\board_attrib.scr"
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+!include "c:\act_60\scr(main)\cam_info_create.scr"
+!include "c:\act_60\scr(main)\check_pcb_size.scr"
+!include "c:\act_60\scr(main)\erase_nth_outline_dim.scr"
+!include "c:\act_60\scr(main)\gnd_info_load.scr"
+!include "c:\act_60\scr(main)\gnd_info_create.scr"
+
+coord_tolerance# = 0.01
+setlayer@ app_layer%
+layer_alloff@ 1
+if layertype! <> 21 then
+	print "드릴 타입의 레이어가 아닙니다."
+	exit macro
+end if
+
+drill_error_max% = 1000
+dim drill_error_x#(1 to drill_error_max%)
+dim drill_error_y#(1 to drill_error_max%)
+dim adding_size#(1 to 10)
+
+drill_error_layer% = blanklayer!
+edit_layer@ drill_error_layer%,15,15,-1,-1, "drill_error"
+
+setlayer@ app_layer%
+layer_alloff@ 1
+delete_error_list@ 5, app_layer%
+nc_analysis_drill_errors@ app_layer%,1,0,0,0.254
+if version! = 6.000000 then
+	report_drill_errors@
+else
+	report_init_sorting@
+end if
+
+drill_error_report_file$ = temp_export_dir$ + model_name$ + "_drill.err"
+kill drill_error_report_file$
+report_drill_errors_save@ 0,0,drill_error_report_file$
+delete_error_list@ 5, app_layer%
+
+drill_error_count% = 0
+errors_accross% = 0
+if fileexists (drill_error_report_file$) then
+	open drill_error_report_file$ for input as #1
+		check_out% = 0
+		do
+			line input #1, input_data$
+			if input_data$ <> "" then
+				if instr(1, input_data$, "====") then check_out% = 1
+				if instr(1, input_data$, "Errors") then errors_accross% = 1
+			end if
+		loop until (check_out% = 1 or errors_accross% = 1)
+
+		check_out% = 0
+		if errors_accross% = 0 then
+			do
+				print_msg "Analyze Drill Error"
+				line input #1, input_data$
+
+				if input_data$ <> "" then
+					if instr(1, input_data$, "Errors") or eof(1) then
+						check_out% = 1
+					else
+						drill_error_count% = drill_error_count% + 1
+						temp_end% = instr(1, input_data$, "UnFixable") - 2
+						temp_start% = temp_end% - 15
+						temp$ = ltrim$(rtrim$(mid$(input_data$,temp_start%,15)))
+						drill_error_y#(drill_error_count%) = val(temp$)
+						temp_start% = temp_start% - 15
+						temp$ = ltrim$(rtrim$(mid$(input_data$,temp_start%,15)))
+						drill_error_x#(drill_error_count%) = val(temp$)
+					end if
+				end if
+			loop until check_out%
+		end if
+	close #1
+end if
+
+temp_layer% = blanklayer!
+edit_layer@ temp_layer%,2,2,4,1,"temp"
+
+if drill_error_count% <> 0 then
+	for drill_error% = 1 to drill_error_count%
+		drill_error$ = drill_error%; drill_error_count$ = drill_error_count%
+		messege$ = "Move Drill Error " + drill_error$ + "/" + drill_error_count$
+		print_msg messege$
+		setlayer@ app_layer%
+		layer_alloff@ 1
+
+ 		edit_move@
+			seteditdraw@ 0
+			seteditflash@ 0
+			seteditdrill@ 0
+			seteditmill@ 0
+			seteditdrill@ 1
+			seteditmill@ 1
+ 			edit_group@
+				axy@ drill_error_x#(drill_error%)-0.05, drill_error_y#(drill_error%)-0.05
+				axy@ drill_error_x#(drill_error%)+0.05, drill_error_y#(drill_error%)+0.05
+			edit_cross@
+				axy@ drill_error_x#(drill_error%)-0.05, drill_error_y#(drill_error%)-0.05
+				axy@ drill_error_x#(drill_error%)+0.05, drill_error_y#(drill_error%)+0.05
+			movetolayer@ temp_layer%
+		back@
+
+		view_window@
+			axy@ drill_error_x#(drill_error%)-5, drill_error_y#(drill_error%)-5
+			axy@ drill_error_x#(drill_error%)+5, drill_error_y#(drill_error%)+5
+		back@
+
+		setlayer@ app_layer%
+		layer_alloff@ 1
+		setlayer@ temp_layer%
+
+		suspend "추가 이동 홀을 이동 후 RESUME"
+
+		setlayer@ temp_layer%
+		layer_alloff@ 1
+		
+		;;== 좌표 얻기
+		setlayer@ temp_layer%
+		layer_alloff@ 1
+		if layerblank! = 0 then
+			!include "c:\act_60\scr(main)\setup.scr"
+			var_interger% = 3
+			var_decimal% = 6
+			setup_fmtunit@ 0,1
+			setup_fmtdigits@ 0, var_interger%,var_decimal%
+			setup_fmtmode@ 0,0
+			setup_fmtzero@ 0,2
+			gerber_file$ = temp_export_dir$ + model_name$ + "temp"
+			exportgbrfile@ temp_layer%,-1,gerber_file$
+			!include "c:\act_60\scr(main)\input_gerber.scr"
+	
+			same% = 0
+			largest% = 1
+			same_size# = 0
+			if coordinate_count% < 2 then
+				same% = 1
+				largest% = 1
+			else 
+				for same_count% = 1 to coordinate_count%
+					if same_count% = 1 then 
+						same_size# = gbr_size_x#(same_count%)
+						largest% = 1
+					else
+						if gbr_size_x#(same_count%) <> same_size# then
+							same% = 0
+							if same_size# < gbr_size_x#(same_count%) then
+								largest% = same_count%
+								same_size# = gbr_size_x#(same_count%)
+
+							end if
+						end if
+					end if
+				next
+			end if
+
+			if coordinate_count% = 1 then
+				dcode_sizex# = gbr_size_x#(1)
+				;;== 근접사이즈, 각홀 사이즈
+				dcode_sizex$ = dcode_sizex#
+				length% = len(dcode_sizex$)
+				comma_plus3% = instr(1, dcode_sizex$, ".") + 3
+				left_text$ = left$(dcode_sizex$, comma_plus3% - 1)
+				middle_text$ = mid$(dcode_sizex$, comma_plus3% + 1, 1)
+				right_text$ = right$(dcode_sizex$, length% - comma_plus3%)
+				;; 근접
+				dcode_sizex$ = left_text$ + "9" + right_text$
+				;; 각홀
+				if middle_text$ = "0" then
+					slot_dcode_sizex$ = left_text$ + "2" + right_text$
+				elseif middle_text$ = "1" then
+					slot_dcode_sizex$ = left_text$ + "3" + right_text$
+				end if
+	
+				adding_dcode_sizex# = val(dcode_sizex$)
+				adding_dcode% = blankdcode!
+				edit_aperture@ adding_dcode%,1,adding_dcode_sizex#,adding_dcode_sizex#,adding_dcode%,""
+	
+				setdcode@ adding_dcode%
+				add_flash@
+					axy@ gbr_coord_x#(1), gbr_coord_y#(1)
+				back@
+	
+			elseif coordinate_count% > 1 then
+				for count% = 1 to coordinate_count%
+					dcode_sizex# = gbr_size_x#(count%)
+					;;== 근접사이즈, 각홀 사이즈
+					dcode_sizex$ = dcode_sizex#
+					length% = len(dcode_sizex$)
+					comma_plus3% = instr(1, dcode_sizex$, ".") + 3
+					left_text$ = left$(dcode_sizex$, comma_plus3% - 1)
+					middle_text$ = mid$(dcode_sizex$, comma_plus3% + 1, 1)
+					right_text$ = right$(dcode_sizex$, length% - comma_plus3%)
+					;; 근접
+					dcode_sizex$ = left_text$ + "9" + right_text$
+					;; 각홀
+					if dcode_sizex# <= 1.71 then
+						if middle_text$ = "0" then
+							slot_dcode_sizex$ = left_text$ + "2" + right_text$
+						elseif middle_text$ = "1" then
+							slot_dcode_sizex$ = left_text$ + "3" + right_text$
+						end if
+					elseif dcode_sizex# > 1.71 then
+						slot_dcode_sizex$ = dcode_sizex#
+					end if
+
+					adding_dcode_sizex# = val(dcode_sizex$)
+					adding_dcode% = blankdcode!
+					edit_aperture@ adding_dcode%,1,adding_dcode_sizex#,adding_dcode_sizex#,adding_dcode%,""
+	
+					slot_dcode_sizex# = slot_dcode_sizex$
+					slot_dcode% = blankdcode!
+					edit_aperture@ slot_dcode%,1,slot_dcode_sizex#,slot_dcode_sizex#,slot_dcode%,""
+	
+					if same% = 1 then
+						change_dcode@
+							seteditdraw@ 0
+							seteditflash@ 1
+							axy@ gbr_coord_x#(count%),gbr_coord_y#(count%)
+							edit_chgdcode@ slot_dcode%
+						back@
+		
+						setdcode@ adding_dcode%
+						add_flash@
+							axy@ gbr_coord_x#(1), gbr_coord_y#(1)
+						back@
+	
+					elseif same% = 0 then
+						if count% <> largest% then
+							setdcode@ adding_dcode%
+							add_flash@
+								axy@ gbr_coord_x#(count%), gbr_coord_y#(count%)
+							back@
+							back@
+						elseif count% = largest% then
+							change_dcode@
+								seteditdraw@ 0
+								seteditflash@ 1
+								axy@ gbr_coord_x#(count%),gbr_coord_y#(count%)
+								edit_chgdcode@ slot_dcode%
+							back@
+							back@
+						end if
+					end if
+				next
+			end if
+
+			edit_move@
+				edit_selectall2@
+				movetolayer@ drill_error_layer%
+			back@
+			back@
+		end if
+	next
+end if
+
+setlayer@ drill_error_layer%
+layer_alloff@ 1
+edit_removelyr@ temp_layer%
+
+if layerblank! = 1 then
+	edit_removelyr@ drill_error_layer%
+	drill_error_layer% = 1000
+	exit macro
+end if
+
+;;== NC로 변경
+drill_error_to_nc_layer% = blanklayer!
+
+util_nced@
+nc_gerber_to_drill@ drill_error_layer%,drill_error_to_nc_layer%,0,1,0,""
+util_camed@
+
+setlayer@ drill_error_to_nc_layer%
+layer_alloff@ 1
+edit_removelyr@ drill_error_layer%
+
+edit_layer@ drill_error_to_nc_layer%,15,15,-1,-1, "drill_error"

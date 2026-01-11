@@ -1,0 +1,319 @@
+;;== Thermal and clearance
+'view_SuppressGrphcs@ 1
+layer_renumber@
+
+if version! = 6.000000 then
+	aptable_remunused@
+	aptable_compress@
+end if
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\slave_or_master.scr"
+!include "c:\act_60\scr(main)\dbname.scr"
+!include "c:\act_60\scr(main)\cam_info_load.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+!include "c:\act_60\scr(main)\board_attrib.scr"
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+!include "c:\act_60\scr(main)\cam_info_create.scr"
+
+;;== thermal_and_clearance_dim
+if thermal_and_clearance_dim% = 0 then
+	if layer_max% > 3 then
+		dim layer_to_clearance%(inn_layer_min% to inn_layer_max%)
+	end if
+
+	dim clearance_coord_x# (100000)
+	dim clearance_coord_Y# (100000)
+	dim org_size_x#(100000)
+	dim org_size_y#(100000)
+	dim org_dcode_shape%(100000)
+	dim target_size_x#(100000)
+	dim target_size_y#(100000)
+	dim target_dcode_shape%(100000)
+
+	thermal_and_clearance_dim% = 1
+end if
+
+
+coord_tolerance$ = "0.01"
+coord_tolerance# = val(coord_tolerance$)
+
+!include "c:\act_60\scr(main)\gnd_info_load.scr"
+!include "c:\act_60\scr(main)\gnd_info_create.scr"
+
+;;== Choice clearance execute layer
+k% = 1; l% = 0; j% = 0
+win_xextent% = layer_max% * 5 + 10
+if win_xextent% < 40 then
+	win_xextent% = 40
+end if
+openform #1,win_xextent%,13, "Choice clearance execute Layer.", character, ok
+	if layer_max% > 3 then
+		for layer% = inn_layer_min% to inn_layer_max%
+			if layer_serial%(layer%) <> 1000 then
+				j% = j% mod 10
+				if j% = 0 then
+						k% = k% + 10
+				end if
+				if layer% < 11 then
+					k% = 1
+				end if
+				j% = j% + 1
+				if inner_gndpwr%(layer%) = 1 then
+					layer_to_clearance%(layer%) = 1
+					addform #1, k%, j%, layer_serial$(layer%), check, layer_to_clearance%(layer%)
+				elseif inner_gndpwr%(layer%) = 0 then
+					addform #1, k%, j%, "Positive", print
+				end if
+			end if
+		next
+	end if
+displayform #1
+deleteform #1
+
+;;== create clearance_layer
+clearance_output_file$ = temp_export_dir$ + model_name$ + "_clearance"
+!include "c:\act_60\scr(main)\setup.scr"
+setup_fmtunit@ 0,1
+setup_fmtdigits@ 0,3,3
+setup_fmtmode@ 0,0
+setup_fmtzero@ 0,2
+exportgbrfile@ clearance_layer%,-1,clearance_output_file$
+print "클리어런스 파일 삭제로 인해서 작동하지 않음"
+
+coordinate_count% = 0
+open clearance_output_file$ for input as #1
+	print_msg "Analyze dcode & Coordinate"
+	check_out% = 0
+	do
+		line input #1, input_data$
+		if input_data$ = "%LPD*%" then
+			check_out% = 1
+		end if
+	loop until check_out% = 1
+	do
+		line input #1, input_data$
+		if right$(input_data$, 4) = "D03*" then
+			coordinate_count% = coordinate_count% + 1
+			x_coord_start% = instr(1,input_data$,"X") + 1
+			x_coord_end% = instr(1,input_data$,"Y") - 1
+			y_coord_start% = instr(1,input_data$,"Y") + 1
+			y_coord_end% = instr(1,input_data$,"D") - 1
+
+			x$ = mid$(input_data$,x_coord_start%,x_coord_end% - x_coord_start% + 1)
+			x# = val(x$)
+			x# = x# / 1000
+			clearance_coord_x#(coordinate_count%) = x#
+			y$ = mid$(input_data$,y_coord_start%,y_coord_end% - y_coord_start% + 1)
+			y# = val(y$)
+			y# = y# / 1000
+			clearance_coord_y#(coordinate_count%) = y#
+
+		end if
+	loop until input_data$ = "M02*"
+close #1
+close_msg
+
+setlayer@ clearance_layer%
+layer_alloff@ 1
+for j% = 1 to coordinate_count%
+	query_all@
+		setsnap@ 1
+		setsnapdist@ 2
+		axy@ clearance_coord_x#(j%),clearance_coord_y#(j%)
+		query_found% = queryfound!
+	back@
+	if query_found% = 1 then
+		if version! = 6.000000 then
+			target_size_x#(j%) = dcodesizex!; target_size_y#(j%) = dcodesizey!
+		else
+			target_size_x#(j%) = DcodeExtentsx!; target_size_y#(j%) = DcodeExtentsy!
+		end if
+		target_dcode_shape%(j%) = Dcodeshape!
+	else
+		print_msg "query not found."
+	end if
+next
+
+for layer% = inn_layer_min% to inn_layer_max%
+	if layer_to_clearance%(layer%) = 1 then
+		extract_layer% = inner%(layer%)
+		extract_layer$ = inner$(layer%)
+
+;;== Create ORG layer
+		org_layer% = blanklayer!
+		org_layer_name$ = extract_layer$ + "_org"
+		edit_layer@ org_layer%,2,2,4,1, org_layer_name$
+
+		setlayer@ extract_layer%
+		layer_alloff@ 1
+		edit_copy@
+			edit_selectall2@
+			setcoplayer@ org_layer%,1
+			copy_to_layer@
+		back@
+
+		setlayer@ extract_layer%
+		layer_alloff@ 1
+
+;;== Create thermal layer
+;;== Dcode filter
+		thermal_layer% = blanklayer!
+		edit_layer@ thermal_layer%,2,2,4,1, "thermal"
+
+		dcode% = 0
+		dcode_shape% = 0
+		used_typeD% = 0
+		move_dcode$ = ""
+
+		for dcode_loop% = 10 to Highestdcode!
+			setdcode@ dcode_loop%
+			dcode_loop$ = dcode_loop%
+			dcode% = Activedcode!
+			dcode_shape% = Dcodeshape!
+			if (dcode_shape% = 5) or (dcode_shape% = 6) then
+				move_dcode$ = dcode_loop$
+				setlayer@ extract_layer%
+				layer_alloff@ 1
+
+				edit_move@
+					seteditdraw@ 1
+					seteditflash@ 1
+					setbydcode@ move_dcode$
+					edit_selectall2@
+					movetolayer@ thermal_layer%
+				back@
+
+				move_dcode$ = ""
+				setlayer@ extract_layer%
+				layer_alloff@ 1
+			end if
+		next
+
+;;== create clearance_org_layer
+		clearance_org_layer% = blanklayer!
+		edit_layer@ clearance_org_layer%,4,4,4,1, "clearance_org"
+		setlayer@ extract_layer%
+		layer_alloff@ 1
+
+		edit_move@
+			seteditdraw@ 0
+			seteditflash@ 1
+			setbydcode@ ""
+			edit_selectall2@
+			movetolayer@ clearance_org_layer%
+		back@
+
+		setlayer@ clearance_org_layer%
+		layer_alloff@ 1
+
+;;== create clearance_layer
+		target_clearance_layer% = highestlayer! + 1
+		edit_layer@ target_clearance_layer%,15,15,4,1, "target_clearance"
+
+		for j% = 1 to coordinate_count%
+			j$ = j%
+			coordinate_count$ = coordinate_count%
+			messege$ = extract_layer$ + "Layer	" + j$ + "/" + coordinate_count$ + "move"
+			print_msg messege$
+
+			setlayer@ clearance_org_layer%
+			layer_alloff@ 1
+			query_all@
+				setsnap@ 1
+				setsnapdist@ 2
+				axy@ clearance_coord_x#(j%),clearance_coord_y#(j%)
+				query_found% = queryfound!
+			back@
+			if query_found% = 1 then
+				if version! = 6.000000 then
+					org_size_x#(j%) = dcodesizex!; org_size_y#(j%) = dcodesizey!; org_dcode_shape%(j%) = Dcodeshape!
+				else
+					org_size_x#(j%) = DcodeExtentsx!; org_size_y#(j%) = DcodeExtentsy!; org_dcode_shape%(j%) = Dcodeshape!
+				end if
+			else
+				org_size_x#(j%) = 0; org_size_y#(j%) = 0
+			end if
+
+			if (query_found% = 1 and target_size_x#(j%) >= org_size_x#(j%)) and (target_dcode_shape%(j%) = org_dcode_shape%(j%))then
+				setlayer@ clearance_layer%
+				layer_alloff@ 1
+				edit_copy@
+					setsnap@ 0
+					seteditdraw@ 0
+					seteditflash@ 1
+					edit_group@
+					box_coord_xmin# = clearance_coord_x#(j%) - coord_tolerance#
+					box_coord_ymin# = clearance_coord_y#(j%) - coord_tolerance#
+					box_coord_xmax# = clearance_coord_x#(j%) + coord_tolerance#
+					box_coord_ymax# = clearance_coord_y#(j%) + coord_tolerance#
+					axy@ box_coord_xmin#, box_coord_ymin#
+					axy@ box_coord_xmax#, box_coord_ymax#
+					setcoplayer@ target_clearance_layer%,1
+				copy_to_layer@
+				back@
+				setlayer@ clearance_org_layer%
+				layer_alloff@ 1
+				edit_delete@
+					setsnap@ 0
+					seteditdraw@ 0
+					seteditflash@ 1
+					edit_group@
+					axy@ box_coord_xmin#, box_coord_ymin#
+					axy@ box_coord_xmax#, box_coord_ymax#
+					delete_edits@ 4,1
+				back@
+				back@
+			elseif (query_found% = 0 or org_size_x#(j%) > target_size_x#(j%)) and (target_dcode_shape%(j%) <> org_dcode_shape%(j%)) then
+				setlayer@ clearance_org_layer%
+				layer_alloff@ 1
+				edit_move@
+					setsnap@ 0
+					seteditdraw@ 0
+					seteditflash@ 1
+					edit_group@
+					box_coord_xmin# = clearance_coord_x#(j%) - coord_tolerance#
+					box_coord_ymin# = clearance_coord_y#(j%) - coord_tolerance#
+					box_coord_xmax# = clearance_coord_x#(j%) + coord_tolerance#
+					box_coord_ymax# = clearance_coord_y#(j%) + coord_tolerance#
+					axy@ box_coord_xmin#, box_coord_ymin#
+					axy@ box_coord_xmax#, box_coord_ymax#
+					edit_cross@
+					axy@ box_coord_xmin#, box_coord_ymin#
+					axy@ box_coord_xmax#, box_coord_ymax#
+					movetolayer@ target_clearance_layer%
+				back@
+			end if
+		next
+
+;;== copy thermal_layer & clearance & clearance_org to extract_layer%
+
+		setlayer@ thermal_layer%
+		layer_alloff@ 1
+		setlayer@ target_clearance_layer%
+		setlayer@ clearance_org_layer%
+		edit_copy@
+			edit_selectall2@
+			setcoplayer@ extract_layer%,1
+			copy_to_layer@
+		back@
+
+;;== arrange layer
+		setlayer@ extract_layer%
+		layer_alloff@ 1
+
+		edit_removelyr@ thermal_layer%
+		thermal_layer% = 1000
+		edit_removelyr@ clearance_org_layer%
+		clearance_org_layer% = 1000
+		edit_removelyr@ target_clearance_layer%
+		target_clearance_layer% = 1000
+	end if
+next
+
+setsnap@ 1
+setsnapdist@ 20
+'view_SuppressGrphcs@ 0
+print_msg "Thermal & Clearance Done"
+delay (500)
+close_msg

@@ -1,0 +1,86 @@
+;;== allegro drill change
+output_file$ = input_file$ + ".drl"
+open input_file$ for input as #1
+open output_file$ for output as #2
+  print_msg "Allegro Drill => drill"
+  _print #2, "M48"
+  check_out% = 0
+  do
+    line input #1, input_data$
+    input_data$ = ltrim$(rtrim$(input_data$))
+    if instr(1, input_data$, ";DESIGN") or instr(1, input_data$, ";FILE") then
+      check_out% = 1
+    end if
+  loop until check_out% = 1
+
+  check_out% = 0
+  do
+    line input #1, input_data$
+    input_data$ = ltrim$(rtrim$(input_data$))
+    if input_data$ = "%" then
+      check_out% = 1
+    end if
+    if (input_data$ <> "") and (check_out% = 0) then
+      tool_start% = instr(1,input_data$, "Holesize") + 8
+      tool_end% = instr(1,input_data$,"=")
+      tool$ = ltrim$(rtrim$(mid$(input_data$,tool_start%,tool_end% - tool_start%)))
+      tool% = val(tool$)
+      tool$ = tool%
+
+      size_start% = tool_end% + 1
+      size_end% = instr(1, input_data$, "Tolerance")
+      size$ = ltrim$(rtrim$(mid$(input_data$,size_start%,size_end% - size_start%)))
+      size# = val(size$)
+      size$ = fmtusing$("#.###", size#)
+      size# = val(size$)
+      if unit% = 3 then
+        size# = size# / 1000
+        size$ = size#
+        size$ = fmtusing$("#.###", size#)
+        size# = val(size$)
+      end if
+
+      if tool% < 10 then
+        printdata$ = "T0" + tool$ + "C" + size$
+      elseif tool% >= 10 then
+        printdata$ = "T" + tool$ + "C" + size$
+      end if
+      _print #2, printdata$
+    end if
+  loop until check_out%
+
+  _print #2, "%"
+
+  check_out% = 0
+  tool_count% = 2
+  tool_count$ = tool_count%
+  do
+    line input #1, input_data$
+    input_data$ = ltrim$(rtrim$(input_data$))
+    if input_data$ = "M30" then
+      print_data$ = input_data$
+      check_out% = 1
+    end if
+    if input_data$ = "G90" then
+      print_data$ = "T01"
+    elseif input_data$ = "M00" then
+      if tool_count% < 10 then
+        print_data$ = "T0" + tool_count$
+      elseif tool_count% >= 10 then
+        print_data$ = "T" + tool_count$
+      end if
+      tool_count% = tool_count% + 1
+      tool_count$ = tool_count%
+    else
+      print_data$ = input_data$
+    elseif input_data$ <> "T01" then
+      print_data$ = ""
+    end if
+    _print #2, print_data$
+  loop until check_out%
+close #1
+close #2
+
+print_msg "Allegro Drill => converting.drl completed"
+delay (500)
+close_msg

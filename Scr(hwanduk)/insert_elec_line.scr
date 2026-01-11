@@ -1,0 +1,42 @@
+if surface_treatment% <> 3 then
+	setdcode@ elec_line%
+	update_dcodebar@
+	add_rectangle@
+		axy@ elec_line_x1#,elec_line_y1#
+		axy@ elec_line_x2#,elec_line_y2#
+	back@
+	back@
+end if
+
+;;== 좌우선
+setdcode@ elec_xpad%
+update_dcodebar@
+add_line@
+	axy@ elec_pad_lr_x1#,elec_pad_lr_y1#
+	axy@ elec_pad_lr_x1#,elec_pad_lr_y2#
+back@
+	axy@ elec_pad_lr_x2#,elec_pad_lr_y1#
+	axy@ elec_pad_lr_x2#,elec_pad_lr_y2#
+back@
+	axy@ elec_pad_lr_x1#,elec_pad_lr_y3#
+	axy@ elec_pad_lr_x1#,elec_pad_lr_y4#
+back@
+	axy@ elec_pad_lr_x2#,elec_pad_lr_y3#
+	axy@ elec_pad_lr_x2#,elec_pad_lr_y4#
+back@
+;;== 상하선
+setdcode@ elec_ypad%
+update_dcodebar@
+add_line@
+	axy@ elec_pad_du_x1#,elec_pad_du_y1#
+	axy@ elec_pad_du_x2#,elec_pad_du_y1#
+back@
+	axy@ elec_pad_du_x3#,elec_pad_du_y1#
+	axy@ elec_pad_du_x4#,elec_pad_du_y1#
+back@
+	axy@ elec_pad_du_x1#,elec_pad_du_y2#
+	axy@ elec_pad_du_x2#,elec_pad_du_y2#
+back@
+	axy@ elec_pad_du_x3#,elec_pad_du_y2#
+	axy@ elec_pad_du_x4#,elec_pad_du_y2#
+back@

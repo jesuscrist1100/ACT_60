@@ -1,0 +1,25 @@
+NAME CR3000-1
+FILE_EXTENSION LST
+
+VERSION 1
+UNIT MM
+delimiter |
+
+# Shape definitions:
+S_ROUND        circle
+S_ROUND        doughnut
+S_ROUND        DONUT
+S_RECTANGLE    RECTANGLE
+S_RECTANGLE    rectangle
+S_SQUARE       square
+S_THERMAL      THERMAL     
+
+# Line formats:
+FMT_SKIPUNTIL  +1 number $skipe
+FMT_SKIPEOF    =
+FMT_SKIP    +-
+FMT_ROUND      $skip D$dcode $shape $xsize  $skipe
+FMT_SQUARE     $skip D$dcode $shape $xsize  $skipe 
+FMT_RECTANGLE  $skip D$dcode $shape $xsize  $ysize  $skipe  
+FMT_THERMAL    $skip D$dcode $shape $od     $id
+FMT_SKIPEOF    Total land count

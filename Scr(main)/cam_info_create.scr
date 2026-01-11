@@ -1,0 +1,47 @@
+;;== Information file Create
+info_file_exist% = 0
+caminfo_file$ = temp_export_dir$ + model_name$ + "_cam.info"
+
+if fileexists (caminfo_file$) then
+	info_file_exist% = 1
+else
+	info_file_exist% = 0
+end if
+
+if info_file_exist% = 0 then
+	open caminfo_file$ for output as #100
+;;== layer_max.scr
+		_print #100, "layer_max"
+		_print #100, layer_max%
+		_print #100, "layer_min"
+		_print #100, layer_min%
+		_print #100, "inn_layer_min"
+		_print #100, inn_layer_min%
+		_print #100, "inn_layer_max"
+		_print #100, inn_layer_max%
+		_print #100, "build_up"
+		_print #100, build_up%
+		_print #100, "out_core"
+		_print #100, out_core%
+		_print #100, "core_exist"
+		_print #100, core_exist%
+		_print #100, "ivh_comp"
+		_print #100, ivh_comp%
+		_print #100, "ivh_sold"
+		_print #100, ivh_sold%
+
+;;== Board attribute
+		_print #100, "hot_press"
+		_print #100, hot_press%
+		_print #100, "via_type"
+		_print #100, via_type%
+		_print #100, "large_window"
+		_print #100, large_window%
+
+;;== Layup
+		_print #100, "core_comp"
+		_print #100, core_comp%
+		_print #100, "core_sold"
+		_print #100, core_sold%
+	close #100
+end if

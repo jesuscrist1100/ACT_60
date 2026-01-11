@@ -1,0 +1,19 @@
+NAME  M_YXXY_MM
+FILE_EXTENSION apt
+
+VERSION 1
+UNIT MM
+
+IGNORE_CHAR ,
+
+# Shape definitions:
+S_THERMAL      true
+S_ROUND        circle
+S_RECTANGLE    rectangle
+
+# Line formats:
+FMT_SKIPUNTIL +0 Position $skipe
+FMT_THERMAL  $skip  $skip $skip $skip   $od $skip   $skip   $shape  $dcode  $skipe
+FMT_ROUND      $skip  $shape $skip $skip   $xsize  $skip   $skip   $skip  $dcode  $skipe
+FMT_RECTANGLE  $skip  $shape $skip $xsize  $ysize  $skip   $skip   $skip  $dcode  $skipe
+FMT_SKIPEOF    Object Painting  $skipe

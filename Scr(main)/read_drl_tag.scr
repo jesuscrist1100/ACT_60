@@ -1,0 +1,26 @@
+;;== read_drill_tag
+if temp_tag$ = pth_tag$ then
+	drl_tag$ = "Y"
+elseif temp_tag$ = nth_tag$ then
+	drl_tag$ = "N"
+elseif temp_tag$ = pth_slot_tag$ then
+	drl_tag$ = "Y(G85)"
+elseif temp_tag$ = nth_slot_tag$ then
+	drl_tag$ = "N(G85)"
+elseif temp_tag$ = pth_short_slot_tag$ then
+	drl_tag$ = "SY(G85)"
+elseif temp_tag$ = nth_short_slot_tag$ then
+	drl_tag$ = "SN(G85)"
+elseif temp_tag$ = v_cut_tag$ then
+	drl_tag$ = "V-CUT"
+elseif temp_tag$ = hpl_tag$ then
+	drl_tag$ = "HPL"
+elseif temp_tag$ = not_correct_bit_tag$ then
+	drl_tag$ = "¹«°øÂ÷"
+elseif temp_tag$ = closet_tag$ then
+	drl_tag$ = "±ÙÁ¢"
+elseif temp_tag$ = pth_slot_assist_bit_tag$ then
+	drl_tag$ = "°¢È¦º¸Á¶È¦"
+elseif temp_tag$ = nth_slot_assist_bit_tag$ then
+	drl_tag$ = "°¢È¦º¸Á¶È¦"
+end if

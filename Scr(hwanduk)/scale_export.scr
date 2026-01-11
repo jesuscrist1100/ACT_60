@@ -1,0 +1,368 @@
+;;== Single Layer Scaling
+;;== Inithalize
+scale_export% = 1
+view_SuppressGrphcs@ 1
+
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\inithal_file_load.scr"
+company_name$ = "hwanduk"
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\day.scr"
+!include "c:\act_60\scr(main)\cam_info_load.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+!include "c:\act_60\scr(main)\board_attrib.scr"
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+!include "c:\act_60\scr(main)\pnl_dbname.scr"
+!include "c:\act_60\scr(main)\cam_info_create.scr"
+!include "c:\act_60\scr(main)\gnd_info_load.scr"
+!include "c:\act_60\scr(main)\gnd_info_create.scr"
+
+setsaveasfile@ dbname!
+
+drill_export_dir$ = db_dir$ + "DRILL_ROUTER\"
+mkdir drill_export_dir$
+
+!include "C:\act_60\scr(hwanduk)\explode_panel.scr"
+!include "C:\act_60\scr(hwanduk)\ip_mdtlop.scr"
+!include "c:\act_60\scr(main)\mirror_state_dim.scr"
+!include "C:\act_60\scr(hwanduk)\guide_sensing.scr"
+!include "C:\act_60\scr(hwanduk)\layer_to_scale.scr"
+!include "C:\act_60\scr(hwanduk)\drl_info_pnl.scr"
+!include "C:\act_60\scr(hwanduk)\guide_position.scr"
+
+!include "C:\act_60\scr(hwanduk)\header.scr"
+
+;;== Drill Data Export
+!include "C:\act_60\scr(hwanduk)\drill_export.scr"
+
+;;== Insert Check Hole
+!include "C:\act_60\scr(hwanduk)\insert_check_hole.scr"
+
+;;== Exporting Data
+!include "c:\act_60\scr(main)\setup.scr"
+setup_fmtunit@ 0,1
+setup_fmtdigits@ 0,3,5
+setup_fmtmode@ 0,0
+setup_fmtzero@ 0,0
+
+;;== Router Layer
+if router_scale_ex% = 1 then
+	setlayer@ border_layer%
+	layer_alloff@ 1
+
+	;;== 판넬 외곽 삭제 코드, 원점 바뀔때 필히 확인 할것.
+	edit_delete@
+		axy@ -pcb_area_xmin#, -pcb_area_ymin#
+	back@
+	back@
+
+ 	router_export_dir$ = db_dir$ + "DRILL_ROUTER\"
+	mkdir router_export_dir$
+
+ 	router_export_name$ = router_export_dir$ + model_name$ + ".ROU"
+ 	exportgbrfile@ border_layer%,-1,router_export_name$
+	undo@
+end if
+
+;;== LDI Layer
+if ldi_scale_ex% = 1 then
+	ldi_export_dir$ = db_dir$ + "LDI\"
+	mkdir ldi_export_dir$
+
+	;;== 가이드 layer 변경
+	setlayer@ border_layer%
+	layer_alloff@ 1
+	change_origin@ visminx!, visminy!
+
+	for i% = 1 to 2
+		if outer%(i%) <> 1000 then
+			setlayer@ outer_posi%(i%)
+			layer_alloff@ 1
+
+			report_save_file$ = temp_export_dir$ + model_name$ + "_dcode.rep"
+			kill report_save_file$
+			report_dcode_save@ outer_posi%(i%),1,0,report_save_file$
+
+			search_poly_dcode% = 0
+			search_poly_dcode$ = ""
+			if fileexists (report_save_file$) then
+				open report_save_file$ for input as #1
+					check_out% = 0
+					do
+						line input #1, input_data$
+						if input_data$ <> "" then
+							if instr(1, input_data$, "====") then
+								check_out% = 1
+							end if
+						end if
+					loop until check_out% = 1
+
+					check_out% = 0
+					do
+						print_msg "Analyze dcode"
+						line input #1, input_data$
+
+						if input_data$ <> "" then
+							if instr(1, input_data$, "====") then
+								check_out% = 1
+							elseif instr(1,input_data$, "Round") <> 0 and instr(1,input_data$, "0.6000") then
+								search_poly_dcode% = search_poly_dcode% + 1
+								if version! = 6.000000 then
+									temp$ = ltrim$(rtrim$(mid$(input_data$,34,8)))
+									search_poly_dcode$ = search_poly_dcode$ + "," + ltrim$(rtrim$(mid$(input_data$,9,5)))
+								else
+									temp$ = ltrim$(rtrim$(mid$(input_data$,41,10)))
+									search_poly_dcode$ = search_poly_dcode$ + "," + ltrim$(rtrim$(left$(input_data$,5)))
+								end if
+							end if
+						end if
+					loop until check_out%
+				close #1
+			end if
+
+			if search_poly_dcode$ <> "" then
+				setlayer@ outer_posi%(i%)
+				layer_alloff@ 1
+				edit_delete@
+					setbydcode@ search_poly_dcode$
+					setbytoolref@ ""
+					setbytabid@ ""
+					seteditflash@ 0
+					edit_selectall2@
+				delete_edits@ 4,1
+				back@
+
+				if outer_compo%(i%, 1) = 1000 then
+					outer_compo%(i%, 1) = blanklayer!
+					edit_layer@ outer_compo%(i%, 1),-2,-2,4,1,-2
+				end if
+
+				edit_move@
+					;;seteditdraw@ 0
+					;;seteditflash@ 1
+					edit_selectall2@
+					movetolayer@ outer_compo%(i%, 1)
+				back@
+				back@
+
+				setlayer@ ldi_layer%
+				layer_alloff@ 1
+				edit_copy@
+					edit_selectall2@
+					setcoplayer@ outer%(i%),1
+				copy_to_layer@
+				back@
+				back@
+
+			end if
+		end if
+	next
+
+	change_origin@ pcb_area_xmin#, pcb_area_ymin#
+	;;== 가이드 변경 완료
+
+	com_counter% = 1
+	for i% = 1 to 2
+		if (outer%(i%) <> 1000) then
+			reset_composite@ com_counter%
+			edit_compo@ com_counter%,-2,-2,-2,outer$(i%)
+			edit_compo_bkg@ com_counter%, -1
+			edit_compo@ com_counter%,0,outer%(i%),1
+
+			for compo_counter% = 1 to 20
+				if outer_compo%(i%, compo_counter%) <> 1000 then
+					position% = compo_counter%
+					pol% = position% mod 2
+					if pol% = 0 then
+						edit_compo@ com_counter%,position%,outer_compo%(i%, compo_counter%),1
+					elseif pol% = 1 then
+						edit_compo@ com_counter%,position%,outer_compo%(i%, compo_counter%),-1
+					end if
+				end if
+			next
+
+			if i% = 1 then
+				export$ = ldi_export_dir$ + model_name$ + ".TOP"
+			elseif i% = 2 then
+				export$ = ldi_export_dir$ + model_name$ + ".BOT"
+			end if
+			exportgbrfile@ outer%(i%),com_counter%,export$
+
+			setcompo@ com_counter%
+			com_counter% = com_counter% + 1
+		end if
+	next
+
+	for i% = 1 to 2
+		if (cumask%(i%) <> 1000) then
+			reset_composite@ com_counter%
+			edit_compo@ com_counter%,-2,-2,-2,cumask$(i%)
+			edit_compo_bkg@ com_counter%, -1
+			edit_compo@ com_counter%,0,cumask%(i%),1
+
+			for compo_counter% = 1 to 20
+				if cumask_compo%(i%, compo_counter%) <> 1000 then
+					position% = compo_counter%
+					pol% = position% mod 2
+					if pol% = 0 then
+						edit_compo@ com_counter%,position%,cumask_compo%(i%, compo_counter%),1
+					elseif pol% = 1 then
+						edit_compo@ com_counter%,position%,cumask_compo%(i%, compo_counter%),-1
+					end if
+				end if
+			next
+
+			if i% = 1 then
+				export$ = ldi_export_dir$ + model_name$ + ".AUMASKC"
+			elseif i% = 2 then
+				export$ = ldi_export_dir$ + model_name$ + ".AUMASKS"
+			end if
+			exportgbrfile@ cumask%(i%),com_counter%,export$
+
+			setcompo@ com_counter%
+			com_counter% = com_counter% + 1
+		end if
+	next
+end if
+
+;;== Open PCB
+!include "C:\act_60\scr(hwanduk)\open_pcb.scr"
+
+;;== INKJET Layer
+if inkjet_scale_ex% = 1 then
+	inkjet_export_dir$ = db_dir$ + "INK\"
+	mkdir inkjet_export_dir$
+	lib_setextlib@ 1,1,0,"c:\act_60\clb\hwanduk_job.clb"
+	set_caplib@ 1
+	openlibitem@ 1,"inkjet_guide"
+	inkjet_guide_dcode% = blankdcode!
+	edit_aperture@ inkjet_guide_dcode%,6,3.5,3.5,0,"inkjet_guide"
+	if version! <> 6.000000 then set_aperture@ inkjet_guide_dcode%,"Custom nm:inkjet_guide a:0.000000"
+
+	;;== 가이드 변경
+	setlayer@ border_layer%
+	layer_alloff@ 1
+	change_origin@ visminx!, visminy!
+
+	for i% = 1 to 2
+		if outer%(i%) <> 1000 then
+			setlayer@ outer%(i%)
+			layer_alloff@ 1
+
+			setdcode@ inkjet_guide_dcode%
+			update_dcodebar@
+			add_flash@
+				axy@ inkjet_x1#,inkjet_y1#
+				axy@ inkjet_x2#,inkjet_y2#
+
+				if i% = 1 then
+					axy@ inkjet_x2#,inkjet_y1#
+					axy@ inkjet_x1#,inkjet_y2#
+				elseif i% = 2 then
+					axy@ inkjet_x2#,inkjet_y11#
+					axy@ inkjet_x1#,inkjet_y22#
+				end if
+			back@
+			back@
+		end if
+	next
+
+	if silk_exposure% = 0 then
+    setlayer@ out_layer%
+    layer_alloff@ 1
+    for i% = 1 to 2
+      if silk%(i%) <> 1000 then
+    		setlayer@ silk%(i%)
+    	end if
+    next
+
+		setsnap@ 0
+		edit_delete@
+			edit_group@
+			edit_cross@
+			edit_outside@
+			seteditflash@ 1
+			seteditdraw@ 1
+				axy@ pcb_area_xmin#-0.5,pcb_area_ymin#-0.5
+				axy@ pcb_area_xmax#+0.5,pcb_area_ymax#+0.5
+			back@
+		delete_edits@ 4,1
+		back@
+	end if
+
+	change_origin@ pcb_area_xmin#, pcb_area_ymin#
+	;;== 가이드 변경 완료
+
+	com_counter% = 1
+	for i% = 1 to 2
+		if (inkjet_scale_ex% = 1) and (silk%(i%) <> 1000) then
+			reset_composite@ com_counter%
+			edit_compo@ com_counter%,-2,-2,-2,outer$(i%)
+			edit_compo_bkg@ com_counter%, -1
+			edit_compo@ com_counter%,0,outer%(i%),1
+
+			for compo_counter% = 1 to 20
+				if outer_compo%(i%, compo_counter%) <> 1000 then
+					position% = compo_counter%
+					pol% = position% mod 2
+					if pol% = 0 then
+						edit_compo@ com_counter%,position%,outer_compo%(i%, compo_counter%),1
+					elseif pol% = 1 then
+						edit_compo@ com_counter%,position%,outer_compo%(i%, compo_counter%),-1
+					end if
+				end if
+			next
+
+			if i% = 1 then
+				export$ = inkjet_export_dir$ + "CP.GBR"
+			elseif i% = 2 then
+				export$ = inkjet_export_dir$ + "SP.GBR"
+			end if
+			exportgbrfile@ outer%(i%),com_counter%,export$
+
+			setcompo@ com_counter%
+			com_counter% = com_counter% + 1
+		end if
+	next
+
+	for i% = 1 to 2
+		if (inkjet_scale_ex% = 1) and (silk%(i%) <> 1000) then
+			reset_composite@ com_counter%
+			edit_compo@ com_counter%,-2,-2,-2,silk$(i%)
+			edit_compo_bkg@ com_counter%, -1
+			edit_compo@ com_counter%,0,silk%(i%),1
+			for compo_counter% = 1 to 20
+				if silk_compo%(i%, compo_counter%) <> 1000 then
+					position% = compo_counter%
+					pol% = position% mod 2
+					if pol% = 0 then
+						edit_compo@ com_counter%,position%,silk_compo%(i%, compo_counter%),1
+					elseif pol% = 1 then
+						edit_compo@ com_counter%,position%,silk_compo%(i%, compo_counter%),-1
+					end if
+				end if
+			next
+
+			if i% = 1 then
+				export$ = inkjet_export_dir$ + model_name$ + ".CS"
+			elseif i% = 2 then
+				export$ = inkjet_export_dir$ + model_name$ + ".SS"
+			end if
+			exportgbrfile@ silk%(i%),com_counter%,export$
+
+			setcompo@ com_counter%
+			com_counter% = com_counter% + 1
+		end if
+	next
+end if
+
+;;== Open PCB
+!include "C:\act_60\scr(hwanduk)\open_pcb.scr"
+view_SuppressGrphcs@ 1
+
+;;== Resume Setting
+!include "c:\act_60\scr(main)\setup.scr"
+update_buttonbars@
+update_dcodebar@
+view_SuppressGrphcs@ 0

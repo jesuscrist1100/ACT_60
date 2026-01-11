@@ -1,0 +1,274 @@
+;;== Mirrorstate dim
+if mirrorstate_dim% = 0 then
+  if layer_max% > 3 then
+    dim inn_mirrorstate%(inn_layer_min% to inn_layer_max%)
+    j% = 0
+    for i% = inn_layer_min% to inn_layer_max%
+      if i% < core_comp% then
+        inn_mirrorstate%(i%) = 0
+      elseif i% >= core_comp% and i% <= core_sold% then
+        inn_mirrorstate%(i%) = j% mod 2
+        j% = j% + 1
+      elseif i% > core_sold% then
+        inn_mirrorstate%(i%) = 1
+      end if
+    next
+  end if
+
+  if layer_max% <> 0 then
+    dim layer_serial_mirrorstate%(layer_min% to layer_max%)
+  end if
+
+  dim outer_mirrorstate%(1 to 2)
+  dim mask_mirrorstate%(1 to 2)
+  dim cumask_mirrorstate%(1 to 2)
+  dim etchback_mirrorstate%(1 to 2)
+  dim silk_mirrorstate%(1 to 2)
+  dim psr_mirrorstate%(1 to 2)
+  dim plug_mirrorstate%(1 to 2)
+
+  outer_mirrorstate%(1) = 0
+  outer_mirrorstate%(2) = 1
+
+  mask_mirrorstate%(1) = 0
+  mask_mirrorstate%(2) = 1
+
+  cumask_mirrorstate%(1) = 0
+  cumask_mirrorstate%(2) = 1
+  etchback_mirrorstate%(1) = 0
+  etchback_mirrorstate%(2) = 1
+  silk_mirrorstate%(1) = 0
+  silk_mirrorstate%(2) = 1
+  psr_mirrorstate%(1) = 0
+  psr_mirrorstate%(2) = 1
+  plug_mirrorstate%(1) = 0
+  plug_mirrorstate%(2) = 1
+
+  if layer_max% > 3 then
+    dim exp_inn_mirrorstate%(inn_layer_min% to inn_layer_max%)
+  end if
+  dim exp_outer_mirrorstate%(1 to 2)
+  dim exp_mask_mirrorstate%(1 to 2)
+  dim exp_cumask_mirrorstate%(1 to 2)
+  dim exp_etchback_mirrorstate%(1 to 2)
+  dim exp_silk_mirrorstate%(1 to 2)
+  dim exp_psr_mirrorstate%(1 to 2)
+  dim exp_plug_mirrorstate%(1 to 2)
+
+  if register_spec% = 3 then
+    exp_outer_mirrorstate%(1) = 0
+    exp_outer_mirrorstate%(2) = 1
+  else
+    exp_outer_mirrorstate%(1) = 1
+    exp_outer_mirrorstate%(2) = 0
+  end if
+
+  if register_spec% = 3 then
+    exp_mask_mirrorstate%(1) = 0
+    exp_mask_mirrorstate%(2) = 1
+  else
+    exp_mask_mirrorstate%(1) = 1
+    exp_mask_mirrorstate%(2) = 0
+  end if
+
+  exp_cumask_mirrorstate%(1) = 1
+  exp_cumask_mirrorstate%(2) = 0
+  exp_etchback_mirrorstate%(1) = 1
+  exp_etchback_mirrorstate%(2) = 0
+  if silk_exposure% = 1 then
+    exp_silk_mirrorstate%(1) = 1
+    exp_silk_mirrorstate%(2) = 0
+  elseif silk_exposure% = 0 then
+    exp_silk_mirrorstate%(1) = 0
+    exp_silk_mirrorstate%(2) = 1
+  end if
+  exp_psr_mirrorstate%(1) = 0
+  exp_psr_mirrorstate%(2) = 1
+  exp_plug_mirrorstate%(1) = 0
+  exp_plug_mirrorstate%(2) = 1
+
+  if build_up% = 1 then
+    dim window_mirrorstate%(1 to bvh_and_ivh_layer_max%)
+    dim exp_window_mirrorstate%(1 to bvh_and_ivh_layer_max%)
+    for i% = 1 to bvh_and_ivh_layer_max%
+      a% = i% mod 2
+      if a% = 1 then
+        window_mirrorstate%(i%) = 0
+        exp_window_mirrorstate%(i%) = 1
+      elseif a% = 0 then
+        window_mirrorstate%(i%) = 1
+        exp_window_mirrorstate%(i%) = 0
+      end if
+    next
+    if ivh_comp% <> 0 then
+      dim ivh_plug_mirrorstate%(inn_layer_min% to ivh_comp%)
+      dim exp_ivh_plug_mirrorstate%(inn_layer_min% to ivh_comp%)
+      for i% = inn_layer_min% to ivh_comp%
+        ivh_plug_mirrorstate%(i%) = 0
+        exp_ivh_plug_mirrorstate%(i%) = 1
+      next
+    end if
+  end if
+
+  if out_core% = 1 then
+    ;;== Mirror Information file load
+    mirror_info_file$ = temp_export_dir$ + model_name$ + "_mirror.info"
+    if fileexists (mirror_info_file$) then
+      mirror_info_file_exist% = 1
+    else
+      mirror_info_file_exist% = 0
+    end if
+
+    dim window_mirrorstate%(1 to oc_max%)
+    dim exp_window_mirrorstate%(1 to oc_max%)
+
+    for i% = 1 to oc_max%
+      if oc_drill%(i%) <> 1000 then
+        cut% = instr(1,oc_drill$(i%),"-")
+        start_layer$ = mid$(oc_drill$(i%), 4, cut% - 4)
+        start_layer% = val(start_layer$)
+        end_layer$ = mid$(oc_drill$(i%), cut% + 1, 2)
+        end_layer% = val(end_layer$)
+
+        if start_layer$ = layer_min$ then
+          window_mirrorstate%(i%) = 0
+          exp_window_mirrorstate%(i%) = 1
+        elseif end_layer$ = layer_max$ then
+          window_mirrorstate%(i%) = 1
+          exp_window_mirrorstate%(i%) = 0
+        end if
+      end if
+    next
+
+    if mirror_info_file_exist% = 1 then
+      open mirror_info_file$  for input as #100
+        for i% = inn_layer_min% to inn_layer_max%
+          line input #100, ref$; input #100, inn_mirrorstate%(i%)
+        next
+      close #100
+    elseif mirror_info_file_exist% = 0 then
+      for i% = inn_layer_min% to inn_layer_max%
+        if inn_mirrorstate%(i%) = 0 then
+          inn_mirrorstate%(i%) = 1
+        elseif inn_mirrorstate%(i%) = 1 then
+          inn_mirrorstate%(i%) = 0
+        end if
+      next
+
+      for i% = 1 to oc_max%
+        if oc_drill%(i%) <> 1000 then
+          cut% = instr(1,oc_drill$(i%),"-")
+          start_layer$ = mid$(oc_drill$(i%), 4, cut% - 4)
+          start_layer% = val(start_layer$)
+          end_layer$ = mid$(oc_drill$(i%), cut% + 1, 2)
+          end_layer% = val(end_layer$)
+
+          if start_layer% + 1 <> end_layer% then
+            for layer% = start_layer% + 1 to end_layer% - 1
+              if (layer% - start_layer%) mod 2 = 1 then
+                inn_mirrorstate%(layer%) = 0
+              elseif (layer% - start_layer%) mod 2 = 0 then
+                inn_mirrorstate%(layer%) = 1
+              end if
+            next
+            if end_layer% >= inn_layer_min% and end_layer% <= inn_layer_max% then
+              inn_mirrorstate%(end_layer%) = 1
+            end if
+          end if
+
+          start_layer% = end_layer% + 1
+          end_layer% = layer_max%
+
+          if (start_layer% + 1 = end_layer%) and (end_layer% <= inn_layer_max%) then
+            inn_mirrorstate%(end_layer%) = 1
+          else
+            for layer% = start_layer% + 1 to end_layer% - 1
+              if (layer% - start_layer%) mod 2 = 1 then
+                inn_mirrorstate%(layer%) = 0
+              elseif (layer% - start_layer%) mod 2 = 0 then
+                inn_mirrorstate%(layer%) = 1
+              end if
+            next
+          end if
+
+        end if
+      next
+
+      win_xextent% = layer_max% * 5 + 10
+      openform #1,win_xextent%,12, "Bottom¸é Check", character, ok
+        j% = 0
+        k% = 1
+        addform #1, k%, j%, layer_serial$(1), check, outer_mirrorstate%(1)
+
+        if layer_max% > 3 then
+          for layer% = inn_layer_min% to inn_layer_max%
+            j% = j% mod 10
+            if j% = 0 then
+              k% = k% + 10
+            end if
+            if layer% < 11 then
+              k% = 1
+            end if
+            j% = j% + 1
+            addform #1, k%, j%, layer_serial$(layer%), check, inn_mirrorstate%(layer%)
+          next
+        end if
+
+        if layer_serial%(layer_max%) <> 1000 then
+          j% = j% mod 10
+          if j% = 0 then
+            k% = k% + 10
+          end if
+          j% = j% + 1
+          addform #1, k%, j%, layer_serial$(layer_max%), check, outer_mirrorstate%(2)
+        end if
+      displayform #1
+      deleteform #1
+
+      open mirror_info_file$ for output as #100
+        for layer% = inn_layer_min% to inn_layer_max%
+          layer$ = layer%
+          _print #100, layer$
+          _print #100, inn_mirrorstate%(layer%)
+        next
+      close #100
+
+    end if
+  end if
+
+  if mlb_out_core% = 1 then
+    for i% = inn_layer_min% to inn_layer_max%
+      if inn_mirrorstate%(i%) = 1 then
+        inn_mirrorstate%(i%) = 0
+        exp_inn_mirrorstate%(i%) = 1
+      elseif inn_mirrorstate%(i%) = 0 then
+        inn_mirrorstate%(i%) = 1
+        exp_inn_mirrorstate%(i%) = 0
+      end if
+    next
+  end if
+
+  if layer_max% > 3 and mlb_out_core% = 0 then
+    for i% = inn_layer_min% to inn_layer_max%
+      if inn_mirrorstate%(i%) = 1 then
+        exp_inn_mirrorstate%(i%) = 0
+      elseif inn_mirrorstate%(i%) = 0 then
+        exp_inn_mirrorstate%(i%) = 1
+      end if
+    next
+  end if
+
+  if layer_max% <> 0 then
+    for j% = layer_min% to layer_max%
+      if j% = layer_min% then
+        layer_serial_mirrorstate%(j%) = outer_mirrorstate%(1)
+      elseif j% = layer_max% then
+        layer_serial_mirrorstate%(j%) = outer_mirrorstate%(2)
+      else
+        layer_serial_mirrorstate%(j%) = inn_mirrorstate%(j%)
+      end if
+    next
+  end if
+
+  mirrorstate_dim% = 1
+end if

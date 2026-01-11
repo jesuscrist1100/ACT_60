@@ -1,0 +1,19 @@
+NAME jepan
+FILE_EXTENSION lst
+HEADER 48
+
+VERSION 1
+UNIT MM
+
+delimiter |
+
+# Shape definitions:
+S_ROUND        ä€ÉAÉpÅ
+S_SQUARE       äpÉAÉpÅ
+
+
+
+# Line formats:
+FMT_ROUND      $shape $skip $skip $skip $skip D$dcode $skip  $xsize  $skipe
+FMT_SQUARE     $shape $skip $skip $skip $skip D$dcode $skip  $xsize  $skipe
+

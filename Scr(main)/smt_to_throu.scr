@@ -1,0 +1,39 @@
+;;== smt to throu
+;;	if version! <> 6.000000 then
+;;		pad_to_smt% = 0
+;;	else
+;;		if build_up% = 0 then
+;;			pad_to_smt% = 0
+;;		else
+;;			pad_to_smt% = 0
+;;		end if
+;;		aptable_remunused@
+;;		aptable_compress@
+;;	end if
+
+	if pad_to_smt% = 1 then
+		for smt_dcode% = 10 to highestdcode!
+			setdcode@ smt_dcode%
+			smt_dcode$ = smt_dcode%
+			messege$ = smt_dcode$ + " dcode를 throu로 변경중입니다."
+			dcode_shape% = dcodeshape!
+
+			if version! = 6.000000 then
+				dcode_sizex# = dcodesizex!
+				dcode_sizey# = dcodesizey!
+			else
+				dcode_sizex# = DcodeExtentsx!
+				dcode_sizey# = DcodeExtentsy!
+			end if
+
+			if abs(dcode_sizex# - dcode_sizey#) = 0.0001 then
+				if dcode_shape% = 9 then
+					edit_aperture@ smt_dcode%,1,dcode_sizex#,dcode_sizex#,0,""
+				elseif dcode_shape% = 3 then
+					edit_aperture@ smt_dcode%,2,dcode_sizex#,dcode_sizex#,0,""
+				end if
+			end if
+		next
+		close_msg
+	end if
+

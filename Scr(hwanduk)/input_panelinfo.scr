@@ -1,0 +1,360 @@
+;;== Input panel info
+sur1$ = "Normal"
+sur2$ = "Hard Gold"
+sur3$ = "H/G (WOL)"
+
+reg1$ = "판넬 도금"
+reg2$ = "패턴 도금"
+
+venting_type1$ = "레진 터널"
+venting_type2$ = "물방울"
+venting_type% = 2
+
+silk_exposure1$ = "실크 노광"
+silk_exposure2$ = "실크 제판"
+
+dummy_rotation1$ = "상하방향"
+dummy_rotation2$ = "좌우방향"
+
+;;== Default
+register_spec% = 1
+surface_treatment% = 1
+x_gap$ = "2"
+y_gap$ = "2"
+pcb_xea$ = "1"
+pcb_yea$ = "1"
+
+silk_exposure% = 1
+less_than_04% = 0
+
+panel_xsize# = pcb_xsize# + 30
+panel_ysize# = pcb_ysize# + 30
+
+panel_xsize% = panel_xsize#
+panel_ysize% = panel_ysize#
+
+panel_xsize$ = panel_xsize%
+panel_ysize$ = panel_ysize%
+
+outer_venting_copy% = 1
+mask_venting_copy% = 0
+
+if layer_max% = 1 then
+	tool$ = "1L"
+elseif layer_max% = 2 and outer%(1) = 1000 then
+	tool$ = "1L"
+elseif layer_max% = 2 and outer%(1) <> 1000 then
+	tool$ = "2L"
+elseif layer_max% > 3 then
+	tool$ = layer_max$ + "L"
+elseif layer_max% = 0 then
+	tool$ = layer_max$ + "L"
+end if
+
+append_spec$ = ""
+append_spec1$ = ""
+append_spec2$ = ""
+working_pnl_ea$ = "1"
+etch_componsation$ = "0.02"
+
+delivery$ = right$(korean_date_short$, 5)
+
+;; panel_info_load
+!include "c:\act_60\scr(main)\panel_info_load.scr"
+if kit_array_file_exist% = 1 then
+	!include "C:\act_60\scr(main)\pnl_kit_array.scr"
+end if
+
+openform #1,80,25, "판넬정보 입력창", character, ok
+	addform #1,1,0, "모델명", print
+	addform #1,17,0, "☞", print
+	addform #1,22,0, "", Input, model$,15
+
+	addform #1,1,1, "층수", print
+	addform #1,17,1, "☞", print
+	addform #1,22,1, "", input, tool$,15
+
+	addform #1,1,2, "작업자", print
+	addform #1,17,2, "☞", print
+	addform #1,22,2, "", input, operator$,15
+
+	addform #1,42,0, "동도금방법 ☞", choice, register_spec%, reg1$, reg2$
+	addform #1,1,4, "정확히 !!", print,10
+
+	addform #1,42,4, "실크 노광? ☞", choice, silk_exposure%, silk_exposure1$, silk_exposure2$
+	addform #1,1,7, "다시보자!!", print,10
+
+	addform #1,22,7, "표면처리 ☞", choice, surface_treatment%, sur1$,sur2$,sur3$
+	addform #1,1,5, "확인철저!!", print,10
+
+	if layer_max% > 3 then
+		addform #1,22,4, "벤팅타입 ☞", choice, venting_type%, venting_type1$,venting_type2$
+		addform #1,1,6, "꼼꼼하게!!", print,10
+	end if
+
+	pcb_area_xmax$ = vismaxx!
+	addform #1,22,11, pcb_area_xmax$, print
+
+	pcb_area_ymax$ = vismaxy!
+	addform #1,42,11, pcb_area_ymax$, print
+
+	if kit_array_file_exist% = 0 then
+		addform #1,42,7, "가이드위치 ☞", choice, dummy_rotation%, dummy_rotation1$,dummy_rotation2$
+
+		;addform #1,1,12, "판넬가로사이즈", print
+		;addform #1,17,12, "☞", print
+		;addform #1,22,12, "", input, panel_xsize$, 15
+		
+		;addform #1,42,12, "", input, panel_ysize$, 15
+		;addform #1,61,12, "☜", print
+		;addform #1,64,12, "판넬세로사이즈", print
+	
+		addform #1,6,13, "X축 배열수", print
+		addform #1,17,13, "☞", print
+		addform #1,22,13, "", input, pcb_xea$, 15
+		addform #1,42,13, "", input, pcb_yea$, 15
+		addform #1,61,13, "☜", print
+		addform #1,64,13, "Y축 배열수", print
+	
+		addform #1,6,14, "X축 간격", print
+		addform #1,17,14, "☞", print
+		addform #1,22,14, "", input, x_gap$, 15
+		addform #1,42,14, "", input, y_gap$, 15
+		addform #1,61,14, "☜", print
+		addform #1,64,14, "Y축 간격", print
+	else
+		pcb_xea$ = 1
+		pcb_yea$ = 1
+		x_gap$ = 2
+		y_gap$ = 2
+	end if
+
+	addform #1,5,24, "외층벤팅복사", check, outer_venting_copy%, ""
+	addform #1,25,24, "마스크벤팅복사", check, mask_venting_copy%, ""
+	addform #1,45,24, "0.4T박판", check, less_than_04%, ""
+
+  if layer_max% > 3 then
+  	addform #1,60,24, "MLB OUT CORE", check, mlb_out_core%, ""
+  end if
+
+	working_date$ = korean_date$
+	addform #1,1,16, "작업일자                ", input, working_date$, 30
+	addform #1,1,17, "두께/Oz/표면처리/PSR색상", input, append_spec$, 30
+	addform #1,1,18, "회로보정                ", input, etch_componsation$, 30
+	addform #1,1,19, "납품량                  ", input, delivery_ea$ , 30
+	addform #1,1,20, "투입 판넬 수            ", input, working_pnl_ea$, 30
+	addform #1,1,21, "업체명                  ", input, customer$, 30
+	addform #1,1,22, "납기                    ", input, delivery$, 10
+	addform #1,1,23, "기타전달사항            ", input, append_spec_2$, 30
+displayform #1
+deleteform #1
+
+;;== Convert variables
+if silk_exposure% = 2 then silk_exposure% = 0
+
+append_spec$ = ucase$(append_spec$)
+delivery_ea$ = ucase$(delivery_ea$)
+
+if append_spec$ <> "" then
+	slash_count% = 0
+	chr_count% = 1
+	for i% = 1 to len(append_spec$)
+		if mid$(append_spec$, i%, 1) = "/" then
+			slash_count% = slash_count% + 1
+		end if
+	next
+
+	if slash_count% > 3 then
+		copper_start% = instr(1, append_spec$, "(") + 1
+		copper_end% = instr(1, append_spec$, ")")
+		copper$ = mid$(append_spec$, copper_start%, copper_end% - copper_start%)
+		copper$ = ltrim$(rtrim$(copper$))
+
+		outer_adding_text$ = ""
+		outer_copper_1$ = mid$(copper$, 1, 1)
+		outer_copper_2$ = right$(copper$, 1)
+		outer_copper$ = outer_copper_1$
+		if outer_copper$ <> "H" then
+			outer_adding_text$ = "외층 " + outer_copper$ + "온스"
+		end if
+
+		inner_adding_text$ = ""
+		if layer_max% > 3 then
+			inn_copper_start% = instr(1, copper$, "/") + 1
+			inner_copper_1$ = mid$(copper$, instr(1, copper$, "/") + 1, 1)
+			inn_copper_start% = instr(inn_copper_start% + 1, copper$, "/") - 1
+			inner_copper_2$ = mid$(copper$, inn_copper_start%, 1)
+			inner_copper$ = inner_copper_1$
+
+			if inner_copper_1$ <> inner_copper_2$ then
+				print "내층 동박표기가 틀립니다."
+			end if
+
+			inner_copper$ = inner_copper_1$
+			if inner_copper$ <> "1" then
+				inner_adding_text$ = "내층 " + inner_copper$ + "온스"
+			end if
+		end if
+
+		if layer_max% > 3 then
+			if outer_copper$ = inner_copper$ then
+				adding_text$ = "내외층 " + inner_copper$ + "온스"
+			else
+				adding_text$ = outer_adding_text$ + " " + inner_adding_text$
+			end if
+		elseif layer_max% < 3 then
+			adding_text$ = outer_adding_text$
+		end if
+
+		start% = 1
+		end% = copper_start% - 1
+		thickness$ = mid$(append_spec$, 1, end% - 1)
+		thickness$ = ltrim$(rtrim$(thickness$))
+
+		start% = instr(copper_end%, append_spec$, "/") + 1
+		end% = instr(start%, append_spec$, "/")
+		surface_treat$ = mid$(append_spec$, start%, end% - start%)
+
+		start% = end% + 1
+		end% = instr(start%, append_spec$, "/")
+		psr_color$ = mid$(append_spec$, start%, end% - start%)
+
+		start% = end% + 1
+		end% = len(append_spec$)
+		silk_color$ = mid$(append_spec$, start%, end% - start% + 1)
+	else
+		print "/ 는 3개 이상어야 합니다."
+	end if
+end if
+
+pcb_xea% = pcb_xea$
+pcb_yea% = pcb_yea$
+
+x_gap# = val(x_gap$)
+y_gap# = val(y_gap$)
+
+expect_xsize# = pcb_xsize# * pcb_xea% + ((pcb_xea% - 1) * x_gap#)
+expect_ysize# = pcb_ysize# * pcb_yea% + ((pcb_yea% - 1) * y_gap#)
+
+if expect_xsize# > expect_ysize# then
+	swap pcb_xea%, pcb_yea%
+	swap xgap%, ygap%
+
+	setlayer@ out_layer%
+	layer_alloff@ 0
+	edit_rotate@
+		edit_selectall2@
+		setrot100angle@ 9000
+		axy@ 0,0
+	back@
+	back@
+	!include "c:\act_60\scr(main)\check_pcb_size.scr"
+end if
+
+model_name$ = ucase$(model$)
+tool_no$ = ucase$(tool$)
+operator_name$ = ucase$(operator$)
+
+panel_xsize# = ((pcb_xea% * pcb_xsize#) + (x_gap# * (pcb_xea% - 1)))
+panel_ysize# = ((pcb_yea% * pcb_ysize#) + (y_gap# * (pcb_yea% - 1)))
+if layer_max% < 3 then
+	panel_xsize# = panel_xsize# + 30
+	panel_ysize# = panel_ysize# + 30
+elseif layer_max% > 3 then
+	panel_xsize# = panel_xsize# + 40
+	panel_ysize# = panel_ysize# + 40
+end if
+
+panel_xsize$ = panel_xsize#
+panel_xsize$ = left$(panel_xsize$, 3)
+panel_ysize$ = panel_ysize#
+panel_ysize$ = left$(panel_ysize$, 3)
+
+if panel_xsize# > panel_ysize# then
+	swap panel_xsize#, panel_ysize#
+	panel_xsize% = panel_xsize#
+	panel_ysize% = panel_ysize#
+	panel_xsize$ = panel_xsize%
+	panel_xsize$ = panel_xsize%
+end if
+
+panel_size$ = panel_xsize$ + "X" + panel_ysize$
+ppanel_xsize# = panel_xsize# + 20
+ppanel_ysize# = panel_ysize# + 20
+
+if surface_treatment% = 1 then surface_treatment$ = "Normal"
+if surface_treatment% = 2 then surface_treatment$ = "Hard Gold"
+
+if venting_type% = 2 then dot_resin% = 1
+
+panel_xdummy# = (panel_xsize# - ((pcb_xea% * pcb_xsize#) + (x_gap# * (pcb_xea% - 1)))) / 2
+panel_ydummy# = (panel_ysize# - ((pcb_yea% * pcb_ysize#) + (y_gap# * (pcb_yea% - 1)))) / 2
+panel_xdummy$ = panel_xdummy#
+panel_ydummy$ = panel_ydummy#
+
+pcb_xarea# = panel_xsize# - panel_xdummy# * 2
+pcb_xarea$ = pcb_xarea#
+pcb_xarea$ = left$(pcb_xarea$, 6)
+pcb_yarea# = panel_ysize# - panel_ydummy# * 2
+pcb_yarea$ = pcb_yarea#
+pcb_yarea$ = left$(pcb_yarea$, 6)
+
+if layer_max% = 4 then
+	if pcb_xarea# < 200 or pcb_yarea# < 260 then
+		print "어레이 사이즈가 200 * 260 보다 커야 합니다."
+		;;exit macro
+	end if
+end if
+if layer_max% > 4 then
+	if pcb_xarea# < 195 or pcb_yarea# < 260 then
+		print "어레이 사이즈가 195 * 260 보다 커야 합니다."
+		;;exit macro
+	end if
+end if
+
+panel_xstart# = 0
+panel_ystart# = 0
+panel_xend# = panel_xsize#
+panel_yend# = panel_ysize#
+ppanel_xstart# = panel_xstart# - 10
+ppanel_ystart# = panel_ystart# - 10
+ppanel_xend# = panel_xend# + 10
+ppanel_yend# = panel_yend# + 10
+pcb_area_xmin# = panel_xdummy#
+pcb_area_ymin# = panel_ydummy#
+pcb_area_xmax# = panel_xsize# - panel_xdummy#
+pcb_area_ymax# = panel_ysize# - panel_ydummy#
+panel_xcenter# = panel_xsize# / 2
+panel_ycenter# = panel_ysize# / 2
+
+if dummy_rotation% <> 2 then
+  if layer_max% < 3 then
+		ex_panel_xsize# = pcb_xarea# + 15
+		ex_panel_ysize# = pcb_yarea# + 20
+		if less_than_04% = 1 then
+			ex_panel_xsize# = pcb_xarea# + 20
+			ex_panel_ysize# = pcb_yarea# + 30
+		end if
+	elseif layer_max% = 4 then
+		ex_panel_xsize# = pcb_xarea# + 25
+		ex_panel_ysize# = pcb_yarea# + 30
+	elseif layer_max% > 5 then
+		ex_panel_xsize# = pcb_xarea# + 35
+		ex_panel_ysize# = pcb_yarea# + 40
+  end if
+elseif dummy_rotation% = 2 then
+  if layer_max% < 3 then
+		ex_panel_xsize# = pcb_xarea# + 20
+		ex_panel_ysize# = pcb_yarea# + 15
+		if less_than_04% = 1 then
+			ex_panel_xsize# = pcb_xarea# + 30
+			ex_panel_ysize# = pcb_yarea# + 20
+		end if
+	elseif layer_max% = 4 then
+		ex_panel_xsize# = pcb_xarea# + 30
+		ex_panel_ysize# = pcb_yarea# + 25
+	elseif layer_max% > 5 then
+		ex_panel_xsize# = pcb_xarea# + 40
+		ex_panel_ysize# = pcb_yarea# + 35
+  end if
+end if

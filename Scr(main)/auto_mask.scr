@@ -1,0 +1,449 @@
+;;== Auto mask
+view_SuppressGrphcs@ 1
+!include "c:\act_60\scr(main)\inithalize.scr"
+messege_1$ = "auto_mask"
+messege_2$ = "auto_mask start"
+!include "c:\act_60\scr(main)\write_process_text.scr"
+
+!include "c:\act_60\scr(main)\inithal_file_load.scr"
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\slave_or_master.scr"
+!include "c:\act_60\scr(main)\dbname.scr"
+!include "c:\act_60\scr(main)\cam_info_load.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+!include "c:\act_60\scr(main)\board_attrib.scr"
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+!include "c:\act_60\scr(main)\cam_info_create.scr"
+!include "c:\act_60\scr(main)\gnd_info_load.scr"
+!include "c:\act_60\scr(main)\gnd_info_create.scr"
+
+spec_info_usage$ = "load"
+spec_info_file$ = db_dir$ + model_name$ + "_working_spec"
+if fileexists (spec_info_file$) then
+  !include "c:\act_60\scr(main)\specinfo_load_write.scr"
+end if
+
+auto_mask_exec% = 1
+
+;;== dim
+if exclude_vector_pad_layer_dim% = 0 then
+  dim exclude_vector_pad_layer%(1 to 2)
+  exclude_vector_pad_layer_dim% = 1
+end if
+
+!include "c:\act_60\scr(main)\nth_coord_dim.scr"
+!include "c:\act_60\scr(main)\drill_dim.scr"
+
+coord_tolerance$ = "0.02"
+
+if operator$ = "AUTO2" or operator$ = "Q1" then
+  am_mode$ = "same"
+  default_size$ = "0.80"
+else
+  am_mode$ = "cam"
+  default_size$ = "0.40"
+end if
+
+default_small_rect_size$ = "0.05"
+default_vector_diff_size$ = "0.2"
+exclude_nth% = 1
+exclude_nth$ = exclude_nth%
+
+;;== exclude_vector_pad% = 1 벡터패드는 원본유지 exclude_vector_pad% = 0 벡터패드도 작업함
+if auto_mode% = 0 then
+  exclude_vector_pad% = 0
+end if
+exclude_vector_pad$ = exclude_vector_pad%
+
+;;== From Open
+if auto_mode% <> 1 then
+  if operator$ = "AUTO2" or operator$ = "Q1" then
+    if auto_mask_over$ = "" then auto_mask_over$ = "0.00"
+  else
+    if auto_mask_over$ = "" then auto_mask_over$ = "0.10"
+  end if
+
+  if auto_bga_over$ = "" then auto_bga_over$ = "0.05"
+
+  openform #1,39,9, "마스크정보 (UNIT : MM)#", character, ok
+    addform #1,1,0, "==== 마스크 옵션", print
+    addform #1,1,1, "마스크 = 패드 + ?", print
+    addform #1,29,1, "☞", print
+    addform #1,33,1, "", input, auto_mask_over$, 5
+    addform #1,1,2, "BGA 마스크 = 패드 + ?", print
+    addform #1,29,2, "☞", print
+    addform #1,33,2, "", input, auto_bga_over$, 5
+
+    addform #1,1,3, "원본채용크기", print
+    addform #1,29,3, "☞", print
+    addform #1,33,3, "", input, default_size$, 5
+
+    addform #1,1,4, "원본채용사각형", print
+    addform #1,29,4, "☞", print
+    addform #1,33,4, "", input, default_small_rect_size$, 5
+
+    addform #1,1,5, "좌표공차", print
+    addform #1,29,5, "☞", print
+    addform #1,33,5, "", input, coord_tolerance$, 5
+
+    addform #1,1,7, "벡터 제외", print
+    addform #1,29,7, "☞", print
+    addform #1,33,7, "", check, exclude_vector_pad%
+    addform #1,1,8, "Note1. 마스크와 회로좌표가 틀릴때는 제외에 체크", print
+  displayform #1
+  deleteform #1
+
+  if small_rect_m_over$ = "" then
+    if small_rect_m_over$ = "" then
+      small_rect_m_over$ = "0.03"
+      openform #1,39,2, "마스크 크기 (UNIT : MM)#", character, ok
+        addform #1,1,1, "원본채용사각형키울크기#", print
+        addform #1,29,1, "☞", print
+        addform #1,33,1, "", input, small_rect_m_over$, 5
+      displayform #1
+      deleteform #1
+    end if
+  end if
+  small_rect_m_over# = val(small_rect_m_over$)
+end if
+
+if outer_flash_over$ <> "" then
+  outer_flash_over# = val(outer_flash_over$)
+end if
+if outer_vector_over$ <> "" then
+  outer_vector_over# = val(outer_flash_over$)
+end if
+
+auto_mask_over# = val(auto_mask_over$)
+if auto_mode% = 1 then
+  if early_mask_play% = 0 then
+    auto_mask_over# = auto_mask_over# - outer_flash_over#
+  end if
+end if
+
+auto_bga_over# = val(auto_bga_over$)
+default_size# = val(default_size$)
+default_vector_diff_size# = val(default_vector_diff_size$)
+default_small_rect_size# = val(default_small_rect_size$)
+coord_tolerance$ = "0.020"
+coord_tolerance# = val(coord_tolerance$)
+
+messege_2$ = "백터 마스크가 있는지 확인"
+!include "c:\act_60\scr(main)\write_process_text.scr"
+for layer% = 1 to 2
+  exclude_vector_pad_layer%(layer%) = exclude_vector_pad%
+next
+
+;;== vector가 있는지 확인
+if exclude_vector_pad% = 0 then
+  for layer% = 1 to 2
+    if outer%(layer%) <> 1000 and mask%(layer%) <> 1000 then
+      setlayer@ mask%(layer%)
+      layer_alloff@ 1
+
+      temp_layer% = blanklayer!
+      edit_layer@ temp_layer%,15,15,4,1, "temp"
+
+      edit_copy@
+        seteditdraw@ 1
+        set_SMTOnly@ 0
+        seteditflash@ 0
+        set_polyraster_filter@ 0
+        set_polyvector_filter@ 0
+        set_polyoutline_filter@ 0
+        edit_selectall2@
+        setcoplayer@ temp_layer%,1
+      copy_to_layer@
+      back@
+
+      setlayer@ temp_layer%
+      layer_alloff@ 1
+
+      if layerblank! = 1 then
+        exclude_vector_pad_layer%(layer%) = 1
+      else
+        exclude_vector_pad_layer%(layer%) = 0
+      end if
+      edit_removelyr@ temp_layer%
+    end if
+  next
+end if
+
+messege_2$ = "겹친 마스크 제거"
+!include "c:\act_60\scr(main)\write_process_text.scr"
+;;== Pad Optimize
+for layer% = 1 to 2
+  if outer%(layer%) <> 1000 then
+    setlayer@ outer% (layer%)
+    layer_alloff@ 1
+    !include "c:\act_60\scr(main)\pad_optimize.scr"
+  end if
+  if mask%(layer%) <> 1000 then
+    setlayer@ mask% (layer%)
+    layer_alloff@ 1
+    !include "c:\act_60\scr(main)\pad_optimize.scr"
+  end if
+next
+
+messege_2$ = "패드스냅핑"
+!include "c:\act_60\scr(main)\write_process_text.scr"
+;;== pad snaping, 20미크론
+;;== pad snaping을 하니 랜드가 0.5미크롬 좌표가 틀어진다.
+;;== 원인은 알수 없으나, 일단 패드 스냅 하지 않고 작업
+;;== 원형 랜드만 틀어지는 현상이 발생, 버그 인것으로 추정됨
+if pad_already_snapping% = 0 then
+  for layer% = 1 to 2
+    if (outer%(layer%) <> 1000) and (mask%(layer%) <> 1000) then
+      edit_padsnap@ outer%(layer%),mask%(layer%),0.0200
+      back@
+    end if
+  next
+end if
+
+messege_2$ = "원본 마스크 생성"
+!include "c:\act_60\scr(main)\write_process_text.scr"
+;;== 원본 마스크 생성
+for layer% = 1 to 2
+  if mask%(layer%) <> 1000 and outer%(layer%) <> 1000 then
+    ;;== create org mask
+    if org_mask%(layer%) = 1000 then
+      org_mask%(layer%) = blanklayer!
+      edit_layer@ org_mask%(layer%),0,0,4,1, org_mask$(layer%)
+
+      setlayer@ mask%(layer%)
+      layer_alloff@ 1
+      view_window@
+      setsnap@ 0
+        axy@ visminx!, visminy!
+        axy@ vismaxx!, vismaxy!
+      back@
+
+      edit_copy@
+        edit_selectall2@
+        setcoplayer@ org_mask%(layer%),1
+      copy_to_layer@
+      back@
+    end if
+  end if
+next
+
+messege_2$ = "NTH 마스크 생성"
+!include "c:\act_60\scr(main)\write_process_text.scr"
+;;== move nth mask
+!include "c:\act_60\scr(main)\move_nth_mask.scr"
+
+messege_2$ = "폴리곤&백터패드 처리"
+!include "c:\act_60\scr(main)\write_process_text.scr"
+for layer% = 1 to 2
+  if mask%(layer%) <> 1000 and outer%(layer%) <> 1000 then
+    setlayer@ mask%(layer%)
+    layer_alloff@ 1
+
+    ;;== 백터패드 vector_mask%(layer%) 이동
+    if exclude_vector_pad_layer%(layer%) = 1 then
+      vector_mask%(layer%) = blanklayer!
+      edit_layer@ vector_mask%(layer%),0,0,4,1,vector_mask$(layer%)
+
+      edit_move@
+        seteditdraw@ exclude_vector_pad_layer%(layer%)
+        seteditflash@ 0
+        edit_selectall2@
+        movetolayer@ vector_mask%(layer%)
+      back@
+    end if
+
+    ;;== 폴리곤 백업
+    poly_g_layer%(layer%) = blanklayer!
+    edit_layer@ poly_g_layer%(layer%),0,0,4,1,poly_g_layer$(layer%)
+    setlayer@ mask%(layer%)
+    layer_alloff@ 1
+    edit_move@
+      setbydcode@ "-10:99999"
+      setbytoolref@ ""
+      setbytabid@ ""
+      edit_selectall2@
+      movetolayer@ poly_g_layer%(layer%)
+    back@
+    setlayer@ poly_g_layer%(layer%)
+    layer_alloff@ 1
+    if layerblank! then
+      edit_removelyr@ poly_g_layer%(layer%)
+    end if
+  end if
+next
+
+;;== auto mask execute
+for layer% = 1 to 2
+  if mask%(layer%) <> 1000 and outer%(layer%) <> 1000 then
+    if am_mode$ <> "same" then am_mode$ = "cam"
+    reference_layer% = outer%(layer%)
+    target_layer% = mask%(layer%)
+    target_layer$ = mask$(layer%)
+
+    !include "c:\act_60\scr(main)\target_over_confirm.scr"
+    !include "c:\act_60\scr(main)\auto_mask_execute.scr"
+  end if
+next
+
+;;== 벡터 데이터를 다시원본 마스크에서 마스크레이어로 카피
+for layer% = 1 to 2
+  if exclude_vector_pad% = 1 and vector_mask%(layer%) <> 1000 then
+    setlayer@ vector_mask%(layer%)
+    layer_alloff@ 1
+    edit_copy@
+      seteditdraw@ 1
+      seteditflash@ 0
+      edit_selectall2@
+      setcoplayer@ mask%(layer%),1
+    copy_to_layer@
+    back@
+    setlayer@ mask%(layer%)
+    edit_removelyr@ vector_mask%(layer%)
+  end if
+next
+
+;;== restore polygon and remove
+for layer% = 1 to 2
+  if poly_g_layer%(layer%) <> 1000 then
+    if poly_g_layer%(layer%) <> 1000 then
+      setlayer@ poly_g_layer%(layer%)
+      layer_alloff@ 1
+
+      edit_move@
+      setbydcode@ "-10:99999"
+      setbytoolref@ ""
+      setbytabid@ ""
+      edit_selectall2@
+      movetolayer@ mask%(layer%)
+      back@
+      edit_removelyr@ poly_g_layer%(layer%)
+    end if
+  end if
+next
+
+;;== ground mask 처리
+for layer% = 1 to 2
+  if gnd_mask%(layer%) <> 1000 then
+    if mask%(layer%) = 1000 then
+      mask%(layer%) = blanklayer!
+      edit_layer@ mask%(layer%),2,2,4,1,mask$(layer%)
+    end if
+
+    setlayer@ gnd_mask%(layer%)
+    layer_alloff@ 1
+
+    edit_move@
+      edit_selectall2@
+      movetolayer@ mask%(layer%)
+    back@
+    back@
+
+    setlayer@ mask%(layer%)
+    edit_removelyr@ gnd_mask%(layer%)
+  end if
+next
+
+;;== ground custom mask 처리
+for layer% = 1 to 2
+  if gnd_mask_custom%(layer%) <> 1000 then
+    if mask%(layer%) = 1000 then
+      mask%(layer%) = blanklayer!
+      edit_layer@ mask%(layer%),2,2,4,1,mask$(layer%)
+    end if
+
+    setlayer@ gnd_mask_custom%(layer%)
+    layer_alloff@ 1
+
+    edit_move@
+      edit_selectall2@
+      movetolayer@ mask%(layer%)
+    back@
+    back@
+
+    setlayer@ mask%(layer%)
+    edit_removelyr@ gnd_mask_custom%(layer%)
+  end if
+next
+
+;;== hatch_mask 처리
+for layer% = 1 to 2
+  if hatch_mask%(layer%) <> 1000 then
+    if mask%(layer%) = 1000 then
+      mask%(layer%) = blanklayer!
+      edit_layer@ mask%(layer%),2,2,4,1,mask$(layer%)
+    end if
+
+    setlayer@ hatch_mask%(layer%)
+    layer_alloff@ 1
+
+    edit_move@
+      edit_selectall2@
+      movetolayer@ mask%(layer%)
+    back@
+    back@
+
+    setlayer@ mask%(layer%)
+    edit_removelyr@ hatch_mask%(layer%)
+  end if
+next
+
+;;== vector_mask 처리
+for layer% = 1 to 2
+  if vector_mask%(layer%) <> 1000 then
+    if mask%(layer%) = 1000 then
+      mask%(layer%) = blanklayer!
+      edit_layer@ mask%(layer%),2,2,4,1,mask$(layer%)
+    end if
+
+    setlayer@ vector_mask%(layer%)
+    layer_alloff@ 1
+
+    edit_move@
+      edit_selectall2@
+      movetolayer@ mask%(layer%)
+    back@
+    back@
+
+    setlayer@ mask%(layer%)
+    edit_removelyr@ vector_mask%(layer%)
+    vector_mask%(layer%) = 1000
+  end if
+next
+
+;;== restore nth_mask or change
+if change_nth_mask% = 1 then
+  setlayer@ out_layer%
+  layer_alloff@ 1
+  for layer% = 1 to 2
+    if nth_mask%(layer%) <> 1000 then
+      edit_removelyr@ nth_mask%(layer%)
+    end if
+  next
+  !include "c:\act_60\scr(main)\nth_mask.scr"
+elseif change_nth_mask% = 0 then
+  !include "c:\act_60\scr(main)\restore_nth_mask.scr"
+end if
+
+if auto_mode% = 0 then
+  spec_info_usage$ = "write"
+  spec_info_file$ = db_dir$ + model_name$ + "_working_spec"
+  kill working_spec_info_file$
+  !include "c:\act_60\scr(main)\specinfo_load_write.scr"
+end if
+
+add_border@
+  axy@ -100, -100
+  axy@ -101, -100
+  axy@ -101, -101
+  axy@ -100, -101
+  axy@ -100, -100
+back@
+back@
+
+view_SuppressGrphcs@ 0
+setsnapdist@ 20
+
+messege_2$ = "auto_mask completed"
+!include "c:\act_60\scr(main)\write_process_text.scr"
+

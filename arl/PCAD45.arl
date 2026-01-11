@@ -1,0 +1,16 @@
+NAME  PCAD4.5
+FILE_EXTENSION apr
+
+VERSION 1
+header 32
+delimiter ( )
+UNIT MILS
+IGNORE_CHAR ascii char(s) ,
+
+# Shape definitions
+S_ROUND             66
+S_SQUARE            67
+
+# Line formats:
+FMT_ROUND         $apid  $xsize  $shape  $skipe
+FMT_SQUARE        $apid  $xsize  $shape  $skipe

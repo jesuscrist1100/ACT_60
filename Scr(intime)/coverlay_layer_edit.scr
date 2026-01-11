@@ -1,0 +1,114 @@
+;;== Coverlay layer edit
+	laser_line% = blankdcode!
+	edit_aperture@ laser_line%,1,0.01,0.01,laser_line%,""
+
+	for i% = 1 to 2
+		if mask%(i%) <> 1000 then
+			i$ = i%
+			setlayer@ mask%(i%)
+			layer_alloff@ 1
+
+			setdcode@ laser_line%
+			add_rectangle@
+				axy@ co2_x1# - 1.5, co2_y1# - 1.5
+				axy@ co2_x1# + 1.5, co2_y1# + 1.5
+			back@
+			back@
+			add_rectangle@
+				axy@ co2_x2# - 1.5, co2_y2# - 1.5
+				axy@ co2_x2# + 1.5, co2_y2# + 1.5
+			back@
+			back@
+			add_rectangle@
+				axy@ co2_x3# - 1.5, co2_y3# - 1.5
+				axy@ co2_x3# + 1.5, co2_y3# + 1.5
+			back@
+			back@
+			add_rectangle@
+				axy@ co2_x4# - 1.5, co2_y4# - 1.5
+				axy@ co2_x4# + 1.5, co2_y4# + 1.5
+			back@
+			back@
+
+			add_circle@
+				axy@ punchdu_x1#,punchdu_y1#
+				axy@ punchdu_x1# + 1,punchdu_y1#
+				axy@ punchdu_x1#,punchdu_y1#
+				axy@ punchdu_x1# + 1,punchdu_y1#
+				axy@ punchdu_x2#,punchdu_y1#
+				axy@ punchdu_x2# + 1,punchdu_y1#
+				axy@ punchdu_x3#,punchdu_y1#
+				axy@ punchdu_x3# + 1,punchdu_y1#
+				axy@ punchdu_x4#,punchdu_y1#
+				axy@ punchdu_x4# + 1,punchdu_y1#
+				axy@ punchdu_x1#,punchdu_y2#
+				axy@ punchdu_x1# + 1,punchdu_y2#
+				axy@ punchdu_x2#,punchdu_y2#
+				axy@ punchdu_x2# + 1,punchdu_y2#
+				axy@ punchdu_x5#,punchdu_y2#
+				axy@ punchdu_x5# + 1,punchdu_y2#
+				axy@ punchdu_x6#,punchdu_y2#
+				axy@ punchdu_x6# + 1,punchdu_y2#
+				axy@ punchdu_x7#,punchdu_y2#
+				axy@ punchdu_x7# + 1,punchdu_y2#
+				axy@ punchlr_x1#,punchlr_y1#
+				axy@ punchlr_x1# + 1,punchlr_y1#
+				axy@ punchlr_x1#,punchlr_y2#
+				axy@ punchlr_x1# + 1,punchlr_y2#
+				axy@ punchlr_x1#,punchlr_y3#
+				axy@ punchlr_x1# + 1,punchlr_y3#
+				axy@ punchlr_x1#,punchlr_y4#
+				axy@ punchlr_x1# + 1,punchlr_y4#
+				axy@ punchlr_x2#,punchlr_y1#
+				axy@ punchlr_x2# + 1,punchlr_y1#
+				axy@ punchlr_x2#,punchlr_y2#
+				axy@ punchlr_x2# + 1,punchlr_y2#
+				axy@ punchlr_x2#,punchlr_y5#
+				axy@ punchlr_x2# + 1,punchlr_y5#
+				axy@ punchlr_x2#,punchlr_y6#
+				axy@ punchlr_x2# + 1,punchlr_y6#
+			back@
+			back@
+
+;;== 전해금도금일때
+			if surface_treatment% <> 1 then
+;;== 좌우선
+				setdcode@ elec_mask%
+				update_dcodebar@
+				add_line@
+					axy@ elec_mask_lr_x1#,elec_pad_lr_y1#
+					axy@ elec_mask_lr_x1#,elec_pad_lr_y2#
+				back@
+					axy@ elec_mask_lr_x2#,elec_pad_lr_y1#
+					axy@ elec_mask_lr_x2#,elec_pad_lr_y2#
+				back@
+					axy@ elec_mask_lr_x1#,elec_pad_lr_y3#
+					axy@ elec_mask_lr_x1#,elec_pad_lr_y4#
+				back@
+					axy@ elec_mask_lr_x2#,elec_pad_lr_y3#
+					axy@ elec_mask_lr_x2#,elec_pad_lr_y4#
+				back@
+
+;;== 상하선
+				setdcode@ elec_mask%
+				update_dcodebar@
+				add_line@
+					axy@ elec_pad_du_x1#,elec_mask_du_y1#
+					axy@ elec_pad_du_x2#,elec_mask_du_y1#
+				back@
+					axy@ elec_pad_du_x3#,elec_mask_du_y1#
+					axy@ elec_pad_du_x4#,elec_mask_du_y1#
+				back@
+					axy@ elec_pad_du_x1#,elec_mask_du_y2#
+					axy@ elec_pad_du_x2#,elec_mask_du_y2#
+				back@
+					axy@ elec_pad_du_x3#,elec_mask_du_y2#
+					axy@ elec_pad_du_x4#,elec_mask_du_y2#
+				back@
+			end if
+
+		end if
+	next
+	edit_removelyr@ mask_thiev%
+
+;;== End of Mask layer edit

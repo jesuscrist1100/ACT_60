@@ -1,0 +1,225 @@
+;;== Outer layer editing
+for i% = 1 to 2
+  if outer%(i%) <> 1000 then
+    i$ = i%
+    setlayer@ outer%(i%)
+    layer_alloff@ 1
+
+;;== Adding text
+    txtlu1$ = "X<" + stretch_outx$ + ">"
+    txtlu2$ = "Y<" + stretch_outy$ + ">"
+
+    txtld1$ = model_name$
+    if i% = 1 then
+      txtld2$ = tool_no$ + "," + layer_max$ + "-" + i$ + "CSP"
+    elseif i% = 2 then
+      txtld2$ = tool_no$ + "," + layer_max$ + "-" + layer_max$ + "SSP"
+    end if
+    txtlu3$ = "<" + panel_xsize$ + "X" + panel_ysize$ + ">"
+    txtlu4$ = "[ROOTCAM] " + date$
+
+    mirror_state% = outer_mirror_state%(i%)
+    text_font$ = "roman.efn"; text_height# = 2.5; text_fitting% = 0; text_mirror% = mirror_state%
+    !include "c:\act_60\scr(main)\text_setting.scr"
+
+    setdcode@ apptext_dcode%
+    update_dcodebar@
+    add_text@
+      addtext@ txtpos_xl1#,txtpos_yld1#,txtpos_xl1#,txtpos_yld2#,txtld2$
+      addtext@ txtpos_xl2#,txtpos_yld1#,txtpos_xl2#,txtpos_yld2#,txtld1$
+      addtext@ txtpos_xl1#,txtpos_ylu1#,txtpos_xl1#,txtpos_ylu2#,txtlu1$
+      addtext@ txtpos_xl2#,txtpos_ylu1#,txtpos_xl2#,txtpos_ylu2#,txtlu2$
+      addtext@ txtpos_xl1#,txtpos_ylu3#,txtpos_xl1#,txtpos_ylu4#,txtlu3$
+      addtext@ txtpos_xl2#,txtpos_ylu3#,txtpos_xl2#,txtpos_ylu4#,txtlu4$
+    back@
+
+;;== Adding guide
+    if cob% = 1 then
+      setdcode@ x_ray_dcode%
+      update_dcodebar@
+      add_flash@
+        axy@ x_ray_x1#,x_ray_y1#
+        axy@ x_ray_x1#,x_ray_y2#
+        axy@ x_ray_x2#,x_ray_y1#
+      back@
+    end if
+
+    if surface_treatment% <> 1 then
+      setdcode@ elec_line%
+      update_dcodebar@
+      add_rectangle@
+        axy@ elec_line_x1#,elec_line_y1#
+        axy@ elec_line_x2#,elec_line_y2#
+      back@
+      back@
+
+;;== 좌우선
+      setdcode@ elec_xpad%
+      update_dcodebar@
+      add_line@
+        axy@ elec_pad_lr_x1#,elec_pad_lr_y1#
+        axy@ elec_pad_lr_x1#,elec_pad_lr_y2#
+      back@
+        axy@ elec_pad_lr_x2#,elec_pad_lr_y1#
+        axy@ elec_pad_lr_x2#,elec_pad_lr_y2#
+      back@
+        axy@ elec_pad_lr_x1#,elec_pad_lr_y3#
+        axy@ elec_pad_lr_x1#,elec_pad_lr_y4#
+      back@
+        axy@ elec_pad_lr_x2#,elec_pad_lr_y3#
+        axy@ elec_pad_lr_x2#,elec_pad_lr_y4#
+      back@
+
+;;== 상하선
+      setdcode@ elec_ypad%
+      update_dcodebar@
+      add_line@
+        axy@ elec_pad_du_x1#,elec_pad_du_y1#
+        axy@ elec_pad_du_x2#,elec_pad_du_y1#
+      back@
+        axy@ elec_pad_du_x3#,elec_pad_du_y1#
+        axy@ elec_pad_du_x4#,elec_pad_du_y1#
+      back@
+        axy@ elec_pad_du_x1#,elec_pad_du_y2#
+        axy@ elec_pad_du_x2#,elec_pad_du_y2#
+      back@
+        axy@ elec_pad_du_x3#,elec_pad_du_y2#
+        axy@ elec_pad_du_x4#,elec_pad_du_y2#
+      back@
+    end if
+
+    setdcode@ p_area_dcode%
+    update_dcodebar@
+    add_flash@
+      axy@ panel_xstart#,panel_ystart#
+      axy@ panel_xstart#,panel_yend#
+      axy@ panel_xend#,panel_yend#
+      axy@ panel_xend#,panel_ystart
+    back@
+
+    if register_spec% = 1 then
+      setdcode@ auto_n_dcode%
+    elseif register_spec% = 2 then
+      setdcode@ auto_dcode%
+    end if
+    update_dcodebar@
+    add_flash@
+      axy@ auto_x1#,auto_y1#
+      axy@ auto_x2#,auto_y1#
+      axy@ auto_x1#,auto_y2#
+      axy@ auto_x3#,auto_y2#
+    back@
+
+    if flexible% = 0 then
+      if register_spec% = 1 then
+        setdcode@ punch_magic_n_dcode%
+      elseif register_spec% = 2 then
+        setdcode@ punch_magic_dcode%
+      end if
+    elseif flexible% = 1 then
+      if register_spec% = 1 then
+        setdcode@ punch_f_dcode%
+      elseif register_spec% = 2 then
+        setdcode@ punch_f_n_dcode%
+      end if
+    end if
+
+    update_dcodebar@
+    add_flash@
+      axy@ punchdu_x1#,punchdu_y1#
+      axy@ punchdu_x2#,punchdu_y1#
+      axy@ punchdu_x3#,punchdu_y1#
+      axy@ punchdu_x4#,punchdu_y1#
+      axy@ punchdu_x1#,punchdu_y2#
+      axy@ punchdu_x2#,punchdu_y2#
+      axy@ punchdu_x5#,punchdu_y2#
+      axy@ punchdu_x6#,punchdu_y2#
+      axy@ punchdu_x7#,punchdu_y2#
+      axy@ punchlr_x1#,punchlr_y1#
+      axy@ punchlr_x1#,punchlr_y2#
+      axy@ punchlr_x1#,punchlr_y3#
+      axy@ punchlr_x1#,punchlr_y4#
+      axy@ punchlr_x2#,punchlr_y1#
+      axy@ punchlr_x2#,punchlr_y2#
+      axy@ punchlr_x2#,punchlr_y5#
+      axy@ punchlr_x2#,punchlr_y6#
+    back@
+
+    if register_spec% = 1 then
+      setdcode@ hanauto_n_dcode%
+    elseif register_spec% = 2 then
+      setdcode@ hanauto_dcode%
+    end if
+    update_dcodebar@
+    add_flash@
+      axy@ hanauto_x1#,hanauto_y1#
+      axy@ hanauto_x2#,hanauto_y2#
+    back@
+
+    setdcode@ etch_test_dcode%
+    update_dcodebar@
+    add_flash@
+      axy@ etch_test_x#,etch_test_y#
+    back@
+
+    if register_spec% = 1 then
+      setdcode@ ar_check_p_n_dcode%
+    elseif register_spec% = 2 then
+      setdcode@ ar_check_p_dcode%
+    end if
+    update_dcodebar@
+    add_flash@
+      axy@ ar_check_x1#,ar_check_y1#
+      axy@ ar_check_x1#,ar_check_yy1#
+      axy@ ar_check_x2#,ar_check_yy1#
+      axy@ ar_check_x1#,ar_check_y2#
+      axy@ ar_check_x1#,ar_check_yy2#
+      axy@ ar_check_x2#,ar_check_yy2#
+    back@
+
+    if flexible% = 1 then
+      if register_spec% = 1 then
+        setdcode@ co2_n_dcode%
+      elseif register_spec% = 2 then
+        setdcode@ co2_dcode%
+      end if
+      update_dcodebar@
+      add_flash@
+        axy@ co2_x1#,co2_y1#
+        axy@ co2_x2#,co2_y2#
+        axy@ co2_x3#,co2_y3#
+        axy@ co2_x4#,co2_y4#
+      back@
+    end if
+
+    if i% = 1 then
+      setdcode@ regist_cu%(i%)
+      update_dcodebar@
+      add_flash@
+        axy@ regist_cu_x1#,regist_cu_y1#
+        axy@ regist_cu_x2#,regist_cu_y2#
+      back@
+    elseif i% = 2 then
+      setdcode@ regist_cu%(layer_max%)
+      update_dcodebar@
+      add_flash@
+        axy@ regist_cu_x1#,regist_cu_y1#
+        axy@ regist_cu_x2#,regist_cu_y2#
+      back@
+    end if
+    if i% = 1 then
+      setdcode@ layer_cou%(i%)
+      add_flash@
+        axy@ layercoupon_x#,layercoupon_y#(i%)
+      back@
+    elseif i% = 2 then
+      setdcode@ layer_cou%(layer_max%)
+      add_flash@
+        axy@ layercoupon_x#,layercoupon_y#(layer_max%)
+      back@
+    end if
+  end if
+next
+edit_removelyr@ out_thiev%
+
+;;== End of Outer layer editing

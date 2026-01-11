@@ -1,0 +1,136 @@
+;;== Virtual drill creating
+	pre_drill% = blanklayer!
+	edit_layer@ pre_drill%,8,8,4,0,"pre_drill"
+	setlayer@ pre_drill%
+	layer_alloff@ 1
+
+;;====x-ray
+	flash_1% = blankdcode!
+	edit_aperture@ flash_1%,1,3.1,3.1,flash_1%,""
+	setdcode@ flash_1%
+	update_dcodebar@
+	add_flash@
+		axy@ 0,0
+	back@
+
+;;====auto
+	if auto_guide% = 1 then
+		flash_2% = blankdcode!
+		edit_aperture@ flash_2%,1,2.0,2.0,flash_2%,""
+		setdcode@ flash_2%
+		update_dcodebar@
+		add_flash@
+			axy@ 3,0
+		back@
+	end if
+
+;;====punch
+	flash_3% = blankdcode!
+	edit_aperture@ flash_3%,1,3.3,3.3,flash_3%,""
+	setdcode@ flash_3%
+	update_dcodebar@
+	add_flash@
+		axy@ 6,0
+	back@
+
+	util_nced@
+	setsnap@ 0
+	nc_gerber_to_drill@ pre_drill%,-1,0,1,0,""
+	drill% = highestlayer!
+	setlayer@ drill%
+	edit_layer@ drill%,-1,-1,-1,-1,drill$
+	edit_removelyr@ pre_drill%
+	drill_table% = tooltable!
+	set_nc_table@ drill_table%
+	edit_delete@
+		seteditcmp@ 1
+		seteditvia@ 1
+	edit_selectall2@
+	delete_edits@ 4,1
+	back@
+
+;;== Adding Tool ID
+	if layer_max% > 3 then
+		x_ray_ref% = 1
+		x_ray_id% = 1
+		x_ray_pi# = 3.1
+		nc_add_tool@ drill_table%,x_ray_ref%
+		nc_set_tool_id@ drill_table%,x_ray_ref%,x_ray_id%
+		nc_set_tool_type@ pre_drill_table%,x_ray_ref%,3
+		nc_set_tool_size@ pre_drill_table%,x_ray_ref%,x_ray_pi#
+
+		auto_ref% = x_ray_ref% + 1
+		auto_id% = x_ray_id% + 1
+		auto_pi# = 2.0
+		nc_add_tool@ drill_table%,auto_ref%
+		nc_set_tool_id@ drill_table%,auto_ref%,auto_id%
+		nc_set_tool_type@ drill_table%,auto_ref%,3
+		nc_set_tool_size@ drill_table%,auto_ref%,auto_pi#
+
+		punch_ref% = auto_ref% + 1
+		punch_id% = auto_id% + 1
+		punch_pi# = 3.3
+		nc_add_tool@ drill_table%,punch_ref%
+		nc_set_tool_id@ drill_table%,punch_ref%,punch_id%
+		nc_set_tool_type@ drill_table%,punch_ref%,3
+		nc_set_tool_size@ drill_table%,punch_ref%,punch_pi#
+	elseif layer_max% < 3 then
+		punch_ref% = 1
+		punch_id% = 1
+		punch_pi# = 3.3
+		nc_add_tool@ drill_table%,punch_ref%
+		nc_set_tool_id@ drill_table%,punch_ref%,punch_id%
+		nc_set_tool_type@ drill_table%,punch_ref%,3
+		nc_set_tool_size@ drill_table%,punch_ref%,punch_pi#
+
+		if auto_guide% = 1 then
+			auto_ref% = punch_ref% + 1
+			auto_id% = punch_id% + 1
+			auto_pi# = 2.0
+			nc_add_tool@ drill_table%,auto_ref%
+			nc_set_tool_id@ drill_table%,auto_ref%,auto_id%
+			nc_set_tool_type@ drill_table%,auto_ref%,3
+			nc_set_tool_size@ drill_table%,auto_ref%,auto_pi#
+		end if
+	end if
+
+;;== Adding drill hit
+	if layer_max% > 3 then
+		set_current_toolref@ x_ray_ref%
+		nc_add_drill_hit@
+			axy@ x_ray_x1#,x_ray_y1#
+			axy@ x_ray_x1#,x_ray_y2#
+			axy@ x_ray_x2#,x_ray_y1#
+		back@
+	end if
+
+	set_current_toolref@ punch_ref%
+	nc_add_drill_hit@
+		axy@ print_x1#,print_y1#
+		axy@ punchdu_x1#,punchdu_y1#
+		axy@ punchdu_x2#,punchdu_y1#
+		axy@ print_x1#,print_y2#
+		axy@ punchdu_x3#,punchdu_y1#
+		axy@ punchdu_x4#,punchdu_y1#
+		axy@ print_x2#,print_y1#
+		axy@ punchdu_x1#,punchdu_y2#
+		axy@ punchdu_x2#,punchdu_y2#
+		axy@ print_x3#,print_y2#
+		axy@ punchdu_x5#,punchdu_y2#
+		axy@ punchdu_x6#,punchdu_y2#
+		axy@ punchdu_x7#,punchdu_y2#
+	back@
+
+	if auto_guide% = 1 then
+		set_current_toolref@ auto_ref%
+		nc_add_drill_hit@
+			axy@ auto_x1#,auto_y1#
+			axy@ auto_x1#,auto_y2#
+			axy@ auto_x2#,auto_y1#
+			axy@ auto_x3#,auto_y2#
+		back@
+	end if
+
+	nc_exp_tool_order_by_toolnum@ drill_table%
+
+;;== End of virtual drill create

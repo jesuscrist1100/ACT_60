@@ -1,0 +1,6 @@
+;;== dim even_line_coord
+if even_line_dim% = 0 then
+	dim even_line_coord_x# (200000)
+	dim even_line_coord_Y# (200000)
+	even_line_dim% = 1
+end if

@@ -1,0 +1,70 @@
+;;== copy fiducial to border
+if copy_fiducial_to_border% = 1 then
+	if outer%(1) <> 1000 or outer%(2) <> 1000 then
+		setlayer@ out_layer%
+		layer_alloff@ 1
+
+		for i% = 1 to 2
+			setlayer@ outer%(i%)
+		next
+
+		report_save_file$ = temp_export_dir$ + model_name$ + "_dcode.rep"
+		kill report_save_file$
+		report_dcode_save@ -1,1,0,report_save_file$
+		fiducial_dcode$ = ""
+		if fileexists (report_save_file$) then
+			open report_save_file$ for input as #1
+				check_out% = 0
+				do
+					line input #1, input_data$
+					if input_data$ <> "" then
+						if instr(1, input_data$, "====") then
+							check_out% = 1
+						end if
+					end if
+				loop until check_out% = 1
+
+				check_out% = 0
+				do
+					print_msg "Analyze dcode"
+					line input #1, input_data$
+
+					if input_data$ <> "" then
+						if instr(1, input_data$, "====") then
+							check_out% = 1
+						elseif instr(1,input_data$, "fiducial_gaon") <> 0 then
+							if version! = 6.000000 then
+								dcode_number% = ltrim$(rtrim$(mid$(input_data$,9,5)))
+								dcode_number$ = dcode_number%
+								fiducial_dcode$ = "," + dcode_number$
+							else
+								dcode_number% = ltrim$(rtrim$(left$(input_data$,5)))
+								dcode_number$ = dcode_number%
+								fiducial_dcode$ = "," + dcode_number$
+							end if
+						end if
+					end if
+				loop until check_out%
+			close #1
+		end if
+	end if
+
+	;;== 인식마크 카피
+	if fiducial_dcode$ <> "" then
+		fiducial_layer% = blanklayer!
+		edit_layer@ fiducial_layer%,15,15,6,1, fiducial_layer$
+		edit_copy@
+			setbydcode@ fiducial_dcode$
+			setbytoolref@ ""
+			setbytabid@ ""
+			set_polyraster_filter@ 0
+			set_polyvector_filter@ 0
+			set_polyoutline_filter@ 0
+			edit_selectall2@
+			setcoplayer@ fiducial_layer%,1
+		copy_to_layer@
+		back@
+	else
+		print_msg "인식마크가 없습니다."
+	end if
+end if

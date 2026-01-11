@@ -1,0 +1,273 @@
+;;== bit change
+layer_renumber@
+bit_change% = 1
+
+app_layer% = activelayer!
+app_layer$ = layername!
+if layertype! <> 21 then
+	print "Drill Layer를 Active하시오."
+	exit macro
+end if
+
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\dbname.scr"
+!include "c:\act_60\scr(main)\cam_info_load.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+!include "c:\act_60\scr(main)\board_attrib.scr"
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+!include "c:\act_60\scr(main)\cam_info_create.scr"
+!include "c:\act_60\scr(main)\check_pcb_size.scr"
+!include "c:\act_60\scr(main)\gnd_info_create.scr"
+!include "c:\act_60\scr(main)\gnd_info_load.scr"
+
+util_camed@
+!include "c:\act_60\scr(main)\drill_dim.scr"
+
+;;== Drill Recharge
+util_nced@
+setlayer@ app_layer%
+layer_alloff@ 1
+drill_table% = tooltable!
+nc_exp_tool_order_by_toolnum@ drill_table%
+ref_max% = highesttoolref!
+
+for i% = 1 to ref_max%
+	set_drill_tool@ i%
+	j% = toolreference!
+	if i% <> j% then
+		drill_recharge% = 1
+	end if
+next
+
+if drill_recharge% = 1 then
+	!include "c:\act_60\scr(main)\setup.scr"
+  setup_fmtype@ 1,5
+	export_name$ = temp_export_dir$ + app_layer$
+	drill_out@ app_layer%,export_name$
+	edit_removelyr@ app_layer%
+	app_layer% = 1000
+	nc_delete_table@ drill_table%
+	app_layer% = blanklayer!
+	nc_add_table@ 3
+	nc_import_drill_pl@ app_layer%,0,export_name$
+end if
+
+setlayer@ app_layer%
+layer_alloff@ 1
+ref_max% = highesttoolref!
+
+;;== Reading Drill Information
+setlayer@ app_layer%
+layer_alloff@ 1
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "C:\ACT_60\Scr(main)\drl_tag.scr"
+!include "C:\ACT_60\Scr(main)\read_bit_info.scr"
+!include "c:\act_60\scr(main)\input_drlinfo.scr"
+
+view_redraw@
+util_camed@
+
+;;== 넌쓰루 홀은 항상 라우터로 변경
+nc_2_rt_create% = 1
+if nc_2_rt_create% = 1 then
+	nc_2_rt_layer% = blanklayer!
+	edit_layer@ nc_2_rt_layer%,2,2,4,1, nc_2_rt_layer$
+
+	if pth_nc_2_rt% = 1 then
+		pth_nc_2_rt_layer% = blanklayer!
+		edit_layer@ pth_nc_2_rt_layer%,2,2,4,1, pth_nc_2_rt_layer$
+	end if
+end if
+
+;;== Calculate Bit Size
+for k% = 1 to ref_max%
+	calc_bit# = drill_tsize#(k%)
+	!include "c:\act_60\scr(main)\calc_bit.scr"
+	if drill_npth(k%) = 1 then
+		drill_bit#(k%) = calc_bit# + nth_hole_plus# + nth_tag_plus#
+
+		drill_b$ = drill_bit#(k%)
+		drill_bit$(k%) = left$(drill_b$, 6)
+
+		if nc_2_rt_create% = 1 then
+			if drill_bit#(k%) >= nc_2_rt_create_min# then
+				nc_set_tool_size@ drill_table%,k%,drill_bit#(k%)
+				layer_alloff@ 1
+				edit_copy@
+					setbydcode@ ""
+					setbytoolref@ k%
+					setbytabid@ ""
+					edit_selectall2@
+					setcoplayer@ nc_2_rt_layer%,1
+				copy_to_layer@
+				back@
+
+				;;-- 라우터로 변경된 중심에 박힐 홀 사이즈
+				drill_bit#(k%) = nc_2_rt_center_hole# + nth_tag_plus#
+				drill_b$ = drill_bit#(k%)
+				drill_bit$(k%) = left$(drill_b$, 6)
+			end if
+		end if
+
+	elseif via_hole%(k%) = 1 then
+		via_hole#(k%) = calc_bit# + not_correct_bit_tag_plus#
+		drill_b$ = via_hole#(k%)
+		drill_bit$(k%) = left$(drill_b$, 6)
+
+	elseif hpl_hole%(k%) = 1 then
+		drill_bit#(k%) = calc_bit# + hpl_plus#
+		drill_b$ = drill_bit#(k%)
+		drill_bit$(k%) = left$(drill_b$, 6)
+
+	else
+		drill_bit#(k%) = calc_bit# + pth_hole_plus# + pth_tag_plus#
+		drill_b$ = drill_bit#(k%)
+		drill_bit$(k%) = left$(drill_b$, 6)
+
+		if pth_nc_2_rt% = 1 then
+			if nc_2_rt_create% = 1 then
+				if drill_bit#(k%) >= pth_nc_2_rt_create_min# then
+					nc_set_tool_size@ drill_table%,k%,drill_bit#(k%)
+					layer_alloff@ 1
+					edit_copy@
+						setbydcode@ ""
+						setbytoolref@ k%
+						setbytabid@ ""
+						edit_selectall2@
+						setcoplayer@ pth_nc_2_rt_layer%,1
+					copy_to_layer@
+					back@
+				end if
+			end if
+		end if
+
+	end if
+next
+
+;;== Bit change
+for i% = 1 to ref_max%
+	set_drill_tool@ i%
+	k% = toolnum!
+	if via_hole%(i%) = 1 then
+		nc_set_tool_size@ drill_table%,i%,via_hole#(k%)
+		nc_set_tool_display_color@ drill_table%,drill_bit#(k%),2
+	elseif hpl_hole%(i%) = 1 then
+		nc_set_tool_size@ drill_table%,i%,drill_bit#(k%)
+		nc_set_tool_display_color@ drill_table%,drill_bit#(k%),2
+	else
+		nc_set_tool_size@ drill_table%,i%,drill_bit#(k%)
+		if drill_npth(i%) = 1 then
+			nc_set_tool_display_color@ drill_table%,i%,4
+		else drill_npth(i%) = 0 then
+			nc_set_tool_display_color@ drill_table%,i%,2
+		end if
+	end if
+
+	if drill_bit#(k%) > 6.3 then
+		if nc_2_rt_create% = 0 then
+			print "BIT < 6.3"
+    end if
+	end if
+
+next
+
+if nc_2_rt_create% = 1 then
+	;;== nth layer
+	setlayer@ nc_2_rt_layer%
+	layer_alloff@ 1
+
+	if layerblank! = 0 then
+		bit_outline_create% = 1
+		!include "c:\act_60\scr(main)\offset_outline.scr"
+
+		setlayer@ offset_app_layer%
+		layer_alloff@ 1
+
+		edit_delete@
+			seteditdraw@ 0
+			seteditflash@ 1
+			edit_selectall2@
+			delete_edits@ 4,1
+		back@
+
+		change_dcode@
+			seteditdraw@ 1
+			seteditflash@ 0
+			edit_selectall2@
+			edit_chgdcode@ outline_dcode%
+		back@
+
+		edit_copy@
+			seteditdraw@ 1
+			seteditflash@ 0
+			edit_selectall2@
+			setcoplayer@ out_layer%,1
+		copy_to_layer@
+		back@
+
+		setlayer@ nc_2_rt_layer%
+		layer_alloff@ 1
+
+		edit_delete@
+			seteditdraw@ 1
+			seteditflash@ 1
+			edit_selectall2@
+			delete_edits@ 4,1
+		back@
+	end if
+
+	;;== pth layer
+	if pth_nc_2_rt% = 1 then
+		setlayer@ pth_nc_2_rt_layer%
+		layer_alloff@ 1
+
+		if layerblank! = 0 then
+			bit_outline_create% = 1
+			!include "c:\act_60\scr(main)\offset_outline.scr"
+
+			setlayer@ offset_app_layer%
+			layer_alloff@ 1
+
+			edit_delete@
+				seteditdraw@ 0
+				seteditflash@ 1
+				edit_selectall2@
+				delete_edits@ 4,1
+			back@
+
+			change_dcode@
+				seteditdraw@ 1
+				seteditflash@ 0
+				edit_selectall2@
+				edit_chgdcode@ outline_dcode%
+			back@
+
+		end if
+	end if
+
+end if
+
+setlayer@ nc_2_rt_layer%
+layer_alloff@ 1
+if layerblank! = 1 then
+	edit_removelyr@ nc_2_rt_layer%
+	nc_2_rt_layer% = 1000
+	setlayer@ app_layer%
+	layer_alloff@ 1
+end if
+
+setlayer@ pth_nc_2_rt_layer%
+layer_alloff@ 1
+if layerblank! = 1 then
+	edit_removelyr@ pth_nc_2_rt_layer%
+	pth_nc_2_rt_layer% = 1000
+end if
+
+setlayer@ app_layer%
+layer_alloff@ 1
+
+print_msg "Drill Bit Change Done"
+delay (500)
+close_msg

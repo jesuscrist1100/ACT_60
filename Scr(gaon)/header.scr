@@ -1,0 +1,324 @@
+;;== Header File Creating
+temp_export_dir$ = "c:\act_60\scr(main)\scrtemp\"
+;;== All layer drill
+hdr_file$ = drill_export_dir$ + model_name$ + ".rpt"
+tol_file$ = temp_export_dir$ + model_name$ + "drill.tol"
+
+open hdr_file$ for output as #1
+	print #1, "TOOL : " + tool_no$
+	print #1, "MODEL : " + model_name$
+	print #1, "DATE : " + date$
+	print #1, "OPERATOR : " + operator_name$
+	print #1, stack_dist$
+	print #1, "PANEL SIZE : " + "<" + panel_xsize$ + " X " + panel_ysize$ + ">"
+	print #1, "ARRAY SIZE : " + "<" + pcb_xarea$ + " X " + pcb_yarea$ + ">"
+	print #1, "SCALE : " + stretch_drillx$ + " * " + stretch_drilly$
+	print #1, ""
+	print #1, "BIT 보정 데이터 입니다."
+	if (outer%(1) = 1000 and outer%(2) <> 1000) or (outer%(1) <> 1000 and outer%(2) = 1000) then
+		print #1, "동박을 아래로 오게 드릴 하세요."
+	end if
+	print #1, ""
+
+	print #1, "******************" + drill_layer$ + "******************"
+	print #1, "TOOL SIZE COUNT PTH"
+	print #1, "*********************************************"
+	count_tt% = 0
+	total_hole_count% = 0
+	for i% = 1 to drill_ref_max%
+		j% = i% + 1
+		if merged_tool%(i%) = 1000 then
+			count_tt% = count_tt% + 1
+		elseif (merged_tool%(i%) <> 1) and (merged_tool%(i%) <> 1000) then
+			print "드릴 정보 입력에 문제가 있습니다."
+			exit macro
+		end if
+		drill_n$ = count_tt%
+		if count_tt% < 10 then
+			drill_t0$ = "T" + "0" + drill_n$
+		else
+			drill_t0$ = "T" + drill_n$
+		end if
+		if instr(1, drill_pth$(i%), "(G85)") <> 0 then
+			if drill_tsize#(i%) <= 1.65 then
+				drill_tsizee# = drill_tsize#(i%) + 0.01
+			else
+				drill_tsizee# = drill_tsize#(i%) + 0.00
+			end if
+			drill_tsizeee$ = drill_tsizee#
+			drill_tsizee$ = left$(drill_tsizeee$, 4)
+		elseif drill_pth$(i%) = "SPECIAL" then
+			drill_tsizee# = drill_tsize#(i%)
+			drill_tsizeee$ = drill_tsizee#
+			drill_tsizee$ = left$(drill_tsizeee$, 5)
+		else
+			drill_tsizee$ = drill_tsize$(i%)
+		end if
+		drill_ts$ = drill_t0$ + "C" + drill_tsizee$
+		if merged_tool%(i%) <> 1 then
+			if merged_tool%(j%) = 1 then
+				aa% = drill_tcount$(i%)
+				bb% = drill_tcount$(j%)
+				cc% = aa% + bb%
+				cc$ = cc%
+				total_hole_count% = total_hole_count% + cc%
+				print #1, drill_ts$, cc$, drill_pth$(i%)
+			else
+				print #1, drill_ts$, drill_tcount$(i%), drill_pth$(i%)
+				total_hole_count% = total_hole_count% + drill_tcount%(i%)
+			end if
+		end if
+	next
+	print #1, "*************** END ********************"
+	total_holecount$ = total_hole_count%
+	print #1, "Total Hole Count : " + total_holecount$
+close #1
+
+open tol_file$ for output as #2
+	count_tt% = 0
+	for i% = 1 to drill_ref_max%
+		if merged_tool%(i%) = 1000 then
+			count_tt% = count_tt% + 1
+		elseif (merged_tool%(i%) <> 1) and (merged_tool%(i%) <> 1000) then
+			print "드릴 정보 입력에 문제가 있습니다."
+			exit macro
+		end if
+		drill_n$ = count_tt%
+		if count_tt% < 10 then
+			drill_t0$ = "T" + "0" + drill_n$
+		else
+			drill_t0$ = "T" + drill_n$
+		end if
+		if instr(1, drill_pth$(i%), "(G85)") <> 0 then
+			if drill_tsize#(i%) <= 1.65 then
+				drill_tsizee# = drill_tsize#(i%) + 0.01
+			else
+				drill_tsizee# = drill_tsize#(i%) + 0.00
+			end if
+			drill_tsizeee$ = drill_tsizee#
+			drill_tsizee$ = left$(drill_tsizeee$, 4)
+		elseif drill_pth$(i%) = "SPECIAL" then
+			drill_tsizee# = drill_tsize#(i%)
+			drill_tsizeee$ = drill_tsizee#
+			drill_tsizee$ = left$ (drill_tsizeee$, 5)
+		else
+			drill_tsizee$ = drill_tsize$(i%)
+		end if
+		drill_ts$ = drill_t0$ + "C" + drill_tsizee$
+		if merged_tool%(i%) <> 1 then
+			print #2, drill_ts$
+		end if
+	next
+	print #2, "%"
+close #2
+
+;;== fdrill
+if fdrill_layer% <> 1000 then
+	hdr_file$ = drill_export_dir$ + model_name$ + " " + fdrill_layer$ + ".rpt"
+	tol_file$ = temp_export_dir$ + model_name$ + "_first.tol"
+
+	open hdr_file$ for output as #1
+		print #1, "TOOL : " + tool_no$
+		print #1, "MODEL : " + model_name$
+		print #1, "DATE : " + date$
+		print #1, "OPERATOR : ", operator_name$
+		print #1, stack_dist$
+		print #1, " PANEL SIZE : " + "<" + panel_xsize$ + " X " + panel_ysize$ + ">"
+		print #1, " SCALE : " + stretch_fdrillx$ + " * ", stretch_fdrilly$
+
+		print #1, ""
+		print #1, "BIT 보정 데이터 입니다."
+		if (outer%(1) = 1000 and outer%(2) <> 1000) or (outer%(1) <> 1000 and outer%(2) = 1000) then
+			print #1, "동박을 아래로 오게 드릴 하세요."
+		end if
+		print #1, ""
+
+		print #1, "******************" + fdrill_layer$ + "******************"
+		print #1, "  TOOL SIZE COUNT PTH"
+		print #1, "*********************************************"
+		count_tt% = 0
+		total_hole_count% = 0
+		for i% = 1 to fdrill_ref_max%
+			j% = i% + 1
+			count_tt% = count_tt% + 1
+			fdrill_n$ = count_tt%
+			if count_tt% < 10 then
+				fdrill_t0$ = "T" + "0" + fdrill_n$
+			else
+				fdrill_t0$ = "T" + fdrill_n$
+			end if
+			if instr(1, fdrill_pth$(i%), "(G85)") <> 0 then
+				if fdrill_tsize#(i%) <= 1.65 then
+					fdrill_tsizee# = fdrill_tsize#(i%)
+				else
+					fdrill_tsizee# = fdrill_tsize#(i%) + 0.00
+				end if
+				fdrill_tsizeee$ = fdrill_tsizee#
+				fdrill_tsizee$ = left$(fdrill_tsizeee$, 4)
+			elseif fdrill_pth$(i%) = "SPECIAL" then
+				fdrill_tsizee# = fdrill_tsize#(i%)
+				fdrill_tsizeee$ = fdrill_tsizee#
+				fdrill_tsizee$ = left$(fdrill_tsizeee$, 5)
+			else
+				fdrill_tsizee$ = fdrill_tsize$(i%)
+			end if
+			fdrill_ts$ = fdrill_t0$ + "C" + fdrill_tsizee$
+			if merged_tool%(i%) <> 1 then
+				if merged_tool%(j%) = 1 then
+					aa% = fdrill_tcount$(i%)
+					bb% = fdrill_tcount$(j%)
+					cc% = aa% + bb%
+					cc$ = cc%
+					total_hole_count% = total_hole_count% + cc%
+					print #1, fdrill_ts$, cc$, fdrill_pth$(i%)
+				else
+					print #1, fdrill_ts$, fdrill_tcount$(i%), fdrill_pth$(i%)
+					total_hole_count% = total_hole_count% + fdrill_tcount%(i%)
+				end if
+			end if
+		next
+		print #1, "*************** END ********************"
+		total_holecount$ = total_hole_count%
+		print #1, "Total Hole Count : " + total_holecount$
+
+	close #1
+
+	open tol_file$ for output as #2
+		count_tt% = 0
+		for i% = 1 to fdrill_ref_max%
+			count_tt% = count_tt% + 1
+
+			fdrill_n$ = count_tt%
+			if count_tt% < 10 then
+				fdrill_t0$ = "T" + "0" + fdrill_n$
+			else
+				fdrill_t0$ = "T" + fdrill_n$
+			end if
+			if instr(1, fdrill_pth$(i%), "(G85)") <> 0 then
+				if fdrill_tsize#(i%) <= 1.65 then
+					fdrill_tsizee# = fdrill_tsize#(i%)
+				else
+					fdrill_tsizee# = fdrill_tsize#(i%) + 0.00
+				end if
+				fdrill_tsizeee$ = fdrill_tsizee#
+				fdrill_tsizee$ = left$(fdrill_tsizeee$, 4)
+			elseif fdrill_pth$(i%) = "SPECIAL" then
+				fdrill_tsizee# = fdrill_tsize#(i%)
+				fdrill_tsizeee$ = fdrill_tsizee#
+				fdrill_tsizee$ = left$ (fdrill_tsizeee$, 5)
+			else
+				fdrill_tsizee$ = fdrill_tsize$(i%)
+			end if
+			fdrill_ts$ = fdrill_t0$ + "C" + fdrill_tsizee$
+			if merged_tool%(i%) <> 1 then
+				print #2, fdrill_ts$
+			end if
+		next
+		print #2, "%"
+	close #2
+end if
+
+;;== sdrill
+if sdrill_layer% <> 1000 then
+	hdr_file$ = drill_export_dir$ + model_name$ + " " + sdrill_layer$ +".rpt"
+	tol_file$ = temp_export_dir$ + model_name$ + "_second.tol"
+
+	open hdr_file$ for output as #1
+		print #1, "TOOL : " + tool_no$
+		print #1, "MODEL : " + model_name$
+		print #1, "DATE : ", date$
+		print #1, "OPERATOR : " + operator_name$
+		print #1, stack_dist$
+		print #1, "PANEL SIZE : " + "<" + panel_xsize$ + " X " + panel_ysize$ + ">"
+		print #1, "SCALE : " + stretch_sdrillx$ + " * ", stretch_sdrilly$
+
+		print #1, ""
+		print #1, "BIT 보정 데이터 입니다."
+		if (outer%(1) = 1000 and outer%(2) <> 1000) or (outer%(1) <> 1000 and outer%(2) = 1000) then
+			print #1, "동박을 아래로 오게 드릴 하세요."
+		end if
+		print #1, ""
+
+		print #1, "******************" + sdrill_layer$ + "******************"
+		print #1, "TOOL SIZE COUNT PTH"
+		print #1, "*********************************************"
+		count_tt% = 0
+		total_hole_count% = 0
+		for i% = 1 to sdrill_ref_max%
+			j% = i% + 1
+			count_tt% = count_tt% + 1
+			sdrill_n$ = count_tt%
+			if count_tt% < 10 then
+				sdrill_t0$ = "T" + "0" + sdrill_n$
+			else
+				sdrill_t0$ = "T" + sdrill_n$
+			end if
+			if instr(1, sdrill_pth$(i%), "(G85)") <> 0 then
+				if sdrill_tsize#(i%) <= 1.65 then
+					sdrill_tsizee# = sdrill_tsize#(i%)
+				else
+					sdrill_tsizee# = sdrill_tsize#(i%) + 0.00
+				end if
+				sdrill_tsizeee$ = sdrill_tsizee#
+				sdrill_tsizee$ = left$(sdrill_tsizeee$, 4)
+			elseif sdrill_pth$(i%) = "SPECIAL" then
+				sdrill_tsizee# = sdrill_tsize#(i%)
+				sdrill_tsizeee$ = sdrill_tsizee#
+				sdrill_tsizee$ = left$(sdrill_tsizeee$, 5)
+			else
+				sdrill_tsizee$ = sdrill_tsize$(i%)
+			end if
+			sdrill_ts$ = sdrill_t0$ + "C" + sdrill_tsizee$
+			if merged_tool%(i%) <> 1 then
+				if merged_tool%(j%) = 1 then
+					aa% = sdrill_tcount$(i%)
+					bb% = sdrill_tcount$(j%)
+					cc% = aa% + bb%
+					cc$ = cc%
+					total_hole_count% = total_hole_count% + cc%
+					print #1, sdrill_ts$, cc$, sdrill_pth$(i%)
+				else
+					print #1, sdrill_ts$, sdrill_tcount$(i%), sdrill_pth$(i%)
+					total_hole_count% = total_hole_count% + sdrill_tcount%(i%)
+				end if
+			end if
+		next
+		print #1, "*************** END ********************"
+		total_holecount$ = total_hole_count%
+		print #1, "Total Hole Count : " + total_holecount$
+
+	close #1
+
+	open tol_file$ for output as #2
+		count_tt% = 0
+		for i% = 1 to sdrill_ref_max%
+			count_tt% = count_tt% + 1
+			sdrill_n$ = count_tt%
+			if count_tt% < 10 then
+				sdrill_t0$ = "T" + "0" + sdrill_n$
+			else
+				sdrill_t0$ = "T" + sdrill_n$
+			end if
+			if instr(1, sdrill_pth$(i%), "(G85)") <> 0 then
+				if sdrill_tsize#(i%) <= 1.65 then
+					sdrill_tsizee# = sdrill_tsize#(i%)
+				else
+					sdrill_tsizee# = sdrill_tsize#(i%) + 0.00
+				end if
+				sdrill_tsizeee$ = sdrill_tsizee#
+				sdrill_tsizee$ = left$(sdrill_tsizeee$, 4)
+			elseif sdrill_pth$(i%) = "SPECIAL" then
+				sdrill_tsizee# = sdrill_tsize#(i%)
+				sdrill_tsizeee$ = sdrill_tsizee#
+				sdrill_tsizee$ = left$ (sdrill_tsizeee$, 5)
+			else
+				sdrill_tsizee$ = sdrill_tsize$(i%)
+			end if
+			sdrill_ts$ = sdrill_t0$ + "C" + sdrill_tsizee$
+			if merged_tool%(i%) <> 1 then
+				print #2, sdrill_ts$
+			end if
+		next
+		print #2, "%"
+	close #2
+end if

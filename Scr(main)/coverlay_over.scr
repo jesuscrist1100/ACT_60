@@ -1,0 +1,511 @@
+;;== coverlay over
+coverlay_over_ex% = 1
+app_layer% = activelayer!
+layer_alloff@ 1
+
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\drl_tag.scr"
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\dbname.scr"
+!include "c:\act_60\scr(main)\cam_info_load.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+!include "c:\act_60\scr(main)\board_attrib.scr"
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+!include "c:\act_60\scr(main)\cam_info_create.scr"
+!include "c:\act_60\scr(main)\check_pcb_size.scr"
+
+setlayer@ app_layer%
+layer_alloff@ 1
+
+pi# = 3.1415926235; static_rot# = 180 / pi#
+scoring# = 0.0127; half_scoring# = 0.00635
+to_radian_static# = pi# / 180
+coord_tolerance# = 0.005
+lr_extend_line_plus# = 2
+top_extend_line_plus# = 4
+
+outline_dcode% = blankdcode!
+edit_aperture@ outline_dcode%,1,0.030,0.030,outline_dcode%,""
+
+dim cov_bot_angle#(1 to 1000)
+dim cov_bot_length#(1 to 1000)
+dim cov_bot_start_x#(1 to 1000)
+dim cov_bot_start_y#(1 to 1000)
+dim cov_bot_end_x#(1 to 1000)
+dim cov_bot_end_y#(1 to 1000)
+dim cov_bot_mid_x#(1 to 1000)
+dim cov_bot_mid_y#(1 to 1000)
+
+dim cov_lr_angle#(1 to 1000)
+dim cov_lr_length#(1 to 1000)
+dim cov_lr_start_x#(1 to 1000)
+dim cov_lr_start_y#(1 to 1000)
+dim cov_lr_end_x#(1 to 1000)
+dim cov_lr_end_y#(1 to 1000)
+dim cov_lr_mid_x#(1 to 1000)
+dim cov_lr_mid_y#(1 to 1000)
+
+dim cov_top_angle#(1 to 1000)
+dim cov_top_length#(1 to 1000)
+dim cov_top_start_x#(1 to 1000)
+dim cov_top_start_y#(1 to 1000)
+dim cov_top_end_x#(1 to 1000)
+dim cov_top_end_y#(1 to 1000)
+dim cov_top_mid_x#(1 to 1000)
+dim cov_top_mid_y#(1 to 1000)
+
+overed_sizex$ = "1.00"
+overed_sizey$ = "1.00"
+shift_coverlay$ = "0.25"
+
+do
+	if app_layer% <> highestlayer! then
+		setlayer@ app_layer% + 1
+	end if
+
+	setlayer@ app_layer%
+	layer_alloff@ 1
+	view_redraw@
+
+	;;== 좌표 Input 받기
+	suspend "영역을 선택 하시오."
+	view_redraw@
+	setsnap@ 0
+
+	getmousepos@
+	If Button! = 1 then
+		first_coord_x# = mouseposx!
+		first_coord_y# = mouseposy!
+	end if
+	addmarker@ 1,first_coord_x#,first_coord_y#,2
+
+	getmousepos@
+	If Button! = 1 then
+		second_coord_x# = mouseposx!
+		second_coord_y# = mouseposy!
+	end if
+	addmarker@ 2,second_coord_x#,second_coord_y#,2
+
+	openform #1,30,4, "Coverlay Over (UNIT : MM)", character, ok
+		addform #1,1,1, "OVER SIZE X#", print
+		addform #1,13,1, "☞", print
+		addform #1,20,1, "", input, overed_sizex$, 5
+		addform #1,1,2, "OVER SIZE Y#", print
+		addform #1,13,2, "☞", print
+		addform #1,20,2, "", input, overed_sizey$, 5
+		addform #1,1,3, "Shift coverlay", print
+		addform #1,13,3, "☞", print
+		addform #1,20,3, "", input, shift_coverlay$, 5
+	displayform #1
+	deleteform #1
+
+	clearmarkers@
+
+	overed_sizex# = val(overed_sizex$)
+	overed_sizey# = val(overed_sizey$)
+
+	temp_layer% = blanklayer!
+	edit_layer@ temp_layer%,0,0,4,1, "temp"
+	bot_line_layer% = blanklayer!
+	edit_layer@ bot_line_layer%,2,2,4,1, "bot_line"
+	lr_line_layer% = blanklayer!
+	edit_layer@ lr_line_layer%,4,4,4,1, "lr_line"
+	top_line_layer% = blanklayer!
+	edit_layer@ top_line_layer%,4,4,4,1, "top_line"
+
+	setlayer@ app_layer%
+	layer_alloff@ 1
+	edit_move@
+		setsnap@ 0
+		edit_group@
+			axy@ first_coord_x#,first_coord_y#
+			axy@ second_coord_x#,second_coord_y#
+		back@
+		movetolayer@ temp_layer%
+	back@
+
+
+	;;== 바닥 라인 얻기 ==;;
+	setlayer@ temp_layer%
+	layer_alloff@ 1
+	if layerblank! = 1 then
+		suspend "데이터가 잡히지 않았습니다."
+		exit macro
+	end if
+
+	setlayer@ temp_layer%
+	layer_alloff@ 1
+
+	area_minx# = Visminx_tshape!
+	area_miny# = Visminy_tshape!
+	area_maxx# = Vismaxx_tshape!
+	area_maxy# = Vismaxy_tshape!
+	area_center_x# = area_minx# + (area_maxx# - area_minx#) / 2
+	area_center_y# = area_miny# + (area_maxy# - area_miny#) / 2
+
+	util_remove_covered_data@
+	remove_covered_data_layer@ 0.0020,0,0,0
+
+	;;== SHIFT 할 선 입력 받기
+	suspend "몸통쪽 선 선택"
+	view_redraw@
+
+	setsnap@ 1
+	setsnapdist@ 20
+
+	getmousepos@
+	If Button! = 1 then
+		first_coord_x# = mouseposx!
+		first_coord_y# = mouseposy!
+	end if
+
+	edit_move@
+		setsnap@ 1
+		setsnapdist@ 20
+		axy@ first_coord_x#,first_coord_y#
+ 		movetolayer@ bot_line_layer%
+	back@
+	back@
+
+	setlayer@ bot_line_layer%
+	layer_alloff@ 1
+
+	;;== gerber_file$ 좌표 얻기
+	gerber_file$ = temp_export_dir$ + model_name$ + ".gerber"
+	!include "c:\act_60\scr(main)\setup.scr"
+	setup_fmtunit@ 0,1
+	setup_fmtdigits@ 0,3,6
+	setup_fmtmode@ 0,0
+	setup_fmtzero@ 0,2
+
+	coordinate_layer% = bot_line_layer%
+	exportgbrfile@ coordinate_layer%,-1,gerber_file$
+	!include "c:\act_60\scr(main)\input_gerber.scr"
+	;;== 1=Round, 2=Square, 3=Rectangle, 4=Target, 5=Thermal, 6=Custom, 7=Donut, 8=Octagon, 9=Oblong
+	bot_count% = 0
+	;;== 사각형의 직선의 좌표 얻기
+	if coordinate_count% <> 0 then
+		for j% = 2 to coordinate_count% step 2
+			bot_count% = bot_count% + 1
+			if flash_or_vector$(j%) = "vector" then
+				;;== 선의 각도 구하기
+				diff_x# = gbr_coord_x#(j%) - gbr_coord_x#(j%-1)
+				diff_y# = gbr_coord_y#(j%) - gbr_coord_y#(j%-1)
+
+				cov_bot_length#(bot_count%) = sqr (diff_x# ^ 2 + diff_y# ^ 2)
+
+				if diff_x# = 0 then
+					angle# = 90
+					if gbr_coord_y#(j%) < gbr_coord_y#(j%-1) then
+						swap gbr_coord_x#(j%), gbr_coord_x#(j%-1)
+						swap gbr_coord_y#(j%), gbr_coord_y#(j%-1)
+					end if
+				elseif diff_y# = 0 then
+					angle# = 0
+					if gbr_coord_x#(j%) < gbr_coord_x#(j%-1) then
+						swap gbr_coord_x#(j%), gbr_coord_x#(j%-1)
+						swap gbr_coord_y#(j%), gbr_coord_y#(j%-1)
+					end if
+				else
+					diff# = diff_y# / diff_x#
+			    radian# = atn(diff#)
+    			angle# = radian# * 180 / pi#
+					if gbr_coord_y#(j%) < gbr_coord_y#(j%-1) then
+						swap gbr_coord_x#(j%), gbr_coord_x#(j%-1)
+						swap gbr_coord_y#(j%), gbr_coord_y#(j%-1)
+					end if
+				end if
+				cov_bot_angle#(bot_count%) = angle#
+				cov_bot_start_x#(bot_count%) = gbr_coord_x#(j% - 1)
+				cov_bot_start_y#(bot_count%) = gbr_coord_y#(j% - 1)
+				cov_bot_end_x#(bot_count%) = gbr_coord_x#(j%)
+				cov_bot_end_y#(bot_count%) = gbr_coord_y#(j%)
+				cov_bot_mid_x#(bot_count%) = (cov_bot_start_x#(bot_count%) + cov_bot_end_x#(bot_count%)) / 2
+				cov_bot_mid_y#(bot_count%) = (cov_bot_start_y#(bot_count%) + cov_bot_end_y#(bot_count%)) / 2
+			end if
+		next
+	end if
+
+	setlayer@ bot_line_layer%
+	layer_alloff@ 1
+	edit_delete@
+		edit_selectall2@
+		delete_edits@ 4,1
+	back@
+
+	;;== 라인을 연장시킨 포인트 얻어내기
+	angle_rad# = cov_bot_angle#(1) * (pi# / 180)
+	dx# = lr_extend_line_plus# * COS(angle_rad#)
+	dy# = lr_extend_line_plus# * SIN(angle_rad#)
+
+	extend_x1# = gbr_coord_x#(1) - dx#
+	extend_y1# = gbr_coord_y#(1) - dy#
+	extend_x2# = gbr_coord_x#(2) + dx#
+	extend_y2# = gbr_coord_y#(2) + dy#
+
+	setdcode@ outline_dcode%
+	setlayer@ bot_line_layer%
+	layer_alloff@ 1
+	add_line@
+		axy@ extend_x1#, extend_y1#
+		axy@ extend_x2#, extend_y2#
+	back@
+	back@
+
+
+	;;== 좌우 라인 얻기==;;
+	;;== 연장선 그리기
+	setlayer@ lr_line_layer%
+	layer_alloff@ 1
+	setdcode@ outline_dcode%
+	add_line@
+		axy@ extend_x1#, extend_y1#
+		axy@ extend_x2#, extend_y2#
+	back@
+	back@
+
+	;;== 영역에 폴리곤 채우기
+	polylayer@ -1
+	polyfilldcode@ 10
+	polyclearance@ 0.0000
+	polyfillpattern@ "SOLID"
+	polyfillmethod@ "RASTER"
+	polyaddtype@ "DRAWBORDER"
+	polycenterline@ "No"
+	polydeleteislands@ "No"
+	add_poly_pouring@
+		axy@ pcb_xstart#-5,pcb_ystart#-5
+		axy@ pcb_xend#+5,pcb_ystart#-5
+		axy@ pcb_xend#+5,pcb_yend#+5
+		axy@ pcb_xstart#-5,pcb_yend#+5
+	back@
+	back@
+
+	;;== 폴리곤 제외 지우기
+	edit_delete@
+		setbydcode@ ""
+		setbytoolref@ ""
+		setbytabid@ ""
+		set_polyraster_filter@ 0
+		set_polyvector_filter@ 0
+		set_polyoutline_filter@ 0
+		edit_selectall2@
+	delete_edits@ 4,1
+	back@
+
+	setlayer@ out_layer%
+	layer_alloff@ 1
+	edit_copy@
+		edit_selectall2@
+		setcoplayer@ lr_line_layer%,1
+		copy_to_layer@
+	back@
+
+	;;== covered_data로 필요 없는 라인 지움
+	setlayer@ lr_line_layer%
+	layer_alloff@ 1
+	util_remove_covered_data@
+		remove_covered_data_layer@ 0.0020,0,0,0
+	back@
+
+	;;== 폴리곤 제외 지우기
+	edit_delete@
+		setbydcode@ "-10:99999"
+		setbytoolref@ ""
+		setbytabid@ ""
+		set_polyraster_filter@ 1
+		set_polyvector_filter@ 1
+		set_polyoutline_filter@ 1
+		edit_selectall2@
+	delete_edits@ 4,1
+	back@
+
+	coordinate_layer% = lr_line_layer%
+	exportgbrfile@ coordinate_layer%,-1,gerber_file$
+	!include "c:\act_60\scr(main)\input_gerber.scr"
+	;;== 1=Round, 2=Square, 3=Rectangle, 4=Target, 5=Thermal, 6=Custom, 7=Donut, 8=Octagon, 9=Oblong
+
+	lr_count% = 0
+	;;== 사각형의 직선의 좌표 얻기
+	if coordinate_count% <> 0 then
+		for j% = 2 to coordinate_count% step 2
+			lr_count% = lr_count% + 1
+			if flash_or_vector$(j%) = "vector" then
+				;;== 선의 각도 구하기
+				diff_x# = gbr_coord_x#(j%) - gbr_coord_x#(j%-1)
+				diff_y# = gbr_coord_y#(j%) - gbr_coord_y#(j%-1)
+
+				cov_bot_length#(lr_count%) = sqr (diff_x# ^ 2 + diff_y# ^ 2)
+
+				if diff_x# = 0 then
+					angle# = 90
+					if gbr_coord_y#(j%) < gbr_coord_y#(j%-1) then
+						swap gbr_coord_x#(j%), gbr_coord_x#(j%-1)
+						swap gbr_coord_y#(j%), gbr_coord_y#(j%-1)
+					end if
+				elseif diff_y# = 0 then
+					angle# = 0
+					if gbr_coord_x#(j%) < gbr_coord_x#(j%-1) then
+						swap gbr_coord_x#(j%), gbr_coord_x#(j%-1)
+						swap gbr_coord_y#(j%), gbr_coord_y#(j%-1)
+					end if
+				else
+					diff# = diff_y# / diff_x#
+			    radian# = atn(diff#)
+    			angle# = radian# * 180 / pi#
+					if gbr_coord_y#(j%) < gbr_coord_y#(j%-1) then
+						swap gbr_coord_x#(j%), gbr_coord_x#(j%-1)
+						swap gbr_coord_y#(j%), gbr_coord_y#(j%-1)
+					end if
+
+				end if
+				cov_lr_angle#(lr_count%) = angle#
+				cov_lr_start_x#(lr_count%) = gbr_coord_x#(j% - 1)
+				cov_lr_start_y#(lr_count%) = gbr_coord_x#(j% - 1)
+				cov_lr_end_x#(lr_count%) = gbr_coord_x#(j%)
+				cov_lr_end_y#(lr_count%) = gbr_coord_x#(j%)
+
+				cov_lr_mid_x#(lr_count%) = (cov_lr_start_x#(lr_count%) + cov_lr_end_x#(lr_count%)) / 2
+				cov_lr_mid_y#(lr_count%) = (cov_lr_start_y#(lr_count%) + cov_lr_end_y#(lr_count%)) / 2
+			end if
+		next
+	end if
+
+	;;== top line 얻어내기 ==;;
+	setlayer@ top_line_layer%
+	layer_alloff@ 1
+
+	angle_rad# = (cov_bot_angle#(1) + 90) * (pi# / 180)
+	dx# = top_extend_line_plus# * COS(angle_rad#)
+	dy# = top_extend_line_plus# * SIN(angle_rad#)
+
+	extend_x1# = cov_bot_mid_x#(1) + dx#
+	extend_y1# = cov_bot_mid_y#(1) + dy#
+	extend_x2# = cov_bot_mid_x#(1) - dx#
+	extend_y2# = cov_bot_mid_y#(1) - dy#
+
+	;;== 연장선 그리기
+	setdcode@ outline_dcode%
+	setlayer@ top_line_layer%
+	layer_alloff@ 1
+	add_line@
+		axy@ extend_x1#, extend_y1#
+		axy@ extend_x2#, extend_y2#
+	back@
+	back@
+
+	;;== 영역에 폴리곤 채우기
+	polylayer@ -1
+	polyfilldcode@ 10
+	polyclearance@ 0.0000
+	polyfillpattern@ "SOLID"
+	polyfillmethod@ "RASTER"
+	polyaddtype@ "DRAWBORDER"
+	polycenterline@ "No"
+	polydeleteislands@ "No"
+	add_poly_pouring@
+		axy@ pcb_xstart#-5,pcb_ystart#-5
+		axy@ pcb_xend#+5,pcb_ystart#-5
+		axy@ pcb_xend#+5,pcb_yend#+5
+		axy@ pcb_xstart#-5,pcb_yend#+5
+	back@
+	back@
+
+	;;== 폴리곤 제외 지우기
+	edit_delete@
+		setbydcode@ ""
+		setbytoolref@ ""
+		setbytabid@ ""
+		set_polyraster_filter@ 0
+		set_polyvector_filter@ 0
+		set_polyoutline_filter@ 0
+		edit_selectall2@
+	delete_edits@ 4,1
+	back@
+
+	setlayer@ out_layer%
+	layer_alloff@ 1
+	edit_copy@
+		edit_selectall2@
+		setcoplayer@ top_line_layer%,1
+		copy_to_layer@
+	back@
+
+	;;== covered_data로 필요 없는 라인 지움
+	setlayer@ top_line_layer%
+	layer_alloff@ 1
+	util_remove_covered_data@
+		remove_covered_data_layer@ 0.0020,0,0,0
+	back@
+
+	;;== 폴리곤 제외 지우기
+	edit_delete@
+		setbydcode@ "-10:99999"
+		setbytoolref@ ""
+		setbytabid@ ""
+		set_polyraster_filter@ 1
+		set_polyvector_filter@ 1
+		set_polyoutline_filter@ 1
+		edit_selectall2@
+	delete_edits@ 4,1
+	back@
+
+	coordinate_layer% = top_line_layer%
+	exportgbrfile@ coordinate_layer%,-1,gerber_file$
+	!include "c:\act_60\scr(main)\input_gerber.scr"
+	;;== 1=Round, 2=Square, 3=Rectangle, 4=Target, 5=Thermal, 6=Custom, 7=Donut, 8=Octagon, 9=Oblong
+
+	top_count% = 0
+	;;== 사각형의 직선의 좌표 얻기
+	if coordinate_count% <> 0 then
+		for j% = 2 to coordinate_count% step 2
+			top_count% = top_count% + 1
+			if flash_or_vector$(j%) = "vector" then
+				;;== 선의 각도 구하기
+				diff_x# = gbr_coord_x#(j%) - gbr_coord_x#(j%-1)
+				diff_y# = gbr_coord_y#(j%) - gbr_coord_y#(j%-1)
+
+				cov_bot_length#(top_count%) = sqr (diff_x# ^ 2 + diff_y# ^ 2)
+
+				if diff_x# = 0 then
+					angle# = 90
+					if gbr_coord_y#(j%) < gbr_coord_y#(j%-1) then
+						swap gbr_coord_x#(j%), gbr_coord_x#(j%-1)
+						swap gbr_coord_y#(j%), gbr_coord_y#(j%-1)
+					end if
+				elseif diff_y# = 0 then
+					angle# = 0
+					if gbr_coord_x#(j%) < gbr_coord_x#(j%-1) then
+						swap gbr_coord_x#(j%), gbr_coord_x#(j%-1)
+						swap gbr_coord_y#(j%), gbr_coord_y#(j%-1)
+					end if
+				else
+					diff# = diff_y# / diff_x#
+			    radian# = atn(diff#)
+    			angle# = radian# * 180 / pi#
+					if gbr_coord_y#(j%) < gbr_coord_y#(j%-1) then
+						swap gbr_coord_x#(j%), gbr_coord_x#(j%-1)
+						swap gbr_coord_y#(j%), gbr_coord_y#(j%-1)
+					end if
+				end if
+				cov_top_angle#(top_count%) = angle#
+				cov_top_start_x#(top_count%) = gbr_coord_x#(j% - 1)
+				cov_top_start_y#(top_count%) = gbr_coord_x#(j% - 1)
+				cov_top_end_x#(top_count%) = gbr_coord_x#(j%)
+				cov_top_end_y#(top_count%) = gbr_coord_x#(j%)
+
+				cov_top_mid_x#(top_count%) = (cov_top_start_x#(top_count%) + cov_top_end_x#(top_count%)) / 2
+				cov_top_mid_y#(top_count%) = (cov_top_start_y#(top_count%) + cov_top_end_y#(top_count%)) / 2
+			end if
+		next
+	end if
+
+	;;== cov_bot와 cov_top 을 비교하여 방향을 계산
+
+	setlayer@ app_layer%
+	view_redraw@
+
+loop until 0

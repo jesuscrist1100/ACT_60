@@ -1,0 +1,21 @@
+NAME GOLDSTAR
+FILE_EXTENSION lst
+
+VERSION 1
+UNIT MM
+IGNORE_CHAR |
+
+# Shape definitions
+S_ROUND        circle
+S_SQUARE       square
+S_RECTANGLE    rectangle
+S_DONUT	doughnut
+
+# Line definitions
+FMT_SKIPUNTIL  +--------+--------+----------+----------+
+FMT_ROUND	$skip	D$dcode		$shape 	$xsize    $skipe
+FMT_SQUARE	$skip	D$dcode	$shape  $xsize    $skipe
+FMT_RECTANGLE  $skip	D$dcode	   $shape    $xsize    $ysize    $skip
+FMT_DONUT	$skip	D$dcode	$shape  	$od  $id	$skipe
+
+FMT_SKIPEOF ================================================================================

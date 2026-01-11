@@ -1,0 +1,179 @@
+;;== Extract outline_pad
+!include "c:\act_60\scr(main)\inithalize.scr"
+view_SuppressGrphcs@ 1
+
+messege_1$ = "extract_outline_pad"
+messege_2$ = "extract_outline_pad start"
+!include "c:\act_60\scr(main)\write_process_text.scr"
+
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\slave_or_master.scr"
+!include "c:\act_60\scr(main)\drl_tag.scr"
+!include "c:\act_60\scr(main)\dbname.scr"
+!include "c:\act_60\scr(main)\cam_info_load.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+!include "c:\act_60\scr(main)\board_attrib.scr"
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+!include "c:\act_60\scr(main)\check_pcb_size.scr"
+!include "c:\act_60\scr(main)\day.scr"
+!include "c:\act_60\scr(main)\gnd_info_load.scr"
+!include "c:\act_60\scr(main)\gnd_info_create.scr"
+
+;;== Extract outline_pad dim
+if extract_outline_pad_dim% = 0 then
+  dim eop_execute% (1 to layer_max%)
+  extract_outline_pad_dim% = 1
+end if
+
+spec_info_usage$ = "load"
+spec_info_file$ = db_dir$ + model_name$ + "_working_spec"
+if fileexists (spec_info_file$) then
+  !include "c:\act_60\scr(main)\specinfo_load_write.scr"
+end if
+
+extract_pad% = 1
+extract_vector% = 0
+if signal_nth_merge_plus$ = "" then signal_nth_merge_plus$ = "0.3"
+if signal_out_merge_plus$ = "" then signal_out_merge_plus$ = "0.2"
+
+if auto_mode% = 0 then
+  if auto_mode% <> 1 then
+    openform #1,34,9, "외형선 패드(UNIT : MM)", character, ok
+      addform #1,1,0, "******* 선택", print
+      addform #1,1,1, "패드", check, extract_pad%
+      addform #1,1,2, "회로", check, extract_vector%
+      addform #1,1,4, "******* 머지 옵션", print
+      addform #1,1,5, "1. 넌쓰루홀", print
+      addform #1,3,6, "회로층 = 넌쓰루홀 + ? ", print
+      addform #1,22,6, "☞", input, signal_nth_merge_plus$, 5
+      addform #1,1,7, "2. 외형선", print
+      addform #1,3,8, "회로층 = 외형선 + ? ", print
+      addform #1,22,8, "☞", input, signal_out_merge_plus$, 5
+    displayform #1
+    deleteform #1
+  end if
+end if
+
+signal_nth_merge_plus# = val(signal_nth_merge_plus$)
+signal_out_merge_plus# = val(signal_out_merge_plus$)
+
+for i% = 1 to layer_max%
+  if layer_serial%(i%) <> 1000 then
+    eop_execute%(i%) = 1
+  end if
+next
+
+;;== choice layer
+if auto_mode% <> 1 then
+  j% = 1
+  win_xextent% = layer_max% * 5 + 10
+  if win_xextent% < 40 then
+    win_xextent% = 40
+  end if
+  openform #1,win_xextent%,13, "Include Layer Land Extract", character, ok
+    addform #1, 1, 0, "Include Layer(Ex.signal)", print
+    for i% = 1 to layer_max%
+      if layer_serial%(i%) <> 1000 then
+        j% = j% mod 10
+        if j% = 0 then
+          k% = k% + 10
+        end if
+        if i% < 11 then
+          k% = 1
+        end if
+        j% = j% + 1
+        addform #1, k%, j%, layer_serial$(i%), check, eop_execute%(i%)
+      end if
+    next
+  displayform #1
+  deleteform #1
+end if
+
+;;==== 외부 프로그램으로 추출
+;;== reference_layer% 생성
+reference_layer% = blanklayer!
+edit_layer@ reference_layer%,15,15,4,1, "ref"
+
+setlayer@ out_layer%
+layer_alloff@ 1
+util_over_under@
+  set_over_under@ out_layer%,reference_layer%,signal_out_merge_plus#,0,0
+  gen_selectall2@
+back@
+
+if nth_layer% <> 1000 then
+  setlayer@ nth_layer%
+  layer_alloff@ 1
+  util_over_under@
+    set_over_under@ nth_layer%,reference_layer%,signal_nth_merge_plus#,0,0
+    gen_selectall2@
+  back@
+end if
+
+for layer% = 1 to layer_max%
+  if layer_serial%(layer%) <> 1000 and eop_execute%(layer%) = 1 then
+    target_layer% = blanklayer!
+    edit_layer@ target_layer%,2,2,4,1,"tar"
+
+    setlayer@ layer_serial%(layer%)
+    layer_alloff@ 1
+    edit_copy@
+      seteditdraw@ extract_vector%
+      seteditflash@ extract_pad%
+      set_polyraster_filter@ 0
+      set_polyvector_filter@ 0
+      set_polyoutline_filter@ 0
+      edit_selectall2@
+      setcoplayer@ target_layer%,1
+      copy_to_layer@
+    back@
+
+    setlayer@ target_layer%
+    layer_alloff@ 1
+
+    if layerblank! = 0 then
+      setlayer@ reference_layer%
+      layer_alloff@ 1
+
+      rs_mode$ = "touch_untouch"
+      !include "c:\act_60\scr(main)\reference_selection_execute.scr"
+
+      if layer_serial_compo%(layer%, 2) = 1000 then
+        layer_serial_compo%(layer%, 2) = blanklayer!
+        edit_layer@ layer_serial_compo%(layer%, 2),0,0,4,1,layer_serial_compo$(layer%, 2)
+      end if
+
+      importgbrfile@ layer_serial_compo%(layer%, 2),0.0000,0.0000,cov_tou_file$
+
+      setlayer@ layer_serial_compo%(layer%, 2)
+      layer_alloff@ 1
+      if layerblank! = 1 then
+        edit_removelyr@ layer_serial_compo%(layer%, 2)
+        layer_serial_compo%(layer%, 2) = 1000
+      end if
+
+      edit_removelyr@ target_layer%
+
+      setsnap@ 0
+      update_layerbar@
+    end if
+  end if
+next
+
+edit_removelyr@ reference_layer%
+
+if auto_mode% = 0 then
+  spec_info_usage$ = "write"
+  spec_info_file$ = db_dir$ + model_name$ + "_working_spec"
+  kill working_spec_info_file$
+  !include "c:\act_60\scr(main)\specinfo_load_write.scr"
+end if
+
+view_redraw@
+view_SuppressGrphcs@ 0
+
+messege_1$ = "extract_outline_pad"
+messege_2$ = "extract_outline_pad completed"
+!include "c:\act_60\scr(main)\write_process_text.scr"
+

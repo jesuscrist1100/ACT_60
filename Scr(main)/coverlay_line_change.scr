@@ -1,0 +1,281 @@
+;;== coverlay line change
+app_layer% = activelayer!
+layer_alloff@ 1
+
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\drl_tag.scr"
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\dbname.scr"
+!include "c:\act_60\scr(main)\cam_info_load.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+!include "c:\act_60\scr(main)\board_attrib.scr"
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+!include "c:\act_60\scr(main)\cam_info_create.scr"
+!include "c:\act_60\scr(main)\check_pcb_size.scr"
+
+setlayer@ app_layer%
+layer_alloff@ 1
+
+diff_angle_tolerance# = 0.05
+pi# = 3.1415926235; static_rot# = 180 / pi#
+scoring# = 0.0127; half_scoring# = 0.00635
+to_radian_static# = pi# / 180
+slope_limit# = 999999
+intercept_limit# = 999999
+
+coord_tolerance# = 0.005
+lr_extend_line_plus# = 2.5
+top_extend_line_plus# = 4
+
+outline_dcode% = blankdcode!
+edit_aperture@ outline_dcode%,1,0.030,0.030,outline_dcode%,""
+
+dim bot_angle#(1 to 1000)
+dim	bot_radian#(1 to 1000)
+dim bot_slope#(1 to 1000)
+dim bot_length#(1 to 1000)
+dim bot_start_x#(1 to 1000)
+dim bot_start_y#(1 to 1000)
+dim bot_end_x#(1 to 1000)
+dim bot_end_y#(1 to 1000)
+dim bot_mid_x#(1 to 1000)
+dim bot_mid_y#(1 to 1000)
+
+dim l_angle#(1 to 1000)
+dim	l_radian#(1 to 1000)
+dim l_slope#(1 to 1000)
+dim l_length#(1 to 1000)
+dim l_start_x#(1 to 1000)
+dim l_start_y#(1 to 1000)
+dim l_end_x#(1 to 1000)
+dim l_end_y#(1 to 1000)
+dim l_mid_x#(1 to 1000)
+dim l_mid_y#(1 to 1000)
+dim l_intercept#(1 to 1000)
+
+dim r_angle#(1 to 1000)
+dim	r_radian#(1 to 1000)
+dim r_slope#(1 to 1000)
+dim r_length#(1 to 1000)
+dim r_start_x#(1 to 1000)
+dim r_start_y#(1 to 1000)
+dim r_end_x#(1 to 1000)
+dim r_end_y#(1 to 1000)
+dim r_mid_x#(1 to 1000)
+dim r_mid_y#(1 to 1000)
+dim r_intercept#(1 to 1000)
+
+dim top_angle#(1 to 1000)
+dim	top_radian#(1 to 1000)
+dim top_slope#(1 to 1000)
+dim top_length#(1 to 1000)
+dim top_start_x#(1 to 1000)
+dim top_start_y#(1 to 1000)
+dim top_end_x#(1 to 1000)
+dim top_end_y#(1 to 1000)
+dim top_mid_x#(1 to 1000)
+dim top_mid_y#(1 to 1000)
+dim top_intercept#(1 to 1000)
+
+dim new_gbr_coord_x#(1 to 1000)
+dim new_gbr_coord_y#(1 to 1000)
+dim new_line_angle#(1 to 1000)
+
+dim cross_bl_x#(1 to 1000)
+dim cross_bl_y#(1 to 1000)
+dim cross_br_x#(1 to 1000)
+dim cross_br_y#(1 to 1000)
+
+dim mass_coord_x#(1 to 300000)
+dim mass_coord_y#(1 to 300000)
+dim mass_coord_is_start%(1 to 300000)
+dim mass_coord_is_end%(1 to 300000)
+
+overed_sizex$ = "1.00"
+overed_sizey$ = "1.00"
+shift_coverlay$ = "0.25"
+
+do
+	setlayer@ app_layer%
+	layer_alloff@ 1
+	view_redraw@
+
+	;;== 좌표 Input 받기
+	suspend "영역을 선택 하시오."
+	view_redraw@
+	setsnap@ 0
+
+	app_layer% = Activelayer!
+
+	getmousepos@
+	If Button! = 1 then
+		first_coord_x# = mouseposx!
+		first_coord_y# = mouseposy!
+	end if
+	addmarker@ 1,first_coord_x#,first_coord_y#,2
+
+	getmousepos@
+	If Button! = 1 then
+		second_coord_x# = mouseposx!
+		second_coord_y# = mouseposy!
+	end if
+	addmarker@ 2,second_coord_x#,second_coord_y#,2
+	clearmarkers@
+
+	ttemp_layer% = blanklayer!
+	edit_layer@ ttemp_layer%,0,0,4,1, "ttemp"
+
+	setlayer@ app_layer%
+	layer_alloff@ 1
+	edit_move@
+		setsnap@ 0
+		edit_group@
+			axy@ first_coord_x#,first_coord_y#
+			axy@ second_coord_x#,second_coord_y#
+		back@
+		movetolayer@ ttemp_layer%
+	back@
+
+	setlayer@ ttemp_layer%
+	layer_alloff@ 1
+
+	setlayer@ ttemp_layer%
+	layer_alloff@ 1
+	if layerblank! = 1 then
+		suspend "데이터가 잡히지 않았습니다."
+		edit_removelyr@ ttemp_layer%
+		exit macro
+	end if
+
+	;;== gerber_file$ 좌표 얻기
+	gerber_file$ = temp_export_dir$ + model_name$ + ".gerber"
+	!include "c:\act_60\scr(main)\setup.scr"
+	setup_fmtunit@ 0,1
+	setup_fmtdigits@ 0,3,6
+	setup_fmtmode@ 0,0
+	setup_fmtzero@ 0,2
+	coordinate_layer% = ttemp_layer%
+	exportgbrfile@ coordinate_layer%,-1,gerber_file$
+	!include "c:\act_60\scr(main)\input_gerber.scr"
+	;;== 1=Round, 2=Square, 3=Rectangle, 4=Target, 5=Thermal, 6=Custom, 7=Donut, 8=Octagon, 9=Oblong
+
+	mass_coordinate_count% = coordinate_count%
+	loop_max% = mass_line_count%
+	for i% = 1 to mass_coordinate_count%
+		mass_coord_x#(i%) = gbr_coord_x#(i%)
+		mass_coord_y#(i%) = gbr_coord_y#(i%)
+		mass_coord_is_start%(i%) = gbr_coord_is_start%(i%)
+		mass_coord_is_end%(i%) = gbr_coord_is_end%(i%)
+	next
+
+	count% = 0
+	for m_line_count% = 1 to loop_max%
+		temp_layer% = blanklayer!
+		edit_layer@ temp_layer%,0,0,4,1, "temp"
+		bot_line_layer% = blanklayer!
+		edit_layer@ bot_line_layer%,2,2,4,1, "bot_line"
+		l_line_layer% = blanklayer!
+		edit_layer@ l_line_layer%,4,4,4,1, "l_line"
+		r_line_layer% = blanklayer!
+		edit_layer@ r_line_layer%,4,4,4,1, "r_line"
+		top_line_layer% = blanklayer!
+		edit_layer@ top_line_layer%,4,4,4,1, "top_line"
+
+		setlayer@ ttemp_layer%
+		layer_alloff@ 1
+
+		exit% = 0
+		do
+			count% = count% + 1
+			if mass_coord_is_start%(count%) = 1 then
+				exit% = 1
+			end if
+			if count% = mass_coordinate_count% then
+				exit% = 1
+			end if
+		loop until exit% = 1
+
+		edit_move@
+			setsnap@ 1
+			axy@ mass_coord_x#(count%), mass_coord_y#(count%)
+			movetolayer@ temp_layer%
+		back@
+		setlayer@ temp_layer%
+		layer_alloff@ 1
+		view_redraw@
+
+		setlayer@ temp_layer%
+		layer_alloff@ 1
+		coordinate_layer% = temp_layer%
+		exportgbrfile@ coordinate_layer%,-1,gerber_file$
+		!include "c:\act_60\scr(main)\input_gerber.scr"
+		;;== 1=Round, 2=Square, 3=Rectangle, 4=Target, 5=Thermal, 6=Custom, 7=Donut, 8=Octagon, 9=Oblong
+
+		bot_line_count% = 0
+
+		!include "c:\act_60\scr(main)\calc_exact_rectangle.scr"
+
+		;;== temp 삭제 후 라인 그리기
+		setlayer@ temp_layer%
+		layer_alloff@ 1
+		edit_delete@
+			edit_selectall2@
+			delete_edits@ 4,1
+		back@
+
+		setdcode@ outline_dcode%
+		add_line@
+		for i% = 1 to new_coordinate_count%
+			axy@ new_gbr_coord_x#(i%), new_gbr_coord_y#(i%)
+		next
+		back@
+		back@
+
+		util_remove_covered_data@
+		remove_covered_data_layer@ 0.0020,0,0,0
+
+		setlayer@ temp_layer%
+		layer_alloff@ 1
+
+		area_minx# = Visminx_tshape!
+		area_miny# = Visminy_tshape!
+		area_maxx# = Vismaxx_tshape!
+		area_maxy# = Vismaxy_tshape!
+		area_center_x# = area_minx# + (area_maxx# - area_minx#) / 2
+		area_center_y# = area_miny# + (area_maxy# - area_miny#) / 2
+
+		if loop_max% > 1 then
+			work_any% = 1
+		else
+			work_any% = 2
+			work_1$ = "Clean_Coverlay_Line"
+			work_2$ = "Connector_Coverlay"
+			openform #1,35,3, "Work any", character, ok
+				addform #1,1,0, "Choice", choice, work_any%,work_1$,work_2$
+			displayform #1
+			deleteform #1
+		end if
+
+		if work_any% = 1 then
+			!include "c:\act_60\scr(main)\clean_coverlay_line.scr"
+		elseif work_any% = 2 then
+			!include "c:\act_60\scr(main)\connector_coverlay.scr"
+		end if
+
+		edit_removelyr@ temp_layer%
+		edit_removelyr@ bot_line_layer%
+		edit_removelyr@ l_line_layer%
+		edit_removelyr@ r_line_layer%
+		edit_removelyr@ top_line_layer%
+	next
+
+	edit_removelyr@ ttemp_layer%
+
+	setlayer@ app_layer%
+	layer_alloff@ 1
+	view_redraw@
+loop until 0
+;;== 무한 루프

@@ -1,0 +1,291 @@
+;;== Guide Position confirm
+!include "C:\ACT_60\Scr(gaon)\guide_position_dim.scr"
+x_ray_x1# = panel_xcenter#
+if panel_xsize# >= 200 then
+	x_ray_x2# = x_ray_x1# + 50
+elseif panel_xsize# < 200 then
+	x_ray_x2# = x_ray_x1# + 35
+end if
+
+x_ray_sx1# = x_ray_x1#
+x_ray_sx2# = x_ray_x2#
+
+arrow_x1# = x_ray_x1# + 4
+arrow_x2# = x_ray_x2# - 4
+arrow_y1# = x_ray_y1#
+
+if (layer_max% > 3) then
+	x_ray_y1# = 8
+else
+	x_ray_y1# = 5
+end if
+
+if panel_ydummy# < 11 then
+	x_ray_y1# = panel_ydummy# / 2
+end if
+x_ray_y2# = panel_yend# - x_ray_y1#
+arrow_y1# = x_ray_y1#
+
+x_ray_sy1# = x_ray_y1# - 5
+x_ray_sy2# = x_ray_y2# + 5
+
+panel_xs$ = panel_xsize#
+panel_xsize$ = left$ (panel_xs$, 5)
+panel_ys$ = panel_ysize#
+panel_ysize$ = left$ (panel_ys$, 5)
+stack_dst# = ((panel_yend# - (x_ray_y1# * 2)) * stretch_drilly#) / 100
+stack_dst2# = x_ray_y2# - x_ray_y1#
+stack_dst$ = stack_dst#
+stack_dst2$ = stack_dst2#
+stack_distt$ = left$ (stack_dst$, 7)
+stack_distt2$ = left$ (stack_dst2$, 3)
+stack_dist$ = "STACK DIST : " + stack_distt$
+stack_dist2$ = "Stack X:50mm, Y:" + stack_distt2$ + "mm"
+
+stack_text_x1# = x_ray_x1# - 10
+stack_text_x2# = stack_text_x1# + 20
+stack_text_y# = 1.25
+
+co2_x1# = pcb_area_xmax# + 1
+co2_x2# = pcb_area_xmax# + 1
+co2_x3# = panel_xstart# + 70
+co2_x4# = pcb_area_xmin# - 1
+co2_y1# = panel_yend# - 15
+co2_y2# = panel_ystart# + 15
+co2_y3# = pcb_area_ymin# - 1
+co2_y4# = panel_yend# - 15
+
+
+inner_auto_fiducial_x1# = 8
+inner_auto_fiducial_x2# = panel_xend# - 8
+inner_auto_fiducial_x3# = panel_xend# - 13
+
+inner_auto_fiducial_y1# = panel_ydummy# - 5
+inner_auto_fiducial_y2# = panel_yend# - inner_auto_fiducial_y1#
+
+print_x1# = pcb_area_xmin# + guide_separation_dist#
+print_x2# = pcb_area_xmax# - guide_separation_dist#
+print_x3# = pcb_area_xmax# - 5 - guide_separation_dist#
+
+print_y1# = panel_ydummy# - 5
+print_y2# = panel_yend# - print_y1#
+punchdu_x1# = print_x1# + 10
+punchdu_x2# = print_x1# + 20
+punchdu_x3# = print_x2# - 10
+punchdu_x4# = print_x2# - 20
+punchdu_x5# = print_x3# - 10
+punchdu_x6# = print_x3# - 20
+punchdu_x7# = print_x3# - 30
+
+punchdu_y1# = print_y1#
+punchdu_y2# = print_y2#
+
+auto_x1# = punchdu_x2# + 8
+auto_x2# = punchdu_x4# - 8
+auto_x3# = punchdu_x7# - 8
+
+auto_y1# = print_y1#
+auto_y2# = print_y2#
+
+punchlr_x1# = pcb_area_xmin# - 2.5
+
+punchlr_x2# = pcb_area_xmax# + 2.5
+punchlr_y1# = pcb_area_ymin# +10
+punchlr_y2# = punchlr_y1# + 5
+
+punchlr_y3# = pcb_area_ymax# - 10
+punchlr_y4# = punchlr_y3# - 5
+
+punchlr_y5# = pcb_area_ymax# - 17
+punchlr_y6# = punchlr_y5# - 5
+
+;;== inkjet guide
+inkjet_du_x1# = auto_x1# + 10
+inkjet_du_xx1# = inkjet_du_x1# + 2.5
+inkjet_du_x2# = auto_x2# - 10
+inkjet_du_xx2# = inkjet_du_x2# - 2.5
+inkjet_du_x3# = auto_x3# - 10
+inkjet_du_xx3# = inkjet_du_x3# - 2.5
+
+inkjet_du_y1# = punchdu_y1#
+inkjet_du_y2# = punchdu_y2#
+
+ar_check_x1# = pcb_area_xmin# - 3
+ar_check_x2# = pcb_area_xmax# + 3
+ar_check_y1# = punchlr_y2# + 15
+ar_check_yy1# = punchlr_y4# - 15
+ar_check_y2# = ar_check_y1# - 5
+ar_check_yy2# = ar_check_yy1# - 5
+
+regist_cu_x1# = punchdu_x2# + (x_ray_x1# - punchdu_x2#) / 2
+regist_cu_y1# = panel_ysize# - (panel_ydummy# / 2)
+regist_cu_x2# = x_ray_x2# - 10
+regist_cu_y2# = panel_ystart# + (panel_ydummy# / 2)
+
+etch_test_x# = panel_xdummy# / 2
+etch_test_y# = punchlr_y2# + 10
+
+masslam_auto_x1# = 230.5
+masslam_auto_x2# = masslam_auto_x1# + 50.8
+masslam_auto_y1# = ((panel_ysize# - 660.4) / 2) + 12.7
+masslam_auto_y2# = panel_ysize# - masslam_auto_y1#
+masslam_auto2_x1# = 255.9
+masslam_auto2_y1# = ((panel_ysize# - 660.4) / 2) + 22.225
+masslam_auto2_y2# = panel_ysize# - masslam_auto2_y1#
+
+ms_auto1_x1# = masslam_auto_x1# - 2
+ms_auto1_x2# = masslam_auto_x1# + 2
+ms_auto1_x3# = masslam_auto_x2# - 2
+ms_auto1_x4# = masslam_auto_x2# + 2
+ms_auto1_y1# = masslam_auto_y1# - 2
+ms_auto1_y2# = masslam_auto_y1# + 2
+ms_auto1_y3# = masslam_auto_y2# - 2
+ms_auto1_y4# = masslam_auto_y2# + 2
+
+ms_auto2_x1# = masslam_auto2_x1# - 5
+ms_auto2_x2# = masslam_auto2_x1# + 5
+ms_auto2_y1# = masslam_auto2_y1# - 5
+ms_auto2_y2# = masslam_auto2_y1# + 5
+ms_auto2_y3# = masslam_auto2_y2# - 5
+ms_auto2_y4# = masslam_auto2_y2# + 5
+
+rbm_guide_x1# = panel_xcenter# + 8.5
+rbm_guide_y1# = x_ray_y1#
+rbm_guide_y2# = x_ray_y2#
+
+rbm_guide_new_x1# = panel_xdummy# / 2
+rbm_guide_new_x2# = panel_xend# - rbm_guide_new_x1#
+rbm_guide_new_y1# = panel_ycenter# - 4.775
+rbm_guide_new_y2# = panel_ycenter#
+rbm_guide_new_y3# = panel_ycenter# - (panel_yend# / 4)
+rbm_guide_new_y4# = panel_ycenter# + (panel_yend# / 4)
+
+rbm_pos_x1# = 5
+rbm_pos_x2# = panel_xsize# - 5
+rbm_new_pos_y1# = panel_ycenter# + 65
+rbm_new_pos_y2# = panel_ycenter# + 150
+rbm_new_pos_y3# = panel_ycenter# + 275
+rbm_new_y3# = panel_yend# - 255
+rbm_new_pos_y4# = panel_ycenter# - 65
+rbm_new_pos_y5# = panel_ycenter# - 150
+rbm_new_pos_y6# = panel_ycenter# - 275
+rbm_new_y6# = panel_ystart# + 255
+
+rivet_pos_x1# = panel_xdummy# / 2
+rivet_pos_x2# = pcb_area_xmax# + rivet_pos_x1#
+
+eye_let_x1# = panel_xdummy# / 2
+eye_let_x2# = panel_xend# - eye_let_x1#
+eye_let_y1# = print_y1# + 10
+eye_let_y2# = print_y2# - 10
+eye_let_y3# = print_y2# - 15
+
+rbm_guide_new_xx1# = 15
+rbm_guide_new_xx2# = panel_xend# - 8
+rbm_guide_new_yy1# = x_ray_y1#
+rbm_guide_new_yy2# = x_ray_y2#
+rbm_guide_new_yy3# = x_ray_y2# - 2
+
+center_mark_x1# = panel_xstart# - 5
+center_mark_x2# = panel_xend# + 5
+center_mark_y1# = panel_ystart# - 5
+center_mark_y2# = panel_yend# + 5
+center_mark_xx1# = panel_xcenter#
+center_mark_yy1# = panel_ycenter#
+
+;;== check hole
+check_hole_x_start# = x_ray_x1# + 16.5
+check_hole_y# = panel_yend# - (panel_ydummy# / 2)
+
+if scale_export% = 0 then
+	for check% = 1 to drill_ref_max%
+		check_hole_x#(check%) = check_hole_x_start# + (5 * (check% - 1))
+		if check_hole_x#(check%) < punchdu_x7# - 23.5 then
+			check_hole_end% = check%
+		end if
+	next
+end if
+
+poly_xstart# = panel_xstart# - 4
+poly_xend# = panel_xend# + 4
+poly_ystart# = panel_ystart# - 4
+poly_yend# = panel_yend# + 4
+
+elec_line_x1# = pcb_area_xmin# - 1
+elec_line_x2# = pcb_area_xmax# + 1
+elec_line_y1# = pcb_area_ymin# - 1
+elec_line_y2# = pcb_area_ymax# + 1
+
+;;== 좌우 도금집게
+elec_pad_lr_x1# = (panel_xdummy# / 2) - 1
+elec_pad_lr_x2# = panel_xend# - elec_pad_lr_x1#
+
+elec_pad_lr_y1# = (panel_ysize# / 4) - 6
+elec_pad_lr_y2# = (panel_ysize# / 4) + 6
+elec_pad_lr_y3# = panel_yend# - elec_pad_lr_y1#
+elec_pad_lr_y4# = panel_yend# - elec_pad_lr_y2#
+
+if panel_xdummy# <= 10 then
+	elec_mask_lr_x1# = elec_pad_lr_x1#
+	elec_mask_lr_x2# = elec_pad_lr_x2#
+elseif panel_xdummy# > 10 then
+	elec_mask_lr_x1# = 4
+	elec_mask_lr_x2# = panel_xend# - 4
+end if
+
+;;== 실크 인쇄 영역
+silk_area_x1# = panel_xstart# + 1
+silk_area_y1# = panel_ystart# + 1
+silk_area_x2# = panel_xend# - 1
+silk_area_y2# = panel_yend# - 1
+
+;;== 상하 도금집게
+elec_pad_du_x1# = (panel_xsize# / 4) - 6
+elec_pad_du_x2# = elec_pad_du_x1# + 6
+elec_pad_du_x3# = panel_xend# - elec_pad_du_x1#
+elec_pad_du_x4# = panel_xend# - elec_pad_du_x2#
+
+elec_pad_du_y1# = (panel_ydummy# / 2)
+elec_pad_du_y2# = panel_yend# - elec_pad_du_y1#
+
+if panel_ydummy# <= 10 then
+	elec_mask_du_y1# = elec_pad_du_y1#
+	elec_mask_du_y2# = elec_pad_du_y2#
+elseif panel_ydummy# > 10 then
+	elec_mask_du_y1# = 4
+	elec_mask_du_y2# = panel_yend# - 4
+end if
+
+;;== 스케일 쿠폰
+scale_x1# = panel_xstart# + 60
+scale_x2# = panel_xend# - 60
+scale_y1# = x_ray_y1#
+scale_y2# = x_ray_y2#
+
+;;== DRILL TEXT
+drill_text_x# = auto_x1# + 18
+if layer_max% < 3 then
+	drill_text_y# = 4
+else
+	drill_text_y# = 7
+end if
+
+;;== inner_layer text position
+txtpos_yud# = pcb_area_ymax# + 3
+txtpos_yuu# = txtpos_yud# + 4.5
+txtpos_xl2# = pcb_area_xmin# - 2
+txtpos_xl1# = txtpos_xl2# - 4.5
+txtpos_xll1# = txtpos_xl2# - 4
+txtpos_yld1# = panel_ycenter# - 80
+txtpos_yld2# = panel_ycenter# - 9
+txtpos_ylu1# = panel_ycenter# + 10
+txtpos_ylu2# = panel_ycenter# + 25
+txtpos_ylu3# = panel_ycenter# + 27
+txtpos_ylu4# = panel_ycenter# + 55
+
+;;== Layer coupon position
+layercoupon_x# = pcb_area_xmax# + 5.5
+layer_cou_ystart# = panel_ycenter# + 5
+for i% = 1 to layer_max%
+	layercoupon_y#(i%) = layer_cou_ystart# + (i% * 3.6)
+next

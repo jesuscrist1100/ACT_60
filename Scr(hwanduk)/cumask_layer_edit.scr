@@ -1,0 +1,224 @@
+;;== CUMask layer edit
+for i% = 1 to 2
+  if out_core% = 1 or mlb_out_core% = 1 then
+    cumask%(i%) = blanklayer!
+    edit_layer@ cumask%(i%),15,15,4,1, cumask$(i%)
+  end if
+
+  if cumask%(i%) <> 1000 then
+    i$ = i%
+    setlayer@ cumask%(i%)
+    layer_alloff@ 1
+
+    ;;== Adding text
+    if i% = 1 then
+      txtr$ = model_name$ + "/INNER-L" + i$ + "/" + working_date$ + "/" + operator$ + "/" + pcb_xarea$ + "X" + pcb_yarea$ + "/HWANDUK"
+      txtlayer$ = "L" + i$
+    elseif i% = 2 then
+      txtr$ = model_name$ + "/INNER-L" + layer_max$ + "/" + working_date$ + "/" + operator$ + "/" + pcb_xarea$ + "X" + pcb_yarea$ + "/HWANDUK"
+      txtlayer$ = "L" + layer_max$
+    end if
+
+    mirror_state% = cumask_mirror_state%(i%)
+    text_font$ = "simple.efn"; text_height# = 3.5; text_fitting% = 0; text_mirror% = mirror_state%
+    !include "c:\act_60\scr(main)\text_setting.scr"
+
+    setdcode@ apptext_dcode%
+    update_dcodebar@
+    add_text@
+      addtext@ txt_pos_r_x#,txt_pos_r_y1#,txt_pos_r_x#,txt_pos_r_y2#,txtr$
+      addtext@ txt_tg_x#,txt_tg_y1#,txt_tg_x#,txt_tg_y2#,stack_dist$
+      if i% mod 2 = 0 then
+        addtext@ txt_layer_x#,txt_layer_y1#,txt_layer_x#,txt_layer_y2#,txtlayer$
+      else
+        addtext@ txt_layer_x#,txt_layer_y3#,txt_layer_x#,txt_layer_y4#,txtlayer$
+      end if
+    back@
+    back@
+
+    ;;== °¡ÀÌµå »ðÀÔ
+    setdcode@ x_ray_n_dcode%
+    update_dcodebar@
+    add_flash@
+      axy@ x_ray_x1#,x_ray_y1#
+      axy@ x_ray_x1#,x_ray_y2#
+      axy@ x_ray_x2#,x_ray_y1#
+    back@
+
+    setdcode@ arrow_r_n_dcode%
+    update_dcodebar@
+    add_flash@
+      axy@ arrow_x1#,arrow_y1#
+    back@
+    back@
+    setdcode@ arrow_l_n_dcode%
+    update_dcodebar@
+    add_flash@
+      axy@ arrow_x2#,arrow_y1#
+    back@
+    back@
+
+    if layer_max% > 3 then
+      rbm_play$ = "adding_guide"
+      rbm_play_layer_back% = 1
+      !include "C:\act_60\scr(hwanduk)\rbm.scr"
+    end if
+
+    if dummy_rotation% = 1 then
+      if out_core% = 0 then
+        setdcode@ punch_inner_dcode%
+        add_flash@
+          axy@ punchdu_x2#,punchdu_y1#
+          axy@ punchdu_x3#,punchdu_y1#
+          axy@ punchdu_x4#,punchdu_y1#
+
+          axy@ punchdu_x66#,punchdu_y2#
+          axy@ punchdu_x77#,punchdu_y2#
+
+          axy@ punchdu_x6#,punchdu_y1#
+          axy@ punchdu_x7#,punchdu_y1#
+          axy@ punchdu_x8#,punchdu_y1#
+
+          axy@ punchdu_x2#,punchdu_y2#
+          axy@ punchdu_x3#,punchdu_y2#
+        back@
+        back@
+
+        setdcode@ ldi_dcode%
+        add_flash@
+          axy@ punchdu_xx1#,punchdu_y1#
+          axy@ punchdu_x88#,punchdu_y2#
+          axy@ punchdu_x8#,punchdu_y1#
+          axy@ punchdu_x4#,punchdu_y2#
+        back@
+        back@
+
+        if outer_mirror_state%(i%) = 0 then
+          setdcode@ inner_auto_fiducial_even_dcode%
+        elseif outer_mirror_state%(i%) = 1 then
+          setdcode@ inner_auto_fiducial_odd_dcode%
+        end if
+        add_flash@
+          axy@ punchdu_x1#,punchdu_y1#
+          axy@ punchdu_x55#,punchdu_y2#
+          axy@ punchdu_x5#,punchdu_y1#
+          axy@ punchdu_x1#,punchdu_y2#
+        back@
+        back@
+
+      elseif out_core% = 1 or mlb_out_core% = 1 then
+        setdcode@ punch_inner_dcode%
+        add_flash@
+          axy@ punchdu_x2#,oc_punchdu_y1#
+          axy@ punchdu_x3#,oc_punchdu_y1#
+          axy@ punchdu_x4#,oc_punchdu_y1#
+          axy@ punchdu_xx1#,oc_punchdu_y1#
+
+          axy@ punchdu_x66#,oc_punchdu_y2#
+          axy@ punchdu_x77#,oc_punchdu_y2#
+          axy@ punchdu_x88#,oc_punchdu_y2#
+
+          axy@ punchdu_x6#,oc_punchdu_y1#
+          axy@ punchdu_x7#,oc_punchdu_y1#
+          axy@ punchdu_x8#,oc_punchdu_y1#
+
+          axy@ punchdu_x2#,oc_punchdu_y2#
+          axy@ punchdu_x3#,oc_punchdu_y2#
+          axy@ punchdu_x4#,oc_punchdu_y2#
+        back@
+
+        if outer_mirror_state%(i%) = 0 then
+          setdcode@ inner_auto_fiducial_even_dcode%
+        elseif outer_mirror_state%(i%) = 1 then
+          setdcode@ inner_auto_fiducial_odd_dcode%
+        end if
+        add_flash@
+          axy@ punchdu_x1#,oc_punchdu_y1#
+          axy@ punchdu_x55#,oc_punchdu_y2#
+          axy@ punchdu_x5#,oc_punchdu_y1#
+          axy@ punchdu_x1#,oc_punchdu_y2#
+        back@
+      end if
+    elseif dummy_rotation% = 2 then
+      if out_core% = 0 then
+        setdcode@ punch_inner_dcode%
+        add_flash@
+          axy@ punchlr_x1#, punchlr_y2#
+          axy@ punchlr_x1#, punchlr_y3#
+          axy@ punchlr_x1#, punchlr_y4#
+
+          axy@ punchlr_x2#, punchlr_y66#
+          axy@ punchlr_x2#, punchlr_y77#
+
+          axy@ punchlr_x1#, punchlr_y6#
+          axy@ punchlr_x1#, punchlr_y7#
+
+          axy@ punchlr_x2#, punchlr_y2#
+          axy@ punchlr_x2#, punchlr_y3#
+        back@
+        back@
+
+        setdcode@ ldi_dcode%
+        add_flash@
+          axy@ punchlr_x1#, punchlr_yy1#
+          axy@ punchlr_x2#, punchlr_y88#
+          axy@ punchlr_x1#, punchlr_y8#
+          axy@ punchlr_x2#, punchlr_y4#
+        back@
+        back@
+
+        if outer_mirror_state%(i%) = 0 then
+          setdcode@ inner_auto_fiducial_even_dcode%
+        elseif outer_mirror_state%(i%) = 1 then
+          setdcode@ inner_auto_fiducial_odd_dcode%
+        end if
+        add_flash@
+          axy@ punchlr_x1#, punchlr_y1#
+          axy@ punchlr_x2#, punchlr_y55#
+          axy@ punchlr_x1#, punchlr_y5#
+          axy@ punchlr_x2#, punchlr_y1#
+        back@
+        back@
+
+      elseif out_core% = 1 or mlb_out_core% = 1 then
+        setdcode@ punch_inner_dcode%
+        add_flash@
+          axy@ oc_punchlr_x1#, punchlr_y2#
+          axy@ oc_punchlr_x1#, punchlr_y3#
+          axy@ oc_punchlr_x1#, punchlr_y4#
+          axy@ oc_punchlr_x1#, punchlr_yy1#
+
+          axy@ oc_punchlr_x2#, punchlr_y66#
+          axy@ oc_punchlr_x2#, punchlr_y77#
+          axy@ oc_punchlr_x2#, punchlr_y88#
+
+          axy@ oc_punchlr_x1#, punchlr_y6#
+          axy@ oc_punchlr_x1#, punchlr_y7#
+          axy@ oc_punchlr_x1#, punchlr_y8#
+
+          axy@ oc_punchlr_x2#, punchlr_y2#
+          axy@ oc_punchlr_x2#, punchlr_y3#
+          axy@ oc_punchlr_x2#, punchlr_y4#
+        back@
+
+        if outer_mirror_state%(i%) = 0 then
+          setdcode@ inner_auto_fiducial_even_dcode%
+        elseif outer_mirror_state%(i%) = 1 then
+          setdcode@ inner_auto_fiducial_odd_dcode%
+        end if
+        add_flash@
+          axy@ oc_punchlr_x1#, punchlr_y1#
+          axy@ oc_punchlr_x2#, punchlr_y55#
+          axy@ oc_punchlr_x1#, punchlr_y5#
+          axy@ oc_punchlr_x2#, punchlr_y1#
+        back@
+      end if
+    end if
+
+    if surface_treatment% = 3 then
+      setlayer@ cumask%(i%)
+      layer_alloff@ 1
+      !include "C:\ACT_60\Scr(hwanduk)\insert_elec_line.scr"
+    end if
+  end if
+next

@@ -1,0 +1,190 @@
+;;== load spec info & wirte
+!include "c:\act_60\scr(main)\inithal_file_load.scr"
+if spec_info_usage$ = "load" then
+  open spec_info_file$ for input as #100
+    line input #100, input_data$
+    line input #100, outer_flash_over$
+    line input #100, input_data$
+    line input #100, outer_vector_over$
+    line input #100, input_data$
+    line input #100, inner_flash_over$
+    line input #100, input_data$
+    line input #100, inner_vector_over$
+    line input #100, input_data$
+    line input #100, annularring_outer$
+    annularring_outer% = annularring_outer$
+    line input #100, input_data$
+    line input #100, annularring_inner$
+    annularring_inner% = annularring_inner$
+    line input #100, input_data$
+    line input #100, remove_isolate$
+    remove_isolate% = remove_isolate$
+    line input #100, input_data$
+    line input #100, cut_size$
+    line input #100, input_data$
+    line input #100, extract_pad$
+    extract_pad% = extract_pad$
+    line input #100, input_data$
+    line input #100, outer_tear_drop$
+    outer_tear_drop% = outer_tear_drop$
+    line input #100, input_data$
+    line input #100, inner_tear_drop$
+    inner_tear_drop% = inner_tear_drop$
+    line input #100, input_data$
+    line input #100, tear_drop_drc$
+    line input #100, input_data$
+    line input #100, m_over$
+    line input #100, input_data$
+    line input #100, small_rect_m_over$
+    line input #100, input_data$
+    line input #100, ground_mask_not_over$
+    ground_mask_not_over% = ground_mask_not_over$
+    line input #100, input_data$
+    line input #100, gnd_mask_method$
+    gnd_mask_method% = gnd_mask_method$
+    line input #100, input_data$
+    line input #100, auto_mask_over$
+    line input #100, input_data$
+    line input #100, auto_bga_over$
+    line input #100, input_data$
+    line input #100, via_open$
+    via_open% = via_open$
+    line input #100, input_data$
+    line input #100, via_open_max_bit_size$
+    line input #100, input_data$
+    line input #100, via_open_plus$
+    line input #100, input_data$
+    line input #100, open_over_bit$
+    open_over_bit% = open_over_bit$
+    line input #100, input_data$
+    line input #100, open_over_bit_size$
+    line input #100, input_data$
+    line input #100, open_over_bit_plus$
+    line input #100, input_data$
+    line input #100, exclude_vector_pad$
+    exclude_vector_pad% = exclude_vector_pad$
+    line input #100, input_data$
+    line input #100, outline_to_mask_copy$
+    outline_to_mask_copy% = outline_to_mask_copy$
+    line input #100, input_data$
+    line input #100, outline_to_mask_size$
+    line input #100, input_data$
+    line input #100, nth_to_mask_over$
+    line input #100, input_data$
+    line input #100, create_rounded_rect$
+    create_rounded_rect% = create_rounded_rect$
+    line input #100, input_data$
+    line input #100, mask_to_mask_cut_size$
+    line input #100, input_data$
+    line input #100, mask_to_pattern_cut_size$
+    line input #100, input_data$
+    line input #100, mask_sliver$
+    mask_sliver% = mask_sliver$
+    line input #100, input_data$
+    line input #100, mask_sliver_gap$
+    line input #100, input_data$
+    line input #100, mask_to_silk_over$
+    line input #100, input_data$
+    line input #100, min_silk_width$
+    line input #100, input_data$
+    line input #100, drill_to_silk_merge$
+    drill_to_silk_merge% = drill_to_silk_merge$
+    line input #100, input_data$
+    line input #100, drill_to_silk_merge_over$
+    line input #100, input_data$
+    line input #100, bbt_save$
+    bbt_save% = bbt_save$
+    line input #100, input_data$
+    line input #100, auto_mask$
+    auto_mask% = auto_mask$
+    line input #100, input_data$
+    line input #100, signal_min_width$
+  close #100
+end if
+
+if spec_info_usage$ = "write" then
+  working_spec_info_file$ = temp_export_dir$ + model_name$ + "_working_spec"
+  open working_spec_info_file$ for output as #100
+    input_data$ = ""
+    print #100, "outer_flash_over$"
+    print #100, outer_flash_over$
+    print #100, "outer_vector_over$"
+    print #100, outer_vector_over$
+    print #100, "inner_flash_over$"
+    print #100, inner_flash_over$
+    print #100, "inner_vector_over$"
+    print #100, inner_vector_over$
+    print #100, "annularring_outer%"
+    print #100, annularring_outer%
+    print #100, "annularring_inner%"
+    print #100, annularring_inner%
+    print #100, "remove_isolate%"
+    print #100, remove_isolate%
+    print #100, "cut_size$"
+    print #100, cut_size$
+    print #100, "extract_pad%"
+    print #100, extract_pad%
+    print #100, "outer_tear_drop%"
+    print #100, outer_tear_drop%
+    print #100, "inner_tear_drop%"
+    print #100, inner_tear_drop%
+    print #100, "tear_drop_drc$"
+    print #100, tear_drop_drc$
+    print #100, "m_over$"
+    print #100, m_over$
+    print #100, "small_rect_m_over$"
+    print #100, small_rect_m_over$
+    print #100, "ground_mask_not_over%"
+    print #100, ground_mask_not_over%
+    print #100, "gnd_mask_method%"
+    print #100, gnd_mask_method%
+    print #100, "auto_mask_over$"
+    print #100, auto_mask_over$
+    print #100, "auto_bga_over$"
+    print #100, auto_bga_over$
+    print #100, "via_open%"
+    print #100, via_open%
+    print #100, "via_open_max_bit_size$"
+    print #100, via_open_max_bit_size$
+    print #100, "via_open_plus$"
+    print #100, via_open_plus$
+    print #100, "open_over_bit%"
+    print #100, open_over_bit%
+    print #100, "open_over_bit_size$"
+    print #100, open_over_bit_size$
+    print #100, "open_over_bit_plus$"
+    print #100, open_over_bit_plus$
+    print #100, "exclude_vector_pad%"
+    print #100, exclude_vector_pad%
+    print #100, "outline_to_mask_copy%"
+    print #100, outline_to_mask_copy%
+    print #100, "outline_to_mask_size$"
+    print #100, outline_to_mask_size$
+    print #100, "nth_to_mask_over$"
+    print #100, nth_to_mask_over$
+    print #100, "create_rounded_rect%"
+    print #100, create_rounded_rect%
+    print #100, "mask_to_mask_cut_size$"
+    print #100, mask_to_mask_cut_size$
+    print #100, "mask_to_pattern_cut_size$"
+    print #100, mask_to_pattern_cut_size$
+    print #100, "mask_sliver%"
+    print #100, mask_sliver%
+    print #100, "mask_sliver_gap$"
+    print #100, mask_sliver_gap$
+    print #100, "mask_to_silk_over$"
+    print #100, mask_to_silk_over$
+    print #100, "min_silk_width$"
+    print #100, min_silk_width$
+    print #100, "drill_to_silk_merge%"
+    print #100, drill_to_silk_merge%
+    print #100, "drill_to_silk_merge_over$"
+    print #100, drill_to_silk_merge_over$
+    print #100, "bbt_save%"
+    print #100, bbt_save%
+    print #100, "auto_mask%"
+    print #100, auto_mask%
+    print #100, "signal_min_width$"
+    print #100, signal_min_width$
+  close #100
+end if

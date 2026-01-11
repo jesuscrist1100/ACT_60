@@ -1,0 +1,9 @@
+;;== nth_coord_dim
+if (nth_coord_dim% = 0) then
+	dim nth_coord_x# (100000)
+	dim nth_coord_Y# (100000)
+	dim current_nth_size#(100000)
+	dim nth_dcode% (100000)
+	dim nth_size# (100000)
+	nth_coord_dim% = 1
+end if

@@ -1,0 +1,55 @@
+;;== Input cadstar_pcphoto file
+count% = 10
+open input_file$ for input as #1
+;; == 두줄 버림
+line input #1, input_data$
+line input #1, input_data$
+
+exit% = 0
+do
+	line input #1, input_data$
+	if instr(1, input_data$, "aperture") <> 0 then
+		exit% = 1
+	end if
+
+	if exit% <> 1 then
+		aper_end% = instr(1, input_data$, ",") - 1
+		aper$ = left$(input_data$, aper_end%)
+		aper% = val(aper$)
+	
+		size_start% = aper_end% + 2
+		size_end% = instr(size_start%, input_data$, ",")
+		size$ = mid$(input_data$, size_start%, size_end% - size_start%)
+		size# = val(size$)
+	
+		shape_start% = size_end% + 1
+		shape_end% = instr(shape_start%, input_data$, ",")
+		shape$ = mid$(input_data$, shape_start%, shape_end% - shape_start%)
+		shape% = val(shape$)
+	
+		if shape% = 6 then
+			edit_aperture@ count%,1,size#,size#,count%,""
+			count% = count% + 1
+		elseif shape% = 7 then
+			edit_aperture@ count%,2,size#,size#,count%,""
+			count% = count% + 1
+		end if
+	
+		if count% = 20 then
+			count% = 70
+		elseif count% = 72 then
+			count%=20
+		elseif count% = 30 then
+			count%=72
+		elseif count% = 74 then
+			count%=30
+		elseif count% = 70 then
+			count% = 74
+		end if
+	end if
+loop until exit%
+close #1
+
+print_msg "PCPHOTO file Input completed"
+delay (500)
+close_msg

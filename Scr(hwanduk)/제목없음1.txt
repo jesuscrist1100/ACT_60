@@ -1,0 +1,75 @@
+
+if hpl_drill_scale_ex% = 1 then
+	print_msg "Molding Hole Inserting"
+
+	hpl_input_file$ = temp_export_dir$ + model_name$ + "_hpl.drl"
+	hpl_output_file$ = drill_export_dir$ + model_name$ + "_hpl.drl"
+
+	open hpl_input_file$ for input as #1
+	open hpl_output_file$ for output as #2
+	count_tt% = 0
+	do
+		input #1, input_data$
+		if input_data$ <> "" then
+			if (input_data$ <> "METRIC") and (input_data$ <> "TZ") and (input_data$ <> "VER") and (input_data$ <> "1") and (input_data$ <> "FMAT") and (input_data$ <> "2") then
+				_print #2, input_data$
+			end if
+		end if
+	loop until (input_data$ = "%")
+
+	do
+		input #1, input_data$
+		input_data_left$ = left$(input_data$, 1)
+		input_data_right$ = mid$(input_data$,2,2)
+		input_data_right% = val(input_data_right$)
+		i% = input_data_right%
+		if (input_data_left$ = "T") then
+			if input_data_right% <> 0 then
+				count_tt% = count_tt% + 1
+				real_tool% = count_tt% - 1
+			elseif input_data_right% = 0 then
+				count_tt% = count_tt% + 1
+				real_tool% = count_tt% - 1
+			end if
+
+			if input_data$ = "T01" and layer_max% > 3 then
+				_print #2, input_data$
+				input #1, input_data$
+				_print #2, input_data$
+				end_point% = 2
+				for k% = 1 to end_point%
+					input #1, input_data$
+					_print #2, input_data$
+				next
+			else
+				count_tt$ = count_tt%
+				if count_tt% < 10 then
+					tempdt$ = "T0" + count_tt$
+				elseif count_tt% >= 10 then
+					tempdt$ = "T" + count_tt$
+				end if
+
+				if input_data_right% <> 0 then
+					if hpl_drill_pth$(i%) = "Y(G85)" or hpl_drill_pth$(i%) = "N(G85)" or hpl_drill_pth$(i%) = "SY(G85)" or hpl_drill_pth$(i%) = "SN(G85)" then
+						tempdt$ = tempdt$
+					end if
+				end if
+
+				if input_data_right% <> 0 then
+					_print #2, tempdt$
+				end if
+			end if
+		elseif instr(1, input_data$, "G93X") <> 0 then
+			print_msg "Drill Origin Delete."
+			;;==== 드릴원점 삭제
+		elseif input_data$ = "M30" then
+				_print #2, "T00"
+				_print #2, "M30"
+		else
+			_print #2, input_data$
+		end if
+	loop until eof (1)
+	close #1
+	close #2
+	print_msg "Molding Hole Done"
+end if

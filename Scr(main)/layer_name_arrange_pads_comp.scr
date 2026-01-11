@@ -1,0 +1,74 @@
+;;== layer name arrange PADS comp, sold, inner
+!include "c:\act_60\scr(main)\company_file_load.scr"
+util_camed@
+layer_renumber@
+print_msg "Layer Structure Analysis"
+
+dim org_layer_name$(0 to highestlayer!)
+for layer% = 0 to highestlayer!
+	setlayer@ layer%
+	org_layer_name$(layer%) = lcase$(layername!)
+	comma% = instr(1, org_layer_name$(layer%), ".")
+
+	if comma% <> 0 then
+		org_layer_name$(layer%) = left$(org_layer_name$(layer%),comma% - 1)
+	elseif comma% = 0 then
+		org_layer_name$(layer%) = org_layer_name$(layer%)
+		edit_layer@ layer%,0,0,-1,1, org_layer_name$(layer%)
+	end if
+
+	int% = instr(1, org_layer_name$(layer%), "inner")
+	if int% <> 0 then
+		max_layer% = mid$(org_layer_name$(layer%), 9, 2)
+		max_layer$ = max_layer%
+		edit_layer@ layer%,0,0,-1,1, max_layer$
+		layer_max% = max_layer% + 1
+		layer_max$ = layer_max%
+	end if
+next
+
+if max_layer% = 0 then
+	layer_max% = 2
+else
+	inn_layer_min% = 2
+	inn_layer_max% = layer_max% - 1
+end if
+
+layer_min% = 1
+layer_min$ = layer_min%
+layer_max$ = layer_max%
+
+!include "c:\act_60\scr(main)\semi_layer_control_dim.scr"
+
+for layer% = 0 to highestlayer!
+	setlayer@ layer%
+
+	if layer_max% > 3 then
+		int% = instr(1, org_layer_name$(layer%), "inner")
+		if int% <> 0 then
+			temp_layer% = mid$(org_layer_name$(layer%), 9, 2)
+			edit_layer@ layer%,0,0,-1,1, semi_inner$(temp_layer%)
+		end if
+	end if
+
+	if (instr(1, org_layer_name$(layer%), "comp") <> 0) and (instr(1, org_layer_name$(layer%), "silk") = 0) and (instr(1, org_layer_name$(layer%), "mask") = 0) then
+		edit_layer@ layer%,0,0,-1,1, semi_outer$(1)
+	elseif (instr(1, org_layer_name$(layer%), "sold") <> 0) and (instr(1, org_layer_name$(layer%), "silk") = 0) and (instr(1, org_layer_name$(layer%), "mask") = 0) then
+		edit_layer@ layer%,0,0,-1,1, semi_outer$(2)
+	elseif (instr(1, org_layer_name$(layer%), "comp") <> 0) and (instr(1, org_layer_name$(layer%), "silk") <> 0) then
+		edit_layer@ layer%,0,0,-1,1, semi_silk$(1)
+	elseif (instr(1, org_layer_name$(layer%), "sold") <> 0) and (instr(1, org_layer_name$(layer%), "silk") <> 0) then
+		edit_layer@ layer%,0,0,-1,1, semi_silk$(2)
+	elseif (instr(1, org_layer_name$(layer%), "comp") <> 0) and (instr(1, org_layer_name$(layer%), "mask") <> 0) then
+		edit_layer@ layer%,0,0,-1,1, semi_mask$(1)
+	elseif (instr(1, org_layer_name$(layer%), "sold") <> 0) and (instr(1, org_layer_name$(layer%), "mask") <> 0) then
+		edit_layer@ layer%,0,0,-1,1, semi_mask$(2)
+	elseif (instr(1, org_layer_name$(layer%), "holeinfo") <> 0) then
+		edit_layer@ layer%,0,0,-1,1, out_layer$
+	elseif layertype! = 21 then
+		edit_layer@ layer%,0,0,-1,1, drill_layer$
+	end if
+next
+
+!include "c:\act_60\scr(main)\layer_reorder.scr"
+!include "c:\act_60\scr(main)\layer_color.scr"

@@ -1,0 +1,271 @@
+;; 2025.04.04 padstack 제거하는 코드를 실행 하지 않도록 변경, 꺼지는 것이 의심되는 부분
+
+;;== 메인 실행
+play_file$ = "c:\Act_60\scr(main)\work.scr"
+kill play_file$
+
+app_dcode% = Activedcode!
+app_dcode$ = app_dcode%
+
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\drl_tag.scr"
+
+openform #1,145,23, "Auto CAM Work V3", charACTer, ok
+  addform #1,1,0, "인풋", print
+  addform #1,1,1, "레포트인풋(ACT)", check, report_input%
+  addform #1,1,2, "데이터베이스스케일", check, pcb_scale%
+  addform #1,1,3, "머지피씨비(Other)", check, pcb_merge_other_layer%
+  addform #1,1,4, "머지피씨비(Same)", check, pcb_merge_same_layer%
+  addform #1,1,5, "레이어정합", check, align_layer%
+  addform #1,1,6, "캐드별레이어이름", check, layer_name_arrange%
+  addform #1,1,7, "순서별레이어이름", check, layer_name_change%
+
+  addform #1,1,9, "레이어", print
+  addform #1,1,10, "레이어순서", check, layer_reorder%
+  addform #1,1,11, "레이어색상", check, layer_color%
+
+  addform #1,1,13, "드릴", print
+  addform #1,1,14, "★Border to 0.2(ACT)", check,border_to_02%
+  addform #1,1,15, "★Divide PTH,NTH", check, pth_nth_share%
+  addform #1,1,16, "★Bit Change(ACT)", check, bit_change%
+  addform #1,1,17, "★Slot Creation(ACT)", check, slot_creation%
+  addform #1,1,18, "★V-CUT Insert(ACT, 수동)", check, add_v_cut_hole%
+  addform #1,1,19, "직각홀(ACT, 수동)", check, add_right_angle_hole%
+  addform #1,1,20, "★Router 보정홀(ACT, 수동)", check, insert_router_calibration_hole%
+  addform #1,1,21, "★보정홀+직각홀(ACT, 자동)", check, digging_right_hole%
+  addform #1,1,22, "★Tool Sort(ACT)", check, tool_sort%
+
+  addform #1,30,0, "배열", print
+  addform #1,30,1, "배열하기", check, guide_bar_array%
+  addform #1,30,2, "★기본레이어만들기", check, add_subdrill_layer%
+  addform #1,30,3, "★패드 스냅핑", check, pad_snapping%
+  addform #1,30,4, "★Outline & NTH Erase", check,erase_nth_outline%
+  addform #1,30,5, "외곽생성(ACT)", check, draw_border%
+  addform #1,30,6, "원형미싱홀삽입(ACT)", check, mchole_for_circularpcb%
+  addform #1,30,7, "더미동박삽입", check, kit_dummy_copper%
+  addform #1,30,8, "떨어진외형선얻기(ACT)", check, offset_outline%
+  addform #1,30,9, "★라우터길내기(ACT)", check, digging_guide_bar%
+
+  addform #1,30,11, "회로", print
+  addform #1,30,12, "벡터패드(ACT)", check,create_vector_pad%
+  addform #1,30,13, "특수보정", check,more_componsation%
+  addform #1,30,14, "그라운드동박거르기", check,extract_ground_copper%
+  addform #1,30,15, "★Annularring", check,annularring%
+  addform #1,30,16, "★Etching Componsation", check,etch_componsation%
+  addform #1,30,17, "써멀&클리어런스", check,thermal_and_clearance%
+  addform #1,30,18, "★Land Cut", check,land_cut%
+  addform #1,30,19, "★Extract Outline Pad", check,extract_outline_pad%
+  addform #1,30,20, "다이나믹보정", check,dynamic_etch_componsation%
+  addform #1,30,21, "티어드랍", check,tear_drop%
+
+  addform #1,60,0, "마스크", print
+  addform #1,60,1, "★Mask Componsation", check,mask_componsation%
+  addform #1,60,2, "그라운드마스크", check,ground_mask_not_over%
+  addform #1,60,3, "★Auto Mask", check,auto_mask%
+  addform #1,60,4, "통오픈", check,mask_sliver%
+  addform #1,60,5, "★Semi Gang Open", check,semi_mask_sliver%
+  addform #1,60,6, "★Insert NTH", check,nth_mask%
+  addform #1,60,7, "★Dam & Coverage", check,mask_dam_coverage%
+  addform #1,60,8, "외형선삽입", check,insert_drill_or_out_to_mask%
+  addform #1,60,9, "Create PSR_POINT", check,create_psr_point%
+  addform #1,60,10, "Create PSR_PLUG", check,create_psr_plug%
+  addform #1,60,11, "Create HPL_JIG", check,create_hpl_jig%
+
+  addform #1,60,13, "실크", print
+  addform #1,60,14, "★Silk & Merge", check,silk_and_silk_merge%
+  addform #1,60,15, "모델명&날짜", check,model_and_date%
+  addform #1,60,16, "외형선밖실크삭제", check,trim_outlinesilk%
+
+  addform #1,60,18, "넷리스트", print
+  addform #1,60,19, "★넷생성", check,netlist_extract%
+  addform #1,60,20, "★넷저장", check, netlist_extract_save%
+  addform #1,60,21, "★넷비교", check, netlist_compare%
+
+  addform #1,90,0, "기타", print
+  addform #1,90,1, "필름박스", check,view_filmbox%
+  addform #1,90,2, "필름계산", check,calc_film%
+  addform #1,90,3, "임피던스쿠폰", check,impedance_coupon_insert%
+  addform #1,90,4, "내전압쿠폰(class3A)", check,withstand_voltage_coupon_insert%
+  addform #1,90,5, "섹션쿠폰(class3,3A)", check,section_coupon_insert%
+  addform #1,90,6, "★Composite", check,composite%
+  addform #1,90,7, "★PAD Optimize(ACT)", check,pad_optimize%
+  addform #1,90,8, "★Aperture Optimize", check,aperture_compress%
+  addform #1,90,9, "★Export As Layer Name", check,layer_name_export%
+  addform #1,90,10, "★Repeat", check,repeat%
+  addform #1,90,11, "★Mirror Array", check,layer_name_reverse%
+  addform #1,90,12, "★Insert Cavity(ACT)", check,insert_array_no%
+
+  addform #1,90,14, "선택", print
+  addform #1,90,15, "★Select By Shape", check,extract_shape%
+  addform #1,90,16, "★Select By Reference", check,reference_selection%
+
+  addform #1,90,19, "선교정", print
+  addform #1,90,20, "★Area Expansion", check,area_expansion%
+  addform #1,90,21, "★Make Even_Line", check,make_even_line%
+
+  addform #1,120,0, "기타2", print
+  addform #1,120,1, "도넛to라운드", check, donut_to_round%
+  addform #1,120,2, "에뉴얼링만들기", check, make_ann%
+  addform #1,120,3, "컴포지트스케일", check, composite_scale%
+  addform #1,120,4, "라우터길이계산", check, router_length_calc%
+  addform #1,120,5, "좌표텍스트", check, location_text%
+  addform #1,120,6, "커스텀만들기(순번)", check, make_custom_aper%
+  addform #1,120,7, "커스텀만들기(미러)", check, customize%
+  addform #1,120,8, "폴리곤줄여깨기", check, under_polygon%
+  addform #1,120,9, "폴리곤,아크,커스텀깨기", check, crash_polygon%
+  addform #1,120,10, "사각형XY반전", check, swap_rectangle_xy%
+  addform #1,120,11, "글라스마스크필름", check, make_epm_auto%
+  addform #1,120,12, "사각형모따기", check,create_rounded_rect%
+  addform #1,120,13, "중앙기준미러(ACT)", check,mirror_about_center%
+  addform #1,120,14, "뿔사각형만들기(ACT)", check,create_horned_pad%
+  addform #1,120,15, "드릴에러레이어", check, drill_error_to_new_layer%
+  addform #1,120,16, "좌표찍기", check, add_coord%
+  addform #1,120,17, "해치마스크", check, hatch_select%
+
+  addform #1,120,18, "사양", print
+  addform #1,120,19, "★Auto Mode", check, auto_mode%
+  addform #1,120,20, "★Hole Chart", check, hole_chart_creation%
+  addform #1,120,21, "★Approval Film", check, app_chart_creation%
+  addform #1,120,22, "★Net Check", check, net_check_ex%
+
+displayform #1
+deleteform #1
+
+open play_file$ for output as #1
+  if report_input% = 1 then print #1, "macro_play " + chr$(34) + "report_input.scr" + chr$(34)
+  if pcb_scale% = 1 then print #1, "macro_play " + chr$(34) + "pcb_scale.scr" + chr$(34)
+  if pcb_merge_other_layer% = 1 then print #1, "macro_play " + chr$(34) + "pcb_merge_other_layer.scr" + chr$(34)
+  if pcb_merge_same_layer% = 1 then print #1, "macro_play " + chr$(34) + "pcb_merge_same_layer.scr" + chr$(34)
+  if align_layer% = 1 then print #1, "macro_play " + chr$(34) + "align_layer.scr" + chr$(34)
+  if layer_name_arrange% = 1 then print #1, "macro_play " + chr$(34) + "layer_name_arrange.scr" + chr$(34)
+  if layer_name_change% = 1 then print #1, "macro_play " + chr$(34) + "layer_name_change.scr" + chr$(34)
+
+  if draw_border% = 1 then print #1, "macro_play " + chr$(34) + "draw_border.scr" + chr$(34)
+  if slot_creation% = 1 then print #1, "macro_play " + chr$(34) + "slot_creation.scr" + chr$(34)
+  if pth_nth_share% = 1 then print #1, "macro_play " + chr$(34) + "pth_nth_share.scr" + chr$(34)
+  if bit_change% = 1 then print #1, "macro_play " + chr$(34) + "bit_change.scr" + chr$(34)
+  if add_right_angle_hole% = 1 then print #1, "macro_play " + chr$(34) + "add_right_angle_hole.scr" + chr$(34)
+  if add_v_cut_hole% = 1 then print #1, "macro_play " + chr$(34) + "add_v_cut_hole.scr" + chr$(34)
+  if insert_router_calibration_hole% = 1 then print #1, "macro_play " + chr$(34) + "insert_router_calibration_hole.scr" + chr$(34)
+  if tool_sort% = 1 then print #1, "macro_play " + chr$(34) + "tool_sort.scr" + chr$(34)
+  if digging_right_hole% = 1 then print #1, "macro_play " + chr$(34) + "digging_right_hole.scr" + chr$(34)
+
+  if layer_reorder% = 1 then print #1, "macro_play " + chr$(34) + "layer_reorder.scr" + chr$(34)
+  if layer_color% = 1 then print #1, "macro_play " + chr$(34) + "layer_color.scr" + chr$(34)
+
+  if guide_bar_array% = 1 then print #1, "macro_play " + chr$(34) + "guide_bar_array.scr" + chr$(34)
+  if add_subdrill_layer% = 1 then print #1, "macro_play " + chr$(34) + "add_subdrill_layer.scr" + chr$(34)
+  if pad_snapping% = 1 then print #1, "macro_play " + chr$(34) + "pad_snapping.scr" + chr$(34)
+  if erase_nth_outline% = 1 then print #1, "macro_play " + chr$(34) + "erase_nth_outline.scr" + chr$(34)
+  if mchole_for_circularpcb% = 1 then print #1, "macro_play " + chr$(34) + "mchole_for_circularpcb2.scr" + chr$(34)
+  if kit_dummy_copper% = 1 then print #1, "macro_play " + chr$(34) + "kit_dummy_copper.scr" + chr$(34)
+  if offset_outline% = 1 then print #1, "macro_play " + chr$(34) + "offset_outline.scr" + chr$(34)
+  if digging_guide_bar% = 1 then print #1, "macro_play " + chr$(34) + "digging_guide_bar.scr" + chr$(34)
+
+  if create_vector_pad% = 1 then print #1, "macro_play " + chr$(34) + "create_vector_pad.scr" + chr$(34)
+  if more_componsation% = 1 then print #1, "macro_play " + chr$(34) + "more_componsation.scr" + chr$(34)
+  if extract_ground_copper% = 1 then print #1, "macro_play " + chr$(34) + "extract_ground_copper.scr" + chr$(34)
+  if etch_componsation% = 1 then print #1, "macro_play " + chr$(34) + "etch_componsation.scr" + chr$(34)
+  if thermal_and_clearance% = 1 then print #1, "macro_play " + chr$(34) + "thermal_and_clearance.scr" + chr$(34)
+  if annularring% = 1 then print #1, "macro_play " + chr$(34) + "annularring.scr" + chr$(34)
+  if land_cut% = 1 then
+    print #1, "land_cut_exec% = 1"
+    if version! <> 6.000000 then
+      print #1, "!include " + chr$(34) + "c:\ACT_60\scr(cut)\land_cut_save.scr" + chr$(34)
+    else
+      print #1, "!include " + chr$(34) + "c:\ACT_60\scr(cut)\land_cut.scr" + chr$(34)
+    end if
+    print #1, "land_cut_exec% = 0"
+  end if
+  if extract_outline_pad% = 1 then
+    print #1, "land_cut_exec% = 0"
+    print #1, "!include " + chr$(34) + "extract_outline_pad.scr" + chr$(34)
+    print #1, "land_cut_exec% = 0"
+  end if
+
+  if dynamic_etch_componsation% = 1 then print #1, "macro_play " + chr$(34) + "dynamic_etch_componsation.scr" + chr$(34)
+  if tear_drop% = 1 then print #1, "macro_play " + chr$(34) + "tear_drop.scr" + chr$(34)
+
+  if mask_componsation% = 1 then print #1, "macro_play " + chr$(34) + "mask_componsation.scr" + chr$(34)
+  if ground_mask_not_over% = 1 then print #1, "macro_play " + chr$(34) + "ground_mask_not_over.scr" + chr$(34)
+  if auto_mask% = 1 then print #1, "macro_play " + chr$(34) + "auto_mask.scr" + chr$(34)
+  if mask_sliver% = 1 then print #1, "macro_play " + chr$(34) + "mask_sliver.scr" + chr$(34)
+  if semi_mask_sliver% = 1 then print #1, "macro_play " + chr$(34) + "semi_mask_sliver.scr" + chr$(34)
+  if nth_mask% = 1 then print #1, "macro_play " + chr$(34) + "nth_mask.scr" + chr$(34)
+  if mask_dam_coverage% = 1 then
+    print #1, "mask_dam_coverage_exec% = 1"
+    if version! <> 6.000000 then
+      print #1, "!include " + chr$(34) + "land_cut_save.scr" + chr$(34)
+    else
+      print #1, "!include " + chr$(34) + "mask_dam_coverage.scr" + chr$(34)
+    end if
+    print #1, "mask_dam_coverage_exec% = 0"
+  end if
+
+  if insert_drill_or_out_to_mask% = 1 then print #1, "macro_play " + chr$(34) + "insert_drill_or_out_to_mask.scr" + chr$(34)
+  if create_psr_point% = 1 then print #1, "macro_play " + chr$(34) + "create_psr_point.scr" + chr$(34)
+
+  if silk_and_silk_merge% = 1 then print #1, "macro_play " + chr$(34) + "silk_and_silk_merge.scr" + chr$(34)
+  if model_and_date% = 1 then print #1, "macro_play " + chr$(34) + "model_and_date.scr" + chr$(34)
+  if create_psr_plug% = 1 then print #1, "macro_play " + chr$(34) + "create_plug.scr" + chr$(34)
+  if trim_outlinesilk% = 1 then print #1, "macro_play " + chr$(34) + "trim_outlinesilk.scr" + chr$(34)
+  if create_hpl_jig% = 1 then print #1, "macro_play " + chr$(34) + "create_hpl_jig.scr" + chr$(34)
+
+  if pad_optimize% = 1 then print #1, "macro_play " + chr$(34) + "pad_optimize.scr" + chr$(34)
+  if border_to_02% = 1 then print #1, "macro_play " + chr$(34) + "border_to_02.scr" + chr$(34)
+  if layer_name_export% = 1 then print #1, "macro_play " + chr$(34) + "layer_name_export.scr" + chr$(34)
+  if insert_array_no% = 1 then print #1, "macro_play " + chr$(34) + "insert_array_no.scr" + chr$(34)
+  if netlist_extract% = 1 then print #1, "macro_play " + chr$(34) + "netlist_extract.scr" + chr$(34)
+  if create_rounded_rect% = 1 then print #1, "macro_play " + chr$(34) + "create_rounded_rect.scr" + chr$(34)
+  if aperture_compress% = 1 then print #1, "macro_play " + chr$(34) + "aperture_compress.scr" + chr$(34)
+  if composite% = 1 then print #1, "macro_play " + chr$(34) + "composite.scr" + chr$(34)
+  if impedance_coupon_insert% = 1 then print #1, "macro_play " + chr$(34) + "impedance_coupon_insert.scr" + chr$(34)
+  if withstand_voltage_coupon_insert% = 1 then print #1, "macro_play " + chr$(34) + "withstand_voltage_coupon_insert.scr" + chr$(34)
+  if section_coupon_insert% = 1 then print #1, "macro_play " + chr$(34) + "section_coupon_insert.scr" + chr$(34)
+  if repeat% = 1 then print #1, "macro_play " + chr$(34) + "repeat.scr" + chr$(34)
+  if view_filmbox% = 1 then print #1, "macro_play " + chr$(34) + "view_filmbox.scr" + chr$(34)
+  if calc_film% = 1 then print #1, "macro_play " + chr$(34) + "calc_film.scr" + chr$(34)
+  if layer_name_reverse% = 1 then print #1, "macro_play " + chr$(34) + "layer_name_reverse.scr" + chr$(34)
+  if mirror_about_center% = 1 then print #1, "macro_play " + chr$(34) + "mirror_about_center.scr" + chr$(34)
+
+  if extract_shape% = 1 then print #1, "macro_play " + chr$(34) + "extract_shape.scr" + chr$(34)
+  if reference_selection% = 1 then print #1, "macro_play " + chr$(34) + "reference_selection.scr" + chr$(34)
+
+  if area_expansion% = 1 then print #1, "macro_play " + chr$(34) + "area_expansion2.scr" + chr$(34)
+  if make_even_line% = 1 then print #1, "macro_play " + chr$(34) + "make_even_line.scr" + chr$(34)
+
+  if donut_to_round% = 1 then print #1, "macro_play " + chr$(34) + "donut_to_round.scr" + chr$(34)
+  if make_ann% = 1 then print #1, "macro_play " + chr$(34) + "make_ann.scr" + chr$(34)
+  if composite_scale% = 1 then print #1, "macro_play " + chr$(34) + "composite_scale.scr" + chr$(34)
+  if router_length_calc% = 1 then print #1, "macro_play " + chr$(34) + "router_length_calc.scr" + chr$(34)
+  if location_text% = 1 then print #1, "macro_play " + chr$(34) + "location_text.scr" + chr$(34)
+  if make_custom_aper% = 1 then print #1, "macro_play " + chr$(34) + "make_custom_aper.scr" + chr$(34)
+  if under_polygon% = 1 then print #1, "macro_play " + chr$(34) + "under_polygon.scr" + chr$(34)
+  if crash_polygon% = 1 then print #1, "macro_play " + chr$(34) + "crash_polygon.scr" + chr$(34)
+  if swap_rectangle_xy% = 1 then print #1, "macro_play " + chr$(34) + "swap_rectangle_xy.scr" + chr$(34)
+  if customize% = 1 then print #1, "macro_play " + chr$(34) + "customize.scr" + chr$(34)
+  if netlist_extract_save% = 1 then print #1, "macro_play " + chr$(34) + "netlist_extract_save.scr" + chr$(34)
+  if netlist_compare% = 1 then print #1, "macro_play " + chr$(34) + "netlist_compare.scr" + chr$(34)
+  if create_horned_pad% = 1 then print #1, "macro_play " + chr$(34) + "create_horned_pad.scr" + chr$(34)
+
+  if drill_error_to_new_layer% = 1 then print #1, "macro_play " + chr$(34) + "drill_error_to_new_layer.scr" + chr$(34)
+  if add_coord% = 1 then print #1, "macro_play " + chr$(34) + "add_coord.scr" + chr$(34)
+  if hatch_select% = 1 then print #1, "macro_play " + chr$(34) + "hatch_select.scr" + chr$(34)
+
+  if hole_chart_creation% = 1 then print #1, "macro_play " + chr$(34) + "hole_chart_creation.scr" + chr$(34)
+  if app_chart_creation% = 1 then print #1, "macro_play " + chr$(34) + "app_chart_creation.scr" + chr$(34)
+
+  if make_epm_auto% = 1 then print #1, "macro_play " + chr$(34) + "C:\ACT_60\Scr(dmt)\make_epm_auto.scr" + chr$(34)
+
+  if auto_mode% = 1 then
+    if early_mask_play% = 1 then
+      print #1, "macro_play " + chr$(34) + "C:\ACT_60\Scr(main)\auto_mode_h.scr" + chr$(34)
+    else
+      print #1, "macro_play " + chr$(34) + "C:\ACT_60\Scr(main)\auto_mode.scr" + chr$(34)
+    end if
+  end if
+  if net_check_ex% = 1 then print #1, "macro_play " + chr$(34) + "C:\ACT_90\Scripts\turn_on.scr" + chr$(34)
+close #1
+
+macro_play "work.scr"

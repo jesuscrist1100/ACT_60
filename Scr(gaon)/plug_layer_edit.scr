@@ -1,0 +1,47 @@
+;;== Via plug layer edit
+  for i% = 1 to 2
+    if plug%(i%) <> 1000 then
+      i$ = i%
+      setlayer@ plug%(i%)
+      layer_alloff@ 1
+
+;;== Adding Text
+      txtld1$ = append_spec$
+      txtlu1$ = "X<" + stretch_plugx$ + ">"
+      txtlu2$ = "Y<" + stretch_plugy$ + ">"
+      if i% = 1 then
+        txtld2$ = model_name$ + "/" + tool_no$ + "," + layer_max$ + "-" + i$ + "PLUGC"
+      elseif i% = 2 then
+        txtld2$ = model_name$ + "/" + tool_no$ + "," + layer_max$ + "-" + layer_max$ + "PLUGS"
+      end if
+      txtlu3$ = "<" + panel_xsize$ + "X" + panel_ysize$ + ">"
+      txtlu4$ = "[GAON] " + date$
+
+      mirror_state% = plug_mirror_state%(i%)
+      text_font$ = "simple.efn"; text_height# = 3.5; text_fitting% = 0; text_mirror% = mirror_state%
+      !include "c:\act_60\scr(main)\text_setting.scr"
+
+      setdcode@ apptext_dcode%
+      update_dcodebar@
+      add_text@
+        addtext@ txtpos_xl1#,txtpos_yld1#,txtpos_xl1#,txtpos_yld2#,txtld1$
+        addtext@ txtpos_xl2#,txtpos_yld1#,txtpos_xl2#,txtpos_yld2#,txtld2$
+        addtext@ txtpos_xl1#,txtpos_ylu1#,txtpos_xl1#,txtpos_ylu2#,txtlu1$
+        addtext@ txtpos_xl2#,txtpos_ylu1#,txtpos_xl2#,txtpos_ylu2#,txtlu2$
+        addtext@ txtpos_xl1#,txtpos_ylu3#,txtpos_xl1#,txtpos_ylu4#,txtlu3$
+        addtext@ txtpos_xl2#,txtpos_ylu3#,txtpos_xl2#,txtpos_ylu4#,txtlu4$
+      back@
+
+;;== adding guide
+      setdcode@ punch_dcode%
+      update_dcodebar@
+      add_flash@
+        axy@ print_x1#,print_y1#
+        axy@ print_x2#,print_y1#
+        axy@ print_x1#,print_y2#
+        axy@ print_x3#,print_y2#
+      back@
+    end if
+  next
+
+;;== End of Via plug layer edit

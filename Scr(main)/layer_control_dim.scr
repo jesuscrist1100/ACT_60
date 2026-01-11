@@ -1,0 +1,1090 @@
+;;== Layer specification dim
+;;== Constant variable
+!include "c:\act_60\scr(main)\company_file_load.scr"
+
+if layercontrol_dim% = 0 then
+  if layer_max% <> 0 then
+    dim layer_serial%(layer_min% to layer_max%)
+    dim layer_serial$(layer_min% to layer_max%)
+    dim layer_serial_compo%(layer_min% to layer_max%, 1 to compo_max%)
+    dim layer_serial_compo$(layer_min% to layer_max%, 1 to compo_max%)
+    dim layer_back%(layer_min% to layer_max%)
+    dim layer_back$(layer_min% to layer_max%)
+  end if
+  dim outer_posi%(1 to 2)
+  dim outer_posi$(1 to 2)
+  dim outer%(1 to 2)
+  dim outer$(1 to 2)
+  dim outer_compo$(1 to 2, 1 to compo_max%)
+  dim outer_compo%(1 to 2, 1 to compo_max%)
+
+  dim bga%(1 to 2)
+  dim bga$(1 to 2)
+
+  dim mask%(1 to 2)
+  dim mask$(1 to 2)
+  dim mask_compo$(1 to 2, 1 to compo_max%)
+  dim mask_compo%(1 to 2, 1 to compo_max%)
+
+  dim mask_sliver_layer%(1 to 2)
+  dim mask_sliver_layer$(1 to 2)
+
+  dim overed_outer%(1 to 2)
+  dim overed_outer$(1 to 2)
+  dim raster_cut_outer%(1 to 2)
+  dim raster_cut_outer$(1 to 2)
+  dim raster_outer%(1 to 2)
+  dim raster_outer$(1 to 2)
+  dim raster_outpad%(1 to 2)
+  dim raster_outpad$(1 to 2)
+
+  dim raster_anti_outer%(1 to 2)
+  dim raster_anti_outer$(1 to 2)
+
+  dim poly_g_layer%(1 to 2)
+  dim poly_g_layer$(1 to 2)
+
+  dim org_mask%(1 to 2)
+  dim org_mask$(1 to 2)
+
+  dim gnd_mask%(1 to 2)
+  dim gnd_mask$(1 to 2)
+
+  dim vector_mask%(1 to 2)
+  dim vector_mask$(1 to 2)
+
+  dim gnd_mask_custom%(1 to 2)
+  dim gnd_mask_custom$(1 to 2)
+
+  dim hatch_mask%(1 to 2)
+  dim hatch_mask$(1 to 2)
+  dim hatch_outer%(1 to 2)
+  dim hatch_outer$(1 to 2)
+
+  dim saved_mask%(1 to 2)
+  dim saved_mask$(1 to 2)
+  dim pad_outline%(1 to 2)
+  dim pad_outline$(1 to 2)
+  dim raster_mask%(1 to 2)
+  dim raster_mask$(1 to 2)
+
+  dim nth_mask$(1 to 2)
+  dim nth_mask%(1 to 2)
+
+  dim cumask%(1 to 2)
+  dim cumask$(1 to 2)
+  dim cumask_compo$(1 to 2, 1 to compo_max%)
+  dim cumask_compo%(1 to 2, 1 to compo_max%)
+
+  dim etchback%(1 to 2)
+  dim etchback$(1 to 2)
+  dim etchback_compo$(1 to 2, 1 to compo_max%)
+  dim etchback_compo%(1 to 2, 1 to compo_max%)
+
+  dim silk_posi%(1 to 2)
+  dim silk_posi$(1 to 2)
+  dim silk%(1 to 2)
+  dim silk$(1 to 2)
+  dim silk_compo$(1 to 2, 1 to compo_max%)
+  dim silk_compo%(1 to 2, 1 to compo_max%)
+
+  dim psr_posi%(1 to 2)
+  dim psr_posi$(1 to 2)
+  dim psr%(1 to 2)
+  dim psr$(1 to 2)
+  dim psr_compo$(1 to 2, 1 to compo_max%)
+  dim psr_compo%(1 to 2, 1 to compo_max%)
+
+  dim plug%(1 to 2)
+  dim plug$(1 to 2)
+  dim plug_compo$(1 to 2, 1 to compo_max%)
+  dim plug_compo%(1 to 2, 1 to compo_max%)
+  dim smd_layer%(1 to 2)
+  dim smd_layer$(1 to 2)
+
+  ;;== flex 추가
+  dim coverlay%(1 to 2)
+  dim coverlay$(1 to 2)
+
+  dim body_layer%(1 to 10)
+  dim body_layer$(1 to 10)
+
+  ;;== inner layer & compo
+  if layer_max% > 3 then
+    dim inner_posi%(inn_layer_min% to inn_layer_max%)
+    dim inner_posi$(inn_layer_min% to inn_layer_max%)
+
+    dim inner%(inn_layer_min% to inn_layer_max%)
+    dim inner$(inn_layer_min% to inn_layer_max%)
+    dim inner_compo$(inn_layer_min% to inn_layer_max%, 1 to compo_max%)
+    dim inner_compo%(inn_layer_min% to inn_layer_max%, 1 to compo_max%)
+  end if
+  layercontrol_dim% = 1
+end if
+
+;;== assign variable
+;;== dmt
+if company_name$ = "dmt" or company_name$ = "flex" then
+  for layer% = layer_min% to layer_max%
+    layer$ = layer%
+    layer_serial$(layer%) = layer$
+    layer_back$(layer%) = "back_l" + layer$
+  next
+  outer$(1) = layer_min$; outer$(2) = layer_max$
+
+  bga$(1) = "bgac"; bga$(2) = "bgas"
+  mask$(1) = "csm"; mask$(2) = "ssm"
+  mask_sliver_layer$(1) = mask$(1) + "_sl"
+  mask_sliver_layer$(2) = mask$(2) + "_sl"
+
+  overed_outer$(1) = "ov_out_" + outer$(1); overed_outer$(2) = "ov_out_" + outer$(2)
+  raster_cut_outer$(1) = "ras_cut_" + outer$(1); raster_cut_outer$(2) = "ras_cut_" + outer$(2)
+  raster_outer$(1) = "ras_" + outer$(1); raster_outer$(2) = "ras_" + outer$(2)
+  raster_outpad$(1) = "ras_o_" + outer$(1); raster_outpad$(2) = "ras_o_" + outer$(2)
+  raster_anti_outer$(1) = "ras_anti_" + outer$(1); raster_anti_outer$(2) = "ras_anti_" + outer$(2)
+
+  poly_g_layer$(1) = "po_g_" + mask$(1); poly_g_layer$(2) = "po_g_" + mask$(2)
+
+  org_mask$(1) = "org_" + mask$(1); org_mask$(2) = "org_" + mask$(2)
+  gnd_mask$(1) = "gnd_" + mask$(1); gnd_mask$(2) = "gnd_" + mask$(2)
+  vector_mask$(1) = "vec_" + mask$(1); vector_mask$(2) = "vec_" + mask$(2)
+  gnd_mask_custom$(1) = "gnd_cu_" + mask$(1); gnd_mask_custom$(2) = "gnd_cu_" + mask$(2)
+  hatch_mask$(1) = "hatch_" + mask$(1); hatch_mask$(2) = "hatch_" + mask$(2)
+  hatch_outer$(1) = "hatch_" + outer$(1); hatch_outer$(2) = "hatch_" + outer$(2)
+
+  saved_mask$(1) = "saved_" + mask$(1); saved_mask$(2) = "saved_" + mask$(2)
+  pad_outline$(1) = "pad_ol_" + outer$(1); pad_outline$(2) = "pad_ol_" + outer$(2)
+  raster_mask$(1) = "ras_m_" + mask$(1); raster_mask$(2) = "ras_m_" + mask$(2)
+  nth_mask$(1) = "nth_" + mask$(1); nth_mask$(2) = "nth_" + mask$(2)
+
+  cumask$(1) = "cumaskc"; cumask$(2) = "cumasks"
+  etchback$(1) = "etchbackc"; etchback$(2) = "etchbacks"
+  silk$(1) = "cslk"; silk$(2) = "sslk"
+  silk_posi$(1) = silk$(1) + ".posi"
+  silk_posi$(2) = silk$(2) + ".posi"
+  smd_layer$(1) = "csmd"; smd_layer$(2) = "ssmd"
+
+  psr$(1) = "psrc"; psr$(2) = "psrs"
+  psr_posi$(1) = psr$(1) + ".posi"
+  psr_posi$(2) = psr$(2) + ".posi"
+
+  plug$(1) = "plugc"; plug$(2) = "plugs"
+  out_layer$ = "out"
+
+
+  ;;== flexible 추가
+  coverlay$(1) = "top_cov"; coverlay$(2) = "bot_cov"
+  outer_posi$(1) = outer$(1) + ".posi"; outer_posi$(2) = outer$(2) + ".posi"
+
+  for i% = 1 to 10
+    i$ = i%
+    body_layer$(i%) = "body" + i$
+  next
+
+  ;;==
+
+  nc_2_rt_layer$ = "nc_2_rt"
+  pth_nc_2_rt_layer$ = "pth_nc_2_rt"
+
+  f_out_layer$ = "f_out"
+  border_layer$ = "border"
+  drill_layer$ = "drill"
+  nc_pth_layer$ = "nc_pth"
+  fdrill_layer$ = "fdrill"
+  sdrill_layer$ = "sdrill"
+
+  ;;== 사라홀 머리 추가
+  header_drill_layer$ = "header"
+
+  pth_layer$ = "pth"
+  nth_layer$ = "nth"
+  nth_slot_layer$ = "nth_slot"
+  ann_layer$ = "ann"
+  clearance_layer$ = "clearance"
+  poly_layer$ = "poly"
+
+  fiducial_layer$ = "fiducial"
+
+  hpl_layer$ = "hpl"
+  hpl_drill_layer$ = "hpl_drill"
+
+  for i% = 1 to 2
+    for j% = 1 to compo_max%
+      j$ = j%
+      outer_compo$(i%, j%) = outer$(i%) + "." + j$
+      mask_compo$(i%, j%) = mask$(i%) + "." + j$
+      cumask_compo$(i%, j%) = cumask$(i%) + "." + j$
+      etchback_compo$(i%, j%) = etchback$(i%) + "." + j$
+      silk_compo$(i%, j%) = silk$(i%) + "." + j$
+      psr_compo$(i%, j%) = psr$(i%) + "." + j$
+      plug_compo$(i%, j%) = plug$(i%) + "." + j$
+    next
+  next
+
+;;== inner layer & compo
+  if layer_max% > 3 then
+    for i% = inn_layer_min% to inn_layer_max%
+      i$ = i%
+      inner_posi$(i%) = i$ + ".posi"
+      inner$(i%) = i$
+      for j% = 1 to compo_max%
+        j$ = j%
+        inner_compo$(i%, j%) = inner$(i%) + "." + j$
+      next
+    next
+  end if
+end if
+
+;;== intime
+if company_name$ = "intime" then
+  for layer% = layer_min% to layer_max%
+    layer$ = layer%
+    layer_serial$(layer%) = layer$
+    layer_back$(layer%) = "back_l" + layer$
+  next
+  outer$(1) = layer_min$; outer$(2) = layer_max$
+  outer_posi$(1) = outer$(1) + ".posi"
+  outer_posi$(2) = outer$(2) + ".posi"
+
+  bga$(1) = "bgac"; bga$(2) = "bgas"
+  mask$(1) = "cm"; mask$(2) = "sm"
+  mask_sliver_layer$(1) = mask$(1) + "_sl"
+  mask_sliver_layer$(2) = mask$(2) + "_sl"
+
+  overed_outer$(1) = "ov_out_" + outer$(1); overed_outer$(2) = "ov_out_" + outer$(2)
+  raster_cut_outer$(1) = "ras_cut_" + outer$(1); raster_cut_outer$(2) = "ras_cut_" + outer$(2)
+  raster_outer$(1) = "ras_" + outer$(1); raster_outer$(2) = "ras_" + outer$(2)
+  raster_outpad$(1) = "ras_o_" + outer$(1); raster_outpad$(2) = "ras_o_" + outer$(2)
+  raster_anti_outer$(1) = "ras_anti_" + outer$(1); raster_anti_outer$(2) = "ras_anti_" + outer$(2)
+
+  poly_g_layer$(1) = "po_g_" + mask$(1); poly_g_layer$(2) = "po_g_" + mask$(2)
+
+  org_mask$(1) = "org_" + mask$(1); org_mask$(2) = "org_" + mask$(2)
+  gnd_mask$(1) = "gnd_" + mask$(1); gnd_mask$(2) = "gnd_" + mask$(2)
+  vector_mask$(1) = "vec_" + mask$(1); vector_mask$(2) = "vec_" + mask$(2)
+  gnd_mask_custom$(1) = "gnd_cu_" + mask$(1); gnd_mask_custom$(2) = "gnd_cu_" + mask$(2)
+  hatch_mask$(1) = "hatch_" + mask$(1); hatch_mask$(2) = "hatch_" + mask$(2)
+  hatch_outer$(1) = "hatch_" + outer$(1); hatch_outer$(2) = "hatch_" + outer$(2)
+
+  saved_mask$(1) = "saved_" + mask$(1); saved_mask$(2) = "saved_" + mask$(2)
+  pad_outline$(1) = "pad_ol_" + outer$(1); pad_outline$(2) = "pad_ol_" + outer$(2)
+  raster_mask$(1) = "ras_m_" + mask$(1); raster_mask$(2) = "ras_m_" + mask$(2)
+  nth_mask$(1) = "nth_" + mask$(1); nth_mask$(2) = "nth_" + mask$(2)
+
+  cumask$(1) = "cumaskc"; cumask$(2) = "cumasks"
+  etchback$(1) = "etchbackc"; etchback$(2) = "etchbacks"
+  silk$(1) = "ck"; silk$(2) = "sk"
+  silk_posi$(1) = silk$(1) + ".posi"
+  silk_posi$(2) = silk$(2) + ".posi"
+
+  psr$(1) = "psrc"; psr$(2) = "psrs"
+  psr_posi$(1) = psr$(1) + ".posi"
+  psr_posi$(2) = psr$(2) + ".posi"
+
+  plug$(1) = "plugc"; plug$(2) = "plugs"
+  smd_layer$(1) = "csmd"; smd_layer$(2) = "ssmd"
+
+  out_layer$ = "out"
+
+  nc_2_rt_layer$ = "nc_2_rt"
+  pth_nc_2_rt_layer$ = "pth_nc_2_rt"
+
+  f_out_layer$ = "f_out"
+  border_layer$ = "border"
+  drill_layer$ = "drill"
+  nc_pth_layer$ = "nc_pth"
+  fdrill_layer$ = "fdrill"
+  sdrill_layer$ = "sdrill"
+  ;;== 사라홀 머리 추가
+  header_drill_layer$ = "header"
+
+  pth_layer$ = "pth"
+  nth_layer$ = "nth"
+  nth_slot_layer$ = "nth_slot"
+  ann_layer$ = "ann"
+  clearance_layer$ = "clearance"
+  poly_layer$ = "poly"
+
+  fiducial_layer$ = "fiducial"
+  hpl_layer$ = "hpl"
+  hpl_drill_layer$ = "hpl_drill"
+
+  for i% = 1 to 2
+    for j% = 1 to compo_max%
+      j$ = j%
+      outer_compo$(i%, j%) = outer$(i%) + "." + j$
+      mask_compo$(i%, j%) = mask$(i%) + "." + j$
+      cumask_compo$(i%, j%) = cumask$(i%) + "." + j$
+      etchback_compo$(i%, j%) = etchback$(i%) + "." + j$
+      silk_compo$(i%, j%) = silk$(i%) + "." + j$
+      psr_compo$(i%, j%) = psr$(i%) + "." + j$
+      plug_compo$(i%, j%) = plug$(i%) + "." + j$
+    next
+  next
+
+;;== inner layer & compo
+  if layer_max% > 3 then
+    for i% = inn_layer_min% to inn_layer_max%
+      i$ = i%
+      inner_posi$(i%) = i$ + ".posi"
+      inner$(i%) = i$
+      for j% = 1 to compo_max%
+        j$ = j%
+        inner_compo$(i%, j%) = inner$(i%) + "." + j$
+      next
+    next
+  end if
+end if
+
+;;== 가온, 플러스
+if company_name$ = "gaon" or company_name$ = "plustech" then
+  outer$(1) = "CO"; outer$(2) = "SO"
+  outer_posi$(1) = outer$(1) + "-POSI"
+  outer_posi$(2) = outer$(2) + "-POSI"
+
+  for layer% = layer_min% to layer_max%
+    if layer_max% <> 0 then
+      if layer% = 1 then
+        layer_serial$(layer%) = outer$(1)
+      elseif layer% = layer_max% then
+         layer_serial$(layer%) = outer$(2)
+      else
+        layer$ = layer%
+        layer_serial$(layer%) = "L" + layer$
+      end if
+      layer_back$(layer%) = "BACK_L" + layer$
+    end if
+  next
+
+  bga$(1) = "BGAC"; bga$(2) = "BGAS"
+  mask$(1) = "CM"; mask$(2) = "SM"
+  mask_sliver_layer$(1) = mask$(1) + "_SL"
+  mask_sliver_layer$(2) = mask$(2) + "_SL"
+  overed_outer$(1) = "OV_OUT_" + outer$(1); overed_outer$(2) = "OV_OUT_" + outer$(2)
+  org_mask$(1) = "ORG_" + mask$(1); org_mask$(2) = "ORG_" + mask$(2)
+  saved_mask$(1) = "SAVED_" + mask$(1); saved_mask$(2) = "SAVED_" + mask$(2)
+  pad_outline$(1) = "PAD_OL_" + outer$(1); pad_outline$(2) = "PAD_OL_" + outer$(2)
+  raster_mask$(1) = "RAS_M_" + mask$(1); raster_mask$(2) = "RAS_M_" + mask$(2)
+  nth_mask$(1) = "NTH_" + mask$(1); nth_mask$(2) = "NTH_" + mask$(2)
+
+  raster_cut_outer$(1) = "RAS_CUT_" + outer$(1); raster_cut_outer$(2) = "RAS_CUT_" + outer$(2)
+  raster_outer$(1) = "RAS_" + outer$(1); raster_outer$(2) = "RAS_" + outer$(2)
+  raster_outpad$(1) = "RAS_O_" + outer$(1); raster_outpad$(2) = "RAS_O_" + outer$(2)
+  raster_anti_outer$(1) = "RAS_ANTI_" + outer$(1); raster_anti_outer$(2) = "RAS_ANTI_" + outer$(2)
+
+  poly_g_layer$(1) = "PO_G_" + mask$(1); poly_g_layer$(2) = "PO_G_" + mask$(2)
+
+  gnd_mask$(1) = "GND_" + mask$(1); gnd_mask$(2) = "GND_" + mask$(2)
+  vector_mask$(1) = "VEC_" + mask$(1); vector_mask$(2) = "VEC_" + mask$(2)
+  gnd_mask_custom$(1) = "GND_CU_" + mask$(1); gnd_mask_custom$(2) = "GND_CU_" + mask$(2)
+  hatch_mask$(1) = "HATCH_" + mask$(1); hatch_mask$(2) = "HATCH_" + mask$(2)
+  hatch_outer$(1) = "HATCH_" + outer$(1); hatch_outer$(2) = "HATCH_" + outer$(2)
+  cumask$(1) = "CUMASKC"; cumask$(2) = "CUMASKS"
+  etchback$(1) = "ETCHBACKC"; etchback$(2) = "ETCHBACKS"
+  silk$(1) = "CK"; silk$(2) = "SK"
+  psr$(1) = "PSRC"; psr$(2) = "PSRS"
+  plug$(1) = "PLUGC"; plug$(2) = "PLUGS"
+  smd_layer$(1) = "CSMD"; smd_layer$(2) = "SSMD"
+
+  out_layer$ = "OUT"
+  nc_2_rt_layer$ = "NC_2_RT"
+  pth_nc_2_rt_layer$ = "PTH_NC_2_RT"
+  f_out_layer$ = "1ST-ROU"
+  border_layer$ = "BORDER"
+  drill_layer$ = "DRILL"
+  add_slot_layer$ = "ADD-SLOT"
+  nc_pth_layer$ = "NC_PTH"
+  fdrill_layer$ = "1DRILL"
+  sdrill_layer$ = "2DRILL"
+  ;;== 사라홀 머리 추가
+  header_drill_layer$ = "HEADER"
+
+  pth_layer$ = "PTH"
+  nth_layer$ = "NTH"
+  nth_slot_layer$ = "NTH_SLOT"
+  ann_layer$ = "ANN"
+  clearance_layer$ = "CLEARANCE"
+  poly_layer$ = "POLY"
+
+  fiducial_layer$ = "FIDUCIAL"
+  hpl_layer$ = "HPL"
+  hpl_drill_layer$ = "HPL_DRILL"
+
+  for i% = 1 to 2
+    for j% = 1 to compo_max%
+      j$ = j%
+      if j% = 1 then
+        outer_compo$(i%, j%) = outer$(i%) + "-NE"
+        mask_compo$(i%, j%) = mask$(i%) + "-NE"
+        cumask_compo$(i%, j%) = cumask$(i%) + "-NE"
+        etchback_compo$(i%, j%) = etchback$(i%) + "-NE"
+        silk_compo$(i%, j%) = silk$(i%) + "-NE"
+        psr_compo$(i%, j%) = psr$(i%) + "-NE"
+        plug_compo$(i%, j%) = plug$(i%) + "-NE"
+      else
+        outer_compo$(i%, j%) = outer$(i%) + "-NE" + j$
+        mask_compo$(i%, j%) = mask$(i%) + "-NE" + j$
+        cumask_compo$(i%, j%) = cumask$(i%) + "-NE" + j$
+        etchback_compo$(i%, j%) = etchback$(i%) + "-NE" + j$
+        silk_compo$(i%, j%) = silk$(i%) + "-NE" + j$
+        psr_compo$(i%, j%) = psr$(i%) + "-NE" + j$
+        plug_compo$(i%, j%) = plug$(i%) + "-NE" + j$
+      end if
+    next
+  next
+
+;;== inner layer & compo
+  if layer_max% > 3 then
+    for i% = inn_layer_min% to inn_layer_max%
+      i$ = i%
+      inner_posi$(i%) = "L" + i$ + ".POSI"
+      inner$(i%) = "L" + i$
+      for j% = 1 to compo_max%
+        j$ = j%
+        if j% = 1 then
+          inner_compo$(i%, j%) = inner$(i%) + "-NE"
+        else
+          inner_compo$(i%, j%) = inner$(i%) + "-NE" + j$
+        end if
+      next
+    next
+  end if
+end if
+
+;;== 환덕
+if company_name$ = "hwanduk" then
+  outer$(1) = "TOP"; outer$(2) = "BOT"
+  outer_posi$(1) = outer$(1) + "-BL"
+  outer_posi$(2) = outer$(2) + "-BL"
+
+  for layer% = layer_min% to layer_max%
+    if layer_max% <> 0 then
+      if layer% = 1 then
+        layer_serial$(layer%) = outer$(1)
+      elseif layer% = layer_max% then
+         layer_serial$(layer%) = outer$(2)
+      else
+        layer$ = layer%
+        layer_serial$(layer%) = "L" + layer$
+      end if
+      layer_back$(layer%) = "BACK_L" + layer$
+    end if
+  next
+
+  bga$(1) = "BGAC"; bga$(2) = "BGAS"
+  mask$(1) = "TOPMASK"; mask$(2) = "BOTMASK"
+  mask_sliver_layer$(1) = mask$(1) + "_SL"
+  mask_sliver_layer$(2) = mask$(2) + "_SL"
+  overed_outer$(1) = "OV_OUT_" + outer$(1); overed_outer$(2) = "OV_OUT_" + outer$(2)
+  org_mask$(1) = "ORG_" + mask$(1); org_mask$(2) = "ORG_" + mask$(2)
+  saved_mask$(1) = "SAVED_" + mask$(1); saved_mask$(2) = "SAVED_" + mask$(2)
+  pad_outline$(1) = "PAD_OL_" + outer$(1); pad_outline$(2) = "PAD_OL_" + outer$(2)
+  raster_mask$(1) = "RAS_M_" + mask$(1); raster_mask$(2) = "RAS_M_" + mask$(2)
+  nth_mask$(1) = "NTH_" + mask$(1); nth_mask$(2) = "NTH_" + mask$(2)
+
+  raster_cut_outer$(1) = "RAS_CUT_" + outer$(1); raster_cut_outer$(2) = "RAS_CUT_" + outer$(2)
+  raster_outer$(1) = "RAS_" + outer$(1); raster_outer$(2) = "RAS_" + outer$(2)
+  raster_outpad$(1) = "RAS_O_" + outer$(1); raster_outpad$(2) = "RAS_O_" + outer$(2)
+  raster_anti_outer$(1) = "RAS_ANTI_" + outer$(1); raster_anti_outer$(2) = "RAS_ANTI_" + outer$(2)
+
+  poly_g_layer$(1) = "PO_G_" + mask$(1); poly_g_layer$(2) = "PO_G_" + mask$(2)
+
+  gnd_mask$(1) = "GND_" + mask$(1); gnd_mask$(2) = "GND_" + mask$(2)
+  vector_mask$(1) = "VEC_" + mask$(1); vector_mask$(2) = "VEC_" + mask$(2)
+
+  gnd_mask_custom$(1) = "GND_CU_" + mask$(1); gnd_mask_custom$(2) = "GND_CU_" + mask$(2)
+  hatch_mask$(1) = "HATCH_" + mask$(1); hatch_mask$(2) = "HATCH_" + mask$(2)
+  hatch_outer$(1) = "HATCH_" + outer$(1); hatch_outer$(2) = "HATCH_" + outer$(2)
+  cumask$(1) = "CUMASKC"; cumask$(2) = "CUMASKS"
+  etchback$(1) = "ETCHBACKC"; etchback$(2) = "ETCHBACKS"
+  silk$(1) = "TOPSILK"; silk$(2) = "BOTSILK"
+  silk_posi$(1) = silk$(1) + "-BL"; silk_posi$(2) = silk$(2) + "-BL"
+
+  psr$(1) = "PSRC"; psr$(2) = "PSRS"
+  plug$(1) = "TOPPLUG"; plug$(2) = "BOTPLUG"
+  smd_layer$(1) = "CSMD"; smd_layer$(2) = "SSMD"
+
+  out_layer$ = "OUT"
+  nc_2_rt_layer$ = "NC_2_RT"
+  pth_nc_2_rt_layer$ = "PTH_NC_2_RT"
+  f_out_layer$ = "F_OUT"
+  border_layer$ = "BORDER"
+  drill_layer$ = "DRILL"
+  add_slot_layer$ = "ADD-SLOT"
+  nc_pth_layer$ = "NC_PTH"
+  fdrill_layer$ = "FDRILL"
+  sdrill_layer$ = "SDRILL"
+
+  ;;== 사라홀 머리 추가
+  header_drill_layer$ = "HEADER"
+
+  pth_layer$ = "PTH"
+  nth_layer$ = "NTH"
+  nth_slot_layer$ = "NTH_SLOT"
+  ann_layer$ = "ANN"
+  clearance_layer$ = "CLEARANCE"
+  poly_layer$ = "POLY"
+  ldi_layer$ = "LDI_THIEV"
+
+  fiducial_layer$ = "FIDUCIAL"
+  hpl_layer$ = "HPL"
+  hpl_drill_layer$ = "HPL_DRILL"
+
+  for i% = 1 to 2
+    for j% = 1 to compo_max%
+      k$ = ""
+      for k% = 1 to j%
+        k$ = k$ + "S"
+      next
+      outer_compo$(i%, j%) = outer$(i%) + "-" + k$
+      mask_compo$(i%, j%) = mask$(i%) + "-" + k$
+      cumask_compo$(i%, j%) = cumask$(i%) + "-" + k$
+      etchback_compo$(i%, j%) = etchback$(i%) + "-" + k$
+      silk_compo$(i%, j%) = silk$(i%) + "-" + k$
+      psr_compo$(i%, j%) = psr$(i%) + "-" + k$
+      plug_compo$(i%, j%) = plug$(i%) + "-" + k$
+    next
+  next
+
+;;== inner layer & compo
+  if layer_max% > 3 then
+    for i% = inn_layer_min% to inn_layer_max%
+      i$ = i%
+      inner_posi$(i%) = "L" + i$ + "-BL"
+      inner$(i%) = "L" + i$
+      for j% = 1 to compo_max%
+        k$ = ""
+        for k% = 1 to j%
+          k$ = k$ + "S"
+        next
+        inner_compo$(i%, j%) = inner$(i%) + "-" + k$
+      next
+    next
+  end if
+end if
+
+;;== 은성
+if company_name$ = "eunsung" then
+  outer$(1) = "comp"; outer$(2) = "sold"
+  outer_posi$(1) = outer$(1) + "-b"
+  outer_posi$(2) = outer$(2) + "-b"
+
+  for layer% = layer_min% to layer_max%
+    if layer_max% <> 0 then
+      if layer% = 1 then
+        layer_serial$(layer%) = outer$(1)
+      elseif layer% = layer_max% then
+         layer_serial$(layer%) = outer$(2)
+      else
+        layer$ = layer%
+        layer_serial$(layer%) = "l" + layer$
+      end if
+      layer_back$(layer%) = "back_l" + layer$
+    end if
+  next
+
+  bga$(1) = "bgac"; bga$(2) = "bgas"
+  mask$(1) = "csmk"; mask$(2) = "ssmk"
+  mask_sliver_layer$(1) = mask$(1) + "_sl"
+  mask_sliver_layer$(2) = mask$(2) + "_sl"
+  overed_outer$(1) = "ov_out_" + outer$(1); overed_outer$(2) = "ov_out_" + outer$(2)
+  org_mask$(1) = "org_" + mask$(1); org_mask$(2) = "org_" + mask$(2)
+  saved_mask$(1) = "saved_" + mask$(1); saved_mask$(2) = "saved_" + mask$(2)
+  pad_outline$(1) = "pad_ol_" + outer$(1); pad_outline$(2) = "pad_ol_" + outer$(2)
+  raster_mask$(1) = "ras_m_" + mask$(1); raster_mask$(2) = "ras_m_" + mask$(2)
+  nth_mask$(1) = "nth_" + mask$(1); nth_mask$(2) = "nth_" + mask$(2)
+
+  raster_cut_outer$(1) = "ras_cut_" + outer$(1); raster_cut_outer$(2) = "ras_cut_" + outer$(2)
+  raster_outer$(1) = "ras_" + outer$(1); raster_outer$(2) = "ras_" + outer$(2)
+  raster_outpad$(1) = "ras_o_" + outer$(1); raster_outpad$(2) = "ras_o_" + outer$(2)
+  raster_anti_outer$(1) = "ras_anti_" + outer$(1); raster_anti_outer$(2) = "ras_anti_" + outer$(2)
+
+  poly_g_layer$(1) = "po_g_" + mask$(1); poly_g_layer$(2) = "po_g_" + mask$(2)
+
+  gnd_mask$(1) = "gnd_" + mask$(1); gnd_mask$(2) = "gnd_" + mask$(2)
+  vector_mask$(1) = "vec_" + mask$(1); vector_mask$(2) = "vec_" + mask$(2)
+
+  gnd_mask_custom$(1) = "gnd_cu_" + mask$(1); gnd_mask_custom$(2) = "gnd_cu_" + mask$(2)
+  hatch_mask$(1) = "hatch_" + mask$(1); hatch_mask$(2) = "hatch_" + mask$(2)
+  hatch_outer$(1) = "hatch_" + outer$(1); hatch_outer$(2) = "hatch_" + outer$(2)
+  cumask$(1) = "cumaskc"; cumask$(2) = "cumasks"
+  etchback$(1) = "etchbackc"; etchback$(2) = "etchbacks"
+  silk$(1) = "cslk"; silk$(2) = "sslk"
+  silk_posi$(1) = silk$(1) + "-b"; silk_posi$(2) = silk$(2) + "-b"
+  psr$(1) = "psrc"; psr$(2) = "psrs"
+
+  plug$(1) = "cvia"; plug$(2) = "svia"
+  smd_layer$(1) = "csmd"; smd_layer$(2) = "ssmd"
+
+  out_layer$ = "out"
+  nc_2_rt_layer$ = "nc_2_rt"
+  pth_nc_2_rt_layer$ = "PTH_NC_2_RT"
+  f_out_layer$ = "f_out"
+  border_layer$ = "info"
+  drill_layer$ = "drill"
+  add_slot_layer$ = "add-slot"
+  nc_pth_layer$ = "nc_pth"
+  fdrill_layer$ = "fdrill"
+  sdrill_layer$ = "sdrill"
+
+  ;;== 사라홀 머리 추가
+  header_drill_layer$ = "header"
+
+  pth_layer$ = "pth"
+  nth_layer$ = "nth"
+  nth_slot_layer$ = "nth_slot"
+  ann_layer$ = "ann"
+  clearance_layer$ = "clearance"
+  poly_layer$ = "poly"
+
+  fiducial_layer$ = "fiducial"
+
+  for i% = 1 to 2
+    for j% = 1 to compo_max%
+      if j% mod 2 = 1 then
+        jj% = j% / 2
+        jj% = jj% + 1; jj$ = jj%
+        if j% = 1 then
+          outer_compo$(i%, j%) = outer$(i%) + "-s"
+          mask_compo$(i%, j%) = mask$(i%) + "-s"
+          cumask_compo$(i%, j%) = cumask$(i%) + "-s"
+          etchback_compo$(i%, j%) = etchback$(i%) + "-s"
+          silk_compo$(i%, j%) = silk$(i%) + "-s"
+          psr_compo$(i%, j%) = psr$(i%) + "-s"
+          plug_compo$(i%, j%) = plug$(i%) + "-s"
+        else
+          outer_compo$(i%, j%) = outer$(i%) + "-s" + jj$
+          mask_compo$(i%, j%) = mask$(i%) + "-s" + jj$
+          cumask_compo$(i%, j%) = cumask$(i%) + "-s" + jj$
+          etchback_compo$(i%, j%) = etchback$(i%) + "-s" + jj$
+          silk_compo$(i%, j%) = silk$(i%) + "-s" + jj$
+          psr_compo$(i%, j%) = psr$(i%) + "-s" + jj$
+          plug_compo$(i%, j%) = plug$(i%) + "-s" + jj$
+        end if
+      elseif j% mod 2 = 0 then
+        jj% = j% / 2
+        jj% = jj%; jj$ = jj%
+        if j% = 2 then
+          outer_compo$(i%, j%) = outer$(i%) + "-p"
+          mask_compo$(i%, j%) = mask$(i%) + "-p"
+          cumask_compo$(i%, j%) = cumask$(i%) + "-p"
+          etchback_compo$(i%, j%) = etchback$(i%) + "-p"
+          silk_compo$(i%, j%) = silk$(i%) + "-p"
+          psr_compo$(i%, j%) = psr$(i%) + "-p"
+          plug_compo$(i%, j%) = plug$(i%) + "-p"
+        else
+          outer_compo$(i%, j%) = outer$(i%) + "-p" + jj$
+          mask_compo$(i%, j%) = mask$(i%) + "-p" + jj$
+          cumask_compo$(i%, j%) = cumask$(i%) + "-p" + jj$
+          etchback_compo$(i%, j%) = etchback$(i%) + "-p" + jj$
+          silk_compo$(i%, j%) = silk$(i%) + "-p" + jj$
+          psr_compo$(i%, j%) = psr$(i%) + "-p" + jj$
+          plug_compo$(i%, j%) = plug$(i%) + "-p" + jj$
+        end if
+      end if
+    next
+  next
+
+;;== inner layer & compo
+  if layer_max% > 3 then
+    for i% = inn_layer_min% to inn_layer_max%
+      i$ = i%
+      inner_posi$(i%) = "l" + i$ + "-b"
+      inner$(i%) = "l" + i$
+      for j% = 1 to compo_max%
+        if j% = 1 then
+          inner_compo$(i%, j%) = inner$(i%) + "-s"
+        elseif j% = 2 then
+          inner_compo$(i%, j%) = inner$(i%) + "-p"
+        elseif j% mod 2 = 1 then
+          j$ = j%
+          jj% = j% / 2
+          jj% = jj% + 1
+          jj$ = jj%
+          inner_compo$(i%, j%) = inner$(i%) + "-s" + jj$
+        elseif j% mod 2 = 0 then
+          j$ = j%
+          jj% = j% / 2
+          jj$ = jj%
+          inner_compo$(i%, j%) = inner$(i%) + "-p" + jj$
+        end if
+      next
+    next
+  end if
+end if
+
+;;== mjt
+if (company_name$ = "mjt") then
+  outer$(1) = "CS"; outer$(2) = "SS"
+  outer_posi$(1) = outer$(1) + "-POSI"
+  outer_posi$(2) = outer$(2) + "-POSI"
+
+  for layer% = layer_min% to layer_max%
+    if layer_max% <> 0 then
+      layer$ = layer%
+      if layer% = 1 then
+        layer_serial$(layer%) = outer$(1)
+      elseif layer% = layer_max% then
+         layer_serial$(layer%) = outer$(2)
+      else
+        layer_serial$(layer%) = "L" + layer$
+      end if
+      layer_back$(layer%) = "BACK_L" + layer$
+    end if
+  next
+
+  bga$(1) = "BGAC"; bga$(2) = "BGAS"
+  mask$(1) = "CSMK"; mask$(2) = "SSMK"
+  mask_sliver_layer$(1) = mask$(1) + "_SL"
+  mask_sliver_layer$(2) = mask$(2) + "_SL"
+  overed_outer$(1) = "OV_OUT_" + outer$(1); overed_outer$(2) = "OV_OUT_" + outer$(2)
+  org_mask$(1) = "ORG_" + mask$(1); org_mask$(2) = "ORG_" + mask$(2)
+  saved_mask$(1) = "SAVED_" + mask$(1); saved_mask$(2) = "SAVED_" + mask$(2)
+  pad_outline$(1) = "PAD_OL_" + outer$(1); pad_outline$(2) = "PAD_OL_" + outer$(2)
+  raster_mask$(1) = "RAS_M_" + mask$(1); raster_mask$(2) = "RAS_M_" + mask$(2)
+  nth_mask$(1) = "NTH_" + mask$(1); nth_mask$(2) = "NTH_" + mask$(2)
+
+  raster_cut_outer$(1) = "RAS_CUT_" + outer$(1); raster_cut_outer$(2) = "RAS_CUT_" + outer$(2)
+  raster_outer$(1) = "RAS_" + outer$(1); raster_outer$(2) = "RAS_" + outer$(2)
+  raster_outpad$(1) = "RAS_O_" + outer$(1); raster_outpad$(2) = "RAS_O_" + outer$(2)
+  raster_anti_outer$(1) = "RAS_ANTI_" + outer$(1); raster_anti_outer$(2) = "RAS_ANTI_" + outer$(2)
+
+  poly_g_layer$(1) = "PO_G_" + mask$(1); poly_g_layer$(2) = "PO_G_" + mask$(2)
+
+  gnd_mask$(1) = "GND_" + mask$(1); gnd_mask$(2) = "GND_" + mask$(2)
+  vector_mask$(1) = "VEC_" + mask$(1); vector_mask$(2) = "VEC_" + mask$(2)
+  gnd_mask_custom$(1) = "GND_CU_" + mask$(1); gnd_mask_custom$(2) = "GND_CU_" + mask$(2)
+  hatch_mask$(1) = "HATCH_" + mask$(1); hatch_mask$(2) = "HATCH_" + mask$(2)
+  hatch_outer$(1) = "HATCH_" + outer$(1); hatch_outer$(2) = "HATCH_" + outer$(2)
+  cumask$(1) = "CUMASKC"; cumask$(2) = "CUMASKS"
+  etchback$(1) = "ETCHBACKC"; etchback$(2) = "ETCHBACKS"
+
+  silk$(1) = "CSLK"; silk$(2) = "SSLK"
+  silk_posi$(1) = silk$(1) + ".POSI"
+  silk_posi$(2) = silk$(2) + ".POSI"
+  psr$(1) = "PSRC"; psr$(2) = "PSRS"
+  plug$(1) = "PLUGC"; plug$(2) = "PLUGS"
+  smd_layer$(1) = "CSMD"; smd_layer$(2) = "SSMD"
+
+  out_layer$ = "OUT"
+  nc_2_rt_layer$ = "NC_2_RT"
+  pth_nc_2_rt_layer$ = "PTH_NC_2_RT"
+  f_out_layer$ = "1ST-ROU"
+  border_layer$ = "POINT"
+  drill_layer$ = "DRILL"
+  add_slot_layer$ = "ADD-SLOT"
+  nc_pth_layer$ = "NC_PTH"
+  fdrill_layer$ = "1DRILL"
+  sdrill_layer$ = "2DRILL"
+
+  ;;== 사라홀 머리 추가
+  header_drill_layer$ = "HEADER"
+
+  pth_layer$ = "PTH"
+  nth_layer$ = "NTH"
+  nth_slot_layer$ = "NTH_SLOT"
+  ann_layer$ = "ANN"
+  clearance_layer$ = "CLEARANCE"
+  poly_layer$ = "POLY"
+
+  fiducial_layer$ = "FIDUCIAL"
+
+  for i% = 1 to 2
+    for j% = 1 to compo_max%
+      if j% = 1 then
+        outer_compo$(i%, j%) = outer$(i%) + "-N"
+        mask_compo$(i%, j%) = mask$(i%) + "-N"
+        cumask_compo$(i%, j%) = cumask$(i%) + "-N"
+        etchback_compo$(i%, j%) = etchback$(i%) + "-N"
+        silk_compo$(i%, j%) = silk$(i%) + "-N"
+        psr_compo$(i%, j%) = psr$(i%) + "-N"
+        plug_compo$(i%, j%) = plug$(i%) + "-N"
+      elseif j% = 2 then
+        outer_compo$(i%, j%) = outer$(i%) + "-P"
+        mask_compo$(i%, j%) = mask$(i%) + "-P"
+        cumask_compo$(i%, j%) = cumask$(i%) + "-P"
+        etchback_compo$(i%, j%) = etchback$(i%) + "-P"
+        silk_compo$(i%, j%) = silk$(i%) + "-P"
+        psr_compo$(i%, j%) = psr$(i%) + "-P"
+        plug_compo$(i%, j%) = plug$(i%) + "-P"
+      elseif j% mod 2 = 1 then
+        jj% = j% / 2
+        jj% = jj% + 1; jj$ = jj%
+        outer_compo$(i%, j%) = outer$(i%) + "-N" + jj$
+        mask_compo$(i%, j%) = mask$(i%) + "-N" + jj$
+        cumask_compo$(i%, j%) = cumask$(i%) + "-N" + jj$
+        etchback_compo$(i%, j%) = etchback$(i%) + "-N" + jj$
+        silk_compo$(i%, j%) = silk$(i%) + "-N" + jj$
+        psr_compo$(i%, j%) = psr$(i%) + "-N" + jj$
+        plug_compo$(i%, j%) = plug$(i%) + "-N" + jj$
+      elseif j% mod 2 = 0 then
+        jj% = j% / 2
+        jj% = jj%; jj$ = jj%
+        outer_compo$(i%, j%) = outer$(i%) + "-P" + jj$
+        mask_compo$(i%, j%) = mask$(i%) + "-P" + jj$
+        cumask_compo$(i%, j%) = cumask$(i%) + "-P" + jj$
+        etchback_compo$(i%, j%) = etchback$(i%) + "-P" + jj$
+        silk_compo$(i%, j%) = silk$(i%) + "-P" + jj$
+        psr_compo$(i%, j%) = psr$(i%) + "-P" + jj$
+        plug_compo$(i%, j%) = plug$(i%) + "-P" + jj$
+      end if
+    next
+  next
+
+;;== inner layer & compo
+  if layer_max% > 3 then
+    for i% = inn_layer_min% to inn_layer_max%
+      i$ = i%
+      inner_posi$(i%) = "L" + i$ + ".POSI"
+      inner$(i%) = "L" + i$
+      for j% = 1 to compo_max%
+        j$ = j%
+        if j% = 1 then
+          inner_compo$(i%, j%) = inner$(i%) + "-N"
+        elseif j% = 2 then
+          inner_compo$(i%, j%) = inner$(i%) + "-p"
+        elseif j% mod 2 = 1 then
+          jj% = j% / 2
+          jj% = jj% + 1; jj$ = jj%
+          inner_compo$(i%, j%) = inner$(i%) + "-N" + jj$
+        elseif j% mod 2 = 0 then
+          jj% = j% / 2
+          jj% = jj%; jj$ = jj%
+          inner_compo$(i%, j%) = inner$(i%) + "-P" + jj$
+        end if
+      next
+    next
+  end if
+end if
+
+;;== hado
+if company_name$ = "hado" then
+  outer$(1) = "CO"; outer$(2) = "SO"
+  outer_posi$(1) = outer$(1) + "-BL"
+  outer_posi$(2) = outer$(2) + "-BL"
+
+  for layer% = layer_min% to layer_max%
+    if layer_max% <> 0 then
+      if layer% = 1 then
+        layer_serial$(layer%) = outer$(1)
+      elseif layer% = layer_max% then
+         layer_serial$(layer%) = outer$(2)
+      else
+        layer$ = layer%
+        layer_serial$(layer%) = "L" + layer$
+      end if
+      layer_back$(layer%) = "BACK_L" + layer$
+    end if
+  next
+
+  bga$(1) = "BGAC"; bga$(2) = "BGAS"
+  mask$(1) = "CSM"; mask$(2) = "SSM"
+  mask_sliver_layer$(1) = mask$(1) + "_SL"
+  mask_sliver_layer$(2) = mask$(2) + "_SL"
+
+  overed_outer$(1) = "OV_OUT_" + outer$(1); overed_outer$(2) = "OV_OUT_" + outer$(2)
+  org_mask$(1) = "ORG_" + mask$(1); org_mask$(2) = "ORG_" + mask$(2)
+  saved_mask$(1) = "SAVED_" + mask$(1); saved_mask$(2) = "SAVED_" + mask$(2)
+  pad_outline$(1) = "PAD_OL_" + outer$(1); pad_outline$(2) = "PAD_OL_" + outer$(2)
+  raster_mask$(1) = "ras_m_" + mask$(1); raster_mask$(2) = "ras_m_" + mask$(2)
+  nth_mask$(1) = "NTH_" + mask$(1); nth_mask$(2) = "NTH_" + mask$(2)
+
+  raster_cut_outer$(1) = "RAS_CUT_" + outer$(1); raster_cut_outer$(2) = "RAS_CUT_" + outer$(2)
+  raster_outer$(1) = "RAS_" + outer$(1); raster_outer$(2) = "RAS_" + outer$(2)
+  raster_outpad$(1) = "RAS_O_" + outer$(1); raster_outpad$(2) = "RAS_O_" + outer$(2)
+  raster_anti_outer$(1) = "RAS_ANTI_" + outer$(1); raster_anti_outer$(2) = "RAS_ANTI_" + outer$(2)
+  gnd_mask$(1) = "GND_" + mask$(1); gnd_mask$(2) = "GND_" + mask$(2)
+  vector_mask$(1) = "VEC_" + mask$(1); vector_mask$(2) = "VEC_" + mask$(2)
+
+  poly_g_layer$(1) = "PO_G_" + mask$(1); poly_g_layer$(2) = "PO_G_" + mask$(2)
+
+  cumask$(1) = "CUMASKC"; cumask$(2) = "CUMASKS"
+  etchback$(1) = "ETCHBACKC"; etchback$(2) = "ETCHBACKS"
+  silk$(1) = "CSK"; silk$(2) = "SSK"
+
+  silk_posi$(1) = silk$(1) + "-BL"
+  silk_posi$(2) = silk$(2) + "-BL"
+  psr_posi$(1) = "PSRC"; psr_posi$(2) = "PSR-S"
+
+  plug$(1) = "PLUG"; plug$(2) = "PLUG-BACK"
+  smd_layer$(1) = "CSMD"; smd_layer$(2) = "SSMD"
+
+  out_layer$ = "OUT"
+  nc_2_rt_layer$ = "NC_2_RT"
+  pth_nc_2_rt_layer$ = "PTH_NC_2_RT"
+
+  f_out_layer$ = "F_OUT"
+  border_layer$ = "POINT"
+  drill_layer$ = "NC"
+  add_slot_layer$ = "ADD-SLOT"
+  nc_pth_layer$ = "NC_PTH"
+  fdrill_layer$ = "FDRILL"
+  sdrill_layer$ = "SDRILL"
+
+  ;;== 사라홀 머리 추가
+  header_drill_layer$ = "HEADER"
+
+  pth_layer$ = "PTH"
+  nth_layer$ = "NTH"
+  nth_slot_layer$ = "NTH_SLOT"
+  ann_layer$ = "ANN"
+  clearance_layer$ = "CLEARANCE"
+  poly_layer$ = "POLY"
+  auto_frame_layer$ = "AUTO_(TOOL)"
+  symbol_layer$ = "FAB"
+  plug_jig_layer$ = "PLUG-JIG"
+
+  fiducial_layer$ = "FIDUCIAL"
+
+  for i% = 1 to 2
+    for j% = 1 to compo_max%
+      j$ = j%
+      if j% = 1 then
+        outer_compo$(i%, j%) = outer$(i%) + "-NE"
+        mask_compo$(i%, j%) = mask$(i%) + "-NE"
+        cumask_compo$(i%, j%) = cumask$(i%) + "-NE"
+        etchback_compo$(i%, j%) = etchback$(i%) + "-NE"
+        silk_compo$(i%, j%) = silk$(i%) + "-NE"
+        psr_compo$(i%, j%) = psr$(i%) + "-NE"
+        plug_compo$(i%, j%) = plug$(i%) + "-NE"
+      elseif j% = 2 then
+        outer_compo$(i%, j%) = outer$(i%) + "-PO"
+        mask_compo$(i%, j%) = mask$(i%) + "-PO"
+        cumask_compo$(i%, j%) = cumask$(i%) + "-PO"
+        etchback_compo$(i%, j%) = etchback$(i%) + "-PO"
+        silk_compo$(i%, j%) = silk$(i%) + "-PO"
+        psr_compo$(i%, j%) = psr$(i%) + "-PO"
+        plug_compo$(i%, j%) = plug$(i%) + "-PO"
+      else
+        outer_compo$(i%, j%) = outer$(i%) + "-NE" + j$
+        mask_compo$(i%, j%) = mask$(i%) + "-NE" + j$
+        cumask_compo$(i%, j%) = cumask$(i%) + "-NE" + j$
+        etchback_compo$(i%, j%) = etchback$(i%) + "-NE" + j$
+        silk_compo$(i%, j%) = silk$(i%) + "-NE" + j$
+        psr_compo$(i%, j%) = psr$(i%) + "-NE" + j$
+        plug_compo$(i%, j%) = plug$(i%) + "-NE" + j$
+      end if
+    next
+  next
+
+;;== inner layer & compo
+  if layer_max% > 3 then
+    for i% = inn_layer_min% to inn_layer_max%
+      i$ = i%
+      inner_posi$(i%) = "L" + i$ + ".POSI"
+      inner$(i%) = "L" + i$
+      for j% = 1 to compo_max%
+        j$ = j%
+        if j% = 1 then
+          inner_compo$(i%, j%) = inner$(i%) + "-N"
+        elseif j% = 2 then
+          inner_compo$(i%, j%) = inner$(i%) + "-P"
+        else
+          inner_compo$(i%, j%) = inner$(i%) + "-N" + j$
+        end if
+      next
+    next
+  end if
+end if
+
+;;== inithalize layer variable
+if layer_max% <> 0 then
+  for layer% = layer_min% to layer_max%
+    layer_serial%(layer%) = 1000
+    layer_back%(layer%) = 1000
+    for j% = 1 to compo_max%
+      layer_serial_compo%(layer%, j%) = 1000
+    next
+  next
+end if
+
+for i% = 1 to 2
+  outer_posi%(i%) = 1000
+  outer%(i%) = 1000
+  mask%(i%) = 1000
+  mask_sliver_layer%(i%) = 1000
+  org_mask%(i%) = 1000
+  saved_mask%(i%) = 1000
+  pad_outline%(i%) = 1000
+  raster_mask%(i%) = 1000
+  nth_mask%(i%) = 1000
+  raster_outer%(i%) = 1000
+  raster_outpad%(i%) = 1000
+  gnd_mask%(i%) = 1000
+  vector_mask%(i%) = 1000
+  hatch_mask%(i%) = 1000
+  hatch_outer%(i%) = 1000
+
+  raster_anti_outer%(i%) = 1000
+
+  poly_g_layer%(i%) = 1000
+
+  raster_cut_outer%(i%) = 1000
+  silk_posi%(i%) = 1000
+
+  bga%(i%) = 1000
+  cumask%(i%) = 1000
+  silk%(i%) = 1000
+  psr%(i%) = 1000
+  psr_posi%(i%) = 1000
+  plug%(i) = 1000
+  etchback%(i%) = 1000
+  smd_layer%(i%) = 1000
+  gnd_mask_custom(i%) = 1000
+
+  ;;== flex 추가
+  coverlay%(i%) = 1000
+
+  for j% = 1 to compo_max%
+    outer_compo%(i%, j%) = 1000
+    mask_compo%(i%, j%) = 1000
+    cumask_compo%(i%, j%) = 1000
+    etchback_compo%(i%, j%) = 1000
+    silk_compo%(i%, j%) = 1000
+    psr_compo%(i%, j%) = 1000
+    plug_compo%(i%, j%) = 1000
+  next
+next
+
+if layer_max% > 3 then
+  for i% = inn_layer_min% to inn_layer_max%
+    inner%(i%) = 1000
+    inner_posi%(i%) = 1000
+    for j% = 1 to compo_max%
+      inner_compo%(i%, j%) = 1000
+    next
+  next
+end if
+
+for i% = 1 to 10
+  body_layer%(i%) = 1000
+next
+
+;;==
+
+;;== layer location reset
+out_layer% = 1000
+nc_2_rt_layer% = 1000
+f_out_layer% = 1000
+border_layer% = 1000
+drill_layer% = 1000
+nc_pth_layer% = 1000
+fdrill_layer% = 1000
+sdrill_layer% = 1000
+header_drill_layer% = 1000
+
+pth_layer% = 1000
+nth_layer% = 1000
+nth_slot_layer% = 1000
+ann_layer% = 1000
+clearance_layer% = 1000
+poly_layer% = 1000
+add_slot_layer% = 1000
+auto_frame_layer% = 1000
+symbol_layer% = 1000
+plug_jig_layer% = 1000
+fiducial_layer% = 1000
+pth_nc_2_rt_layer% = 1000
+
+hpl_layer% = 1000
+hpl_drill_layer% = 1000

@@ -1,0 +1,60 @@
+;;== Input Gap file
+count% = 10
+open input_file$ for input as #1
+do
+	input #1, input_data$
+	input_data# = input_data$
+
+	len% = len (input_data$)
+	ok% = 0
+	for i% = 1 to len%
+		j$ = mid$ (input_data$, i%, 1)
+		if ok% = 0 then
+			if j$ = " " then
+				shape_end% = i% - 1
+				xsize_start% = i% + 1
+				ok% = 1
+			end if
+		end if
+		if ok% = 1 then
+			if j$ = " " then
+				xsize_end% = i% - 1
+				xsize_end% = len% - xsize_end%
+				ysize_start% = i% + 1
+				ysize_start% = len% - ysize_start% + 1
+			end if
+		end if
+	next
+	shape$ = left$ (input_data$, shape_end%)
+	shape% = shape$
+	if shape% = 2 then
+		shape% = 3
+	end if
+	x_size$ = mid$ (input_data$, xsize_start%, xsize_end%)
+	x_size# = x_size$
+	y_size$ = right$ (input_data$, ysize_start%)
+	y_size# = y_size$
+
+	if shape% = 1 or shape% = 3 or shape% = 4 or shape% = 5 or shape% = 7 or shape% = 8 or shape% = 9 then
+		edit_aperture@ count%,shape%,x_size#,y_size#,count%,""
+		count% = count% + 1
+	elseif input_data# = 0 then
+		count% = count% + 1
+	end if
+	if count% = 20 then
+		count% = 70
+	elseif count% = 72 then
+		count%=20
+	elseif count% = 30 then
+		count%=72
+	elseif count% = 74 then
+		count%=30
+	elseif count% = 70 then
+		count% = 74
+	end if
+loop until eof (1)
+close #1
+
+print_msg "Gap file Input completed"
+delay (500)
+close_msg

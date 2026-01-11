@@ -1,0 +1,314 @@
+;;== gerber_file$
+;;== input : gerber_file$
+
+if input_gerber_dim% = 0 then
+	dim gbr_dcode_shape%(1 to 300000)
+	dim gbr_dcode_number%(1 to 300000)
+	dim gbr_coord_x#(1 to 300000)
+	dim gbr_coord_y#(1 to 300000)
+	dim gbr_coord_x$(1 to 300000)
+	dim gbr_coord_y$(1 to 300000)
+
+	dim gbr_size_x#(1 to 300000)
+	dim gbr_size_y#(1 to 300000)
+	dim gbr_coord_is_start%(1 to 300000)
+	dim gbr_coord_is_end%(1 to 300000)
+
+	dim flash_or_vector$(1 to 300000)
+	dim vector_length#(1 to 300000)
+	dim poly_coord_x#(1 to 300000)
+	dim poly_coord_y#(1 to 300000)
+
+	dim gbr_arc_x_first_point#(1 to 300000)
+	dim gbr_arc_y_first_point#(1 to 300000)
+	dim gbr_arc_x_second_point#(1 to 300000)
+	dim gbr_arc_y_second_point#(1 to 300000)
+	dim gbr_arc_direction$(1 to 300000)
+
+	dim dcode_table_shape(10 to 9998)
+	dim dcode_table_size_x#(10 to 9998)
+	dim dcode_table_size_y#(10 to 9998)
+	input_gerber_dim% = 1
+end if
+
+;;== Dcodeshape!
+;;== 1=Round, 2=Square, 3=Rectangle, 4=Target=custom, 5=Thermal=custom, 6=Custom, 7=Donut, 8=Octagon=custom, polygon, 9=Oblong
+
+coordinate_count% = 0
+mass_line_count% = 0
+arc_count% = 0
+poly_coordinate_count% = 0
+prev_input_data$ = ""
+
+open gerber_file$ for input as #1
+	print_msg "Analyze dcode & Coordinate"
+	check_out% = 0
+
+	;;== aperture table input
+	do
+		line input #1, input_data$
+		if input_data$ <> "" then
+			if instr(input_data$, "%ADD") <> 0 then
+				if instr(input_data$, ",") <> 0 then
+					shape_start% = instr(input_data$, ",") - 1
+					shape_end% = 1
+					shape_chr$ = mid$(input_data$, shape_start%, shape_end%)
+					dcode_start% = 5
+					dcode_end% = shape_start% - dcode_start%
+					dcode_chr$ = mid$(input_data$, dcode_start%, dcode_end%)
+					dcode_chr% = dcode_chr$
+				elseif instr(input_data$, ",") = 0 then
+					dcode_start% = 5
+					dcode_end% = 0
+					count% = 5
+					exit% = 0
+					do
+						over_drill_chr$ = mid$(input_data$, count%, 1)
+
+						if (asc(over_drill_chr$) >= 48) and (asc(over_drill_chr$) <= 57) then
+							dcode_end% = dcode_end% + 1
+						else
+							exit% = 1
+						end if
+						count% = count% + 1
+					loop until((count% = 8) or (exit% <> 0))
+
+					dcode_chr$ = mid$(input_data$, dcode_start%, dcode_end%)
+					dcode_chr% = dcode_chr$
+
+					shape_chr$ = "custom"
+				end if
+
+				if shape_chr$ = "R" then
+					x_size_start% = instr(input_data$, ",") + 1
+					x_size_end% = instr(input_data$, "X") - x_size_start%
+					x_size$ = mid$(input_data$, x_size_start%, x_size_end%)
+					x_size# = x_size$
+					y_size_start% = instr(input_data$, "X") + 1
+					y_size_end% = instr(input_data$, "*") - y_size_start%
+					y_size$ = mid$(input_data$, y_size_start%, y_size_end%)
+					y_size# = y_size$
+
+					dcode_table_shape%(dcode_chr%) = 2
+					dcode_table_size_x#(dcode_chr%) = x_size#
+					dcode_table_size_y#(dcode_chr%) = y_size#
+					if x_size# <> y_size# then
+						dcode_table_shape%(dcode_chr%) = 3
+					end if
+
+				elseif shape_chr$ = "C" then
+					if instr(input_data$, "X") = 0 then
+						x_size_start% = instr(input_data$, ",") + 1
+						x_size_end% = instr(input_data$, "*") - x_size_start%
+						x_size$ = mid$(input_data$, x_size_start%, x_size_end%)
+						x_size# = x_size$
+						y_size$ = x_size$
+						y_size# = y_size$
+						dcode_table_shape%(dcode_chr%) = 1
+						dcode_table_size_x#(dcode_chr%) = x_size#
+						dcode_table_size_y#(dcode_chr%) = y_size#
+					else
+						x_size_start% = instr(input_data$, ",") + 1
+						x_size_end% = instr(input_data$, "X") - x_size_start%
+						x_size$ = mid$(input_data$, x_size_start%, x_size_end%)
+						x_size# = x_size$
+						y_size$ = x_size$
+						y_size# = y_size$
+						dcode_table_shape%(dcode_chr%) = 7
+						dcode_table_size_x#(dcode_chr%) = x_size#
+						dcode_table_size_y#(dcode_chr%) = y_size#
+					end if
+				elseif shape_chr$ = "O" then
+					x_size_start% = instr(input_data$, ",") + 1
+					x_size_end% = instr(input_data$, "X") - x_size_start%
+					x_size$ = mid$(input_data$, x_size_start%, x_size_end%)
+					x_size# = x_size$
+
+					y_size_start% = instr(input_data$, "X") + 1
+					y_size_end% = instr(input_data$, "*") - y_size_start%
+					y_size$ = mid$(input_data$, y_size_start%, y_size_end%)
+					y_size# = y_size$
+
+					dcode_table_shape%(dcode_chr%) = 9
+					dcode_table_size_x#(dcode_chr%) = x_size#
+					dcode_table_size_y#(dcode_chr%) = y_size#
+				elseif shape_chr$ = "custom" then
+					dcode_table_shape%(dcode_chr%) = 6
+				end if
+
+				if shape_chr$ = "P" then
+					slope_size_start% = instr(input_data$, ",") + 1
+					slope_size_end% = instr(input_data$, "X") - slope_size_start%
+					slope_size$ = mid$(input_data$, slope_size_start%, slope_size_end%)
+					slope_size# = slope_size$
+
+					rotation_degree_start% = instr(input_data$, "8X") + 2
+					rotation_degree_end% = instr(input_data$, "*") - rotation_degree_start%
+					rotation_degree$ = mid$(input_data$, rotation_degree_start%, rotation_degree_end%)
+					rotation_degree# = rotation_degree$
+					to_radian_static# = pi# / 180
+
+					x_size# = slope_size# * cos(rotation_degree# * to_radian_static#)
+					y_size# = x_size#
+
+					dcode_table_shape%(dcode_chr%) = 8
+					dcode_table_size_x#(dcode_chr%) = x_size#
+					dcode_table_size_y#(dcode_chr%) = y_size#
+				end if
+			end if
+		end if
+		if input_data$ = "%LPD*%" then
+			check_out% = 1
+		end if
+	loop until check_out% = 1
+
+
+  prev_input_data$ = ""
+	;;== coordinate input
+	do
+		line input #1, input_data$
+
+		;;== 폴리곤일때는 폴리곤의 좌표 두개만 받는다.
+		if input_data$ = "G36*" then
+			for temp% = 1 to 2
+				line input #1, input_data$
+				poly_coordinate_count% = poly_coordinate_count% + 1
+				x_coord_start% = instr(1,input_data$,"X") + 1
+				x_coord_end% = instr(1,input_data$,"Y") - 1
+				y_coord_start% = instr(1,input_data$,"Y") + 1
+				y_coord_end% = instr(1,input_data$,"D") - 1
+
+				x$ = mid$(input_data$,x_coord_start%,x_coord_end% - x_coord_start% + 1)
+				x# = val(x$)
+				x# = x# / 1000000
+				poly_coord_x#(poly_coordinate_count%) = x#
+				y$ = mid$(input_data$,y_coord_start%,y_coord_end% - y_coord_start% + 1)
+				y# = val(y$)
+				y# = y# / 1000000
+				poly_coord_y#(poly_coordinate_count%) = y#
+			next
+			do
+				line input #1, input_data$
+			loop until input_data$ = "G37*"
+		end if
+
+		if left$(input_data$, 3) = "G54" then
+			dcode_start% = 5
+			dcode_end% = instr(input_data$, "*") - dcode_start%
+			current_dcode$ = mid$(input_data$, dcode_start%, dcode_end%)
+			current_dcode% = current_dcode$
+			if current_dcode% < 10 or current_dcode% > 9998 then
+				print "Bug Print " + input_data$
+			end if
+		end if
+
+		;;== 라인이거나 플래쉬의 좌표일때
+		if (right$(input_data$, 4) = "D03*") or (right$(input_data$, 4) = "D02*") or (right$(input_data$, 4) = "D01*") and prev_input_data$ <> "G75*" then
+			coordinate_count% = coordinate_count% + 1
+			if (right$(input_data$, 4) = "D02*") then
+				if coordinate_count% = 1 then
+					gbr_coord_is_start%(coordinate_count%) = 1
+					gbr_coord_is_end%(coordinate_count%) = 0
+					mass_line_count% = mass_line_count% + 1
+				elseif coordinate_count% > 1 then
+					gbr_coord_is_start%(coordinate_count%-1) = 0
+					gbr_coord_is_end%(coordinate_count%-1) = 1
+					gbr_coord_is_start%(coordinate_count%) = 1
+					gbr_coord_is_end%(coordinate_count%) = 0
+					mass_line_count% = mass_line_count% + 1
+				end if
+			end if
+
+			if (right$(input_data$, 4) = "D01*") then
+				gbr_coord_is_start%(coordinate_count%) = 0
+				gbr_coord_is_end%(coordinate_count%) = 0
+				dx# = gbr_coord_x#(coordinate_count%) - gbr_coord_x#(coordinate_count%-1)
+				dy# = gbr_coord_y#(coordinate_count%) - gbr_coord_y#(coordinate_count%-1)
+				vector_length#(coordinate_count%) = sqr(dx#^2 + dy#^2)
+			end if
+
+			gbr_dcode_number%(coordinate_count%) = current_dcode%
+			x_coord_start% = instr(1,input_data$,"X") + 1
+			x_coord_end% = instr(1,input_data$,"Y") - 1
+			y_coord_start% = instr(1,input_data$,"Y") + 1
+			y_coord_end% = instr(1,input_data$,"D") - 1
+
+			x$ = mid$(input_data$,x_coord_start%,x_coord_end% - x_coord_start% + 1)
+			gbr_coord_x$(coordinate_count%) = x$
+			x# = val(x$)
+			x# = x# / 1000000
+			gbr_coord_x#(coordinate_count%) = x#
+			y$ = mid$(input_data$,y_coord_start%,y_coord_end% - y_coord_start% + 1)
+			gbr_coord_y$(coordinate_count%) = y$
+
+			y# = val(y$)
+			y# = y# / 1000000
+			gbr_coord_y#(coordinate_count%) = y#
+
+			if dcode_table_size_x#(current_dcode%) <> 0 then
+				gbr_size_x#(coordinate_count%) = dcode_table_size_x#(current_dcode%)
+				gbr_size_y#(coordinate_count%) = dcode_table_size_y#(current_dcode%)
+			else
+				setdcode@ current_dcode%
+				gbr_size_x#(coordinate_count%) = dcodesizex!; gbr_size_y#(coordinate_count%) = dcodesizey!
+			end if
+			gbr_dcode_shape%(coordinate_count%) = dcode_table_shape%(current_dcode%)
+
+			if (right$(input_data$, 4) = "D03*") then
+				flash_or_vector$(coordinate_count%) = "flash"
+			elseif (right$(input_data$, 4) = "D02*") or (right$(input_data$, 4) = "D01*") then
+				flash_or_vector$(coordinate_count%) = "vector"
+			end if
+		end if
+
+		;;== ARC 좌표 잡기
+		if left$(input_data$, 3) = "G02" or left$(input_data$, 3) = "G03" then
+			if instr(1, input_data$, "I") <> 0 or instr(1, input_data$, "J") <> 0 then
+				arc_count% = arc_count% + 1
+
+				gbr_arc_x_first_point#(arc_count%) = gbr_coord_x#(coordinate_count%)
+				gbr_arc_y_first_point#(arc_count%) = gbr_coord_y#(coordinate_count%)
+				coordinate_count% = coordinate_count% - 1
+
+				x_coord_start% = instr(1,input_data$,"X") + 1
+				x_coord_end% = instr(1,input_data$,"Y") - 1
+				y_coord_start% = instr(1,input_data$,"Y") + 1
+				if instr(1,input_data$,"I") <> 0 then
+					y_coord_end% = instr(1,input_data$,"I") - 1
+				elseif instr(1,input_data$,"I") = 0 then
+					y_coord_end% = instr(1,input_data$,"J") - 1
+				end if
+
+				x$ = mid$(input_data$,x_coord_start%,x_coord_end% - x_coord_start% + 1)
+				x# = val(x$)
+				x# = x# / 1000000
+				gbr_arc_x_second_point#(arc_count%) = x#
+				y$ = mid$(input_data$,y_coord_start%,y_coord_end% - y_coord_start% + 1)
+				y# = val(y$)
+				y# = y# / 1000000
+				gbr_arc_y_second_point#(arc_count%) = y#
+
+				if left$(input_data$, 3) = "G03" then
+					gbr_arc_direction$(arc_count%) = "anti_clockwise"
+				elseif left$(input_data$, 3) = "G02" then
+					gbr_arc_direction$(arc_count%) = "clockwise"
+				end if
+
+				if gbr_arc_direction$(arc_count%) = "clockwise" then
+					swap gbr_arc_x_first_point#(arc_count%), gbr_arc_x_second_point#(arc_count%),
+					swap gbr_arc_y_first_point#(arc_count%), gbr_arc_y_second_point#(arc_count%),
+					gbr_arc_direction$(arc_count%) = "anti_clockwise"
+				end if
+			end if
+		end if
+
+		if input_data$ = "M02*" and prev_input_data$ <> "" and (left$(prev_input_data$, 3) <> "G03") then
+			gbr_coord_is_start%(coordinate_count%) = 0
+			gbr_coord_is_end%(coordinate_count%) = 1
+		end if
+
+		prev_input_data$ = input_data$
+	loop until input_data$ = "M02*"
+close #1
+close_msg
+

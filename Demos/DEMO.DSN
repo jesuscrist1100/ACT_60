@@ -1,0 +1,49 @@
+! DSNFile Version 1.3
+! Created: Mon May  9 08:19:56 1994
+! Created by: CAMWare for Windows version 3.21c
+!
+DSNFile     Version 1.3    (c) 1991,1992,1993 CAD Solutions, Inc.
+
+Database_type:       Gerber
+Database_format:     2.4
+Coordinate_mode:     Absolute
+Zero_suppression:    Leading
+Coordinate_units:    English
+
+! File Information:
+
+DSN_file:            demo.dsn
+LAYER_file_ext:      .gbr
+GAP_file:            demo.gap
+
+! Paths
+
+Current_view:          -250000 -250000 250000 250000
+X_Grid_size:         10000
+Y_Grid_size:         10000
+Film_Box_Size:       24.00000:20.00000
+Film_Box_Offset:     0.00000:0.00000
+Top_viewed_LAYER:    1
+
+Film_Box_Visible:    No
+Z_snap:              Off
+Snap_box_size:       30
+Active_dcode:        10
+Snap_to_grid:        On
+View_grid:           Yes
+Line_fill:           On
+Active_LAYER:        1
+
+! Valid values for Line_snap are 45, 90, and NONE
+Line_snap:           NONE
+
+! LAYER Information
+!                                                --Colors--
+!     No LAYER Name                              Flash Draw  Vis  Type
+!-----------------------------------------------------------------------------
+LAYER  1 demosold.gbr                               11   11   On   Top
+LAYER  2 democomp.gbr                                4    4   On   Bottom
+LAYER  3 demosilk.gbr                                2    2   On   Nonsignal
+LAYER  4 demobdr.gbr                                 3    3   On   Nonsignal
+
+EndDesign

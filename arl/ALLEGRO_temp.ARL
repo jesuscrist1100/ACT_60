@@ -1,0 +1,15 @@
+NAME ALLEGRO_temp
+FILE_EXTENSION apr
+
+VERSION 1
+UNIT MM
+
+# Shape definitions:
+S_ROUND        CIRCLE
+S_ROUND        LINE
+S_SQUARE       SQUARE
+
+# Line formats:
+FMT_ROUND      $shape    $xsize    D$dcode
+FMT_SQUARE     $shape    $xsize    D$dcode
+

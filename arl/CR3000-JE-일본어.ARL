@@ -1,0 +1,21 @@
+NAME CR3000-je-je
+FILE_EXTENSION txt
+
+VERSION 1
+UNIT MM
+delimiter |
+NPIGNORE_CHAR -
+
+# Shape definitions:
+
+FMT_SKIPUNTIL +--------+--------+----------+----------+--------+--------+--------+-----------+
+S_ROUND        CI
+S_RECTANGLE    RECTANGLE
+S_SQUARE       RT
+S_THERMAL      ROUND_THERMAL
+S_DONUT        DO
+# Line formats:
+FMT_ROUND      $skip D$dcode $shape $xsize  $skipe
+FMT_SQUARE     $skip D$dcode $shape $xsize  $skipe
+FMT_RECTANGLE  $skip D$dcode $shape $xsize  $ysize $skipe
+FMT_DONUT      $skip D$dcode $shape $od     $id     $skipe

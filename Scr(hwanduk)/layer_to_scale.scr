@@ -1,0 +1,506 @@
+;;== scale exporting input scale
+;;== default
+!include "C:\act_60\scr(hwanduk)\default_scale.scr
+if panel_work% = 0 then
+	openform #1,25,20, "스케일 출력할 기본 레이어 선택", character, ok
+		if (layer_max% > 3) and (core_exist% = 1) then
+			core_scale_ex% = 1
+			addform #1, 3, 1, "CORE층", check, core_scale_ex%
+		end if
+		if (outer%(1) <> 1000) or (outer%(2) <> 1000) then
+			outer_scale_ex% = 1
+			addform #1, 3, 2, "외층", check, outer_scale_ex%
+		end if
+		if (mask%(1) <> 1000) or (mask%(2) <> 1000) then
+			mask_scale_ex% = 1
+			addform #1, 3, 5, "마스크", check, mask_scale_ex%
+		end if
+		if (cumask%(1) <> 1000) or (cumask%(2) <> 1000) then
+			cumask_scale_ex% = 1
+			addform #1, 3, 6, "CUMask", check, cumask_scale_ex%
+		end if
+		if (silk%(1) <> 1000) or (silk%(2) <> 1000) then
+			silk_scale_ex% = 1
+			addform #1, 3, 7, "실크", check, silk_scale_ex%
+		end if
+		if (psr%(1) <> 1000) or (psr%(2) <> 1000) then
+			psr_scale_ex% = 1
+			addform #1, 3, 8, "제판망", check, psr_scale_ex%
+		end if
+		if (plug%(1) <> 1000) or (plug%(2) <> 1000) then
+			plug_scale_ex% = 1
+			addform #1, 3, 9, "플러깅", check, plug_scale_ex%
+		end if
+		if film_export% = 0 then
+			if drill_layer% <> 1000 then
+				if scale_export% = 1 then
+					drill_scale_ex% = 1
+				end if
+				if film_export% = 1 then
+					drill_scale_ex% = 0
+				end if
+				addform #1, 3, 12, "전체드릴", check, drill_scale_ex%
+			end if
+
+			if scale_export% = 1 then
+	 			router_scale_ex% = 1
+	 		end if
+			if film_export% = 1 then
+	 			router_scale_ex% = 0
+	 		end if
+			addform #1, 3, 13, "라우터", check, router_scale_ex%
+
+			if fdrill_layer% <> 1000 then
+				fdrill_scale_ex% = 1
+				addform #1, 3, 14, "fdrill", check, fdrill_scale_ex%
+			end if
+			if sdrill_layer% <> 1000 then
+				sdrill_scale_ex% = 1
+				addform #1, 3, 15, "sdrill", check, sdrill_scale_ex%
+			end if
+			if silk%(1) <> 1000 or silk%(2) <> 1000 then
+				inkjet_scale_ex% = 1
+				addform #1, 3, 16, "INKJET", check, inkjet_scale_ex%
+			end if
+			if outer%(1) <> 1000 or outer%(2) <> 1000 then
+				ldi_scale_ex% = 1
+				addform #1, 3, 17, "LDI", check, ldi_scale_ex%
+			end if
+
+			if header_drill_layer% <> 1000 then
+				header_drill_scale_ex% = 1
+				addform #1, 3, 18, "HEADER", check, header_drill_scale_ex%
+			end if
+
+			if hpl_drill_layer% <> 1000 then
+				hpl_drill_scale_ex% = 1
+				addform #1, 3, 19, "HPL Drill", check, hpl_drill_scale_ex%
+			end if
+		end if
+	displayform #1
+	deleteform #1
+
+	dsp_count% = 1
+	if build_up% = 1 or out_core% = 1 then
+		openform #1,100,15, "스케일 출력할 확장 레이어 선택", character, ok
+      if build_up% = 1 then
+  			if ivh_comp% <> 0 then
+  				for i% = inn_layer_min% to ivh_comp%
+  					addform #1, 1, i% - 1, oap$(i%,1) + "," + oap$(i%,2) + "Layer", check, oap_scale_ex%(i%)
+  					addform #1, 16, i% - 1, ivh_drill$(i%), check, ivh_scale_ex%(i%)
+  					addform #1, 28, i% - 1, ivh_plug$(i%), check, ivh_plug_scale_ex%(i%)
+  				next
+  			end if
+  
+  			for i% = 1 to bvh_and_ivh_layer_max%
+  				if bvh_drill%(i%) <> 1000 then
+  					addform #1, 42, dsp_count%, bvh_drill$(i%), check, bvh_scale_ex%(i%)
+  					addform #1, 56, dsp_count%, window$(i%), check, window_scale_ex%(i%)
+  					dsp_count% = dsp_count% + 1
+  				end if
+  			next
+      end if
+
+			if out_core% = 1 then
+				for i% = 1 to oc_max%
+					if oc_drill%(i%) <> 1000 then
+						addform #1, 60, dsp_count%, oc_drill$(i%), check, oc_scale_ex%(i%)
+						dsp_count% = dsp_count% + 1
+					end if
+				next
+
+			end if
+		displayform #1
+		deleteform #1
+	end if
+
+	;;== Input Working Scale
+	;;== Normal Layer
+	display_option% = 0
+	if core_scale_ex% = 1 then display_option% = 1
+	if outer_scale_ex% = 1 then display_option% = 1
+	if mask_scale_ex% = 1 then display_option% = 1
+	if cumask_scale_ex% = 1 then display_option% = 1
+	if etchback_scale_ex% = 1 then display_option% = 1
+	if silk_scale_ex% = 1 then display_option% = 1
+	if psr_scale_ex% = 1 then display_option% = 1
+	if plug_scale_ex% = 1 then display_option% = 1
+	if drill_scale_ex% = 1 then display_option% = 1
+
+	if display_option% = 1 then
+		openform #1,31,24, "기본 스케일 입력창", character, ok
+			if core_scale_ex% = 1 then
+				addform #1,1,1, "CORE층의 X scale", print
+				addform #1,21,1, "", Input, stretch_corex$, 7
+				addform #1,1,2, "CORE층의 Y scale", print
+				addform #1,21,2, "", Input, stretch_corey$, 7
+			end if
+			if outer_scale_ex% = 1 then
+				addform #1,1,3, "외층의 X scale", print
+				addform #1,21,3, "", Input, stretch_outx$, 7
+				addform #1,1,4, "외층의 Y scale", print
+				addform #1,21,4, "", Input, stretch_outy$, 7
+			end if
+			if mask_scale_ex% = 1 then
+				addform #1,1,5, "S/M의 X scale", print
+				addform #1,21,5, "", Input, stretch_maskx$, 7
+				addform #1,1,6, "S/M의 Y scale", print
+				addform #1,21,6, "", Input, stretch_masky$, 7
+			end if
+			if cumask_scale_ex% = 1 then
+				addform #1,1,7, "Cumask의 X scale", print
+				addform #1,21,7, "", Input, stretch_cumaskx$, 7
+				addform #1,1,8, "Cumask의 Y scale", print
+				addform #1,21,8, "", Input, stretch_cumasky$, 7
+			end if
+			if etchback_scale_ex% = 1 then
+				addform #1,1,7, "E/Tback의 X scale", print
+				addform #1,21,7, "", Input, stretch_cumaskx$, 7
+				addform #1,1,8, "E/Tback의 Y scale", print
+				addform #1,21,8, "", Input, stretch_cumasky$, 7
+			end if
+
+			if silk_scale_ex% = 1 then
+				addform #1,1,9, "SILK의 X scale", print
+				addform #1,21,9, "", Input, stretch_silkx$, 7
+				addform #1,1,10, "SILK의 Y scale", print
+				addform #1,21,10, "", Input, stretch_silky$, 7
+			end if
+			if psr_scale_ex% = 1 then
+				addform #1,1,11, "PSR의 X scale", print
+				addform #1,21,11, "", Input, stretch_psrx$, 7
+				addform #1,1,12, "PSR의 Y scale", print
+				addform #1,21,12, "", Input, stretch_psry$, 7
+			end if
+			if plug_scale_ex% = 1 then
+				addform #1,1,13, "PLUG의 X scale", print
+				addform #1,21,13, "", Input, stretch_plugx$, 7
+				addform #1,1,14, "PLUG의 Y scale", print
+				addform #1,21,14, "", Input, stretch_plugy$, 7
+			end if
+			if drill_scale_ex% = 1 then
+				addform #1,1,19, "DRILL의 X scale", print
+				addform #1,21,19, "", Input, stretch_drillx$, 7
+				addform #1,1,20, "DRILL의 Y scale", print
+				addform #1,21,20, "", Input, stretch_drilly$, 7
+			end if
+			if header_drill_scale_ex% = 1 then
+				addform #1,1,21, "header_DRILL의 X scale", print
+				addform #1,21,21, "", Input, header_stretch_drillx$, 7
+				addform #1,1,22, "header_DRILL의 Y scale", print
+				addform #1,21,22, "", Input, header_stretch_drilly$, 7
+			end if
+		displayform #1
+		deleteform #1
+	end if
+
+	if build_up% = 1 then
+  	;;== oap
+		if ivh_comp% <> 0 then
+			display_option% = 0
+			for i% = inn_layer_min% to ivh_comp%
+				if oap_scale_ex%(i%) = 1 then
+					display_option% = 1
+				end if
+			next
+			if display_option% = 1 then
+				openform #1,31,15, "확장 스케일 입력창 #1", character, ok
+					for i% = inn_layer_min% to ivh_comp%
+						if oap_scale_ex%(i%) = 1 then
+							a% = 2 * i% - 3
+							b% = 2 * i% - 2
+							addform #1,1,a%, oap$(i%,1) + "," + oap$(i%,2) + "층의 X scale", print
+							addform #1,21,a%, "", Input, stretch_oapx$(i%), 7
+							addform #1,1,b%, oap$(i%,1) + "," + oap$(i%,2) + "층의 Y scale", print
+							addform #1,21,b%, "", Input, stretch_oapy$(i%), 7
+						end if
+					next
+				displayform #1
+				deleteform #1
+			end if
+
+	;;== IVH Drill & ivh_plug
+			display_option% = 0
+			for i% = inn_layer_min% to ivh_comp%
+				if ivh_scale_ex%(i%) = 1 or ivh_plug_scale_ex%(i%) = 1 then
+					display_option% = 1
+				end if
+			next
+			if display_option% = 1 then
+				openform #1,62,20, "확장 스케일 입력창 #2", character, ok
+					for i% = inn_layer_min% to ivh_comp%
+						if ivh_scale_ex%(i%) = 1 then
+							a% = (2 * i%) - 3
+							b% = 2 * i% - 2
+							addform #1,1,a%, ivh_drill$(i%) + "의 X scale", print
+							addform #1,21,a%, "", Input, stretch_ivhx$(i%), 7
+							addform #1,1,b%, ivh_drill$(i%) + "의 Y scale", print
+							addform #1,21,b%, "", Input, stretch_ivhy$(i%), 7
+						end if
+						if ivh_plug_scale_ex%(i%) = 1 then
+							a% = (2 * i%) - 3
+							b% = 2 * i% - 2
+							addform #1,30,a%, ivh_plug$(i%) + "의 X scale", print
+							addform #1,51,a%, "", Input, stretch_ivh_plugx$(i%), 7
+							addform #1,30,b%, ivh_plug$(i%) + "의 Y scale", print
+							addform #1,51,b%, "", Input, stretch_ivh_plugy$(i%), 7
+						end if
+					next
+				displayform #1
+				deleteform #1
+			end if
+		end if
+
+	;;== BVH Drill
+		display_option% = 0
+		for i% = 1 to bvh_and_ivh_layer_max%
+			if bvh_scale_ex%(i%) = 1 then
+				display_option% = 1
+			end if
+		next
+		if display_option% = 1 then
+			openform #1,31,20, "확장 스케일 입력창 #3", character, ok
+				j% = 0
+				for i% = 1 to bvh_and_ivh_layer_max%
+					if bvh_scale_ex%(i%) = 1 then
+						j% = j% + 1
+						a% = (2 * j%) - 1
+						b% = 2 * j%
+						addform #1,1,a%, bvh_drill$(i%) + "의 X scale", print
+						addform #1,21,a%, "", Input, stretch_bvhx$(i%), 7
+						addform #1,1,b%, bvh_drill$(i%) + "의 Y scale", print
+						addform #1,21,b%, "", Input, stretch_bvhy$(i%), 7
+					end if
+				next
+			displayform #1
+			deleteform #1
+		end if
+
+	;;== Window
+		display_option% = 0
+		for i% = 1 to bvh_and_ivh_layer_max%
+			if window_scale_ex%(i%) = 1 then
+				display_option% = 1
+			end if
+		next
+		if display_option% = 1 then
+	 		openform #1,35,20, "확장 스케일 입력창 #4", character, ok
+				j% = 0
+				for i% = 1 to bvh_and_ivh_layer_max%
+					if window_scale_ex%(i%) = 1 then
+						j% = j% + 1
+						a% = (2 * j%) - 1
+						b% = 2 * j%
+						addform #1,1,a%, window$(i%) + "의 X scale", print
+						addform #1,25,a%, "", Input, stretch_windowx$(i%), 7
+						addform #1,1,b%, window$(i%) + "의 Y scale", print
+						addform #1,25,b%, "", Input, stretch_windowy$(i%), 7
+					end if
+				next
+			displayform #1
+			deleteform #1
+		end if
+	end if
+
+  if out_core% = 1 then
+    ;;== Oc drill
+  	display_option% = 0
+  	for i% = 1 to oc_max%
+  		if oc_scale_ex%(i%) = 1 then
+  			display_option% = 1
+  		end if
+  	next
+  	if display_option% = 1 then
+  		openform #1,31,20, "확장 스케일 입력창 #5", character, ok
+  			j% = 0
+  			for i% = 1 to oc_max%
+  				if oc_scale_ex%(i%) = 1 then
+  					j% = j% + 1
+  					a% = (2 * j%) - 1
+  					b% = 2 * j%
+  
+  					addform #1,1,a%, oc_drill$(i%) + "의 X scale", print
+  					addform #1,21,a%, "", Input, stretch_ocx$(i%), 7
+  					addform #1,1,b%, oc_drill$(i%) + "의 Y scale", print
+  					addform #1,21,b%, "", Input, stretch_ocy$(i%), 7
+  				end if
+  			next
+  		displayform #1
+  		deleteform #1
+  	end if
+  end if  
+
+else
+	if (layer_max% > 3) and (core_exist% = 1) then
+		core_scale_ex% = 1
+	end if
+	if (outer%(1) <> 1000) or (outer%(2) <> 1000) then
+		outer_scale_ex% = 1
+	end if
+	if (mask%(1) <> 1000) or (mask%(2) <> 1000) then
+		mask_scale_ex% = 1
+	end if
+	if (cumask%(1) <> 1000) or (cumask%(2) <> 1000) then
+		cumask_scale_ex% = 1
+	end if
+	if (silk%(1) <> 1000) or (silk%(2) <> 1000) then
+		silk_scale_ex% = 1
+	end if
+	if (psr%(1) <> 1000) or (psr%(2) <> 1000) then
+		psr_scale_ex% = 1
+	end if
+	if (plug%(1) <> 1000) or (plug%(2) <> 1000) then
+		plug_scale_ex% = 1
+	end if
+	if film_export% = 0 then
+		if drill_layer% <> 1000 then
+			if scale_export% = 1 then
+				drill_scale_ex% = 1
+			end if
+			if film_export% = 1 then
+				drill_scale_ex% = 0
+			end if
+		end if
+
+		if scale_export% = 1 then
+ 			router_scale_ex% = 1
+ 		end if
+		if film_export% = 1 then
+ 			router_scale_ex% = 0
+ 		end if
+
+		if fdrill_layer% <> 1000 then
+			fdrill_scale_ex% = 1
+		end if
+		if sdrill_layer% <> 1000 then
+			sdrill_scale_ex% = 1
+		end if
+		if hpl_drill_layer% <> 1000 then
+			hpl_drill_scale_ex% = 1
+		end if
+		if header_drill_layer% <> 1000 then
+			header_drill_scale_ex% = 1
+		end if
+		if silk%(1) <> 1000 or silk%(2) <> 1000 then
+			inkjet_scale_ex% = 1
+		end if
+		if outer%(1) <> 1000 or outer%(2) <> 1000 then
+			ldi_scale_ex% = 1
+		end if
+	end if
+end if
+
+;;== Calculate Variables
+stretch_corex# = val (stretch_corex$)
+stretch_corey# = val (stretch_corey$)
+scale_corexfactor# = stretch_corex# * 1000000
+scale_coreyfactor# = stretch_corey# * 1000000
+stretch_outx# = val (stretch_outx$)
+stretch_outy# = val (stretch_outy$)
+scale_outxfactor# = stretch_outx# * 1000000
+scale_outyfactor# = stretch_outy# * 1000000
+stretch_maskx# = val (stretch_maskx$)
+stretch_masky# = val (stretch_masky$)
+scale_maskxfactor# = stretch_maskx# * 1000000
+scale_maskyfactor# = stretch_masky# * 1000000
+stretch_cumaskx# = val (stretch_cumaskx$)
+stretch_cumasky# = val (stretch_cumasky$)
+scale_cumaskxfactor# = stretch_cumaskx# * 1000000
+scale_cumaskyfactor# = stretch_cumasky# * 1000000
+stretch_etchbackx# = val (stretch_etchbackx$)
+stretch_etchbacky# = val (stretch_etchbacky$)
+scale_etchbackxfactor# = stretch_etchbackx# * 1000000
+scale_etchbackyfactor# = stretch_etchbacky# * 1000000
+
+stretch_silkx# = val (stretch_silkx$)
+stretch_silky# = val (stretch_silky$)
+scale_silkxfactor# = stretch_silkx# * 1000000
+scale_silkyfactor# = stretch_silky# * 1000000
+
+stretch_psrx# = val (stretch_psrx$)
+stretch_psry# = val (stretch_psry$)
+scale_psrxfactor# = stretch_psrx# * 1000000
+scale_psryfactor# = stretch_psry# * 1000000
+
+stretch_plugx# = val (stretch_plugx$)
+stretch_plugy# = val (stretch_plugy$)
+scale_plugxfactor# = stretch_plugx# * 1000000
+scale_plugyfactor# = stretch_plugy# * 1000000
+
+stretch_drillx# = val(stretch_drillx$)
+stretch_drilly# = val(stretch_drilly$)
+scale_drillxfactor# = stretch_drillx# * 1000000
+scale_drillyfactor# = stretch_drilly# * 1000000
+
+stretch_header_drillx# = val(stretch_header_drillx$)
+stretch_header_drilly# = val(stretch_header_drilly$)
+scale_header_drillxfactor# = stretch_header_drillx# * 1000000
+scale_header_drillyfactor# = stretch_header_drilly# * 1000000
+
+stretch_hpl_drillx# = val(stretch_hpl_drillx$)
+stretch_hpl_drilly# = val(stretch_hpl_drilly$)
+scale_hpl_drillxfactor# = stretch_hpl_drillx# * 1000000
+scale_hpl_drillyfactor# = stretch_hpl_drilly# * 1000000
+
+stretch_fdrillx# = val(stretch_fdrillx$)
+stretch_fdrilly# = val(stretch_fdrilly$)
+scale_fdrillxfactor# = stretch_fdrillx# * 1000000
+scale_fdrillyfactor# = stretch_fdrilly# * 1000000
+
+stretch_sdrillx# = val(stretch_sdrillx$)
+stretch_sdrilly# = val(stretch_sdrilly$)
+scale_sdrillxfactor# = stretch_sdrillx# * 1000000
+scale_sdrillyfactor# = stretch_sdrilly# * 1000000
+
+if build_up% = 1 then
+	if ivh_comp% <> 0 then
+		for i% = inn_layer_min% to ivh_comp%
+			stretch_oapx#(i%) = val (stretch_oapx$(i%))
+			stretch_oapy#(i%) = val (stretch_oapy$(i%))
+			scale_oapxfactor#(i%) = stretch_oapx#(i%) * 1000000
+			scale_oapyfactor#(i%) = stretch_oapy#(i%) * 1000000
+
+			if ivh_drill$(i%) <> "1000" then
+				stretch_ivhx#(i%) = stretch_ivhx$(i%)
+				stretch_ivhy#(i%) = stretch_ivhy$(i%)
+				scale_ivhxfactor#(i%) = stretch_ivhx#(i%) * 1000000
+				scale_ivhyfactor#(i%) = stretch_ivhy#(i%) * 1000000
+			end if
+
+			if ivh_plug$(i%) <> "1000" then
+				stretch_ivh_plugx#(i%) = stretch_ivh_plugx$(i%)
+				stretch_ivh_plugy#(i%) = stretch_ivh_plugy$(i%)
+				scale_ivh_plugxfactor#(i%) = stretch_ivh_plugx#(i%) * 1000000
+				scale_ivh_plugyfactor#(i%) = stretch_ivh_plugy#(i%) * 1000000
+			end if
+
+		next
+	end if
+
+	for i% = 1 to bvh_and_ivh_layer_max%
+		if bvh_drill$(i%) <> "1000" then
+			stretch_bvhx#(i%) = stretch_bvhx$(i%)
+			stretch_bvhy#(i%) = stretch_bvhy$(i%)
+			scale_bvhxfactor#(i%) = stretch_bvhx#(i%) * 1000000
+			scale_bvhyfactor#(i%) = stretch_bvhy#(i%) * 1000000
+		end if
+	next
+
+	for i% = 1 to oc_max%
+		if oc_drill$(i%) <> "1000" then
+			stretch_ocx#(i%) = stretch_ocx$(i%)
+			stretch_ocy#(i%) = stretch_ocy$(i%)
+			scale_ocxfactor#(i%) = stretch_ocx#(i%) * 1000000
+			scale_ocyfactor#(i%) = stretch_ocy#(i%) * 1000000
+		end if
+	next
+
+	for i% = 1 to bvh_and_ivh_layer_max%
+		if window$(i%) <> "1000" then
+			stretch_windowx#(i%) = stretch_windowx$(i%)
+			stretch_windowy#(i%) = stretch_windowy$(i%)
+			scale_windowxfactor#(i%) = stretch_windowx#(i%) * 1000000
+			scale_windowyfactor#(i%) = stretch_windowy#(i%) * 1000000
+		end if
+	next
+end if

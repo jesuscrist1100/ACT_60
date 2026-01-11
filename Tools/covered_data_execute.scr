@@ -1,0 +1,8 @@
+
+setopenfile@ "c:\1\gpo-capella-rev05_200324\gpo-capella-rev05_200324covered_data_execute.pcb"
+!include "C:\ACT_60\scr(main)\covered_data.scr"
+setsaveasfile@ "c:\1\gpo-capella-rev05_200324\gpo-capella-rev05_200324covered_data_execute.pcb"
+openform #1,30,1, model_name$, character, ok
+addform #1,1,0, "Completed 6.0 Covered_data", print
+displayform #1
+deleteform #1

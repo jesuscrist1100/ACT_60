@@ -1,0 +1,27 @@
+;;== Create Window Layer
+	if build_up% = 1 then
+		for i% = 1 to bvh_and_ivh_layer_max%
+			if bvh_drill%(i%) <> 1000 then
+				temp_layer% = blanklayer!
+				edit_layer@ temp_layer%,2,2,4,1,"temp"
+				util_nced@
+				setlayer@ bvh_drill%(i%)
+				layer_alloff@ 1
+				nc_ncdata_to_gerber@ bvh_drill%(i%),temp_layer%
+				back@
+				util_camed@
+				setlayer@ temp_layer%
+				layer_alloff@ 1
+				window%(i%) = blanklayer!
+				edit_layer@ window%(i%),2,2,4,0,window$(i%)
+
+				util_over_under@
+				set_over_under@ temp_layer%,window%(i%),0.02,0,0
+				gen_selectall2@
+
+				edit_removelyr@ temp_layer%
+			end if
+		next
+	end if
+
+;;== End of Create Window Layer

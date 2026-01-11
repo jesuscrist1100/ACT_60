@@ -1,0 +1,77 @@
+;;== layer name arrange allegro
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\drl_tag.scr"
+
+util_camed@
+layer_renumber@
+print_msg "Layer Structure Analysis"
+
+dim org_layer_name$(0 to highestlayer!)
+for layer% = 0 to highestlayer!
+	setlayer@ layer%
+	org_layer_name$(layer%) = lcase$(layername!)
+	comma% = instr(1, org_layer_name$(layer%), ".")
+	if comma% <> 0 then
+		org_layer_name$(layer%) = left$(org_layer_name$(layer%),comma% - 1)
+	elseif comma% = 0 then
+		org_layer_name$(layer%) = org_layer_name$(layer%)
+		edit_layer@ layer%,0,0,-1,1, org_layer_name$(layer%)
+	end if
+
+	int% = instr(1, org_layer_name$(layer%), "int")
+	if int% <> 0 then
+		max_layer% = mid$(org_layer_name$(layer%), 4, 2)
+		max_layer% = max_layer% + 1
+		max_layer$ = max_layer%
+		edit_layer@ layer%,0,0,-1,1, max_layer$
+		max_layer% = max_layer% + 1
+		max_layer$ = max_layer%
+	end if
+
+	l_under% = instr(1, org_layer_name$(layer%), "l_")
+	if l_under% <> 0 then
+		current_layer$ = mid$(org_layer_name$(layer%), 1, l_under% - 1)
+		current_layer% = val(current_layer$)
+		edit_layer@ layer%,0,0,-1,1, current_layer$
+		max_layer% = current_layer%
+	end if
+next
+
+if max_layer% = 0 then
+	layer_max% = 2
+else
+	layer_max% = max_layer% + 1
+	inn_layer_min% = 2
+	inn_layer_max% = layer_max% - 1
+end if
+layer_min% = 1
+layer_min$ = layer_min%
+layer_max$ = layer_max%
+
+!include "c:\act_60\scr(main)\semi_layer_control_dim.scr"
+
+for layer% = 0 to highestlayer!
+	setlayer@ layer%
+	if org_layer_name$(layer%) = "top" then
+		edit_layer@ layer%,0,0,-1,1, semi_outer$(1)
+	elseif org_layer_name$(layer%) = "bottom" then
+		edit_layer@ layer%,0,0,-1,1, semi_outer$(2)
+	elseif org_layer_name$(layer%) = "silk_t" or org_layer_name$(layer%) = "ss1" then
+		edit_layer@ layer%,0,0,-1,1, semi_silk$(1)
+	elseif org_layer_name$(layer%) = "silk_b" or org_layer_name$(layer%) = "ss2" then
+		edit_layer@ layer%,0,0,-1,1, semi_silk$(2)
+	elseif org_layer_name$(layer%) = "smask_t" or org_layer_name$(layer%) = "sm1" then
+		edit_layer@ layer%,0,0,-1,1, semi_mask$(1)
+	elseif org_layer_name$(layer%) = "smask_b" or org_layer_name$(layer%) = "sm2" then
+		edit_layer@ layer%,0,0,-1,1, semi_mask$(2)
+	elseif org_layer_name$(layer%) = "dim"  then
+		edit_layer@ layer%,0,0,-1,1, "dim"
+	elseif org_layer_name$(layer%) = "drill" then
+		edit_layer@ layer%,0,0,-1,1, out_layer$
+	elseif org_layer_name$(layer%) = "analysis" then
+		edit_layer@ layer%,0,0,-1,1, "analysis"
+	elseif layertype! = 21 then
+		edit_layer@ layer%,0,0,-1,1, drill_layer$
+	end if
+next
+

@@ -1,0 +1,156 @@
+;;== Merge database_original
+;;== erase merge_line
+'view_SuppressGrphcs@ 1
+layer_renumber@
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\slave_or_master.scr"
+!include "c:\act_60\scr(main)\dbname.scr"
+!include "c:\act_60\scr(main)\cam_info_load.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+!include "c:\act_60\scr(main)\board_attrib.scr"
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+!include "c:\act_60\scr(main)\cam_info_create.scr"
+!include "c:\act_60\scr(main)\gnd_info_load.scr"
+!include "c:\act_60\scr(main)\gnd_info_create.scr"
+
+!include "c:\act_60\scr(main)\check_pcb_size.scr"
+
+merged_point_x# = pcb_xsize# + 30
+merged_point_y# = pcb_ysize# + 30
+
+;;== Merge database input
+if coupon_merge% = 0 then
+	openform #1,55,3,"Merge Other Layer", character, OK
+		addform #1,1,0, "File To Merge", getopenfilename, merged_pcb$, "*.pcb;*.cam"
+	displayform #1
+	deleteform #1
+end if
+
+;; padstack_remunused@
+if version! = 6.000000 then
+	aptable_remunused@
+	aptable_compress@
+end if
+
+setdcode@ 10
+d_name$ = Dcodename!
+d_shape% = Dcodeshape!
+if version! = 6.000000 then
+	d_sizex# = dcodesizex!
+	d_sizey# = dcodesizey!
+else
+	d_sizex# = DcodeExtentsx!
+	d_sizey# = DcodeExtentsy!
+end if
+
+change_dcode% = blankdcode!
+edit_aperture@ change_dcode%,d_shape%,d_sizex#,d_sizey#,change_dcode%,d_name$
+
+layer_alloff@ 0
+view_window@
+setsnap@ 0
+	axy@ visminx!, visminy!
+	axy@ vismaxx!, vismaxy!
+back@
+change_dcode@
+	setbydcode@ 10
+	edit_selectall2@
+	edit_chgdcode@ change_dcode%
+back@
+
+edit_aperture@ 10,0,0,0,10,""
+max_layer% = highestlayer!
+
+;;== Save target pcb
+setsaveasfile@ save$
+
+;;== Open merge PCB
+setopenfile@ merged_pcb$
+
+dim layer_type%(0 to highestlayer!)
+for i% = 0 to highestlayer!
+	setlayer@ i%
+	layer_alloff@ 1
+	change_name$ = layername!
+	if layername! = "out" then
+		out_2_layer% = i%
+	end if
+	layer_type%(i%) = layertype!
+next
+merged_max_layer% = highestlayer!
+
+setlayer@ out_2_layer%
+layer_alloff@ 1
+change_origin@ visminx!,visminy!
+
+;;== change dcode 10 to other
+;; padstack_remunused@
+layer_alloff@ 0
+explode_custom@
+	edit_selectall2@
+	explode_FillCustPoly@ -1
+	edit_selectall2@
+back@
+if version! = 6.000000 then
+	aptable_remunused@
+	aptable_compress@
+end if
+
+setdcode@ 10
+if version! = 6.000000 then
+	d_name$ = Dcodename!
+	d_shape% = Dcodeshape!
+	d_sizex# = Dcodesizex!
+	d_sizey# = Dcodesizey!
+else
+	d_name$ = Dcodename!
+	d_shape% = Dcodeshape!
+	d_sizex# = DcodeExtentsx!
+	d_sizey# = DcodeExtentsy!
+end if
+
+change_dcode% = blankdcode!
+edit_aperture@ change_dcode%,d_shape%,d_sizex#,d_sizey#,change_dcode%,d_name$
+
+layer_alloff@ 0
+view_window@
+setsnap@ 0
+	axy@ visminx!, visminy!
+	axy@ vismaxx!, vismaxy!
+back@
+change_dcode@
+	setbydcode@ 10
+	edit_selectall2@
+	edit_chgdcode@ change_dcode%
+back@
+edit_aperture@ 10,0,0,0,10,""
+
+;;== Save merged pcb
+setsaveasfile@ merged_pcb$
+
+;;== Open merge PCB
+setopenfile@ save$
+
+;;== Merge start
+print_msg "Working Merged In"
+external_map_layer_start@ merged_pcb$
+for layer% = 0 to merged_max_layer%
+	external_map_layer2new@ layer%,layer_type%(layer%)
+next
+axy@ merged_point_x#,merged_point_y#
+file_merge_refresh@ merged_point_x#,merged_point_y#,merged_pcb$
+back@
+
+explode_part@
+	edit_selectall2@
+	explode_FillCustPoly@ -1
+back@
+
+for layer% = max_layer% + 1 to highestlayer!
+	edit_layer@ layer%,2,2,-2,-2
+next
+
+print_msg "Merge database Done"
+delay (1000)
+

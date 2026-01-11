@@ -1,0 +1,24 @@
+NAME CR-5000
+
+FILE_EXTENSION phl
+UNIT MM
+DELIMITER + = | 
+
+# Shape definitions:
+S_ROUND         ci
+S_ROUND         doughnut
+S_RECTANGLE     oblong
+S_THERMAL       RT
+S_SQUARE        sq
+S_DONUT         do
+
+# Line formats:
+FMT_SKIPUNTIL   Aperture Table : $skipe
+FMT_SKIP  No   D CODE   TYPE   FIG    DIM/W    IN DIM/H   ANG   SLIT W   SLIT COUNT      PAD NAME
+FMT_ROUND      $skip  D$dcode  $skip $shape  $xsize  $skipe
+FMT_RECTANGLE  $skip  D$dcode  $skip $shape  $xsize  $ysize $skipe
+FMT_THERMAL    $skip  D$dcode  $skip $shape  $od  $id
+FMT_SQUARE     $skip  D$dcode  $skip $shape  $xsize  $skipe
+FMT_DONUT      $skip  D$dcode  $skip $shape  $xsize  $skipe
+FMT_SKIP
+FMT_SKIPEOF    * FLSH  $skipe

@@ -1,0 +1,234 @@
+;;== Input panel info
+reg1$ = "Panel도금(D/F Regist)"
+reg2$ = "Pattern도금(SnPb Regist)"
+
+sur1$ = "Normal"
+sur2$ = "Hard Gold"
+sur3$ = "Soft Gold"
+
+venting_type1$ = "Star Brust"
+venting_type2$ = "Dot Resin"
+venting_type% = 2
+
+operator$ = "ROOTCAM"
+
+guide_separation_dist1$ = "기본"
+guide_separation_dist2$ = "1mm"
+guide_separation_dist3$ = "2mm"
+guide_separation_dist4$ = "3mm"
+guide_separation_dist5$ = "4mm"
+
+gap1$ = "0    (V-cut)"
+gap2$ = "2    (Router-Small)"
+gap3$ = "3    (Router)"
+gap4$ = "5    (Electro-gold)"
+gap5$ = "7    (Press)"
+gap6$ = "10   (Hand-cut)"
+gap7$ = "Other"
+
+;;== Default
+register_spec% = 1
+surface_treatment% = 1
+xgap% = 2
+ygap% = 2
+pcb_xea$ = "1"
+pcb_yea$ = "1"
+panel_xsize$ = "406"
+panel_ysize$ = "510"
+core_thickness$ = "0.10"
+if layer_max% = 1 then
+	tool$ = "01S"
+elseif layer_max% = 2 then
+	tool$ = "02D"
+elseif layer_max% > 3 and layer_max% < 9 then
+	tool$ = "0" + layer_max$ + "M"
+elseif layer_max% > 9 then
+	tool$ = layer_max$ + "M"
+end if
+
+silk_exposure% = 1
+if build_up% = 1 then uv_laser% = 0
+
+!include "c:\act_60\scr(main)\panel_info_load.scr"
+
+;;== From Open
+openform #1,82,22, "판넬정보 입력창", character, ok
+	addform #1,1,0, "모델명", print
+	addform #1,17,0, "☞", print
+	addform #1,22,0, "", Input, model$,15
+
+	addform #1,1,1, "층수", print
+	addform #1,17,1, "☞", print
+	addform #1,22,1, "", input, tool$,15
+
+	addform #1,1,2, "작업자", print
+	addform #1,17,2, "☞", print
+	addform #1,22,2, "", input, operator$,15
+
+	addform #1,42,0, "동도금방법 ☞", choice, register_spec%, reg1$, reg2$
+	addform #1,1,4, "정확히 !!", print,10
+
+	addform #1,22,7, "표면처리 ☞", choice, surface_treatment%, sur1$,sur2$,sur3$
+	addform #1,1,5, "확인철저!!", print,10
+
+	if layer_max% > 3 then
+		addform #1,22,4, "벤팅타입 ☞", choice, venting_type%, venting_type1$,venting_type2$
+		addform #1,1,6, "꼼꼼하게!!", print,10
+	end if
+
+	addform #1,42,4, "가이드이격☞", choice, guide_separation_dist%, guide_separation_dist1$,guide_separation_dist2$,guide_separation_dist3$, guide_separation_dist4$, guide_separation_dist5$
+	addform #1,1,7, "다시보자!!", print,10
+
+	addform #1,1,12, "판넬가로사이즈", print
+	addform #1,17,12, "☞", print
+	addform #1,22,12, "", input, panel_xsize$, 15
+	pcb_area_xmax$ = vismaxx!
+	addform #1,22,11, pcb_area_xmax$, print
+
+	addform #1,42,12, "", input, panel_ysize$, 15
+	addform #1,61,12, "☜", print
+	addform #1,64,12, "판넬세로사이즈", print
+	pcb_area_ymax$ = vismaxy!
+	addform #1,42,11, pcb_area_ymax$, print
+
+	addform #1,6,13, "X축 배열수", print
+	addform #1,17,13, "☞", print
+	addform #1,22,13, "", input, pcb_xea$, 15
+	addform #1,42,13, "", input, pcb_yea$, 15
+	addform #1,61,13, "☜", print
+	addform #1,64,13, "Y축 배열수", print
+
+	addform #1,1,14, "X축 배열 간격:", choice, xgap%, gap1$, gap2$, gap3$,gap4$,gap5$,gap6$,gap7$
+	addform #1,42,14, "Y축 배열 간격:", choice, ygap%, gap1$, gap2$, gap3$,gap4$,gap5$,gap6$,gap7$
+
+	if layer_max% > 2 then
+		addform #1,1,21, "COB", check, cob%, ""
+	end if
+	addform #1,25,21, "실크 노광용", check, silk_exposure%, ""
+	if build_up% = 1 then
+		addform #1,45,21, "UV LASER", check, uv_laser%, ""
+	end if
+displayform #1
+deleteform #1
+
+;;== Convert variables
+
+pcb_xea% = pcb_xea$
+pcb_yea% = pcb_yea$
+
+if xgap% = 1 then x_gap# = 0
+if xgap% = 2 then x_gap# = 2
+if xgap% = 3 then x_gap# = 3
+if xgap% = 4 then x_gap# = 5
+if xgap% = 5 then x_gap# = 7
+if xgap% = 6 then x_gap# = 10
+if xgap% = 7 then
+	openform #1,40,1, "배열간격", character, ok
+		addform #1, 1, 0, "X축 배열간격", Input, x_gap#, 0 to 50
+	displayform #1
+	deleteform #1
+end if
+
+if ygap% = 1 then y_gap# = 0
+if ygap% = 2 then y_gap# = 2
+if ygap% = 3 then y_gap# = 3
+if ygap% = 4 then y_gap# = 5
+if ygap% = 5 then y_gap# = 7
+if ygap% = 6 then y_gap# = 10
+if ygap% = 7 then
+	openform #1,40,1, "배열간격", character, ok
+		addform #1, 1, 0, "Y축 배열간격", Input, y_gap#, 0 to 50
+	displayform #1
+	deleteform #1
+end if
+
+expect_xsize# = pcb_xsize# * pcb_xea% + (pcb_xea% - 1 * xgap%)
+expect_ysize# = pcb_ysize# * pcb_yea% + (pcb_yea% - 1 * ygap%)
+
+if expect_xsize# > expect_ysize# then
+	;;swap pcb_xea%, pcb_yea%
+	swap xgap%, ygap%
+
+	setlayer@ out_layer%
+	layer_alloff@ 0
+	edit_rotate@
+		edit_selectall2@
+		setrot100angle@ 9000
+		axy@ 0,0
+	back@
+	back@
+	!include "c:\act_60\scr(main)\check_pcb_size.scr"
+end if
+
+model_name$ = ucase$(model$)
+tool_no$ = ucase$(tool$)
+operator_name$ = ucase$(operator$)
+
+panel_xsize# = panel_xsize$
+panel_ysize# = panel_ysize$
+
+if panel_xsize# > panel_ysize# then
+	swap panel_xsize#, panel_ysize#
+	panel_xsize% = panel_xsize#
+	panel_ysize% = panel_ysize#
+	panel_xsize$ = panel_xsize%
+	panel_xsize$ = panel_xsize%
+end if
+
+panel_size$ = panel_xsize$ + "X" + panel_ysize$
+ppanel_xsize# = panel_xsize# + 20
+ppanel_ysize# = panel_ysize# + 20
+
+if surface_treatment% = 1 then surface_treatment$ = "Normal"
+if surface_treatment% = 2 then surface_treatment$ = "Hard Gold"
+if surface_treatment% = 3 then surface_treatment$ = "Soft Gold"
+
+if venting_type% = 2 then dot_resin% = 1
+
+panel_xdummy# = (panel_xsize# - ((pcb_xea% * pcb_xsize#) + (x_gap# * (pcb_xea% - 1)))) / 2
+panel_ydummy# = (panel_ysize# - ((pcb_yea% * pcb_ysize#) + (y_gap# * (pcb_yea% - 1)))) / 2
+
+panel_xdummy$ = panel_xdummy#
+panel_ydummy$ = panel_ydummy#
+if build_up% <> 1 then
+	if layer_max% < 3 then
+		if (panel_xdummy# < 6.0) or (panel_ydummy# < 7.5) then
+			suspend "X축 더미가 " + panel_xdummy$ + " 이고, Y축 더미가 " + panel_ydummy$ + "입니다. X축 6.5mm Y축 8mm 이상이면 안전합니다."
+			no_dummy% = 1
+		end if
+	elseif layer_max% > 3 then
+		if (panel_xdummy# < 6.0) or (panel_ydummy# < 11.5) then
+			suspend "X축 더미가 " + panel_xdummy$ + " 이고, Y축 더미가 " + panel_ydummy$ + "입니다. X축 6.5mm Y축 12mm 이상이면 안전합니다."
+			no_dummy% = 1
+		end if
+	end if
+elseif build_up% = 1 then
+	if panel_xdummy# < 6.5 or panel_ydummy# < 11.5 then
+		suspend "X축 더미가 " + panel_xdummy$ + " 이고, Y축 더미가 " + panel_ydummy$ + "입니다. X축 6.5mm Y축 11.5mm 이상이면 안전합니다."
+		no_dummy% = 1
+	end if
+end if
+
+pcb_xarea# = panel_xsize# - panel_xdummy# * 2
+pcb_yarea# = panel_ysize# - panel_ydummy# * 2
+panel_xstart# = 0
+panel_ystart# = 0
+panel_xend# = panel_xsize#
+panel_yend# = panel_ysize#
+ppanel_xstart# = panel_xstart# - 10
+ppanel_ystart# = panel_ystart# - 10
+ppanel_xend# = panel_xend# + 10
+ppanel_yend# = panel_yend# + 10
+pcb_area_xmin# = panel_xdummy#
+pcb_area_ymin# = panel_ydummy#
+pcb_area_xmax# = panel_xsize# - panel_xdummy#
+pcb_area_ymax# = panel_ysize# - panel_ydummy#
+
+pcb_xarea# = panel_xsize# - panel_xdummy# * 2
+pcb_yarea# = panel_ysize# - panel_ydummy# * 2
+pcb_xarea$ = pcb_xarea#
+pcb_xarea$ = left$(pcb_xarea$, 6)
+pcb_yarea$ = pcb_yarea#
+pcb_yarea$ = left$(pcb_yarea$, 6)
+panel_xcenter# = panel_xsize# / 2
+panel_ycenter# = panel_ysize# / 2

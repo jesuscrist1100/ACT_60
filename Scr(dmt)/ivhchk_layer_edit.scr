@@ -1,0 +1,92 @@
+;;== Ivh chk layer edit
+  if build_up% = 1 and ivh_comp% <> 0 then
+    for id% = inn_layer_min% to ivh_comp%
+      if ivh_drill%(id%) <> 1000 then
+        setlayer@ ivh_chk%(id%)
+        layer_alloff@ 1
+        setdcode@ x_ray_dcode%
+        update_dcodebar@
+        add_flash@
+          axy@ ivh_x_ray_x1#(id%),x_ray_y1#
+          axy@ ivh_x_ray_x1#(id%),x_ray_y2#
+          axy@ ivh_x_ray_x2#(id%),x_ray_y1#
+        back@
+        setdcode@ p_area_dcode%
+        update_dcodebar@
+        add_flash@
+          axy@ 0,0
+          axy@ 0,panel_ysize#
+          axy@ panel_xsize#,panel_ysize#
+          axy@ panel_xsize#,0
+        back@
+        setdcode@ bonding2_dcode%
+        update_dcodebar@
+        add_flash@
+          axy@ rbm_guide_x1#,rbm_guide_y1#
+          axy@ rbm_guide_x1#,rbm_guide_y2#
+          axy@ rbm_guide_new_x1#,rbm_guide_new_y1#
+          axy@ rbm_guide_new_x2#,rbm_guide_new_y2#
+          axy@ rbm_guide_new_x1#,rbm_guide_new_y3#
+          axy@ rbm_guide_new_x2#,rbm_guide_new_y3#
+          axy@ rbm_guide_new_x1#,rbm_guide_new_y4#
+          axy@ rbm_guide_new_x2#,rbm_guide_new_y4#
+        back@
+        setdcode@ auto_westsea_dcode%
+        update_dcodebar@
+        add_flash@
+          axy@ ivh_auto_x1#(id%),auto_y1#
+          axy@ ivh_auto_x2#(id%),auto_y1#
+          axy@ ivh_auto_x1#(id%),auto_y2#
+          axy@ ivh_auto_x3#(id%),auto_y2#
+        back@
+        setdcode@ hanauto_dcode%
+        update_dcodebar@
+        add_flash@
+          axy@ hanauto_x1#,hanauto_y1#
+          axy@ hanauto_x2#,hanauto_y2#
+        back@
+        setdcode@ punch_magic_dcode%
+        update_dcodebar@
+        add_flash@
+          axy@ punchlr_x1#,ivh_punchlr_y1#(id%)
+          axy@ punchlr_x1#,ivh_punchlr_y2#(id%)
+          axy@ punchlr_x1#,ivh_punchlr_y3#(id%)
+          axy@ punchlr_x1#,ivh_punchlr_y4#(id%)
+          axy@ punchlr_x2#,ivh_punchlr_y1#(id%)
+          axy@ punchlr_x2#,ivh_punchlr_y2#(id%)
+          axy@ punchlr_x2#,ivh_punchlr_y5#(id%)
+          axy@ punchlr_x2#,ivh_punchlr_y6#(id%)
+        back@
+        setdcode@ ar_check_p_dcode%
+        update_dcodebar@
+        add_flash@
+          axy@ ar_check_x1#,ivh_ar_check_y1#(id%)
+          axy@ ar_check_x1#,ivh_ar_check_yy1#(id%)
+          axy@ ar_check_x2#,ivh_ar_check_yy1#(id%)
+          axy@ ar_check_x1#,ivh_ar_check_y2#(id%)
+          axy@ ar_check_x1#,ivh_ar_check_yy2#(id%)
+          axy@ ar_check_x2#,ivh_ar_check_yy2#(id%)
+        back@
+        txtld1$ = tool_no$ + "," + ucase$(ivh_drill$(id%))
+        txtld2$ = model_name$
+        txtlu3$ = "<" + panel_xsize$ + "X" + panel_ysize$ + ">"
+        txtlu4$ = "[ROOTCAM] " + date$
+
+        text_font$ = "roman.efn"; text_height# = 2.5; text_fitting% = 0; text_mirror% = 0
+        !include "c:\act_60\scr(main)\text_setting.scr"
+
+        setdcode@ apptext_dcode%
+        update_dcodebar@
+        add_text@
+          addtext@ txtpos_xl1#,txtpos_yld1#,txtpos_xl1#,txtpos_yld2#,txtld1$
+          addtext@ txtpos_xl2#,txtpos_yld1#,txtpos_xl2#,txtpos_yld2#,txtld2$
+          addtext@ txtpos_xl1#,txtpos_ylu1#,txtpos_xl1#,txtpos_ylu2#,txtlu1$
+          addtext@ txtpos_xl2#,txtpos_ylu1#,txtpos_xl2#,txtpos_ylu2#,txtlu2$
+          addtext@ txtpos_xl1#,txtpos_ylu3#,txtpos_xl1#,txtpos_ylu4#,txtlu3$
+          addtext@ txtpos_xl2#,txtpos_ylu3#,txtpos_xl2#,txtpos_ylu4#,txtlu4$
+        back@
+      end if
+    next
+  end if
+
+;;== End of Ivh chk layer edit

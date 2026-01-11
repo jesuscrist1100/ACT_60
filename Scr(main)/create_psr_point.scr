@@ -1,0 +1,344 @@
+;;== create psr
+view_SuppressGrphcs@ 1
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\dbname.scr"
+!include "c:\act_60\scr(main)\cam_info_load.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+if caminfo_file_exist% = 0 then
+  !include "c:\act_60\scr(main)\board_attrib.scr"
+end if
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+if caminfo_file_exist% = 0 then
+  !include "c:\act_60\scr(main)\cam_info_create.scr"
+end if
+!include "c:\act_60\scr(main)\drill_dim.scr"
+
+if auto_mode% = 1 then
+  psr_create_one% = 1
+end if
+
+if auto_mode% = 0 then
+  over_size$ = "0.1"
+  psr_create_one% = 1
+  silk_via_merge% = 0
+  via_hole_mask_open% = 0
+  openform #1,30,5, "키울크기(비트 + ?MM)", character, OK
+    addform #1,1,1, "키울크기#(mm)", print
+    addform #1,20,1, "", input, over_size$, 7
+    addform #1,1,2, "제판한장?", print
+    addform #1,20,2, "", check, psr_create_one%
+    addform #1,1,3, "비아홀실크머지?", print
+    addform #1,20,3, "", check, silk_via_merge%
+    addform #1,1,4, "비아홀마스크오픈?", print
+    addform #1,20,4, "", check, via_hole_mask_open%
+  displayform #1
+  deleteform #1
+end if
+over_size# = val(over_size$)
+
+;;== Drill information
+util_nced@
+setlayer@ drill_layer%
+layer_alloff@ 1
+!include "C:\ACT_60\Scr(main)\read_bit_info.scr"
+
+;;== Via Hole Checking
+for i% = 1 to drill_tool_max%
+  via_hole%(i%) = 0
+next
+util_camed@
+
+screen_size_min% = 22
+if drill_ref_max% <= 10 then
+  screen_size% = screen_size_min%
+elseif drill_ref_max% > 10 and drill_ref_max% <= 20 then
+  screen_size% = screen_size_min% * 2
+elseif drill_ref_max% > 20 then
+  screen_size% = screen_size_min% * 4
+end if
+
+if auto_mode% = 0 then
+  openform #1, screen_size%, 12, "비아홀선택", character, ok
+    for x% = 0 to screen_size% - screen_size_min% step screen_size_min%
+      x_line% = x%
+      tool_line% = x_line%
+      size_line% = tool_line% + 3
+      via_line% = size_line% + 7
+      share_line% = via_line% + 4
+      addform #1, tool_line%, 0, "T", print
+      addform #1, size_line%, 0, "Size", print
+      addform #1, via_line%, 0, "VIA", print
+      addform #1, share_line%, 0, "▒", print
+      for y% = 1 to 10
+        if x% = 0 then
+          tool% = x% + y%
+        else
+          tool# = x% / (screen_size_min% / 10) + y%
+          tool% = tool#
+        end if
+        tool$ = tool%
+        if tool% <= drill_ref_max% then
+          addform #1, tool_line%, y%, tool$, print
+          addform #1, size_line%, y%, drill_tsize$(tool%), print
+          if drill_pth$(tool%) = "N" or drill_pth$(tool%) = "N(G85)" or drill_pth$(tool%) = "SN(G85)" or drill_pth$(tool%) = "V-CUT" then
+            addform #1, via_line%, y%, "Npth", print
+          else
+            addform #1, via_line%, y%, "", check, via_hole%(tool%)
+          end if
+          addform #1, share_line%, y%, "▒", print
+        end if
+      next
+    next
+  displayform #1
+  deleteform #1
+end if
+
+via_hole_ref$ = ""
+exclude_via_hole_ref$ = ""
+for i% = 1 to drill_ref_max%
+  if via_hole%(i%) = 1 then
+    via_ref$ = drill_ref% (i%)
+    via_hole_ref$ = via_hole_ref$ + "," + via_ref$
+    exclude_via_hole_ref$ = exclude_via_hole_ref$ + ", -" + via_ref$
+  end if
+next
+
+hpl_hole_ref$ = ""
+exclude_hpl_hole_ref$ = ""
+for i% = 1 to drill_ref_max%
+  if drill_pth$(i%) = "HPL" then
+    mc_ref$ = drill_ref% (i%)
+    hpl_hole_ref$ = hpl_hole_ref$ + "," + mc_ref$
+    exclude_hpl_hole_ref$ = exclude_hpl_hole_ref$ + ", -" + hpl_ref$
+  end if
+next
+
+exclude_hole_ref$ = exclude_via_hole_ref$ + exclude_hpl_hole_ref$
+
+;;== Back Ground Layer 만들기
+setlayer@ out_layer%
+layer_alloff@ 1
+view_window@
+setsnap@ 0
+  axy@ visminx!, visminy!
+  axy@ vismaxx!, vismaxy!
+back@
+change_origin@ visminx!,visminy!
+pcb_area_xmin# = visminx! - 2
+pcb_area_ymin# = visminy! - 2
+pcb_area_xmax# = vismaxx! + 2
+pcb_area_ymax# = vismaxy! + 2
+
+raster_border% = blanklayer!
+edit_layer@ raster_border%,15,15,4,1, "raster_border"
+
+setlayer@ raster_border%
+layer_alloff@ 1
+polylayer@ -1
+polyclearance@ 0.0000
+polyfillpattern@ "SOLID"
+polyfillmethod@ "RASTER"
+polyaddtype@ "DRAWBORDER"
+polydeleteislands@ "No"
+add_poly_pouring@
+  axy@ pcb_area_xmin#,pcb_area_ymin#
+  axy@ pcb_area_xmax#,pcb_area_ymin#
+  axy@ pcb_area_xmax#,pcb_area_ymax#
+  axy@ pcb_area_xmin#,pcb_area_ymax#
+back@
+
+for i% = 1 to 2
+  if mask% (i%) <> 1000 then
+    ;;== Rasterlize Mask
+    reset_composite@ 0
+    edit_compo@ 0,-2,-2,-2,"psr"
+    edit_compo_bkg@ 0,-1
+    edit_compo@ 0,0,raster_border%,1
+    edit_compo@ 0,1,mask%(i%),-1
+
+    setlayer@ raster_border%
+    layer_alloff@ 1
+    raster_mask_layer% = blanklayer!
+    edit_layer@ raster_mask_layer%,15,15,4,1, "raster_mask"
+
+    setcompo@ 0
+    if version! = 6.000000 then
+      composite2layer@ 0,raster_mask_layer%,0.0125
+    elseif version! <> 6.000000 then
+      composite2layer@ 0,raster_mask_layer%,0.0000,1
+    end if
+
+    ;;== overide hole
+    setlayer@ drill_layer%
+    layer_alloff@ 1
+    edit_copy@
+      setbydcode@ ""
+      setbytoolref@ exclude_hole_ref$
+      setbytabid@ ""
+      edit_selectall2@
+      setcoplayer@ raster_mask_layer%,1
+      copy_to_layer@
+    back@
+    back@
+
+    ;;== pre psr create
+    setlayer@ raster_mask_layer%
+    layer_alloff@ 1
+    util_remove_covered_data@
+    remove_covered_data_layer@ 0.002,1,0,0
+
+    moved_layer% = blanklayer!
+    edit_layer@ moved_layer%,0,0,4,1, "moved"
+    edit_move@
+      set_polyraster_filter@ 0
+      set_polyvector_filter@ 0
+      set_polyoutline_filter@ 0
+      edit_selectall2@
+      movetolayer@ moved_layer%
+    back@
+    back@
+
+    ;;== psr create
+    psr%(i%) = blanklayer!
+    edit_layer@ psr%(i%),0,0,4,1, psr$(i%)
+    util_over_under@
+      set_over_under@ moved_layer%,psr%(i%),over_size#,0,0
+    gen_selectall2@
+
+    ;;== overide hpl_hole
+    if hpl_hole_ref$ <> "" then
+      setlayer@ drill_layer%
+      layer_alloff@ 1
+      edit_copy@
+        setbydcode@ ""
+        setbytoolref@ hpl_hole_ref$
+        setbytabid@ ""
+        edit_selectall2@
+        setcoplayer@ psr%(i%),1
+        copy_to_layer@
+      back@
+      back@
+    end if
+
+    ;;== via_hole mask open
+    if via_hole_mask_open% = 1 and via_hole_ref$ <> "" then
+      setlayer@ drill_layer%
+      layer_alloff@ 1
+      edit_copy@
+        setbydcode@ ""
+        setbytoolref@ via_hole_ref$
+        setbytabid@ ""
+        edit_selectall2@
+        setcoplayer@ raster_mask_layer%,1
+        copy_to_layer@
+      back@
+      back@
+
+      ;;== pre psr via mask create
+      silk_via_merge_layer% = highestlayer! + 1
+      setlayer@ raster_mask_layer%
+      layer_alloff@ 1
+
+      util_remove_covered_data@
+      remove_covered_data_layer@ 0.002,1,0,1
+
+      setlayer@ raster_mask_layer%
+      layer_alloff@ 1
+      edit_delete@
+        setbydcode@ "-10:99999"
+        edit_selectall2@
+        delete_edits@ 4,1
+      back@
+      back@
+
+      util_over_under@
+        set_over_under@ raster_mask_layer%,mask%(i%),0.1,0,0
+      gen_selectall2@
+
+      ;;== silk via merge 형성
+      if silk_via_merge% = 1 then
+        if silk%(i%) <> 1000 then
+          setlayer@ silk_via_merge_layer%
+          layer_alloff@ 1
+          if silk%(i%) <> 1000 then
+            if silk_compo%(i%,1) = 1000 then
+              silk_compo%(i%,1) = blanklayer!
+            end if
+          end if
+          if silk_compo%(i%, 1) <> 1000 then
+            util_over_under@
+              set_over_under@ silk_via_merge_layer%,silk_compo%(i%, 1),0.1,0,0
+            gen_selectall2@
+            edit_layer@ silk_compo%(i%,1),0,0,4,1, silk_compo$(i%,1)
+          end if
+        end if
+      end if
+      edit_removelyr@ silk_via_merge_layer%
+      silk_via_merge_layer% = 1000
+    end if
+    setlayer@ mask%(i%)
+    layer_alloff@ 1
+
+    edit_removelyr@ raster_mask_layer%
+    raster_mask_layer% = 1000
+    edit_removelyr@ moved_layer%
+    moved_layer% = 1000
+  end if
+next
+edit_removelyr@ raster_border%
+raster_border% = 1000
+
+;;== 제판 하나로 만들고 마스크에 카피
+if psr_create_one% = 1 then
+  if psr%(1) <> 1000 and psr%(2) <> 1000 then
+    setlayer@ psr%(2)
+    layer_alloff@ 1
+    edit_copy@
+      edit_selectall2@
+      setcoplayer@ psr%(1),1
+    copy_to_layer@
+    back@
+    back@
+
+    setlayer@ psr%(1)
+    layer_alloff@ 1
+    !include "c:\act_60\scr(main)\pad_optimize.scr"
+
+    edit_removelyr@ psr%(2)
+    psr%(2) = 1000
+
+    temp_layer% = blanklayer!
+    edit_layer@ temp_layer%,0,0,4,1,"temp"
+
+    util_over_under@
+      set_over_under@ psr%(1),temp_layer%,0.05,0,0
+    gen_selectall2@
+
+    setlayer@ temp_layer%
+    layer_alloff@ 1
+    edit_copy@
+      edit_selectall2@
+      for i% = 1 to 2
+        if mask%(i%) <> 1000 then
+          setcoplayer@ mask%(i%),1
+        end if
+      next
+    copy_to_layer@
+    back@
+    back@
+    for i% = 1 to 2
+      if mask%(i%) <> 1000 then
+        setlayer@ mask%(i%)
+        layer_alloff@ 1
+        !include "c:\act_60\scr(main)\pad_optimize.scr"
+      end if
+    next
+    edit_removelyr@ temp_layer%
+    temp_layer% = 1000
+  end if
+end if
+
+view_redraw@
+view_SuppressGrphcs@ 0
+

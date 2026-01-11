@@ -1,0 +1,193 @@
+;;== Create Rounded Rect
+to_rounded_layer% = activelayer!
+if version! = 6.000000 then
+	aptable_remunused@
+	aptable_compress@
+end if
+
+!include "c:\act_60\scr(main)\inithalize.scr"
+;;== Create Rounded Rect dim
+if create_rounded_rect_dim% = 0 then
+	dim rect_dcode%(1 to 5000)
+	dim rect_dcode$(1 to 5000)
+	dim rect_x_size#(1 to 5000)
+	dim rect_y_size#(1 to 5000)
+	create_rounded_rect_dim% = 1
+end if
+
+;;== rec_coordinate_xy_dim
+if rec_coordinate_xy_dim% = 0 then
+	dim coord_count%(1 to 5000)
+	dim coordinate_x#(1 to 5000, 1 to 5000)
+	dim coordinate_y#(1 to 5000, 1 to 5000)
+	rec_coordinate_xy_dim% = 1
+end if
+
+
+
+if create_rounded_rect% <> 1 then
+	do
+		rounded_size$ = "0.1"
+		openform #1,25,4, "라운드 사이즈?", character, ok
+			addform #1,1,1, "라운드사이즈(직경)?", print
+			addform #1,7,2, "☞", print
+			addform #1,15,2, "", input, rounded_size$, 5
+		displayform #1
+		deleteform #1
+		rounded_size# = val(rounded_size$)
+	loop until rounded_size# > 0
+
+;;== input dcode and coordinate in 274X
+	rect_dcode_count% = 0
+	for i% = 1 to 1000
+		coord_count%(i%) = 0
+	next
+end if
+
+;;== temp layer create
+rect_layer% = blanklayer!
+edit_layer@ rect_layer%,15,15,4,1, "rect_layer"
+
+setlayer@ to_rounded_layer%
+layer_alloff@ 1
+
+for i% = 10 to highestdcode!
+	setdcode@ i%
+	i$ = i%
+	dcode_shape% = Dcodeshape!
+	if dcode_shape% = 2 or dcode_shape% = 3 then
+		edit_move@
+			setbydcode@ i$
+			seteditdraw@ 0
+			setbytoolref@ ""
+			setbytabid@ ""
+			set_polyraster_filter@ 0
+			set_polyvector_filter@ 0
+			set_polyoutline_filter@ 0
+			edit_selectall2@
+			movetolayer@ rect_layer%
+		back@
+		back@
+	end if
+next
+
+setlayer@ rect_layer%
+layer_alloff@ 1
+if Layerblank! = 1 then
+	print "Square나 Rect가 없습니다."
+	exit macro
+end if
+
+;;== export rect layer
+output_file$ = temp_export_dir$ + model_name$ + "_rectangle_pad"
+input_file$ = temp_export_dir$ + model_name$ + "_rounded_rect"
+kill output_file$
+kill input_file$
+!include "c:\act_60\scr(main)\setup.scr"
+setup_fmtunit@ 0,1
+setup_fmtdigits@ 0,3,3
+setup_fmtmode@ 0,0
+setup_fmtzero@ 0,2
+exportgbrfile@ rect_layer%,-1,output_file$
+
+open output_file$ for input as #1
+print_msg "Analyze dcode & Coordinate"
+
+;;== %ADD
+do
+	line input #1, input_data$
+	if left$(input_data$, 4) = "%ADD" then
+		rect_dcode_count% = rect_dcode_count% + 1
+		end_dcode% = instr(1, input_data$, "R")
+		rect_dcode$(rect_dcode_count%) = mid$(input_data$, 5, end_dcode% - 5)
+		rect_dcode%(rect_dcode_count%) = val(dcode$)
+		first_cut% = instr(1, input_data$, ",")
+		second_cut% = instr(1, input_data$, "X")
+		third_cut% = instr(1, input_data$, "*")
+		x_size$ = mid$(input_data$, first_cut% + 1,second_cut% - first_cut% - 1)
+		y_size$ = mid$(input_data$, second_cut% + 1,third_cut% - second_cut% - 1)
+
+		rect_x_size#(rect_dcode_count%) = val(x_size$)
+		rect_y_size#(rect_dcode_count%) = val(y_size$)
+	end if
+loop until input_data$ = "%LPD*%"
+
+do
+	line input #1, input_data$
+	if left$(input_data$, 4) = "G54D" then
+		cut% = len (input_data$) - 5
+		dcode$ = mid$(input_data$, 5, cut%)
+		for j% = 1 to rect_dcode_count%
+			if rect_dcode$(j%) = dcode$ then
+				current_dcode% = j%
+			end if
+		next
+	elseif right$(input_data$, 4) = "D03*" then
+		coord_count%(current_dcode%) = coord_count%(current_dcode%) + 1
+		x_coord_start% = instr(1,input_data$,"X") + 1
+		x_coord_end% = instr(1,input_data$,"Y") - 1
+		y_coord_start% = instr(1,input_data$,"Y") + 1
+		y_coord_end% = instr(1,input_data$,"D") - 1
+
+		x$ = mid$(input_data$,x_coord_start%,x_coord_end% - x_coord_start% + 1)
+		x# = val(x$)
+		x# = x# / 1000
+
+		coordinate_x#(current_dcode%,coord_count%(current_dcode%)) = x#
+		y$ = mid$(input_data$,y_coord_start%,y_coord_end% - y_coord_start% + 1)
+		y# = val(y$)
+		y# = y# / 1000
+		coordinate_y#(current_dcode%,coord_count%(current_dcode%)) = y#
+	end if
+loop until input_data$ = "M02*"
+close #1
+close_msg
+
+'view_SuppressGrphcs@ 0
+
+;;== Rounded Rect write
+assist_dcode% = blankdcode!
+edit_aperture@ assist_dcode%,1,rounded_size#,rounded_size#,0,""
+
+setlayer@ to_rounded_layer%
+layer_alloff@ 1
+
+for	dcode% = 1 to rect_dcode_count%
+	rect_x_minus_size# = rect_x_size#(dcode%) - rounded_size#
+	rect_y_minus_size# = rect_y_size#(dcode%) - rounded_size#
+	vertical_rect_dcode% = blankdcode!
+	edit_aperture@ vertical_rect_dcode%,3,rect_x_minus_size#,rect_y_size#(dcode%),0,""
+	horizental_rect_dcode% = blankdcode!
+	edit_aperture@ horizental_rect_dcode%,3,rect_x_size#(dcode%),rect_y_minus_size#,0,""
+
+	for i% = 1 to coord_count%(dcode%)
+		print_msg msg$
+		assist_x1# = coordinate_x#(dcode%, i%) - ((rect_x_size#(dcode%) - rounded_size#) / 2)
+		assist_x2# = coordinate_x#(dcode%, i%) + ((rect_x_size#(dcode%) - rounded_size#) / 2)
+		assist_y1# = coordinate_y#(dcode%, i%) - ((rect_y_size#(dcode%) - rounded_size#) / 2)
+		assist_y2# = coordinate_y#(dcode%, i%) + ((rect_y_size#(dcode%) - rounded_size#) / 2)
+
+		setdcode@ vertical_rect_dcode%
+		add_flash@
+			axy@ coordinate_x#(dcode%, i%), coordinate_y#(dcode%, i%)
+		back@
+
+		setdcode@ horizental_rect_dcode%
+		add_flash@
+			axy@ coordinate_x#(dcode%, i%), coordinate_y#(dcode%, i%)
+		back@
+
+		setdcode@ assist_dcode%
+		add_flash@
+			axy@ assist_x1#, assist_y1#
+			axy@ assist_x2#, assist_y1#
+			axy@ assist_x1#, assist_y2#
+			axy@ assist_x2#, assist_y2#
+		back@
+	next
+next
+
+setlayer@ to_rounded_layer%
+layer_alloff@ 1
+edit_removelyr@ rect_layer%
+rect_layer% = 1000

@@ -1,0 +1,365 @@
+;;== Layer reorder
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\slave_or_master.scr"
+messege_1$ = "layer_reorder"
+messege_2$ = "layer_reorder start"
+!include "c:\act_60\scr(main)\write_process_text.scr"
+
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\dbname.scr"
+!include "c:\act_60\scr(main)\cam_info_load.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+!include "c:\act_60\scr(main)\board_attrib.scr"
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+!include "c:\act_60\scr(main)\cam_info_create.scr"
+!include "c:\act_60\scr(main)\gnd_info_load.scr"
+!include "c:\act_60\scr(main)\gnd_info_create.scr"
+
+counter% = 101
+if outer% (1) <> 1000 then
+	if outer_posi%(1) <> 1000 then
+		setlayer@ outer_posi%(1)
+		edit_layerreorder@ counter%
+		counter% = counter% + 1
+	end if
+
+	setlayer@ outer%(1)
+	edit_layerreorder@ counter%
+	counter% = counter% + 1
+	for j% = 1 to compo_max%
+		if outer_compo%(1, j%) <> 1000 then
+			setlayer@ outer_compo%(1, j%)
+			edit_layerreorder@ counter%
+			counter% = counter% + 1
+		end if
+	next
+end if
+
+if layer_max% > 3 then
+	for i% = inn_layer_min% to inn_layer_max%
+		if inner% (i%) <> 1000 then
+			if inner_posi%(i%) <> 1000 then
+				setlayer@ inner_posi% (i%)
+				edit_layerreorder@ counter%
+				counter% = counter% + 1
+			end if
+
+			setlayer@ inner% (i%)
+			edit_layerreorder@ counter%
+			counter% = counter% + 1
+			for j% = 1 to compo_max%
+				if inner_compo% (i%, j%) <> 1000 then
+					setlayer@ inner_compo% (i%, j%)
+					edit_layerreorder@ counter%
+					counter% = counter% + 1
+				end if
+			next
+		end if
+	next
+end if
+
+if outer% (2) <> 1000 then
+	if outer_posi%(2) <> 1000 then
+		setlayer@ outer_posi%(2)
+		edit_layerreorder@ counter%
+		counter% = counter% + 1
+	end if
+
+	setlayer@ outer%(2)
+	edit_layerreorder@ counter%
+	counter% = counter% + 1
+	for j% = 1 to compo_max%
+		if outer_compo%(2, j%) <> 1000 then
+			setlayer@ outer_compo%(2, j%)
+			edit_layerreorder@ counter%
+			counter% = counter% + 1
+		end if
+	next
+end if
+
+for i% = 1 to 2
+	if cumask% (i%) <> 1000 then
+		setlayer@ cumask%(i%)
+		edit_layerreorder@ counter%
+		counter% = counter% + 1
+		for j% = 1 to compo_max%
+			if cumask_compo%(i%, j%) <> 1000 then
+				setlayer@ cumask_compo%(i%, j%)
+				edit_layerreorder@ counter%
+				counter% = counter% + 1
+			end if
+		next
+	end if
+next
+
+for i% = 1 to 2
+	if etchback% (i%) <> 1000 then
+		setlayer@ etchback%(i%)
+		edit_layerreorder@ counter%
+		counter% = counter% + 1
+		for j% = 1 to compo_max%
+			if etchback_compo%(i%, j%) <> 1000 then
+				setlayer@ etchback_compo%(i%, j%)
+				edit_layerreorder@ counter%
+				counter% = counter% + 1
+			end if
+		next
+	end if
+next
+
+for i% = 1 to 2
+	if mask% (i%) <> 1000 then
+		setlayer@ mask%(i%)
+		edit_layerreorder@ counter%
+		counter% = counter% + 1
+		for j% = 1 to compo_max%
+			if mask_compo%(i%, j%) <> 1000 then
+				setlayer@ mask_compo%(i%, j%)
+				edit_layerreorder@ counter%
+				counter% = counter% + 1
+			end if
+		next
+	end if
+next
+
+for i% = 1 to 2
+	if bga% (i%) <> 1000 then
+		setlayer@ bga%(i%)
+		edit_layerreorder@ counter%
+		counter% = counter% + 1
+	end if
+next
+
+for i% = 1 to 2
+	if silk% (i%) <> 1000 then
+	  	if silk_posi%(i%) <> 1000 then
+	  		setlayer@ silk_posi%(i%)
+	  		edit_layerreorder@ counter%
+	  		counter% = counter% + 1
+	  	end if
+
+		setlayer@ silk%(i%)
+		edit_layerreorder@ counter%
+		counter% = counter% + 1
+		for j% = 1 to compo_max%
+			if silk_compo%(i%, j%) <> 1000 then
+				setlayer@ silk_compo%(i%, j%)
+				edit_layerreorder@ counter%
+				counter% = counter% + 1
+			end if
+		next
+	end if
+next
+
+for i% = 1 to 2
+	if psr% (i%) <> 1000 then
+	  	if psr_posi%(i%) <> 1000 then
+	  		setlayer@ psr_posi%(i%)
+	  		edit_layerreorder@ counter%
+	  		counter% = counter% + 1
+	  	end if
+
+		setlayer@ psr%(i%)
+		edit_layerreorder@ counter%
+		counter% = counter% + 1
+		for j% = 1 to compo_max%
+			if psr_compo%(i%, j%) <> 1000 then
+				setlayer@ psr_compo%(i%, j%)
+				edit_layerreorder@ counter%
+				counter% = counter% + 1
+			end if
+		next
+	end if
+next
+
+for i% = 1 to 2
+	if plug% (i%) <> 1000 then
+		setlayer@ plug%(i%)
+		edit_layerreorder@ counter%
+		counter% = counter% + 1
+		for j% = 1 to compo_max%
+			if plug_compo%(i%, j%) <> 1000 then
+				setlayer@ plug_compo%(i%, j%)
+				edit_layerreorder@ counter%
+				counter% = counter% + 1
+			end if
+		next
+	end if
+next
+
+if hpl_layer% <> 1000 then
+	setlayer@ hpl_layer%
+	edit_layerreorder@ counter%
+	counter% = counter% + 1
+end if
+
+if out_layer% <> 1000 then
+	setlayer@ out_layer%
+	edit_layerreorder@ counter%
+	counter% = counter% + 1
+end if
+
+if hpl_drill_layer% <> 1000 then
+	setlayer@ hpl_drill_layer%
+	edit_layerreorder@ counter%
+	counter% = counter% + 1
+end if
+
+if f_out_layer% <> 1000 then
+	setlayer@ f_out_layer%
+	edit_layerreorder@ counter%
+	counter% = counter% + 1
+end if
+
+if drill_layer% <> 1000 then
+	setlayer@ drill_layer%
+	edit_layerreorder@ counter%
+	counter% = counter% + 1
+end if
+
+if fdrill_layer% <> 1000 then
+	setlayer@ fdrill_layer%
+	edit_layerreorder@ counter%
+	counter% = counter% + 1
+end if
+
+if sdrill_layer% <> 1000 then
+	setlayer@ sdrill_layer%
+	edit_layerreorder@ counter%
+	counter% = counter% + 1
+end if
+
+if header_drill_layer% <> 1000 then
+	setlayer@ header_drill_layer%
+	edit_layerreorder@ counter%
+	counter% = counter% + 1
+end if
+
+if pth_nc_2_rt_layer% <> 1000 then
+	setlayer@ pth_nc_2_rt_layer%
+	edit_layerreorder@ counter%
+	counter% = counter% + 1
+end if
+
+if plug_jig_layer% <> 1000 then
+	setlayer@ plug_jig_layer%
+	edit_layerreorder@ counter%
+	counter% = counter% + 1
+end if
+
+if auto_frame_layer% <> 1000 then
+	setlayer@ auto_frame_layer%
+	edit_layerreorder@ counter%
+	counter% = counter% + 1
+end if
+
+if border_layer% <> 1000 then
+	setlayer@ border_layer%
+	edit_layerreorder@ counter%
+	counter% = counter% + 1
+end if
+
+if build_up% = 1 then
+	for id% = inn_layer_min% to ivh_comp%
+		if ivh_drill% (id%) <> 1000 then
+			setlayer@ ivh_drill% (id%)
+			edit_layerreorder@ counter%
+			counter% = counter% + 1
+		end if
+	next
+
+	for bd% = 1 to bvh_and_ivh_layer_max%
+		if bvh_drill% (bd%) <> 1000 then
+			setlayer@ bvh_drill% (bd%)
+			edit_layerreorder@ counter%
+			counter% = counter% + 1
+		end if
+	next
+end if
+
+if out_core% = 1 then
+  for i% = 1 to oc_max%
+		if oc_drill% (i%) <> 1000 then
+			setlayer@ oc_drill% (i%)
+			edit_layerreorder@ counter%
+			counter% = counter% + 1
+		end if
+  next
+end if
+
+if pth_layer% <> 1000 then
+	setlayer@ pth_layer%
+	edit_layerreorder@ counter%
+	counter% = counter% + 1
+end if
+
+if out_core% = 1 then
+	for i% = 1 to oc_max%
+		if oc_pth_layer%(i%) <> 1000 then
+			setlayer@ oc_pth_layer%(i%)
+			edit_layerreorder@ counter%
+			counter% = counter% + 1
+		end if
+	next
+end if
+
+if nth_layer% <> 1000 then
+	setlayer@ nth_layer%
+	edit_layerreorder@ counter%
+	counter% = counter% + 1
+end if
+
+if clearance_layer% <> 1000 then
+	setlayer@ clearance_layer%
+	edit_layerreorder@ counter%
+	counter% = counter% + 1
+end if
+
+if ann_layer% <> 1000 then
+	setlayer@ ann_layer%
+	edit_layerreorder@ counter%
+	counter% = counter% + 1
+end if
+
+if out_core% = 1 then
+	for i% = 1 to oc_max%
+		if oc_ann_layer%(i%) <> 1000 then
+			setlayer@ oc_ann_layer%(i%)
+			edit_layerreorder@ counter%
+			counter% = counter% + 1
+		end if
+	next
+end if
+
+if add_slot_layer% <> 1000 then
+	setlayer@ add_slot_layer%
+	edit_layerreorder@ counter%
+	counter% = counter% + 1
+end if
+
+if build_up% = 1 then
+	if ivh_comp% <> 0 then
+		for id% = inn_layer_min% to ivh_comp%
+			if ivh_ann%(id%) <> 1000 then
+				setlayer@ ivh_ann%(id%)
+				edit_layerreorder@ counter%
+				counter% = counter% + 1
+			end if
+		next
+	end if
+
+	for bd% = 1 to bvh_and_ivh_layer_max%
+		if bvh_ann%(bd%) <> 1000 then
+			setlayer@ bvh_ann%(bd%)
+			edit_layerreorder@ counter%
+			counter% = counter% + 1
+		end if
+	next
+end if
+
+layer_renumber@
+
+messege_2$ = "layer_reorder completed"
+!include "c:\act_60\scr(main)\write_process_text.scr"
+

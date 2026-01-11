@@ -1,0 +1,146 @@
+;;== Via plug layer edit
+for i% = 1 to 2
+  if plug%(i%) <> 1000 then
+    i$ = i%
+    setlayer@ plug%(i%)
+    layer_alloff@ 1
+
+  ;;== Adding text
+    if i% = 1 then
+      txtr$ = model_name$ + "/COMP VIA/" + working_date$ + "/" + operator$ + "/" + pcb_xarea$ + "X" + pcb_yarea$ + "/HWANDUK"
+    elseif i% = 2 then
+      txtr$ = model_name$ + "/SOLD VIA/" + working_date$ + "/" + operator$ + "/" + pcb_xarea$ + "X" + pcb_yarea$ + "/HWANDUK"
+    end if
+
+    txtlu$ = append_spec2$
+
+    mirror_state% = plug_mirror_state%(i%)
+    text_font$ = "simple.efn"; text_height# = 3.5; text_fitting% = 0; text_mirror% = mirror_state%
+    !include "c:\act_60\scr(main)\text_setting.scr"
+
+    setdcode@ apptext_dcode%
+    update_dcodebar@
+    add_text@
+      addtext@ txt_pos_r_x#,txt_pos_r_y1#,txt_pos_r_x#,txt_pos_r_y2#,txtr$
+    back@
+
+    ;;== ∞°¿ÃµÂ ª¿‘
+    ;setdcode@ x_ray_plug_dcode%
+    ;update_dcodebar@
+    ;add_flash@
+    ; axy@ x_ray_x1#,x_ray_y1#
+    ; axy@ x_ray_x1#,x_ray_y2#
+    ; axy@ x_ray_x2#,x_ray_y1#
+    ;back@
+
+    setdcode@ punch_plug_dcode%
+    add_flash@
+    if dummy_rotation% = 1 then
+      if out_core% = 0 then
+        axy@ punchdu_x1#,punchdu_y1#
+        axy@ punchdu_x2#,punchdu_y1#
+        axy@ punchdu_x3#,punchdu_y1#
+        axy@ punchdu_x4#,punchdu_y1#
+
+        axy@ punchdu_x55#,punchdu_y2#
+        axy@ punchdu_x66#,punchdu_y2#
+        axy@ punchdu_x77#,punchdu_y2#
+
+        axy@ punchdu_x5#,punchdu_y1#
+        axy@ punchdu_x6#,punchdu_y1#
+        axy@ punchdu_x7#,punchdu_y1#
+
+        axy@ punchdu_x1#,punchdu_y2#
+        axy@ punchdu_x2#,punchdu_y2#
+        axy@ punchdu_x3#,punchdu_y2#
+
+      elseif out_core% = 1 or mlb_out_core% = 1 then
+        axy@ punchdu_x1#,oc_punchdu_y1#
+        axy@ punchdu_x2#,oc_punchdu_y1#
+        axy@ punchdu_x3#,oc_punchdu_y1#
+        axy@ punchdu_x4#,oc_punchdu_y1#
+
+        axy@ punchdu_x55#,oc_punchdu_y2#
+        axy@ punchdu_x66#,oc_punchdu_y2#
+        axy@ punchdu_x77#,oc_punchdu_y2#
+
+        axy@ punchdu_x5#,oc_punchdu_y1#
+        axy@ punchdu_x6#,oc_punchdu_y1#
+        axy@ punchdu_x7#,oc_punchdu_y1#
+
+        axy@ punchdu_x1#,oc_punchdu_y2#
+        axy@ punchdu_x2#,oc_punchdu_y2#
+        axy@ punchdu_x3#,oc_punchdu_y2#
+      end if
+    elseif dummy_rotation% = 2 then
+      if out_core% = 0 then
+        axy@ punchlr_x1#, punchlr_y1#
+        axy@ punchlr_x1#, punchlr_y2#
+        axy@ punchlr_x1#, punchlr_y3#
+        axy@ punchlr_x1#, punchlr_y4#
+
+        axy@ punchlr_x2#, punchlr_y55#
+        axy@ punchlr_x2#, punchlr_y66#
+        axy@ punchlr_x2#, punchlr_y77#
+
+        axy@ punchlr_x1#, punchlr_y5#
+        axy@ punchlr_x1#, punchlr_y6#
+        axy@ punchlr_x1#, punchlr_y7#
+
+        axy@ punchlr_x2#, punchlr_y1#
+        axy@ punchlr_x2#, punchlr_y2#
+        axy@ punchlr_x2#, punchlr_y3#
+
+      elseif out_core% = 1 or mlb_out_core% = 1 then
+        axy@ punchlr_x1#, oc_punchlr_y1#
+        axy@ punchlr_x2#, oc_punchlr_y1#
+        axy@ punchlr_x3#, oc_punchlr_y1#
+        axy@ punchlr_x4#, oc_punchlr_y1#
+
+        axy@ punchlr_x55#, oc_punchlr_y2#
+        axy@ punchlr_x66#, oc_punchlr_y2#
+        axy@ punchlr_x77#, oc_punchlr_y2#
+
+        axy@ punchlr_x5#, oc_punchlr_y1#
+        axy@ punchlr_x6#, oc_punchlr_y1#
+        axy@ punchlr_x7#, oc_punchlr_y1#
+
+        axy@ punchlr_x1#, oc_punchlr_y2#
+        axy@ punchlr_x2#, oc_punchlr_y2#
+        axy@ punchlr_x3#, oc_punchlr_y2#
+      end if
+    end if
+    back@
+
+    setdcode@ ldi_dcode%
+    add_flash@
+    if dummy_rotation% = 1 then
+      if out_core% = 0 then
+        axy@ punchdu_xx1#,punchdu_y1#
+        axy@ punchdu_x88#,punchdu_y2#
+        axy@ punchdu_x8#,punchdu_y1#
+        axy@ punchdu_x4#,punchdu_y2#
+      elseif out_core% = 1 or mlb_out_core% = 1 then
+        axy@ punchdu_xx1#,oc_punchdu_y1#
+        axy@ punchdu_x88#,oc_punchdu_y2#
+        axy@ punchdu_x8#,oc_punchdu_y1#
+        axy@ punchdu_x4#,oc_punchdu_y2#
+      end if
+    elseif dummy_rotation% = 2 then
+      if out_core% = 0 then
+        axy@ punchlr_x1#, punchlr_yy1#
+        axy@ punchlr_x2#, punchlr_y88#
+        axy@ punchlr_x1#, punchlr_y8#
+        axy@ punchlr_x2#, punchlr_y4#
+      elseif out_core% = 1 or mlb_out_core% = 1 then
+        axy@ punchlr_xx1#, oc_punchlr_y1#
+        axy@ punchlr_x88#, oc_punchlr_y2#
+        axy@ punchlr_x8#, oc_punchlr_y1#
+        axy@ punchlr_x4#, oc_punchlr_y2#
+      end if
+    end if
+    back@
+
+  end if
+next
+

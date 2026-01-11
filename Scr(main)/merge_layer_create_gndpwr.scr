@@ -1,0 +1,37 @@
+;;== Merge layer create Ground Power
+merge_layer% = blanklayer!
+edit_layer@ merge_layer%,2,2,4,1, merge_layer$
+
+setlayer@ out_layer%
+layer_alloff@ 1
+
+util_over_under@
+	set_over_under@ out_layer%,merge_layer%,gnd_out_merge_plus#,0,0
+	gen_selectall2@
+back@
+
+if nth$ <> "" then
+	setlayer@ nth_layer%
+	layer_alloff@ 1
+	util_over_under@
+		set_over_under@ nth_layer%,merge_layer%,gnd_nth_merge_plus#,0,0
+		gen_selectall2@
+	back@
+end if
+setlayer@ merge_layer%
+layer_alloff@ 1
+
+if gnd_to_org_layer% = 1 then
+	edit_copy@
+		setbydcode@ ""
+		setbytoolref@ ""
+		setbytabid@ ""
+		edit_selectall2@
+		setcoplayer@ inner%(i%),1
+	copy_to_layer@
+	back@
+	setlayer@ inner%(i%)
+	layer_alloff@ 1
+	edit_removelyr@ merge_layer%
+	merge_layer% = 1000
+end if

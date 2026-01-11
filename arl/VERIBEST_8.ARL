@@ -1,0 +1,21 @@
+NAME VERIBEST_8
+FILE_EXTENSION map
+
+VERSION 1
+UNIT INCH
+
+# Shape definitions
+S_ROUND Round
+S_RECTANGLE Rect
+S_OBLONG	Oblong
+S_SQUARE	Square
+
+# Line formats:
+FMT_SKIP #
+FMT_SKIP %
+FMT_ROUND      D$dcode  $shape  $xsize  $skipe
+FMT_RECTANGLE  D$dcode  $shape  $xsize  $ysize  $skipe
+FMT_OBLONG     D$dcode  $shape  $xsize  $ysize  $skipe
+FMT_SQUARE     D$dcode  $shape  $xsize  $skipe
+  
+

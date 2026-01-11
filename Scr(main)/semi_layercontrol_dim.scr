@@ -1,0 +1,113 @@
+;;== Layer specification dim
+;;== Constant variable
+!include "c:\act_60\scr(main)\drl_tag.scr"
+
+if semi_layer_control_dim% = 0 then
+	dim semi_outer%(1 to 2)
+	dim semi_outer$(1 to 2)
+	dim semi_mask%(1 to 2)
+	dim semi_mask$(1 to 2)
+	dim semi_silk%(1 to 2)
+	dim semi_silk$(1 to 2)
+
+	;;== inner layer & compo
+	if layer_max% > 3 then
+		dim semi_inner%(inn_layer_min% to inn_layer_max%)
+		dim semi_inner$(inn_layer_min% to inn_layer_max%)
+	end if
+	semi_layer_control_dim = 1
+end if
+
+;;== assign variable
+;;== dmt
+if layer_name_type% = 0 then
+	semi_outer$(1) = layer_min$; semi_outer$(2) = layer_max$
+	semi_mask$(1) = "csm"; semi_mask$(2) = "ssm"
+	semi_silk$(1) = "cslk"; semi_silk$(2) = "sslk"
+	out_layer$ = "out"
+	drill_layer$ = "drill"
+	if layer_max% > 3 then
+		for i% = inn_layer_min% to inn_layer_max%
+			i$ = i%
+			semi_inner$(i%) = i$
+		next
+	end if
+end if
+
+;;== 가온
+if layer_name_type% = 1 and (company_name$ = "gaon") then
+	semi_outer$(1) = "CO"; semi_outer$(2) = "SO"
+	semi_mask$(1) = "CM"; semi_mask$(2) = "SM"
+	semi_silk$(1) = "CK"; semi_silk$(2) = "SK"
+	out_layer$ = "OUT"
+	drill_layer$ = "DRILL"
+
+	if layer_max% > 3 then
+		for i% = inn_layer_min% to inn_layer_max%
+			i$ = i%
+			semi_inner$(i%) = "L" + i$
+		next
+	end if
+end if
+
+;;== 플러스
+if layer_name_type% = 1 and (company_name$ = "plustech") then
+	semi_outer$(1) = "CO"; semi_outer$(2) = "SO"
+	semi_mask$(1) = "CM"; semi_mask$(2) = "SM"
+	semi_silk$(1) = "CK"; semi_silk$(2) = "SK"
+	out_layer$ = "OUT"
+	drill_layer$ = "DRILL"
+
+	if layer_max% > 3 then
+		for i% = inn_layer_min% to inn_layer_max%
+			i$ = i%
+			semi_inner$(i%) = "L" + i$
+		next
+	end if
+end if
+
+;;== 환덕
+if layer_name_type% = 2 and company_name$ = "hwanduk" then
+	semi_outer$(1) = "TOP"; semi_outer$(2) = "BOT"
+	semi_mask$(1) = "TOPMASK"; semi_mask$(2) = "BOTMASK"
+	semi_silk$(1) = "TOPSILK"; semi_silk$(2) = "BOTSILK"
+	out_layer$ = "OUT"
+	drill_layer$ = "DRILL"
+	if layer_max% > 3 then
+		for i% = inn_layer_min% to inn_layer_max%
+			i$ = i%
+			semi_inner$(i%) = "L" + i$
+		next
+	end if
+end if
+
+;;== 은성
+if layer_name_type% = 3 and company_name$ = "eunsung" then
+	semi_outer$(1) = "comp"; semi_outer$(2) = "sold"
+	semi_mask$(1) = "csmk"; semi_mask$(2) = "ssmk"
+	semi_silk$(1) = "cslk"; semi_silk$(2) = "sslk"
+	out_layer$ = "out"
+	drill_layer$ = "drill"
+
+	if layer_max% > 3 then
+		for i% = inn_layer_min% to inn_layer_max%
+			i$ = i%
+			semi_inner$(i%) = "l" + i$
+		next
+	end if
+end if
+
+;;== hado
+if layer_name_type% = 1 and company_name$ = "hado" then
+	semi_outer$(1) = "CO"; semi_outer$(2) = "SO"
+	semi_mask$(1) = "CSM"; semi_mask$(2) = "SSM"
+	semi_silk$(1) = "CSK"; semi_silk$(2) = "SSK"
+	out_layer$ = "OUT"
+	drill_layer$ = "NC"
+	if layer_max% > 3 then
+		for i% = inn_layer_min% to inn_layer_max%
+			i$ = i%
+			semi_inner$(i%) = "L" + i$
+		next
+	end if
+end if

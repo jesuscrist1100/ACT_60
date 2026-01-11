@@ -1,0 +1,27 @@
+;;== Input model & tool & operator
+	reg1$ = "Panel도금(D/F Regist)"
+	reg2$ = "Pattern도금(SnPb Regist)"
+
+	operator$ = "INTIME"
+	silk_exposure% = 1
+
+	openform #1,36,8, "모델명 & 층수 & 작업자", character, ok
+		addform #1,1,0, "모델명", print
+		addform #1,15,0, "☞", print
+		addform #1,18,0, "", Input, model_name$,15
+		addform #1,1,1, "층수", print
+		addform #1,15,1, "☞", print
+		addform #1,18,1, "", input, tool$,15
+		addform #1,1,2, "작업자", print
+		addform #1,15,2, "☞", print
+		addform #1,18,2, "", input, operator$,15
+		addform #1,1,4, "동도금 방법 : ", choice, register_spec%, reg1$, reg2$
+		addform #1,1,7, "실크 노광용", check, silk_exposure%, ""
+	displayform #1
+	deleteform #1
+
+	model_name$ = ucase$(model$)
+	tool_no$ = ucase$(tool$)
+	operator_name$ = ucase$(operator$)
+
+;;== End of Input model & tool & operator

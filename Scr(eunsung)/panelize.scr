@@ -1,0 +1,125 @@
+;;== eunsung PANEL
+panel_work% = 1
+view_SuppressGrphcs@ 1
+
+!include "c:\act_60\scr(main)\company_file_load.scr"
+company_name$ = "eunsung"
+!include "c:\act_60\scr(main)\inithal_file_load.scr"
+!include "c:\act_60\scr(main)\drl_tag.scr"
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\dbname.scr"
+!include "c:\act_60\scr(main)\day.scr"
+!include "c:\act_60\scr(main)\cam_info_load.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+!include "c:\act_60\scr(main)\board_attrib.scr"
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+!include "c:\act_60\scr(main)\cam_info_create.scr"
+
+!include "c:\act_60\scr(main)\check_pcb_size.scr"
+!include "c:\act_60\scr(main)\gnd_info_create.scr"
+!include "c:\act_60\scr(main)\gnd_info_load.scr"
+
+;;== Drill recharge
+!include "C:\act_60\scr(eunsung)\drill_recharge.scr"
+
+;;== Tool Sort
+;;!include "c:\act_60\scr(main)\tool_sort.scr"
+
+;;== Input_drl_info
+!include "C:\ACT_60\Scr(main)\drl_info.scr"
+
+;;== Save pcb
+!include "C:\act_60\scr(eunsung)\save_orgpcb.scr"
+
+;;== Input panel infomation
+!include "C:\act_60\scr(eunsung)\input_panelinfo.scr"
+
+;;== mirror_state confirm
+!include "c:\act_60\scr(main)\mirror_state_dim.scr"
+
+;;== default scale
+!include "C:\act_60\scr(eunsung)\default_scale.scr"
+
+;;== Panel create
+!include "C:\act_60\scr(eunsung)\step_and_repeat.scr"
+
+;;== Sort drill path
+!include "C:\act_60\scr(eunsung)\sort_drill_path.scr"
+
+;;== Guide position
+!include "C:\act_60\scr(eunsung)\guide_position.scr"
+
+;;== Dummy edge
+!include "C:\act_60\scr(eunsung)\dummy_edge.scr"
+
+;;== Cap prepare
+!include "C:\act_60\scr(eunsung)\cap_prepare.scr"
+
+;;== Adding pre guide
+!include "C:\act_60\scr(eunsung)\adding_preguide.scr"
+
+;;== Prepare thieving layer
+!include "C:\act_60\scr(eunsung)\thievlayer.scr"
+
+;;== Inner layer editing
+!include "C:\act_60\scr(eunsung)\inner_layer_edit.scr"
+
+;;== Outer layer editing
+!include "C:\act_60\scr(eunsung)\outer_layer_edit.scr"
+
+;;== Mask layer editing
+!include "C:\act_60\scr(eunsung)\mask_layer_edit.scr"
+
+;;== CUMask layer editing
+!include "C:\act_60\scr(eunsung)\cumask_layer_edit.scr"
+
+;;== Silk layer editing
+!include "C:\act_60\scr(eunsung)\silk_layer_edit.scr"
+
+;;== Plug layer editing
+!include "C:\act_60\scr(eunsung)\plug_layer_edit.scr"
+
+;;== Border_layer editing
+!include "C:\act_60\scr(eunsung)\border_layer_edit.scr"
+
+;;== Drill layer editing
+!include "C:\act_60\scr(eunsung)\drill_layer_edit.scr"
+
+;;== bvh Drill layer editing
+!include "C:\act_60\scr(eunsung)\bvh_drill_layer_edit.scr"
+
+;;== oc comp, sold Drill layer editing
+!include "C:\act_60\scr(eunsung)\out_core_drill_layer_edit.scr"
+
+;;== Copy drill to border_layer
+!include "C:\act_60\scr(eunsung)\copy_drill_to_border.scr"
+
+;;== Reading drill information
+!include "C:\act_60\scr(eunsung)\drl_info_pnl.scr"
+
+;;== Positive layer creating
+!include "C:\act_60\scr(eunsung)\make_posi.scr"
+
+;;== Resume setting
+!include "c:\act_60\scr(main)\setup.scr"
+layer_alloff@ 0
+
+;;== Reorder layer
+!include "c:\act_60\scr(main)\layer_reorder.scr"
+
+;;== Save Panel Data
+!include "C:\act_60\scr(eunsung)\save_pcb.scr"
+
+;;== Panel DB
+!include "c:\act_60\scr(main)\pnl_dbname.scr"
+
+;;== Aoi export
+!include "C:\act_60\scr(eunsung)\export_aoi.scr"
+view_SuppressGrphcs@ 0
+
+;;== Drill, Router export
+!include "C:\act_60\scr(eunsung)\scale_export.scr"
+view_SuppressGrphcs@ 0
+
+print "판넬을 만들었습니다."

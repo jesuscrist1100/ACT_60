@@ -1,0 +1,65 @@
+;;== Semi_mask_sliver
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\slave_or_master.scr"
+!include "c:\act_60\scr(main)\dbname.scr"
+!include "c:\act_60\scr(main)\cam_info_load.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+!include "c:\act_60\scr(main)\board_attrib.scr"
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+!include "c:\act_60\scr(main)\cam_info_create.scr"
+!include "c:\act_60\scr(main)\check_pcb_size.scr"
+!include "c:\act_60\scr(main)\gnd_info_create.scr"
+!include "c:\act_60\scr(main)\gnd_info_load.scr"
+
+semi_mask_sliver% = 1
+
+if auto_mode% = 0 then
+	mask_sliver_gap$ = 0.12
+	openform #1,37,3, "¸¶½ºÅ©Åë¿ÀÇÂ(UNIT : MM)#", character, ok
+		addform #1,1,1, "Åë¿ÀÇÂDRC#", print
+		addform #1,19,1, "¢Ñ", print
+		addform #1,22,1, "", input, mask_sliver_gap$, 12
+	displayform #1
+	deleteform #1
+end if
+mask_sliver_gap# = val(mask_sliver_gap$)
+
+for layer% = 1 to 2
+	if mask%(layer%) <> 1000 then
+		setlayer@ mask%(layer%)
+		layer_alloff@ 1
+
+		!include "C:\ACT_60\Scr(main)\extract_shape.scr"
+		setlayer@ shape_layer%
+		layer_alloff@ 1
+
+		mask_sliver_layer%(layer%) = shape_layer%
+		if layer% = 1 then
+			edit_layer@ mask_sliver_layer%(layer%),-2,-2,11,1,mask_sliver_layer$(layer%)
+		elseif layer% = 2 then
+			edit_layer@ mask_sliver_layer%(layer%),-2,-2,12,1,mask_sliver_layer$(layer%)
+		end if
+
+		setlayer@ mask_sliver_layer%(layer%)
+		layer_alloff@ 1
+
+		if layerblank! = 0 then
+			sliverdetectmask@
+			setsliverparms1@ mask_sliver_gap#,1,1,1
+			sliver_layer@
+		end if
+
+		edit_move@
+			edit_selectall2@
+			movetolayer@ mask%(layer%)
+		back@
+
+		setlayer@ mask%(layer%)
+		layer_alloff@ 1
+
+		edit_removelyr@ mask_sliver_layer%(layer%)
+		mask_sliver_layer%(layer%) = 1000
+	end if
+next

@@ -1,0 +1,31 @@
+;;== Window Layer Edit
+if build_up% = 1 then
+	for i% = 1 to bvh_and_ivh_layer_max%
+		if (bvh_drill%(i%) <> 1000) then
+			window_edit_layer% = window%(i%)
+			window_edit_layer$ = window$(i%)
+			stretch_x$ = stretch_windowx$(i%)
+			stretch_y$ = stretch_windowy$(i%)
+			mirror_state% = window_mirror_state%(i%)
+			!include "C:\act_60\scr(mjt)\window_edit.scr"
+		end if
+	next
+end if
+
+if out_core% = 1 then
+	for oc_count% = 1 to oc_max%
+		if oc_drill%(oc_count%) <> 1000 and oc_drill_or_laser%(oc_count%) = 1 then
+			window_edit_layer% = window%(oc_count%)
+			window_edit_layer$ = window$(oc_count%)
+			stretch_x$ = stretch_ocx$(oc_count%)
+			stretch_y$ = stretch_ocy$(oc_count%)
+			mirror_state% = window_mirror_state%(oc_count%)
+			!include "C:\act_60\scr(mjt)\window_edit.scr"
+		end if
+	next
+end if
+
+if build_up% = 1 or out_core% = 1 then
+	edit_removelyr@ window_thiev%
+end if
+

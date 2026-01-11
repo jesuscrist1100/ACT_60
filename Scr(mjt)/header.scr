@@ -1,0 +1,38 @@
+;;== Header File Creating
+temp_export_dir$ = "c:\act_60\scr(main)\scrtemp\"
+
+;;== All layer drill
+!include "c:\act_60\scr(mjt)\drill_header.scr"
+
+if build_up% = 1 then
+  ;;== BVH Drill
+	for bd% = 1 to bvh_and_ivh_layer_max%
+		if bvh_drill%(bd%) <> 1000 and bvh_scale_ex%(bd%) = 1 then
+      !include "c:\act_60\scr(mjt)\bvh_header.scr"
+		end if
+	next
+
+  ;;== IVH drill
+	if ivh_comp% <> 0 then
+		for id% = inn_layer_min% to ivh_comp%
+			if ivh_drill%(id%) <> 1000 and ivh_scale_ex%(id%) = 1 then
+        !include "c:\act_60\scr(mjt)\ivh_header.scr"
+			end if
+		next
+	end if
+end if
+
+;;== OC Drill
+if out_core% = 1 then
+	for oc_count% = 1 to oc_max%
+		if oc_drill%(oc_count%) <> 1000 and oc_scale_ex%(oc_count%) = 1 then
+		  if oc_drill_or_laser%(oc_count%) = 0 then
+        !include "c:\act_60\scr(mjt)\oc_drill_header.scr"
+      elseif oc_drill_or_laser%(oc_count%) = 1 then
+        !include "c:\act_60\scr(mjt)\oc_laser_header.scr"
+      end if
+		end if
+	next
+
+end if
+

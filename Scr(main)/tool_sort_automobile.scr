@@ -1,0 +1,245 @@
+;;== 전장용 툴 소트
+layer_renumber@
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\dbname.scr"
+
+;;== tool_sort_dim
+!include "c:\act_60\scr(main)\drill_dim.scr"
+
+if tool_sort_dim% = 0 then
+	dim sort_drill_tsize#(1 to 100)
+	dim sort_drill_sep$(1 to 100)
+
+	dim exist_drill_table%(1 to 100)
+	for i% = 1 to drill_ref_max%
+		sort_drill_tsize#(i%) = 1000
+	next
+	for i% = 1 to 100
+		exist_drill_table%(i%) = 1000
+	next
+	tool_sort_dim% = 1
+end if
+
+if auto_mode% = 1 then
+	setlayer@ drill_layer%
+	layer_alloff@ 1
+end if
+
+app_drill_layer% = activelayer!
+app_drill_layer$ = layername!
+app_drill_layer_type% = Layertype!
+
+if app_drill_layer_type% <> 21 then
+	print "It is not a drill layer."
+	exit macro
+end if
+
+;;;;== 여기에서 외형선의 두께만큼 원점이 틀어짐
+;;;;== 이 코드를 없애면, 원래 판넬로 되어있던 것들이 문제가 됨
+if version! <> 6.000000 then
+	util_paneled@
+	explode_flattenpanel@
+	util_camed@
+end if
+
+drill_layer% = app_drill_layer%
+layer_alloff@ 1
+view_redraw@
+util_nced@
+
+;;== Table reading
+setlayer@ drill_layer%
+layer_alloff@ 1
+
+setlayer@ drill_layer%
+layer_alloff@ 1
+drill_table% = tooltable!
+drill_ref_max% = highesttoolref!
+
+;;== 드릴 출력 소팅
+print_msg "Sorting"
+!include "c:\act_60\scr(main)\setup.scr"
+
+;;== Table reading
+for i% = 1 to drill_ref_max%
+	set_drill_tool@ i%
+	sort_drill_tsize#(i%) = toolsize!
+	nc_set_tool_id@ drill_table%,i%,i%
+next
+
+export_name$ = temp_export_dir$ + model_name$ + "_" + app_drill_layer$
+setup_fmtype@ 1,5
+drill_out@ app_drill_layer%,export_name$
+
+edit_removelyr@ app_drill_layer%
+app_drill_layer% = 1000
+nc_delete_table@ drill_table%
+
+drill_layer% = blanklayer!
+nc_add_table@ 3
+nc_import_drill_pl@ drill_layer%,0,export_name$
+edit_layer@ drill_layer%,10,10,21,1, app_drill_layer$
+
+setlayer@ drill_layer%
+layer_alloff@ 1
+drill_table% = tooltable!
+drill_ref_max% = highesttoolref!
+nc_set_table_name@ drill_table%,app_drill_layer$
+
+;;== Table reading
+for i% = 1 to drill_ref_max%
+	set_drill_tool@ i%
+	sort_drill_tsize#(i%) = toolsize!
+	nc_set_tool_id@ drill_table%,i%,i%
+next
+
+;;== 갯수가 0인 툴 삭제
+delete_tool_count% = 0
+
+for i% = 1 to drill_ref_max%
+	set_drill_tool@ i%
+	if lyrdrillcount! <> 0 then
+		sort_drill_tsize#(i%) = toolsize!
+		drill_tt$ = sort_drill_tsize#(i%)
+		drill_tsize$(i%) = mid$ (drill_tt$,1,6)
+		drill_th$ = mid$ (drill_tt$,5,2)
+		sort_drill_sep$(i%) = drill_th$
+
+		temp_tag$ = sort_drill_sep$(i%)
+		!include "c:\act_60\scr(main)\company_file_load.scr"
+		!include "c:\act_60\scr(main)\read_drl_tag.scr"
+		drill_pth$(i%) = drl_tag$
+	elseif lyrdrillcount! = 0 then
+		nc_delete_tool@ drill_table%,i%
+		sort_drill_tsize#(i%) = 1000
+		delete_tool_count% = delete_tool_count% + 1
+	end if
+next
+
+setlayer@ drill_layer%
+layer_alloff@ 1
+drill_table% = tooltable!
+drill_ref_max% = highesttoolref!
+
+;;== 홀 순번 메기기
+max_count% = 0
+slot_count% = 0
+for i% = 1 to drill_ref_max%
+	if sort_drill_tsize#(i%) <> 1000 then
+		if (drill_pth$(i%) = "Y") or (drill_pth$(i%) = "N") or (drill_pth$(i%) = "V-CUT") or (drill_pth$(i%) = "HPL") or (drill_pth$(i%) = "무공차") then
+			max_count% = max_count% + 1
+		elseif (drill_pth$(i%) = "Y(G85)") or (drill_pth$(i%) = "N(G85)") or (drill_pth$(i%) = "SY(G85)") or (drill_pth$(i%) = "SN(G85)") then
+			slot_count% = slot_count% + 1
+		else
+			print "인식되지 못한 툴이 있습니다. " + i%
+			exit macro
+		end if
+	end if
+next
+
+;;== 각홀 뒤로 빼기, 각홀은 합치지 않기
+for i% = 1 to drill_ref_max%
+	count% = 1
+	slot_count% = 1
+	for j% = 1 to drill_ref_max%
+		if (sort_drill_tsize#(i%) <> 1000) and (sort_drill_tsize#(j%) <> 1000)  then
+			if (drill_pth$(i%) = "Y") or (drill_pth$(i%) = "N") or (drill_pth$(i%) = "V-CUT") or (drill_pth$(i%) = "HPL") or (drill_pth$(i%) = "무공차") then
+				if (drill_pth$(j%) = "Y") or (drill_pth$(j%) = "N") or (drill_pth$(j%) = "V-CUT") or (drill_pth$(j%) = "HPL") or (drill_pth$(j%) = "무공차") then
+					if (sort_drill_tsize#(i%) > sort_drill_tsize#(j%)) then
+						count% = count% + 1
+					end if
+				end if
+			elseif (drill_pth$(i%) = "Y(G85)") or (drill_pth$(i%) = "N(G85)") or (drill_pth$(i%) = "SY(G85)") or (drill_pth$(i%) = "SN(G85)") then
+				if (drill_pth$(j%) = "Y(G85)") or (drill_pth$(j%) = "N(G85)") or (drill_pth$(j%) = "SY(G85)") or (drill_pth$(j%) = "SN(G85)") then
+					if (sort_drill_tsize#(i%) > sort_drill_tsize#(j%)) then
+						slot_count% = slot_count% + 1
+					end if
+				end if
+			end if
+		end if
+	next
+
+	if (drill_pth$(i%) = "Y") or (drill_pth$(i%) = "N") or (drill_pth$(i%) = "V-CUT") or (drill_pth$(i%) = "HPL") or (drill_pth$(i%) = "무공차") then
+		nc_set_tool_id@ drill_table%,i%,count%
+	elseif (drill_pth$(i%) = "Y(G85)") or (drill_pth$(i%) = "N(G85)") or (drill_pth$(i%) = "SY(G85)") or (drill_pth$(i%) = "SN(G85)") then
+		nc_set_tool_id@ drill_table%,i%,slot_count% + max_count%
+	end if
+next
+
+;;== Export drill & input drill
+print_msg "Sorting"
+!include "c:\act_60\scr(main)\setup.scr"
+
+export_name$ = temp_export_dir$ + model_name$ + "_" + app_drill_layer$
+setup_fmtype@ 1,5
+drill_out@ drill_layer%,export_name$
+
+edit_removelyr@ drill_layer%
+drill_layer% = 1000
+nc_delete_table@ drill_table%
+
+drill_layer% = blanklayer!
+nc_add_table@ 3
+nc_import_drill_pl@ drill_layer%,0,export_name$
+
+edit_layer@ drill_layer%,10,10,-2,-2, app_drill_layer$
+kill export_name$
+
+setlayer@ drill_layer%
+layer_alloff@ 1
+
+drill_table% = tooltable!
+drill_ref_max% = highesttoolref!
+
+nc_exp_tool_order_by_toolnum@ drill_table%
+
+;;== Table reading
+for i% = 1 to drill_ref_max%
+	set_drill_tool@ i%
+	sort_drill_tsize#(i%) = toolsize!
+	nc_set_tool_id@ drill_table%,i%,i%
+next
+
+fdrill_layer% = 1000
+sdrill_layer% = 1000
+!include "C:\ACT_60\Scr(main)\drl_info.scr"
+
+drill_table% = tooltable!
+nc_exp_tool_order_by_toolnum@ drill_table%
+drill_ref_max% = highesttoolref!
+
+drill_table% = tooltable!
+nc_set_table_name@ drill_table%,app_drill_layer$
+
+drill_firstlast@ 0
+drill_sort_set@ 2,0,1.27,drill_layer%
+drill_sort@ 0,0,0,0
+
+delete_error_list@ 5,drill_layer%
+nc_analysis_drill_errors@ drill_layer%,1,1,1,0
+
+close_msg
+layer_renumber@
+
+;;== remove tool table
+for layer% = 0 to 100
+	if layer% <= highestlayer! then
+		setlayer@ layer%
+		if tooltable! <> 0 then
+			exist_drill_table%(tooltable!) = 1
+		end if
+	end if
+next
+
+for current_table% = 1 to 100
+	if exist_drill_table%(current_table%) = 1000 then
+		nc_delete_table@ current_table%
+	end if
+next
+
+util_camed@
+'view_SuppressGrphcs@ 0
+print_msg "Automobile Tool Sort Done"
+delay (500)
+close_msg

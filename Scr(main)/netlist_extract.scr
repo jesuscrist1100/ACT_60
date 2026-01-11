@@ -1,0 +1,191 @@
+;;== Netlist Extract
+if netlist_extract% <> 1 then
+	!include "c:\act_60\scr(main)\inithalize.scr"
+	!include "c:\act_60\scr(main)\slave_or_master.scr"
+	!include "c:\act_60\scr(main)\dbname.scr"
+	!include "c:\act_60\scr(main)\cam_info_load.scr"
+	!include "c:\act_60\scr(main)\layer_max.scr"
+	!include "c:\act_60\scr(main)\board_attrib.scr"
+	!include "c:\act_60\scr(main)\layup_dim.scr"
+	!include "c:\act_60\scr(main)\layer_control.scr"
+	!include "c:\act_60\scr(main)\cam_info_create.scr"
+	!include "c:\act_60\scr(main)\gnd_info_load.scr"
+	!include "c:\act_60\scr(main)\gnd_info_create.scr"
+end if
+
+;;== change origin
+setlayer@ out_layer%
+layer_alloff@ 1
+view_window@
+setsnap@ 0
+	axy@ visminx!, visminy!
+	axy@ vismaxx!, vismaxy!
+back@
+edit_layer@ out_layer%,14,14,6,0, out_layer$
+change_origin@ visminx!,visminy!
+
+;;== create pth drill
+if nc_pth_layer% = 1000 and pth_layer% <> 1000 then
+	nc_pth_layer% = highestlayer! + 1
+	util_nced@
+	setlayer@ pth_layer%
+	layer_alloff@ 1
+	nc_gerber_to_drill@ pth_layer%,nc_pth_layer%,0,1,1,""
+	edit_layer@ nc_pth_layer%,10,10,21,1,"nc_pth"
+	setlayer@ nc_pth_layer%
+	layer_alloff@ 1
+	nc_pth_table% = tooltable!
+	util_camed@
+end if
+
+;;== Layer attribute
+if outer%(1) <> 1000 then
+	edit_layer@ outer%(1),0,0,0,0,-2
+end if
+
+if layer_max% > 3 then
+	for layer% = inn_layer_min% to inn_layer_max%
+		if inner%(layer%) <> 1000 then
+			if inner_gndpwr%(layer%) = 0 then
+				edit_layer@ inner%(layer%),0,0,1,0,-2
+			elseif inner_gndpwr%(layer%) = 1 then
+				if inner_compo%(layer%,1) = 1000 then
+					edit_layer@ inner%(layer%),0,0,2,0,-2
+				elseif inner_compo%(layer%,1) <> 1000 then
+					edit_layer@ inner_compo%(layer%,1),0,0,2,0,-2
+				end if
+			end if
+		end if
+	next
+end if
+
+if outer%(2) <> 1000 then
+	edit_layer@ outer%(2),0,0,3,0,-2
+end if
+
+;;== erase layer_set
+for layer_set% = 1 to 1000
+	layerset_delete@ layer_set%
+next
+
+;;== change to smt
+;;== pad가 이동되는것을 방지 하기 위해 smt 변경을 항상으로 변경함
+if version! <> 6.000000 then
+	pad_to_smt% = 0
+else
+	if build_up% = 0 then
+		pad_to_smt% = 0
+	else
+		pad_to_smt% = 0
+	end if
+end if
+
+if pad_to_smt% = 1 then
+	for i% = 1 to layer_max%
+		if layer_serial%(i%) <> 1000 then
+			setlayer@ layer_serial%(i%)
+		end if
+	next
+	!include "c:\act_60\scr(main)\throu_to_smt.scr"
+end if
+
+;;== layerset add
+;;== all layer set
+layerset_add@ 1,2,drill_layer$
+layerset_setThruDrill@ drill_layer%
+
+if nc_pth_layer% <> 1000 then
+	layerset_setThruDrill@ nc_pth_layer%
+end if
+
+if outer%(1) <> 1000 then
+	layerset_setlyr@ 1,layer_min%,layer_serial%(1)
+end if
+
+if layer_max% > 3 then
+	for layer% = inn_layer_min% to inn_layer_max%
+		if inner%(layer%) <> 1000 then
+			if inner_gndpwr%(layer%) = 0 then
+				layerset_setlyr@ 1,layer%,layer_serial%(layer%)
+			elseif inner_gndpwr%(layer%) = 1 then
+				if inner_compo%(layer%,1) = 1000 then
+					layerset_setlyr@ 1,layer%,layer_serial%(layer%)
+				elseif inner_compo%(layer%,1) <> 1000 then
+					layerset_setlyr@ 1,layer%,inner_compo%(layer%,1)
+				end if
+			end if
+		end if
+	next
+end if
+
+if outer%(2) <> 1000 then
+	layerset_setlyr@ 1,layer_max%,layer_serial%(layer_max%)
+end if
+
+count% = 2
+if build_up% = 1 then
+	if ivh_comp% <> 0 then
+		for id% = inn_layer_min% to ivh_comp%
+			if ivh_drill%(id%) <> 1000 then
+				cut% = instr(1,ivh_drill$(id%),"-")
+				start_layer$ = mid$(ivh_drill$(id%), 4, cut% - 4)
+				start_layer% = val(start_layer$)
+				end_layer$ = mid$(ivh_drill$(id%), cut% + 1, 2)
+				end_layer% = val(end_layer$)
+
+				layerset_add@ count%,1,ivh_drill$(id%)
+				layerset_setdrill@ count%,ivh_drill%(id%)
+				for i% = start_layer% to end_layer%
+					layerset_setlyr@ count%,i%,layer_serial%(i%)
+				next
+				count% = count% + 1
+			end if
+		next
+	end if
+	for bd% = 1 to bvh_and_ivh_layer_max%
+		if bvh_drill%(bd%) <> 1000 then
+			cut% = instr(1,bvh_drill$(bd%),"-")
+			start_layer$ = mid$(bvh_drill$(bd%), 4, cut% - 4)
+			start_layer% = val(start_layer$)
+			end_layer$ = mid$(bvh_drill$(bd%), cut% + 1, 2)
+			end_layer% = val(end_layer$)
+			layerset_add@ count%,1,bvh_drill$(bd%)
+			layerset_setdrill@ count%,bvh_drill%(bd%)
+			for i% = start_layer% to end_layer%
+				Layerset_setlyr@ count%,i%,layer_serial%(i%)
+			next
+			count% = count% + 1
+		end if
+	next
+end if
+
+if out_core% = 1 then
+	for i% = 1 to oc_max%
+		if oc_drill%(i%) <> 1000 then
+			cut% = instr(1,oc_drill$(i%),"-")
+			start_layer$ = mid$(oc_drill$(i%), 4, cut% - 4)
+			start_layer% = val(start_layer$)
+			end_layer$ = mid$(oc_drill$(i%), cut% + 1, 2)
+			end_layer% = val(end_layer$)
+
+			layerset_add@ count%,1,oc_drill$(i%)
+			layerset_setdrill@ count%,oc_drill%(i%)
+			for count_layer% = start_layer% to end_layer%
+				layerset_setlyr@ count%,count_layer%,layer_serial%(count_layer%)
+			next
+			count% = count% + 1
+		end if
+	next
+end if
+
+layerset_setThruDrill@ drill_layer%
+if nc_pth_layer% <> 1000 then
+	layerset_setThruDrill@ nc_pth_layer%
+end if
+
+netextract4@ 0,1,1,2,0
+
+;;== smt dcode to thru
+if pad_to_smt% = 1 then
+	!include "c:\act_60\scr(main)\smt_to_throu.scr"
+end if

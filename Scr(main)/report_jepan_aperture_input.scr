@@ -1,0 +1,38 @@
+;;== Input jepan aperture
+layer_renumber@
+open input_file$ for input as #1
+	do
+		line input #1, input_data$
+		if input_data$ <> "" then
+			if right$(input_data$,2) = "mm" and (instr(1,input_data$,"D") <> 0) then
+				dcode% = 1000
+				dcode_start% = instr(1,input_data$,"D") + 1
+				dcode_end% = instr(dcode_start%,input_data$,":") + 1
+				be% = dcode_end% - dcode_start%
+				dcode$ = mid$(input_data$, dcode_start%, be%)
+				dcode% = dcode$
+
+				size# = 1000
+				size$ = right$(input_data$,9)
+				size$ = ltrim$(rtrim$(size$))
+				size$ = left$(size$,6)
+				size# = val(size$)
+
+				shape% = 1000
+				if instr(1,input_data$,"丸アパ") <> 0 then
+					shape% = 1
+				elseif instr(1,input_data$,"角アパ") <> 0 then
+					shape% = 2
+				end if
+
+				if (dcode% <> 1000) and (size# <> 1000) and (shape% <> 1000) then
+					edit_aperture@ dcode%,shape%,size#,size#,dcode%,""
+				end if
+			end if
+		end if
+	loop until eof (1)
+close #1
+
+print_msg "Jepan Aperture Input Done"
+delay (500)
+close_msg

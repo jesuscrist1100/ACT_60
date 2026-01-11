@@ -1,0 +1,17 @@
+;;== company file Create
+	company_file_exist% = 0
+	company_file$ = "C:\ACT_60\Tools\company.info"
+	if fileexists (caminfo_file$) then
+		kill company_file$
+		company_file_exist% = 0
+	else
+		company_file_exist% = 0
+	end if
+
+	if company_file_exist% = 0 then
+		open company_file$ for output as #100
+			_print #100, "intime"
+		close #100
+	end if
+
+;;== end of Information file Create

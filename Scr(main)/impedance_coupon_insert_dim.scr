@@ -1,0 +1,77 @@
+;;== impedance_coupon_insert
+if impedance_coupon_insert_dim% = 0 then
+	if layer_max% > 3 and inner_gndpwr_dim% = 0 then
+		dim inner_gndpwr%(inn_layer_min% to inn_layer_max%)
+		inner_gndpwr_dim% = 1
+	end if
+	inner_gndpwr_dim% = 1
+end if
+
+!include "c:\act_60\scr(main)\slave_or_master.scr"
+!include "c:\act_60\scr(main)\gnd_info_load.scr"
+
+if impedance_coupon_insert_dim% = 0 then
+	;;== single
+	dim single_impedance_layer%(layer_min% to layer_max%)
+	dim single_impedance_ohm$(layer_min% to layer_max%)
+	dim single_impedance_width$(layer_min% to layer_max%)
+	for layer% = layer_min% to layer_max%
+		single_impedance_width$(layer%) = ""
+		single_impedance_ohm$(layer%) = "50"
+	next
+	dim single_impedance_width#(layer_min% to layer_max%)
+
+	dim single_wire_xcoord#(layer_min% to layer_max%, 1 to 3)
+	dim single_wire_ycoord#(layer_min% to layer_max%, 1 to 3)
+
+	;;== diff
+	dim diff1_impedance_layer%(layer_min% to layer_max%)
+	dim diff1_impedance_ohm$(layer_min% to layer_max%)
+	dim diff1_impedance_width$(layer_min% to layer_max%)
+	dim diff1_impedance_space$(layer_min% to layer_max%)
+	for layer% = layer_min% to layer_max%
+		diff1_impedance_width$(layer%) = ""
+		diff1_impedance_space$(layer%) = ""
+		diff1_impedance_ohm$(layer%) = "100"
+	next
+
+	dim diff1_impedance_width#(layer_min% to layer_max%)
+	dim diff1_impedance_space#(layer_min% to layer_max%)
+	dim diff1_wire_xcoord#(layer_min% to layer_max%, 1 to 3, 1 to 2)
+	dim diff1_wire_ycoord#(layer_min% to layer_max%, 1 to 3, 1 to 2)
+
+	;;== diff2
+	dim diff2_impedance_layer%(layer_min% to layer_max%)
+	dim diff2_impedance_ohm$(layer_min% to layer_max%)
+	dim diff2_impedance_width$(layer_min% to layer_max%)
+	dim diff2_impedance_space$(layer_min% to layer_max%)
+	for layer% = layer_min% to layer_max%
+		diff2_impedance_width$(layer%) = ""
+		diff2_impedance_space$(layer%) = ""
+		diff2_impedance_ohm$(layer%) = "90"
+	next
+	dim diff2_impedance_width#(layer_min% to layer_max%)
+	dim diff2_impedance_space#(layer_min% to layer_max%)
+	dim diff2_wire_xcoord#(layer_min% to layer_max%, 1 to 3, 1 to 2)
+	dim diff2_wire_ycoord#(layer_min% to layer_max%, 1 to 3, 1 to 2)
+
+	;;== diff3
+	dim diff3_impedance_layer%(layer_min% to layer_max%)
+	dim diff3_impedance_ohm$(layer_min% to layer_max%)
+	dim diff3_impedance_width$(layer_min% to layer_max%)
+	dim diff3_impedance_space$(layer_min% to layer_max%)
+	for layer% = layer_min% to layer_max%
+		diff3_impedance_width$(layer%) = ""
+		diff3_impedance_space$(layer%) = ""
+		diff3_impedance_ohm$(layer%) = "90"
+	next
+	dim diff3_impedance_width#(layer_min% to layer_max%)
+	dim diff3_impedance_space#(layer_min% to layer_max%)
+	dim diff3_wire_xcoord#(layer_min% to layer_max%, 1 to 3, 1 to 2)
+	dim diff3_wire_ycoord#(layer_min% to layer_max%, 1 to 3, 1 to 2)
+
+	;;== posi_plane
+	dim posi_plane%(layer_min% to layer_max%)
+
+	impedance_coupon_insert_dim% = 1
+end if

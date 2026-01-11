@@ -1,0 +1,223 @@
+;;== Same tool conjunction
+layer_renumber@
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\dbname.scr"
+
+;;== tool_sort_dim
+!include "c:\act_60\scr(main)\drill_dim.scr"
+if tool_sort_dim% = 0 then
+	dim sort_drill_tsize#(1 to 100)
+	dim sort_drill_sep$(1 to 100)
+
+	dim exist_drill_table%(1 to 100)
+	for i% = 1 to drill_ref_max%
+		sort_drill_tsize#(i%) = 1000
+	next
+	for i% = 1 to 100
+		exist_drill_table%(i%) = 1000
+	next
+	tool_sort_dim% = 1
+end if
+
+if auto_mode% = 1 then
+	setlayer@ drill_layer%
+	layer_alloff@ 1
+end if
+
+app_drill_layer% = activelayer!
+app_drill_layer$ = layername!
+app_drill_layer_type% = Layertype!
+
+if app_drill_layer_type% <> 21 then
+	print "It is not a drill layer."
+	exit macro
+end if
+
+if version! <> 6.000000 then
+	util_paneled@
+	explode_flattenpanel@
+	util_camed@
+end if
+
+drill_layer% = app_drill_layer%
+layer_alloff@ 1
+view_redraw@
+util_nced@
+
+util_camed@
+mill_path_error_layer% = blanklayer!
+edit_layer@ mill_path_error_layer%,-1,-1,-1,-1,"mill_path_error"
+
+setlayer@ drill_layer%
+layer_alloff@ 1
+
+edit_move@
+	seteditdraw@ 0
+	seteditflash@ 0
+	seteditdrill@ 0
+	edit_selectall2@
+	movetolayer@ mill_path_error_layer%
+back@
+
+setlayer@ mill_path_error_layer%
+layer_alloff@ 1
+if layerblank! then
+	edit_removelyr@ mill_path_error_layer%
+	mill_path_error_layer% = 1000
+else
+	print "MILL_PATH ERROR, 확인 하세요."
+end if
+
+;;== Table reading
+setlayer@ app_drill_layer%
+layer_alloff@ 1
+
+setlayer@ drill_layer%
+layer_alloff@ 1
+drill_table% = tooltable!
+drill_ref_max% = highesttoolref!
+
+;;== 빈ref 삭제를 위해서 출력 후 입력
+print_msg "Sorting"
+!include "c:\act_60\scr(main)\setup.scr"
+
+export_name$ = temp_export_dir$ + model_name$ + "_" + app_drill_layer$
+setup_fmtype@ 1,5
+drill_out@ app_drill_layer%,export_name$
+
+edit_removelyr@ app_drill_layer%
+app_drill_layer% = 1000
+nc_delete_table@ drill_table%
+
+drill_layer% = blanklayer!
+nc_add_table@ 3
+nc_import_drill_pl@ drill_layer%,0,export_name$
+edit_layer@ drill_layer%,10,10,21,1, app_drill_layer$
+
+setlayer@ drill_layer%
+layer_alloff@ 1
+drill_table% = tooltable!
+drill_ref_max% = highesttoolref!
+nc_set_table_name@ drill_table%,app_drill_layer$
+
+;;== Table reading
+for i% = 1 to drill_ref_max%
+	set_drill_tool@ i%
+	sort_drill_tsize#(i%) = toolsize!
+next
+
+;;== 0개 툴 지우기
+for i% = 1 to drill_ref_max%
+	if sort_drill_tsize#(i%) <> 1000 then
+		set_drill_tool@ i%
+
+		;; 빈툴 삭제
+		if lyrdrillcount! = 0 and sort_drill_tsize#(i%) <> 1000 then
+			nc_delete_tool@ drill_table%,i%
+			deleted_tool%(i%) = 1
+			sort_drill_tsize#(i%) = 0
+		end if
+	end if
+next
+
+;;== 같은 툴 변경 및 삭제
+for i% = 1 to drill_ref_max%
+	if sort_drill_tsize#(i%) <> 0 and deleted_tool%(i%) = 0 then
+		set_drill_tool@ i%
+
+		if lyrdrillcount! <> 0 then
+			for j% = 1 to drill_ref_max%
+				if sort_drill_tsize#(j%) <> 0 and deleted_tool%(j%) = 0 then
+					if (sort_drill_tsize#(j%) = sort_drill_tsize#(i%)) and (j% > i%) then
+						nc_edit_change_tool@
+							setbytoolref@ j%
+							setbytabid@ ""
+							edit_selectall2@
+							nc_change_tool@ i%
+						back@
+						back@
+						nc_delete_tool@ drill_table%,j%
+						sort_drill_tsize#(j%) = 0
+						deleted_tool%(j%) = 1
+					end if
+				end if
+			next
+		end if
+	end if
+next
+
+for i% = 1 to drill_ref_max%
+	if deleted_tool%(i%) = 0 then
+		if deleted_tool%(i%) = 0 then
+			set_drill_tool@ i%
+			if lyrdrillcount! <> 0 then
+				count% = 1
+				for j% = 1 to drill_ref_max%
+					if deleted_tool%(j%) = 0 then
+						if (sort_drill_tsize#(j%) < sort_drill_tsize#(i%)) then
+							count% = count% + 1
+						end if
+					end if
+				next
+				nc_set_tool_id@ drill_table%,i%,count%
+			end if
+		end if
+	end if
+next
+nc_exp_tool_order_by_toolnum@ drill_table%
+
+;;== 드릴 출력 소팅
+print_msg "Sorting"
+!include "c:\act_60\scr(main)\setup.scr"
+
+export_name$ = temp_export_dir$ + model_name$ + "_" + app_drill_layer$
+setup_fmtype@ 1,5
+drill_out@ drill_layer%,export_name$
+
+edit_removelyr@ drill_layer%
+drill_layer% = 1000
+nc_delete_table@ drill_table%
+
+drill_layer% = blanklayer!
+nc_add_table@ 3
+nc_import_drill_pl@ drill_layer%,0,export_name$
+edit_layer@ drill_layer%,10,10,21,1, app_drill_layer$
+
+setlayer@ drill_layer%
+layer_alloff@ 1
+drill_table% = tooltable!
+nc_set_table_name@ drill_table%,app_drill_layer$
+
+;;== drill sort closet
+drill_firstlast@ 0
+drill_sort_set@ 2,0,1.27,drill_layer%
+drill_sort@ 0,0,0,0
+
+delete_error_list@ 5,drill_layer%
+nc_analysis_drill_errors@ drill_layer%,1,1,1,0
+
+close_msg
+
+layer_renumber@
+
+;;== remove tool table
+for layer% = 0 to 100
+	if layer% <= highestlayer! then
+		setlayer@ layer%
+		if tooltable! <> 0 then
+			exist_drill_table%(tooltable!) = 1
+		end if
+	end if
+next
+
+for current_table% = 1 to 100
+	if exist_drill_table%(current_table%) = 1000 then
+		nc_delete_table@ current_table%
+	end if
+next
+
+util_camed@
+'view_SuppressGrphcs@ 0
+print_msg "Tool Sort Done"
+delay (500)
+close_msg

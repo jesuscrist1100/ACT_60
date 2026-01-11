@@ -1,0 +1,44 @@
+;;== Make custom aperture
+pi# = 0.25
+for i% = 10 to 132
+	pii$ = pi#
+	pi1$ = left$(pii$,1)
+	pi2$ = mid$(pii$,3,2)
+	pi$ = "D" + pi1$ + pi2$
+
+;;== Make aperture
+	edit_aperture@ i%,7,pi#,pi#,0,""
+	setdcode@ i%
+	add_flash@
+	axy@ 0,0
+	back@
+
+;;== Change to custom
+	k% = i% + 500
+	begin_draw2custom@
+	view_pan@
+	axy@ -10.0000,-10.0000
+	end@
+	setsnap@ 0
+	axy@ -10.0000,-10.0000
+	setsnap@ 1
+	view_pan@
+	axy@ 0.0000,0.0000
+	end@
+	setsnap@ 0
+	axy@ 0.0000,0.0000
+	setsnap@ 1
+	back@
+	add_draw2custom1@ 0,pi$
+	edit_aperture@ k%,6,0,0,0,pi$
+	back@
+
+;;== Delete all and prepare next
+	edit_delete@
+		seteditcmp@ 1
+		seteditvia@ 1
+		edit_selectall2@
+	delete_edits@ 4,1
+	back@
+	pi# = pi# + 0.05
+next

@@ -1,0 +1,423 @@
+;;== Insert Array Number
+layer_renumber@
+app_layer% = activelayer!
+layer_alloff@ 1
+
+pcs_xea$ = "1"
+pcs_yea$ = "1"
+
+kit_xea$ = "1"
+kit_yea$ = "1"
+
+dire1$ = "좌우우선"
+dire2$ = "상하우선"
+pcs_dire% = 2
+kit_dire% = 2
+
+insert_kit_num% = 1
+insert_pcs_num% = 1
+
+num_method% = 1
+num_method1$ = "10=A"
+num_method2$ = "10=10"
+
+openform #1,50,16, "배열번호", character, ok
+	addform #1,1,0, "PCS X배열갯수", print
+	addform #1,25,0, "☞", print
+	addform #1,35,0, "", input, pcs_xea$, 10
+	addform #1,1,1, "PCS Y배열갯수", print
+	addform #1,25,1, "☞", print
+	addform #1,35,1, "", input, pcs_yea$, 10
+	addform #1,1,2, "PCS 방향선택", choice, pcs_dire%,dire1$,dire2$
+
+	addform #1,1,6, "KIT X배열갯수", print
+	addform #1,25,6, "☞", print
+	addform #1,35,6, "", input, kit_xea$, 10
+	addform #1,1,7, "KIT Y배열갯수", print
+	addform #1,25,7, "☞", print
+	addform #1,35,7, "", input, kit_yea$, 10
+	addform #1,1,8, "KIT 방향선택", choice, kit_dire%,dire1$,dire2$
+	addform #1,1,11, "키트번호삽입", check, insert_kit_num%
+	addform #1,1,12, "피스번호삽입", check, insert_pcs_num%
+	addform #1,25,11, "번호삽입방법", choice, num_method%,num_method1$,num_method2$
+displayform #1
+deleteform #1
+
+pcs_xea% = val(pcs_xea$)
+pcs_yea% = val(pcs_yea$)
+pcs_ea% = pcs_xea% * pcs_yea%
+
+dim pcs_num$(1 to pcs_ea%)
+
+for i% = 1 to pcs_ea%
+	i$ = i%
+	if i% > 9 then
+		if num_method% = 1 then
+			asc_code% = 65 + (i% - 10)
+			pcs_num$(i%) = CHR$(asc_code%)
+		else
+			pcs_num$(i%) = i$
+		end if
+	else
+		pcs_num$(i%) = "0" + i$
+	end if
+next
+
+kit_xea% = val(kit_xea$)
+kit_yea% = val(kit_yea$)
+kit_ea% = kit_xea% * kit_yea%
+
+dim kit_num$(1 to kit_ea%)
+for i% = 1 to kit_ea%
+	i$ = i%
+	if i% > 9 then
+		if num_method% = 1 then
+			asc_code% = 65 + (i% - 10)
+			pcs_num$(i%) = CHR$(asc_code%)
+		else
+			pcs_num$(i%) = i$
+		end if
+	else
+		kit_num$(i%) = i$
+	end if
+next
+
+temp_layer% = blanklayer!
+edit_layer@ temp_layer%,15,15,4,1, "temp"
+
+;;== 좌표 Input 받기
+view_redraw@
+setsnap@ 0
+suspend "텍스트의 센터를 클릭"
+getmousepos@ "텍스트의 센터를 클릭"
+If Button! = 1 then
+	first_coord_x# = mouseposx!
+	first_coord_y# = mouseposy!
+end if
+
+;;== temp layer로 복사
+setlayer@ app_layer%
+layer_alloff@ 1
+setsnap@ 1
+edit_copy@
+	seteditflash@ 0
+	axy@ first_coord_x#,first_coord_y#
+	setcoplayer@ temp_layer%,1
+copy_to_layer@
+back@
+
+setlayer@ temp_layer%
+layer_alloff@ 1
+
+area_minx# = visminx!
+area_miny# = visminy!
+area_maxx# = vismaxx!
+area_maxy# = vismaxy!
+area_center_x# = first_coord_x#
+area_center_y# = first_coord_y#
+
+query_all@
+	setsnap@ 1
+	setsnapdist@ 50
+	axy@ area_center_x#,area_center_y#
+	query_found% = queryfound!
+	if query_found% = 1 then
+		if version! = 6.000000 then
+			dcode_sizex# = dcodesizex!
+	 		dcode_sizey# = dcodesizey!
+		elseif version! <> 6.000000 then
+	 		dcode_sizex# = DcodeExtentsx!
+			dcode_sizey# = DcodeExtentsy!
+		end if
+
+		dcode_sizex# = dcodesizex!
+ 		dcode_sizey# = dcodesizey!
+	elseif query_found% = 0 then
+		print "Not Any Data(1)."
+		explode_custom@
+			edit_selectall2@
+			explode_FillCustPoly@ -1
+		back@
+		edit_removelyr@ temp_layer%
+		temp_layer% = 1000
+		setsnap@ 1
+		setsnapdist@ 50
+		view_window@
+		setsnap@ 0
+			axy@ visminx!, visminy!
+			axy@ vismaxx!, vismaxy!
+		back@
+		exit macro
+	end if
+back@
+
+;;== 좌표 Input 받기
+suspend "SNAP Layer를 Active 하고 Resume"
+setsnap@ 1
+setsnapdist@ 30
+
+;;== 키트 인식
+view_redraw@
+getmousepos@ "키트 시작 좌표 클릭"
+If Button! = 1 then
+	start_coord_x# = Coordx!
+	start_coord_y# = Coordy!
+	Addmarker@ 1,start_coord_x#,start_coord_y#,5
+end if
+
+if pcs_yea% <> 1 then
+	suspend "Y축 이동 거리 인식 Resume"
+	setsnap@ 1
+	setsnapdist@ 30
+	view_redraw@
+	getmousepos@ "Y축으로 이동 거리 인식"
+	If Button! = 1 then
+		temp_coord_x# = Coordx!
+		end_coord_y# = Coordy!
+		Addmarker@ 1,temp_coord_x#,end_coord_y#,5
+	end if
+	clearmarkers@
+	setsnap@ 1
+	setsnapdist@ 30
+
+	if start_coord_x# <> temp_coord_x# then
+		print "X좌표가 같지 않습니다"
+		exit macro
+	end if
+end if
+
+if pcs_xea% <> 1 then
+	suspend "X축 이동 거리 인식 Resume"
+	setsnap@ 1
+	setsnapdist@ 30
+	view_redraw@
+	getmousepos@ "X축으로 이동 거리 인식"
+	If Button! = 1 then
+		end_coord_x# = Coordx!
+		temp_coord_y# = Coordy!
+		Addmarker@ 1,end_coord_x#,temp_coord_y#,5
+	end if
+	clearmarkers@
+	setsnap@ 1
+	setsnapdist@ 30
+
+	if start_coord_y# <> temp_coord_y# then
+		print "Y좌표가 같지 않습니다"
+		exit macro
+	end if
+end if
+
+;;== 판넬 인식
+if kit_yea% <> 1 then
+	suspend "판넬의 Y축 이동 거리 인식 Resume"
+	setsnap@ 1
+	setsnapdist@ 30
+	view_redraw@
+	getmousepos@ "판넬의 Y축으로 이동 거리 인식"
+	If Button! = 1 then
+		temp_end_coord_x# = Coordx!
+		panel_end_coord_y# = Coordy!
+		Addmarker@ 1,temp_end_coord_x#,panel_end_coord_y#,5
+	end if
+	clearmarkers@
+	setsnap@ 1
+	setsnapdist@ 30
+
+	if start_coord_x# <> temp_end_coord_x# then
+		print "X좌표가 같지 않습니다"
+		exit macro
+	end if
+end if
+
+if kit_xea% <> 1 then
+	suspend "판넬의 X축 이동 거리 인식 Resume"
+	setsnap@ 1
+	setsnapdist@ 30
+	view_redraw@
+	getmousepos@ "X축으로 이동 거리 인식"
+	If Button! = 1 then
+		panel_end_coord_x# = Coordx!
+		temp_end_coord_y# = Coordy!
+		Addmarker@ 1,panel_end_coord_x#,temp_end_coord_y#,5
+	end if
+	clearmarkers@
+	setsnap@ 1
+	setsnapdist@ 30
+
+	if start_coord_y# <> temp_end_coord_y# then
+		print "Y좌표가 같지 않습니다"
+		exit macro
+	end if
+end if
+
+pcs_dist_x# = end_coord_x# - start_coord_x#
+pcs_dist_y# = end_coord_y# - start_coord_y#
+
+kit_dist_x# = panel_end_coord_x# - start_coord_x#
+kit_dist_y# = panel_end_coord_y# - start_coord_y#
+
+setlayer@ app_layer%
+layer_alloff@ 1
+
+kit_count% = 1
+
+if pcs_dire% = 2 and kit_dire% = 2 then
+	for kit_x% = 1 to kit_xea%
+		for kit_y% = 1 to kit_yea%
+			count% = 1
+			for x% = 1 to pcs_xea%
+				for y% = 1 to pcs_yea%
+					change_center_x# = area_center_x# + (pcs_dist_x# * (x% - 1)) + (kit_dist_x# * (kit_x% - 1))
+					change_center_y# = area_center_y# + (pcs_dist_y# * (y% - 1)) + (kit_dist_y# * (kit_y% - 1))
+
+					view_window@
+						axy@ change_center_x#-3,change_center_y#-3
+						axy@ change_center_x#+3,change_center_y#+3
+					back@
+
+					array_num$ = ""
+					if insert_kit_num% = 1 then
+						array_no$ = array_num$ + kit_num$(kit_count%)
+					end if
+					if insert_pcs_num% = 1 then
+						array_no$ = array_num$ + pcs_num$(count%)
+					end if
+
+					change_text@
+						setsnap@ 1
+						axy@ change_center_x#,change_center_y#
+						edit_chgtext@ array_no$
+					back@
+					setsnap@ 0
+					count% = count% + 1
+				next
+			next
+			kit_count% = kit_count% + 1
+		next
+	next
+
+elseif pcs_dire% = 1 and kit_dire% = 1 then
+	for kit_y% = 1 to kit_yea%
+		for kit_x% = 1 to kit_xea%
+			count% = 1
+			for y% = 1 to pcs_yea%
+				for x% = 1 to pcs_xea%
+					change_center_x# = area_center_x# + (pcs_dist_x# * (x% - 1)) + (kit_dist_x# * (kit_x% - 1))
+					change_center_y# = area_center_y# + (pcs_dist_y# * (y% - 1)) + (kit_dist_y# * (kit_y% - 1))
+
+					view_window@
+						axy@ change_center_x#-3,change_center_y#-3
+						axy@ change_center_x#+3,change_center_y#+3
+					back@
+
+					array_num$ = ""
+					if insert_kit_num% = 1 then
+						array_no$ = array_num$ + kit_num$(kit_count%)
+					end if
+					if insert_pcs_num% = 1 then
+						array_no$ = array_num$ + pcs_num$(count%)
+					end if
+
+					change_text@
+						setsnap@ 1
+						axy@ change_center_x#,change_center_y#
+						edit_chgtext@ array_no$
+					back@
+					setsnap@ 0
+					count% = count% + 1
+				next
+			next
+			kit_count% = kit_count% + 1
+		next
+	next
+
+elseif pcs_dire% = 2 and kit_dire% = 1 then
+	for kit_y% = 1 to kit_yea%
+		for kit_x% = 1 to kit_xea%
+			count% = 1
+			for x% = 1 to pcs_xea%
+				for y% = 1 to pcs_yea%
+					change_center_x# = area_center_x# + (pcs_dist_x# * (x% - 1)) + (kit_dist_x# * (kit_x% - 1))
+					change_center_y# = area_center_y# + (pcs_dist_y# * (y% - 1)) + (kit_dist_y# * (kit_y% - 1))
+
+					view_window@
+						axy@ change_center_x#-3,change_center_y#-3
+						axy@ change_center_x#+3,change_center_y#+3
+					back@
+
+					array_num$ = ""
+					if insert_kit_num% = 1 then
+						array_no$ = array_num$ + kit_num$(kit_count%)
+					end if
+					if insert_pcs_num% = 1 then
+						array_no$ = array_num$ + pcs_num$(count%)
+					end if
+
+					change_text@
+						setsnap@ 1
+						axy@ change_center_x#,change_center_y#
+						edit_chgtext@ array_no$
+					back@
+					setsnap@ 0
+					count% = count% + 1
+				next
+			next
+			kit_count% = kit_count% + 1
+		next
+	next
+
+elseif pcs_dire% = 1 and kit_dire% = 2 then
+	for kit_x% = 1 to kit_xea%
+		for kit_y% = 1 to kit_yea%
+			count% = 1
+			for y% = 1 to pcs_yea%
+				for x% = 1 to pcs_xea%
+					change_center_x# = area_center_x# + (pcs_dist_x# * (x% - 1)) + (kit_dist_x# * (kit_x% - 1))
+					change_center_y# = area_center_y# + (pcs_dist_y# * (y% - 1)) + (kit_dist_y# * (kit_y% - 1))
+
+					view_window@
+						axy@ change_center_x#-3,change_center_y#-3
+						axy@ change_center_x#+3,change_center_y#+3
+					back@
+
+					array_num$ = ""
+					if insert_kit_num% = 1 then
+						array_no$ = array_num$ + kit_num$(kit_count%)
+					end if
+					if insert_pcs_num% = 1 then
+						array_no$ = array_num$ + pcs_num$(count%)
+					end if
+
+					change_text@
+						setsnap@ 1
+						axy@ change_center_x#,change_center_y#
+						edit_chgtext@ array_no$
+					back@
+					setsnap@ 0
+					count% = count% + 1
+				next
+			next
+			kit_count% = kit_count% + 1
+		next
+	next
+
+end if
+
+;;== resume setting
+setsnap@ 1
+setsnapdist@ 20
+
+setlayer@ app_layer%
+view_window@
+setsnap@ 0
+	axy@ visminx!, visminy!
+	axy@ vismaxx!, vismaxy!
+back@
+
+edit_removelyr@ temp_layer%
+temp_layer% = 1000
+
+print_msg "배열번호넣기 완료"
+delay (500)
+close_msg
+

@@ -1,0 +1,133 @@
+;;== Export AOI data
+view_SuppressGrphcs@ 1
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\day.scr"
+!include "c:\act_60\scr(main)\cam_info_load.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+!include "c:\act_60\scr(main)\board_attrib.scr"
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+!include "c:\act_60\scr(main)\pnl_dbname.scr"
+!include "c:\act_60\scr(main)\cam_info_create.scr"
+!include "c:\act_60\scr(main)\gnd_info_load.scr"
+!include "c:\act_60\scr(main)\gnd_info_create.scr"
+!include "C:\act_60\scr(mjt)\explode_panel.scr"
+!include "C:\act_60\scr(mjt)\ip_mdtlop.scr"
+
+;;== AOI exporting
+aoi_export_dir$ = db_dir$ + model_name$ + "(AOI)\"
+mkdir aoi_export_dir$
+
+bbt_export_dir$ = db_dir$ + model_name$ + "(BBT)\"
+mkdir bbt_export_dir$
+
+!include "c:\act_60\scr(main)\setup.scr"
+setup_fmtunit@ 0,1
+setup_fmtdigits@ 0,4,5
+setup_fmtmode@ 0,0
+setup_fmtzero@ 0,0
+
+com_counter% = 0
+;;== Inner_Layer
+if layer_max% > 3 then
+	for i% = inn_layer_min% to inn_layer_max%
+		reset_composite@ com_counter%
+		edit_compo@ com_counter%,-2,-2,-2,inner$(i%)
+		edit_compo_bkg@ com_counter%, -1
+
+		edit_compo@ com_counter%,0,inner%(i%),1
+		for compo_counter% = 1 to 20
+			if inner_compo%(i%, compo_counter%) <> 1000 then
+				position% = compo_counter%
+				pol% = position% mod 2
+				if pol% = 0 then
+					edit_compo@ com_counter%,position%,inner_compo%(i%, compo_counter%),1
+				elseif pol% = 1 then
+					edit_compo@ com_counter%,position%,inner_compo%(i%, compo_counter%),-1
+				end if
+			end if
+		next
+		export$ = aoi_export_dir$ + inner$(i%)
+		exportgbrfile@ inner%(i%),com_counter%,export$
+		setcompo@ com_counter%
+		com_counter% = com_counter% + 1
+	next
+end if
+
+;;== CUmask_Layer
+if layer_max% > 3 and (out_core% = 1 or mlb_out_core% = 1) then
+	for i% = 1 to 2
+    if cumask%(i%) <> 1000 then
+  		reset_composite@ com_counter%
+  		edit_compo@ com_counter%,-2,-2,-2,cumask$(i%)
+  		edit_compo_bkg@ com_counter%, -1
+  		edit_compo@ com_counter%,0,cumask%(i%),1
+
+      if i% = 1 then
+    		export$ = aoi_export_dir$ + "L" + layer_min$
+      elseif i% = 2 then
+    		export$ = aoi_export_dir$ + "L" + layer_max$
+      end if
+  		exportgbrfile@ cumask%(i%),com_counter%,export$
+  		setcompo@ com_counter%
+  		com_counter% = com_counter% + 1
+    end if
+	next
+end if
+
+;;== Outer_Layer
+for i% = 1 to 2
+	if outer%(i%) <> 1000 then
+		reset_composite@ com_counter%
+		edit_compo@ com_counter%,-2,-2,-2,outer$(i%)
+		edit_compo_bkg@ com_counter%, -1
+		edit_compo@ com_counter%,0,outer%(i%),1
+		for compo_counter% = 1 to 20
+			if outer_compo%(i%, compo_counter%) <> 1000 then
+				position% = compo_counter%
+				pol% = position% mod 2
+				if pol% = 0 then
+					edit_compo@ com_counter%,position%,outer_compo%(i%, compo_counter%),1
+				elseif pol% = 1 then
+					edit_compo@ com_counter%,position%,outer_compo%(i%, compo_counter%),-1
+				end if
+			end if
+		next
+		export$ = aoi_export_dir$ + outer$(i%)
+		exportgbrfile@ outer%(i%),com_counter%,export$
+		setcompo@ com_counter%
+		com_counter% = com_counter% + 1
+	end if
+next
+
+;;== Border_Layer
+if border_layer% <> 1000 then
+	setlayer@ border_layer%
+	layer_alloff@ 1
+
+	edit_delete@
+		axy@ ppanel_xstart#, ppanel_ystart#
+	back@
+	back@
+
+	reset_composite@ com_counter%
+	edit_compo@ com_counter%,-2,-2,-2,border_layer$
+	edit_compo_bkg@ com_counter%, -1
+	edit_compo@ com_counter%,0,border_layer%,1
+	export$ = aoi_export_dir$ + border_layer$
+	exportgbrfile@ border_layer%,com_counter%,export$
+	export$ = bbt_export_dir$ + border_layer$
+	exportgbrfile@ border_layer%,com_counter%,export$
+	setcompo@ com_counter%
+	com_counter% = com_counter% + 1
+end if
+
+!include "C:\act_60\scr(mjt)\open_pcb.scr"
+update_buttonbars@
+update_dcodebar@
+view_SuppressGrphcs@ 0
+
+print_msg "AOI Export Done"
+delay (500)
+close_msg

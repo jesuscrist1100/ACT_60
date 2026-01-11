@@ -1,0 +1,14 @@
+NAME  PCAD_6
+FILE_EXTENSION apr
+
+VERSION 1
+UNIT MILS
+
+# Shape definitions
+S_ROUND             ROUND
+S_SQUARE            SQUARE
+
+# Line formats:
+FMT_SKIPUNTIL +1 # NUMBER DIAMETER $skipe
+FMT_ROUND      $apid  $xsize  $shape  $skipe
+FMT_SQUARE     $apid  $xsize  $shape  $skipe

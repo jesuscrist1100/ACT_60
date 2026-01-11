@@ -1,0 +1,169 @@
+;;== Drill data export
+;;== Drill Layer
+if drill_scale_ex% = 1 then
+	if (scale_drillxfactor# <> 100000000) or (scale_drillyfactor# <> 100000000) then
+		setlayer@ drill_layer%
+		layer_alloff@ 1
+		temp_layer% = blanklayer!
+		edit_layer@ temp_layer%,1,5,9,1,"temp"
+		edit_scale@ drill_layer%,temp_layer%,scale_drillxfactor#,scale_drillyfactor#
+		layer_alloff@ 1
+		edit_delete@
+			seteditcmp@ 1
+			seteditvia@ 1
+			edit_selectall2@
+		delete_edits@ 4,1
+		setlayer@ temp_layer%
+		layer_alloff@ 1
+		edit_copy@
+		edit_selectall2@
+		setcoplayer@ drill_layer%,1
+		copy_to_layer@
+		back@
+		edit_removelyr@ temp_layer%
+	end if
+
+	setlayer@ drill_layer%
+	layer_alloff@ 1
+
+	!include "c:\act_60\scr(main)\setup.scr"
+	tol_file$ = temp_export_dir$ + model_name$ + " " + layer_min$ + "-" + layer_max$ + "drill.tol"
+	drill_sethdrfile@
+	expdrl_ToolFile@ tol_file$
+	expdrl_generate_Tools@ 0
+
+	export_name$ = temp_export_dir$ + model_name$ + " " + layer_min$ + "-" + layer_max$ + ".drl"
+	setup_fmtdigits@ 1,3,2
+	drill_out@ drill_layer%,export_name$
+end if
+
+if build_up% = 1 then
+  ;;== BVH Drill layer
+	for bd% = 1 to bvh_and_ivh_layer_max%
+		if bvh_scale_ex%(bd%) = 1 then
+			if (scale_bvhxfactor#(bd%) <> 100000000) or (scale_bvhyfactor#(bd%) <> 100000000) then
+				setlayer@ bvh_drill%(bd%)
+				layer_alloff@ 1
+				temp_layer% = blanklayer!
+				edit_layer@ temp_layer%,1,5,9,1,"temp"
+				edit_scale@ bvh_drill%(bd%),temp_layer%,scale_bvhxfactor#(bd%),scale_bvhyfactor#(bd%)
+				layer_alloff@ 1
+				edit_delete@
+					seteditcmp@ 1
+					seteditvia@ 1
+					edit_selectall2@
+				delete_edits@ 4,1
+				setlayer@ temp_layer%
+				layer_alloff@ 1
+				edit_copy@
+				edit_selectall2@
+				setcoplayer@ bvh_drill%(bd%),1
+				copy_to_layer@
+				back@
+				setlayer@ bvh_drill%(bd%)
+				edit_removelyr@ temp_layer%
+			end if
+			setlayer@ bvh_drill%(bd%)
+			layer_alloff@ 1
+
+			tol_file$ = temp_export_dir$ + model_name$ + bvh_drill$(bd%) + ".tol"
+			!include "c:\act_60\scr(main)\setup.scr"
+			drill_sethdrfile@ hdr_file$
+			expdrl_ToolFile@ tol_file$
+
+			ext$ = mid$(bvh_drill$(bd%), 4, 5)
+	    export_name$ = drill_export_dir$ + model_name$ + " " + ext$ + "(X" + stretch_bvhx$(bd%) + "Y" + stretch_bvhy$(bd%) + ")" + ".drl"
+			setup_fmtdigits@ 1,3,2
+			drill_out@ bvh_drill%(bd%),export_name$
+		end if
+	next
+
+  ;;== IVH Drill layer
+	if ivh_comp% <> 0 then
+		for id% = inn_layer_min% to ivh_comp%
+			if ivh_scale_ex%(id%) = 1 then
+				change_origin@ ivh_x_ray_x1#(id%), x_ray_y1#
+				if (scale_ivhxfactor#(id%) <> 100000000) or (scale_ivhyfactor#(id%) <> 100000000) then
+					setlayer@ ivh_drill%(id%)
+					layer_alloff@ 1
+					temp_layer% = blanklayer!
+					edit_layer@ temp_layer%,1,5,9,1,"temp"
+					edit_scale@ ivh_drill%(id%),temp_layer%,scale_ivhxfactor#(id%),scale_ivhyfactor#(id%)
+					layer_alloff@ 1
+					edit_delete@
+						seteditcmp@ 1
+						seteditvia@ 1
+						edit_selectall2@
+					edit_selectall2@
+					delete_edits@ 4,1
+					setlayer@ temp_layer%
+					layer_alloff@ 1
+					edit_copy@
+					edit_selectall2@
+					setcoplayer@ ivh_drill%(id%),1
+					copy_to_layer@
+					back@
+					edit_removelyr@ temp_layer%
+				end if
+				setlayer@ ivh_drill%(id%)
+
+				layer_alloff@ 1
+				tol_file$ = temp_export_dir$ + ivh_drill$(id%) + ".tol"
+				!include "c:\act_60\scr(main)\setup.scr"
+				drill_sethdrfile@ hdr_file$
+				expdrl_ToolFile@ tol_file$
+
+				ext$ = mid$(ivh_drill$(id%), 4, 5)
+  	    export_name$ = drill_export_dir$ + model_name$ + " " + ext$ + "(X" + stretch_ivhx$(id%) + "Y" + stretch_ivhy$(id%) + ")" + ".drl"
+
+				setup_fmtdigits@ 1,3,2
+				drill_out@ ivh_drill%(id%),export_name$
+				change_origin@ -ivh_x_ray_x1#(id%), -x_ray_y1#
+			end if
+		next
+	end if
+end if
+
+;;== oc Drill layer
+if out_core% = 1 then
+	for i% = 1 to oc_max%
+		if oc_scale_ex%(i%) = 1 then
+			if (scale_ocxfactor#(i%) <> 100000000) or (scale_ocyfactor#(i%) <> 100000000) then
+				setlayer@ oc_drill%(i%)
+				layer_alloff@ 1
+				temp_layer% = blanklayer!
+				edit_layer@ temp_layer%,1,5,9,1,"temp"
+				edit_scale@ oc_drill%(i%),temp_layer%,scale_ocxfactor#(i%),scale_ocyfactor#(i%)
+				layer_alloff@ 1
+				edit_delete@
+					seteditcmp@ 1
+					seteditvia@ 1
+					edit_selectall2@
+				delete_edits@ 4,1
+				setlayer@ temp_layer%
+				layer_alloff@ 1
+				edit_copy@
+				edit_selectall2@
+				setcoplayer@ oc_drill%(i%),1
+				copy_to_layer@
+				back@
+				setlayer@ oc_drill%(i%)
+				edit_removelyr@ temp_layer%
+			end if
+			setlayer@ oc_drill%(i%)
+			layer_alloff@ 1
+
+			tol_file$ = temp_export_dir$ + model_name$ + oc_drill$(i%) + ".tol"
+			!include "c:\act_60\scr(main)\setup.scr"
+			drill_sethdrfile@ hdr_file$
+			expdrl_ToolFile@ tol_file$
+
+			ext$ = mid$(oc_drill$(i%), 4, 5)
+ 			export_name$ = drill_export_dir$ + model_name$ + " " + ext$ + ".drl"
+ 	    export_name$ = drill_export_dir$ + model_name$ + " " + ext$ + "(X" + stretch_ocx$(i%) + "Y" + stretch_ocy$(i%) + ")" + ".drl"
+
+			setup_fmtdigits@ 1,3,2
+			drill_out@ oc_drill%(i%),export_name$
+		end if
+	next
+end if

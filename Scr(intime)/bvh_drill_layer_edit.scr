@@ -1,0 +1,51 @@
+;;== BVH drill layer edit
+if build_up% = 1 then
+	for bd% = 1 to bvh_and_ivh_layer_max%
+		if bvh_drill%(bd%) <> 1000 then
+			setlayer@ bvh_drill%(bd%)
+			layer_alloff@ 1
+			pre_bvh_table% = tooltable!
+			set_nc_table@ pre_bvh_table%
+			pre_bvh_ref_max% = highesttoolref!
+
+;;== Adding tool id
+			for i% = 1 to pre_bvh_ref_max%
+				set_drill_tool@ i%
+				j% = toolnum!
+				new_tool% = j% + 1
+				nc_set_tool_id@ pre_bvh_table%,i%,new_tool%
+			next
+			new_bvh_ref_max% = pre_bvh_ref_max% + 1
+			autowin_ref% = pre_bvh_ref_max% + 1
+			autowin_id% = 1
+			if uv_laser% = 1 then
+				autowin_pi# = 0.5
+			else
+ 				autowin_pi# = 1.0
+			end if
+			nc_add_tool@ pre_bvh_table%,autowin_ref%
+			nc_set_tool_id@ pre_bvh_table%,autowin_ref%,autowin_id%
+			nc_set_tool_type@ pre_bvh_table%,autowin_ref%,3
+			nc_set_tool_size@ pre_bvh_table%,autowin_ref%,autowin_pi#
+
+;;== Adding drill hit
+			set_current_toolref@ autowin_ref%
+			nc_add_drill_hit@
+			if bd% mod 2 = 1 then
+				axy@ co2_x1#,co2_y1#
+				axy@ co2_x2#,co2_y2#
+				axy@ co2_x3#,co2_y3#
+				axy@ co2_x4#,co2_y4#
+			elseif bd% mod 2 = 0 then
+				axy@ co2_x4#,co2_y4#
+				axy@ co2_x3#,co2_y3#
+				axy@ co2_x2#,co2_y2#
+				axy@ co2_x1#,co2_y1#
+			end if
+			back@
+		end if
+	next
+	nc_exp_tool_order_by_toolnum@ pre_bvh_table%
+end if
+
+;;== End of BVH drill layer edit

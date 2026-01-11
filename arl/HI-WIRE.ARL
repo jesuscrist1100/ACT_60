@@ -1,0 +1,18 @@
+Name HI-WIRE II
+FILE_EXTENSION apt
+
+VERSION 1
+UNIT INCH
+
+# Shape definitions
+S_ROUND        ROUND
+S_OBLONG       OVAL
+S_SQUARE       SQUARE
+S_RECTANGLE    RECTANGLE
+
+# Line formats:
+FMT_SKIPUNTIL +10 # $skipe
+FMT_ROUND	D$dcode  $xsize $skip $skip $skip $skip $shape $skipe
+FMT_SQUARE	D$dcode  $xsize $skip $ysize $skip $skip $shape $skipe
+FMT_RECTANGLE	D$dcode  $xsize $skip $ysize $skip $skip $shape $skipe
+FMT_OBLONG	D$dcode  $xsize $skip $ysize $skip $skip $shape $skipe

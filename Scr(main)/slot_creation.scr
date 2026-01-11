@@ -1,0 +1,145 @@
+;;== Slot Creation
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\drl_tag.scr"
+!include "c:\act_60\scr(main)\dbname.scr"
+
+setgridsnap@ 0
+target_slot_layer% = activelayer!
+target_slot_layer$ = layername!
+
+!include "c:\act_60\scr(main)\slot_creation_dim.scr"
+
+;;== Pth slot or nth slot??
+pnslot1$ = "쓰루홀 각홀"
+pnslot2$ = "넌쓰루 각홀"
+
+plus_bit_1$ = "+0.1 Or +0.05"
+plus_bit_2$ = "+0.0"
+
+if instr(1, target_slot_layer$, "nth") <> 0 or instr(1, target_slot_layer$, "NTH") <> 0 then
+  pnslot% = 2
+end if
+
+slot_min_length$ = "5.0"
+check_min_length% = 0
+create_dust_hole% = 0
+insert_assist_2% = 1
+
+openform #1,44,10, "선택(UNIT : MM)", character, ok
+  addform #1,1,0, "", choice, pnslot%, pnslot1$, pnslot2$
+  addform #1,22,0, "", choice, plus_bit%, plus_bit_1$, plus_bit_2$
+
+  addform #1,1,3, "각훌길이체크?", print
+  addform #1,25,3, "", check, check_min_length%
+  addform #1,1,4, "최대각홀길이", print
+  addform #1,13,4, "☞", print
+  addform #1,25,4, "", input, slot_min_length$, 5
+
+  addform #1,1,6, "짧은각홀 보조홀삽입?", print
+  addform #1,25,6, "", check, insert_assist_2%
+
+  addform #1,1,8, "주의 : Finished Size => Bit size.", print
+  addform #1,1,9, "주의 : 신중히 선택하세요.", print
+displayform #1
+deleteform #1
+
+if check_min_length% = 1 then
+  dust_hole_layer% = blanklayer!
+  edit_layer@ dust_hole_layer%,2,2,4,1, "dust_hole"
+end if
+
+slot_min_length# = val(slot_min_length$)
+if pnslot% = 1 then
+  if plus_bit% = 1 then
+    hole_plus# = pth_hole_plus# + pth_tag_plus#
+    slot_plus# = pth_slot_hole_plus# + pth_slot_tag_plus#
+    s_slot_plus# = pth_short_slot_hole_plus# + pth_short_slot_tag_plus#
+    s_slot_assist_plus# = pth_short_slot_hole_plus# + pth_slot_tag_plus# + (not_correct_bit_tag_plus# / 10)
+  elseif plus_bit% = 2 then
+    hole_plus# = pth_tag_plus#
+    slot_plus# = pth_slot_tag_plus#
+    s_slot_plus# = pth_short_slot_tag_plus#
+    s_slot_assist_plus# = pth_slot_tag_plus# + (not_correct_bit_tag_plus# / 10)
+  end if
+elseif pnslot% = 2 then
+  if plus_bit% = 1 then
+    hole_plus# = nth_hole_plus# + nth_tag_plus#
+    slot_plus# = nth_slot_hole_plus# + nth_slot_tag_plus#
+    s_slot_plus# = nth_short_slot_hole_plus# + nth_short_slot_tag_plus#
+    s_slot_assist_plus# = nth_short_slot_hole_plus# + pth_slot_tag_plus# + (not_correct_bit_tag_plus# / 10)
+  elseif plus_bit% = 2 then
+    hole_plus# = nth_tag_plus#
+    slot_plus# = nth_slot_tag_plus#
+    s_slot_plus# = nth_short_slot_tag_plus#
+    s_slot_assist_plus# = pth_slot_tag_plus# + (not_correct_bit_tag_plus# / 10)
+  end if
+end if
+
+;;== 외부 실행
+ref_file$ = temp_export_dir$ + model_name$ + "_ref.gerber"
+tar_file$ = temp_export_dir$ + model_name$ + "_tar.drl"
+if fileexists (ref_file$) then kill ref_file$
+if fileexists (tar_file$) then kill tar_file$
+
+setlayer@ target_slot_layer%
+layer_alloff@ 1
+
+sc_mode$ = pnslot%
+
+!include "c:\act_60\scr(main)\setup.scr"
+;;== 각홀은 3.3 으로 해야만 한다. 350각홀 버그 있음
+var_interger% = 3
+var_decimal% = 3
+setup_fmtunit@ 0,1
+setup_fmtdigits@ 0,var_interger%,var_decimal%
+setup_fmtmode@ 0,0
+setup_fmtzero@ 0,2
+exportgbrfile@ target_slot_layer%,-1,ref_file$
+
+sc_spec_file$ = temp_export_dir$ + model_name$ + "_sc_spec.txt"
+if fileexists(sc_spec_file$) then kill sc_spec_file$
+
+open sc_spec_file$ for output as #44
+  print #44, sc_mode$
+  print #44, pnslot%
+  print #44, check_min_length%
+  print #44, slot_min_length#
+  print #44, insert_assist_2%
+  print #44, hole_plus#
+  print #44, slot_plus#
+  print #44, s_slot_plus#
+  print #44, s_slot_assist_plus#
+close #44
+
+;;== 실행
+execute_file$ = "C:\ACT_60\Tools\slot_creation.exe"
+execute_file$ = execute_file$ + " "
+execute_file$ = execute_file$ + "#" + model_name$
+wincall execute_file$
+
+do
+  delay (500)
+loop until fileexists(tar_file$)
+delay (1000)
+
+sloted_layer% = blanklayer!
+edit_layer@ sloted_layer%,2,2,-2,1,"sloted"
+
+setup_fmtunit@ 1,1
+setup_fmtdigits@ 1,3,3
+setup_fmtzero@ 1,2
+nc_add_table@ 3
+nc_import_drill_pl@ sloted_layer%,5,tar_file$
+
+setsnap@ 0
+update_layerbar@
+
+;;== Resume setting
+setsnap@ 1
+setsnapdist@ 20
+
+'view_SuppressGrphcs@ 0
+print_msg "Slot Hole Creation Done"
+delay (500)
+close_msg

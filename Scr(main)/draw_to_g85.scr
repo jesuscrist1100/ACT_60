@@ -1,0 +1,249 @@
+;;== target_layer%, export_file$, input_file$
+!include "c:\act_60\scr(main)\slot_creation_dim.scr"
+tolerance_upper# = 0.1
+
+!include "c:\act_60\scr(main)\setup.scr"
+setup_fmtunit@ 0,1
+setup_fmtdigits@ 0,3,3
+setup_fmtmode@ 0,0
+setup_fmtzero@ 0,2
+exportgbrfile@ target_layer%,-1,export_file$
+
+count% = 1
+open export_file$ for input as #1
+open input_file$ for output as #2
+
+	_print #2, "M48"
+	check_out% = 0
+
+	;;== 시작점 잡기
+	do
+		line input #1, input_data$
+		if input_data$ = "%IPPOS*%" then
+			check_out% = 1
+		end if
+	loop until check_out% = 1
+
+	;;== M48
+	check_out% = 0
+	do
+		line input #1, input_data$
+		if left$(input_data$, 4) = "%ADD" then
+			count$ = count%
+			length% = len (input_data$)
+			for i% = 1 to length%
+				if mid$(input_data$, i%, 1) = "D" then
+					first_cut% = i% + 1
+				end if
+				if mid$(input_data$, i%, 1) = "," then
+					second_cut% = i% - first_cut% - 1
+					tool_size_cut1% = i% + 1
+					tool_size_cut2% = length% - (i% + 2)
+				end if
+			next
+			tool$ = mid$(input_data$, first_cut%,second_cut%)
+			predone_tool_no% (count%) = val(tool$)
+			tool_size$ = mid$(input_data$, tool_size_cut1%,tool_size_cut2%)
+			tool_size# = val(tool_size$)
+			predone_tool_size#(count%) = tool_size#
+
+			tool_size# = tool_size# + tolerance_upper#
+			tool_size$ = tool_size#
+			tool_size$ = left$ (tool_size$, 6)
+			print_data$ = "T" + count$ + "C" + tool_size$
+			_print #2, print_data$
+			count% = count% + 1
+		end if
+
+		if input_data$ = "%LPD*%" then
+			print_data$ = "%"
+			_print #2, print_data$
+			check_out% = 1
+		end if
+	loop until check_out%
+
+	;;== 좌표데이터
+	check_out% = 0
+	do
+		first_coordnate$ = ""
+		second_coordnate$ = ""
+		do
+			line input #1, input_data$
+
+			l4$ = left$ (input_data$, 4)
+			r4$ = right$ (input_data$, 4)
+			length% = len (input_data$)
+
+			if (r4$ <> "D01*") or (r4$ <> "D02*") then
+				if r4$ = "D02*" or r4$ = "M02*" or l4$ = "G54D" then
+					if r4$ = "D02*" then
+						cut% = length% - 4
+						first_coord$ = left$ (input_data$, cut%)
+						second_coord$ = ""
+					end if
+
+					if store_count% > 1 then
+						for i% = 1 to store_count%
+							if check_min_length% = 1 and i% = 1 then
+								fx_start% = instr(store_coordinate$(i%), "X") + 1
+								fx_end% = (instr(store_coordinate$(i%), "Y")) - rx_start%
+								fy_start% = instr(store_coordinate$(i%), "Y") + 1
+								fy_end% = (instr(store_coordinate$(i%), "G85")) - fy_start%
+								fx$ = mid$(store_coordinate$(i%), fx_start%, fx_end%)
+								fy$ = mid$(store_coordinate$(i%), fy_start%, fy_end%)
+
+								fx# = val(fx$)
+								fx# = fx# / 1000
+								fy# = val(fy$)
+								fy# = fy# / 1000
+
+								dust_hole_dcode% = blankdcode!
+								dust_hole# = currnt_size# + hole_plus#
+								edit_aperture@ dust_hole_dcode%,1,dust_hole#,dust_hole#,dust_hole_dcode%,""
+								setlayer@ dust_hole_layer%
+								setdcode@ dust_hole_dcode%
+								add_flash@
+									axy@ fx#, fy#
+								back@
+							end if
+
+							if check_min_length% = 1 and i% = store_count% then
+								s_coord$ = right$(store_coordinate$(i%), instr(store_coordinate$(i%), "G85") - 1)
+								sx_start% = instr(s_coord$, "X") + 1
+								sx_end% = 6
+								sy_start% = instr(s_coord$, "Y") + 1
+								sy_end% = 6
+								sx$ = mid$(s_coord$, sx_start%, sx_end%)
+								sy$ = mid$(s_coord$, sy_start%, sy_end%)
+								sx# = val(sx$)
+								sy# = val(sy$)
+								sx# = sx# / 1000
+								sy# = sy# / 1000
+
+								setlayer@ dust_hole_layer%
+								add_flash@
+									axy@ sx#, sy#
+								back@
+								back@
+							end if
+
+							if check_min_length% = 0 then
+								_print #2, store_coordinate$(i%)
+							end if
+						next
+					end if
+
+					if store_count% = 1 then
+						if check_min_length% = 1 then
+							if (dist# <= slot_min_length#) then
+								_print #2, store_coordinate$(1)
+							else
+								fx_start% = instr(store_coordinate$(1), "X") + 1
+								fx_end% = 6
+								fy_start% = instr(store_coordinate$(1), "Y") + 1
+								fy_end% = 6
+								fx$ = mid$(store_coordinate$(1), fx_start%, fx_end%)
+								fy$ = mid$(store_coordinate$(1), fy_start%, fy_end%)
+
+								fx# = val(fx$)
+								fy# = val(fy$)
+								fx# = fx# / 1000
+								fy# = fy# / 1000
+
+								dust_hole_dcode% = blankdcode!
+								dust_hole# = currnt_size# + hole_plus#
+								edit_aperture@ dust_hole_dcode%,1,dust_hole#,dust_hole#,dust_hole_dcode%,""
+								setlayer@ dust_hole_layer%
+								setdcode@ dust_hole_dcode%
+								add_flash@
+									axy@ fx#, fy#
+								back@
+
+								s_coord$ = right$(store_coordinate$(1), instr(store_coordinate$(1), "G85") - 1)
+								sx_start% = instr(s_coord$, "X") + 1
+								sx_end% = 6
+								sy_start% = instr(s_coord$, "Y") + 1
+								sy_end% = 6
+								sx$ = mid$(s_coord$, sx_start%, sx_end%)
+								sy$ = mid$(s_coord$, sy_start%, sy_end%)
+								sx# = val(sx$)
+								sy# = val(sy$)
+								sx# = sx# / 1000
+								sy# = sy# / 1000
+
+								setlayer@ dust_hole_layer%
+								add_flash@
+									axy@ sx#, sy#
+								back@
+							end if
+						end if
+						if check_min_length% = 0 then
+							_print #2, store_coordinate$(1)
+						end if
+					end if
+
+					store_count = 0
+					dist# = 0
+				elseif r4$ = "D01*" then
+					if l4$ = "G01X" then
+						cut% = length% - 7
+						second_coord$ = mid$ (input_data$, 4, cut%)
+					else
+						cut% = length% - 4
+						second_coord$ = left$ (input_data$, cut%)
+					end if
+				end if
+
+				if first_coord$ <> "" and second_coord$ <> "" then
+					fx_start% = instr(first_coord$, "X") + 1
+					fx_end% = 6
+					fy_start% = instr(first_coord$, "Y") + 1
+					fy_end% = 6
+					fx$ = mid$(first_coord$, fx_start%, fx_end%)
+					fy$ = mid$(first_coord$, fy_start%, fy_end%)
+					fx# = val(fx$) / 1000
+					fy# = val(fy$) / 1000
+
+					sx_start% = instr(second_coord$, "X") + 1
+					sx_end% = 6
+					sy_start% = instr(second_coord$, "Y") + 1
+					sy_end% = 6
+					sx$ = mid$(second_coord$, sx_start%, sx_end%)
+					sy$ = mid$(second_coord$, sy_start%, sy_end%)
+					sx# = val(sx$) / 1000
+					sy# = val(sy$) / 1000
+
+					dist# = sqr((sx# - fx#) ^2 + (sy# - fy#) ^2) + currnt_size#
+
+					print_data$ = first_coord$ + "G85" + second_coord$
+
+					store_count% = store_count% + 1
+					store_coordinate$(store_count%) = print_data$
+
+					first_coord$ = second_coord$
+					second_coord$ = ""
+				end if
+			end if
+
+			if instr(input_data$, "G54D") <> 0 then
+				tool_start% = instr(input_data$, "D") + 1
+				tool_end% = instr(input_data$, "*") - tool_start%
+				tool$ = mid$(input_data$ , tool_start%, tool_end%)
+				for i% = 1 to count%
+					if predone_tool_no%(i%) = val(tool$) then
+						currnt_size# = predone_tool_size#(i%)
+						i$ = i%
+					end if
+					print_data$ = "T" + i$
+					_print #2, print_data$
+				next
+			end if
+
+		loop until ((left$(input_data$, 3) = "G54") or r4$ = "M02*")
+	loop until input_data$ = "M02*"
+
+	print_data$ = "M30"
+	_print #2, print_data$
+close #1
+close #2
+

@@ -1,0 +1,23 @@
+;;==== DRC 60
+input_file2$ = temp_export_dir$ + model_name$ + "error2.drc"
+
+setup_fmtunit@ 0,1
+setup_fmtdigits@ 0,3,6
+setup_fmtzero@ 0,2
+setresolution@ 1000000
+
+util_drc@
+	drc_seterrorfile@ input_file$
+	drc_deletefile@
+	drc_deleteall@
+	axy@ pcb_xmin#,pcb_ymin#
+	axy@ pcb_xmax#,pcb_ymax#
+	drc_trkpad@ 0,app_layer%,cut_size#,""
+	if mask_to_pattern_cut% = 0 then
+		drc_padpad@ 0,app_layer%,cut_size#,""
+	end if
+end@
+
+drc_error_layer$ = "DRC"
+find_drc@
+find_drcmakelayer@ drc_error_layer$

@@ -1,0 +1,28 @@
+;;== F_Border Layer Edit
+if f_out_layer% <> 1000 then
+  setlayer@ f_out_layer%
+  layer_alloff@ 1
+
+  txtld1$ = append_spec$
+  txtld2$ =  model_name$ + "/" + tool_no$ + "," + "1ST-RT"
+  txtlu3$ = "<" + panel_xsize$ + "X" + panel_ysize$ + ">"
+  txtlu4$ = "[GAON] " + date$
+  setdcode@ apptext_dcode%
+  update_dcodebar@
+
+  text_font$ = "simple.efn"; text_height# = 3.5; text_fitting% = 0; text_mirror% = 0
+  !include "c:\act_60\scr(main)\text_setting.scr"
+
+  add_text@
+    addtext@ txtpos_xl1#,txtpos_yld1#,txtpos_xl1#,txtpos_yld2#,txtld1$
+    addtext@ txtpos_xl2#,txtpos_yld1#,txtpos_xl2#,txtpos_yld2#,txtld2$
+    addtext@ txtpos_xl1#,txtpos_ylu3#,txtpos_xl1#,txtpos_ylu4#,txtlu3$
+    addtext@ txtpos_xl2#,txtpos_ylu3#,txtpos_xl2#,txtpos_ylu4#,txtlu4$
+  back@
+  setdcode@ temp_dcode%
+  update_dcodebar@
+  add_rectangle@
+    axy@ panel_xstart#,panel_ystart#
+    axy@ panel_xend#,panel_yend#
+  back@
+end if

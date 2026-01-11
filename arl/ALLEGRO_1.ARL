@@ -1,0 +1,22 @@
+NAME  ALLEGRO_1
+FILE_EXTENSION apt
+
+VERSION 1
+U_MIL ENGLISH
+U_MM   METRIC
+DELIMITER /
+
+# Shape definitions
+S_ROUND        LINE
+S_ROUND        CIRCLE
+S_SQUARE       SQUARE
+S_RECTANGLE    RECTANGLE
+S_THERMAL      TH
+
+# Line formats:
+FMT_SKIPUNTIL +1 WHEEL 1 $skipe
+FMT_UNIT       INPUT-UNITS $unit
+FMT_ROUND      $shape  $xsize  D$dcode  $skipe
+FMT_SQUARE     $shape  $xsize  $skip    D$dcode   $skipe
+FMT_RECTANGLE  $shape  $xsize  $ysize   $skip     D$dcode  $skipe
+FMT_THERMAL    $skip   $od     $id      ??$shape  $skip    D$dcode  $skipe

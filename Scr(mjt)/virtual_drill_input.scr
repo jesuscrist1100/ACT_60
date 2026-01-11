@@ -1,0 +1,4 @@
+;;== virtual_drill_input
+	input_layer% = blanklayer!
+	nc_add_table@ 3
+	nc_import_drill_pl@ input_layer%,0,"C:\ACT_60\Tools\virtual.drl"

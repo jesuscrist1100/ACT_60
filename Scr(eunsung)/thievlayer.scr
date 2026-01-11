@@ -1,0 +1,372 @@
+;;== Thiev Layer Create
+dot_dcode% = blankdcode!
+edit_aperture@ dot_dcode%,1,1.8,1.8,0,""
+
+if layer_max% > 3 then
+	if dot_resin% = 0 then
+		;;== Inn_Even Layer
+		vent_dcode% = blankdcode!
+		edit_aperture@ vent_dcode%,1,1,1,vent_dcode%,""
+		inn_evenn% = blanklayer!
+		edit_layer@ inn_evenn%,2,2,4,1,"inn_evenn"
+		setlayer@ inn_pre_bdr%
+		layer_alloff@ 1
+
+		if version! = 6.000000 then
+			vent_type@ "RASTER"
+			vent_borderlayer@ inn_pre_bdr%
+			vent_offset@ 0,0
+			vent_borderoffset@ 0
+			vent_dataoffset@ 0
+			vent_galvanic@ "YES"
+			vent_layera@ inn_evenn%
+			ventfilldcode@ temp_dcode%
+			vent@
+		elseif version! <> 6.000000 then
+			view_all@ 1
+			polylayer@ inn_evenn%
+			polyclearance@ 0.0000
+			polyfillpattern@ "SOLID"
+			polyfillmethod@ "RASTER"
+			polyaddtype@ "AREAFILL"
+			polyfilltoborder@ "Yes"
+			polycenterline@ "No"
+			polydeleteislands@ "No"
+			add_poly_pouring@
+			axy@ 5, 5
+
+			setlayer@ inn_evenn%
+			layer_alloff@ 1
+			edit_delete@
+				axy@ panel_xcenter#, panel_ycenter#
+			back@
+		end if
+
+		reset_composite@ 0
+		edit_compo@ 0,-2,-2,-2,pre_thiev
+		edit_compo_bkg@ 0, -1
+		edit_compo@ 0,0,inn_evenn%,1
+		edit_compo@ 0,1,inn_pre_gud2%,-1
+		inn_even% = blanklayer!
+		edit_layer@ inn_even%,2,2,4,1,"inn_even"
+
+		if version! = 6.000000 then
+			composite2layer@ 0,inn_even%,0.1
+		elseif version! <> 6.000000 then
+			composite2layer@ 0,inn_even%,0,1
+		end if
+		back@
+
+		;;== Inn_Odd Layer
+		vent_dcode% = blankdcode!
+		edit_aperture@ vent_dcode%,1,1,1,vent_dcode%,""
+		inn_oddd% = blanklayer!
+		edit_layer@ inn_oddd%,2,2,4,1,"inn_oddd"
+		setlayer@ inn_pre_bdr%
+		layer_alloff@ 1
+
+		if version! = 6.000000 then
+			vent_type@ "RASTER"
+			vent_borderlayer@ inn_pre_bdr%
+			vent_offset@ 0,0
+			vent_borderoffset@ 0
+			vent_dataoffset@ 0
+			vent_galvanic@ "YES"
+			vent_layera@ inn_oddd%
+			ventfilldcode@ temp_dcode%
+			vent@
+		elseif version! <> 6.000000 then
+			view_all@ 1
+			polylayer@ inn_oddd%
+			polyclearance@ 0.0000
+			polyfillpattern@ "SOLID"
+			polyfillmethod@ "RASTER"
+			polyaddtype@ "AREAFILL"
+			polyfilltoborder@ "Yes"
+			polycenterline@ "No"
+			polydeleteislands@ "No"
+			add_poly_pouring@
+			axy@ 5, 5
+			setlayer@ inn_oddd%
+			layer_alloff@ 1
+			edit_delete@
+				axy@ panel_xcenter#, panel_ycenter#
+			back@
+		end if
+
+		reset_composite@ 0
+		edit_compo@ 0,-2,-2,-2,pre_thiev
+		edit_compo_bkg@ 0, -1
+		edit_compo@ 0,0,inn_oddd%,1
+		edit_compo@ 0,1,inn_pre_gud%,-1
+		inn_odd% = blanklayer!
+		edit_layer@ inn_odd%,2,2,4,1,"inn_odd"
+
+		if version! = 6.000000 then
+			composite2layer@ 0,inn_odd%,0.1
+		elseif version! <> 6.000000 then
+			composite2layer@ 0,inn_odd%,0,1
+		end if
+
+		back@
+		edit_removelyr@ inn_pre_gud%
+		edit_removelyr@ inn_pre_gud2%
+		edit_removelyr@ inn_evenn%
+		edit_removelyr@ inn_oddd%
+		edit_removelyr@ inn_pre_bdr%
+
+	elseif dot_resin% = 1 then
+		inn_even% = blanklayer!
+		edit_layer@ inn_even%,2,2,4,1,"inn_even"
+		inn_odd% = blanklayer!
+		edit_layer@ inn_odd%,2,2,4,1,"inn_odd"
+		vent_dcode% = blankdcode!
+		edit_aperture@ vent_dcode%,1,1,1,vent_dcode%,""
+		setlayer@ inn_pre_gud%
+		layer_alloff@ 1
+		edit_copy@
+			edit_selectall2@
+			setcopies@ 1
+			setcoplayer@ inn_pre_bdr%,1
+		copy_to_layer@
+		back@
+		back@
+		setlayer@ inn_pre_gud2%
+		layer_alloff@ 1
+		edit_copy@
+			edit_selectall2@
+			setcopies@ 1
+			setcoplayer@ inn_pre_bdr%,1
+		copy_to_layer@
+		back@
+		back@
+
+		setlayer@ inn_pre_bdr%
+		layer_alloff@ 1
+		view_all@
+
+		if version! = 6.000000 then
+			vent_type@ "VECTOR"
+			vent_borderlayer@ inn_pre_bdr%
+				vent_offset@ 0.75,0.75
+				vent_borderoffset@ 0
+				vent_dataoffset@ 0
+				vent_galvanic@ "NO"
+				vent_layera@ inn_even%
+				vent_layerb@ inn_odd%
+				ventfilldcode@ vent_dcode%
+				ventfillpattern@ "DCODE"
+				ventpatdcode@ 0,vent_dcode%
+				ventpatoffset@ 0,1.5
+				ventpatstep@ 0,1.5
+				ventpatdcode@ 1,vent_dcode%
+				ventpatoffset@ 1,0.75
+				ventpatstep@ 1,1.5
+				ventpatdcode@ 2,vent_dcode%
+				ventpatoffset@ 2,0.508
+				ventpatstep@ 2,0.75
+			vent@
+		elseif version! <> 6.000000 then
+			setlayer@ inn_pre_bdr%
+			layer_alloff@ 1
+
+			polylayer@ -1
+			polyfilldcode@ dot_dcode%
+			polyclearance@ 0.5080
+			polyfillpattern@ "DCODE"
+			polypatdcode@ 0,dot_dcode%
+			polypatoffset@ 0,3.0480
+			polypatstep@ 0,3.0480
+			polypatdcode@ 1,dot_dcode%
+			polypatoffset@ 1,1.5240
+			polypatstep@ 1,3.0480
+			polypatdcode@ 2,dot_dcode%
+			polypatoffset@ 2,0.5080
+			polypatstep@ 2,1.5240
+			polyfillmethod@ "VECTOR"
+			polyaddtype@ "DRAWBORDER"
+			polycenterline@ "No"
+			polydeleteislands@ "No"
+			add_poly_pouring@
+				axy@ pppanel_xstart#,pppanel_ystart#
+				axy@ pppanel_xend#,pppanel_ystart#
+				axy@ pppanel_xend#,pppanel_yend#
+				axy@ pppanel_xstart#,pppanel_yend#
+			back@
+
+			edit_move@
+				setbydcode@ dot_dcode%
+				setbytoolref@ ""
+				setbytabid@ ""
+				edit_selectall2@
+				movetolayer@ inn_even%
+			back@
+
+			setlayer@ inn_pre_bdr%
+			layer_alloff@ 1
+			polylayer@ -1
+			polyfilldcode@ dot_dcode%
+			polyclearance@ 0.5080
+			polyfillpattern@ "DCODE"
+			polypatdcode@ 0,dot_dcode%
+			polypatoffset@ 0,1.5240
+			polypatstep@ 0,3.0480
+			polypatdcode@ 1,dot_dcode%
+			polypatoffset@ 1,3.0480
+			polypatstep@ 1,3.0480
+			polypatdcode@ 2,dot_dcode%
+			polypatoffset@ 2,0.5080
+			polypatstep@ 2,1.5240
+			polyfillmethod@ "VECTOR"
+			polyaddtype@ "DRAWBORDER"
+			polycenterline@ "No"
+			polydeleteislands@ "No"
+			add_poly_pouring@
+				axy@ pppanel_xstart#,pppanel_ystart#
+				axy@ pppanel_xend#,pppanel_ystart#
+				axy@ pppanel_xend#,pppanel_yend#
+				axy@ pppanel_xstart#,pppanel_yend#
+			back@
+
+			edit_move@
+				setbydcode@ dot_dcode%
+				setbytoolref@ ""
+				setbytabid@ ""
+				edit_selectall2@
+				movetolayer@ inn_odd%
+			back@
+
+			setlayer@ inn_even%
+			layer_alloff@ 1
+			setlayer@ inn_odd%
+
+			edit_delete@
+				setsnap@ 0
+				edit_group@
+				axy@ pcb_area_xmin#-3, pcb_area_ymin#-3
+				axy@ pcb_area_xmax#+3, pcb_area_ymax#+3
+				back@
+				delete_edits@ 4,1
+			back@
+
+			edit_explode@
+				edit_selectall2@
+				explode_FillCustPoly@ -1
+			back@
+
+		end if
+		edit_removelyr@ inn_pre_gud%
+		edit_removelyr@ inn_pre_gud2%
+		edit_removelyr@ inn_pre_bdr%
+	end if
+end if
+
+;;== Outer Layer
+if outer%(1) <> 1000 or outer%(2) <> 1000 then
+	vent_dcode% = blankdcode!
+	edit_aperture@ vent_dcode%,1,1,1,vent_dcode%,""
+	out_thievv% = blanklayer!
+	edit_layer@ out_thievv%,1,1,4,1,"out_thievv"
+	setlayer@ out_pre_bdr%
+	layer_alloff@ 1
+	if version! = 6.000000 then
+		vent_type@ "RASTER"
+		vent_borderlayer@ out_pre_bdr%
+		vent_offset@ 0,0
+		vent_borderoffset@ 0
+		vent_dataoffset@ 0
+		vent_galvanic@ "YES"
+		vent_layera@ out_thievv%
+		ventfilldcode@ temp_dcode%
+		vent@
+	elseif version! <> 6.000000 then
+		view_all@ 1
+		polylayer@ out_thievv%
+		polyclearance@ 0.0000
+		polyfillpattern@ "SOLID"
+		polyfillmethod@ "RASTER"
+		polyaddtype@ "AREAFILL"
+		polyfilltoborder@ "Yes"
+		polycenterline@ "No"
+		polydeleteislands@ "No"
+		add_poly_pouring@
+		axy@ 5, 5
+		setlayer@ out_thievv%
+		layer_alloff@ 1
+		edit_delete@
+			axy@ panel_xcenter#, panel_ycenter#
+		back@
+	end if
+
+	reset_composite@ 0
+	edit_compo@ 0,-2,-2,-2,pre_thiev
+	edit_compo_bkg@ 0, -1
+	edit_compo@ 0,0,out_thievv%,1
+	edit_compo@ 0,1,out_pre_gud%,-1
+	out_thiev% = blanklayer!
+	edit_layer@ out_thiev%,2,2,4,1,"out_thiev"
+	if version! = 6.000000 then
+		composite2layer@ 0,out_thiev%,0.1
+	elseif version! <> 6.000000 then
+		composite2layer@ 0,out_thiev%,0,1
+	end if
+	back@
+
+	edit_removelyr@ out_pre_gud%
+	edit_removelyr@ out_pre_bdr%
+	edit_removelyr@ out_thievv%
+end if
+
+;;== Mask Layer
+if mask%(1) <> 1000 or mask%(2) <> 1000 then
+	mask_thievv% = blanklayer!
+	edit_layer@ mask_thievv%,2,2,4,1,"mask_thievv"
+	setlayer@ mask_pre_bdr%
+	layer_alloff@ 1
+
+	if version! = 6.000000 then
+		vent_type@ "RASTER"
+		vent_borderlayer@ mask_pre_bdr%
+		vent_offset@ 0,0
+		vent_borderoffset@ 0
+		vent_dataoffset@ 0
+		vent_galvanic@ "YES"
+		vent_layera@ mask_thievv%
+		ventfilldcode@ temp_dcode%
+		vent@
+	elseif version! <> 6.000000 then
+		view_all@ 1
+		polylayer@ mask_thievv%
+		polyclearance@ 0.0000
+		polyfillpattern@ "SOLID"
+		polyfillmethod@ "RASTER"
+		polyaddtype@ "AREAFILL"
+		polyfilltoborder@ "Yes"
+		polycenterline@ "No"
+		polydeleteislands@ "No"
+		add_poly_pouring@
+		axy@ 5, 5
+		setlayer@ mask_thievv%
+		layer_alloff@ 1
+		edit_delete@
+			axy@ panel_xcenter#, panel_ycenter#
+		back@
+	end if
+
+	reset_composite@ 0
+	edit_compo@ 0,-2,-2,-2,pre_thiev
+	edit_compo_bkg@ 0, -1
+	edit_compo@ 0,0,mask_thievv%,1
+	edit_compo@ 0,1,mask_pre_gud%,-1
+	mask_thiev% = blanklayer!
+	edit_layer@ mask_thiev%,2,2,4,1,"mask_thiev"
+	if version! = 6.000000 then
+		composite2layer@ 0,mask_thiev%,0.1
+	elseif version! <> 6.000000 then
+		composite2layer@ 0,mask_thiev%,0,1
+	end if
+	back@
+	edit_removelyr@ mask_pre_gud%
+	edit_removelyr@ mask_pre_bdr%
+	edit_removelyr@ mask_thievv%
+end if

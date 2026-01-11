@@ -1,0 +1,34 @@
+;;== read drill bit info
+drill_table% = tooltable!
+drill_ref_max% = highesttoolref!
+nc_exp_tool_order_by_toolnum@ drill_table%
+
+for i% = 1 to drill_ref_max%
+	set_drill_tool@ i%
+	j% = toolnum!
+	drill_tsize#(j%) = toolsize!
+	drill_tt$ = drill_tsize#(j%)
+	drill_tsize$(j%) = mid$ (drill_tt$,1,6)
+	drill_th$ = mid$ (drill_tt$,5,2)
+	drill_sep$(j%) = drill_th$
+
+	drill_ref%(j%) = i%
+	j$ = j%
+
+	temp_tag$ = drill_th$
+	!include "c:\act_60\scr(main)\inithalize.scr"
+	!include "c:\act_60\scr(main)\read_drl_tag.scr"
+	drill_pth$(j%) = drl_tag$
+	if drill_pth$(j%) = "1000" then
+		messege$ = j% + " tool »Æ¿Œ!!!"
+		print messege$
+	end if
+
+	if version! <> 6.000000 then
+		if drill_pth$(j%) = "N" or drill_pth$(j%) = "N(G85)" or drill_pth$(j%) = "SN(G85)" or drill_pth$(j%) = "V-CUT" then
+			nc_set_tool_plate@ drill_table%,drill_ref%(j%),2
+		else
+			nc_set_tool_plate@ drill_table%,drill_ref%(j%),1
+		end if
+	end if
+next

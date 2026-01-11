@@ -1,0 +1,57 @@
+;;== Border Layer Edit
+if out_layer% <> 1000 then
+  setlayer@ border_layer%
+  layer_alloff@ 1
+  setdcode@ arrow_dcode%
+  update_dcodebar@
+  add_flash@
+    axy@ arrow_x1#,arrow_y1#
+  back@
+
+  if layer_max% > 3 then
+    setdcode@ bonding2_dcode%
+    update_dcodebar@
+    add_flash@
+      axy@ rbm_guide_x1#,rbm_guide_y1#
+      axy@ rbm_guide_x1#,rbm_guide_y2#
+      axy@ rbm_guide_new_x1#,rbm_guide_new_y1#
+      axy@ rbm_guide_new_x2#,rbm_guide_new_y2#
+      axy@ rbm_guide_new_x1#,rbm_guide_new_y3#
+      axy@ rbm_guide_new_x2#,rbm_guide_new_y3#
+      axy@ rbm_guide_new_x1#,rbm_guide_new_y4#
+      axy@ rbm_guide_new_x2#,rbm_guide_new_y4#
+    back@
+  end if
+
+  if drill_layer% <> 1000 then
+    for check% = 1 to check_hole_end%
+      setdcode@ drill_border_dcode%(check%)
+      update_dcodebar@
+      add_flash@
+        axy@ check_hole_x#(check%),check_hole_y#
+      back@
+    next
+  end if
+
+  txtld1$ = append_spec$
+  txtld2$ =  model_name$ + "/" + tool_no$ + "," + "DRILL"
+  txtlu3$ = "<" + panel_xsize$ + "X" + panel_ysize$ + ">"
+  txtlu4$ = "[GAON] " + date$
+  setdcode@ apptext_dcode%
+  update_dcodebar@
+
+  text_font$ = "simple.efn"; text_height# = 3.5; text_fitting% = 0; text_mirror% = 0
+  !include "c:\act_60\scr(main)\text_setting.scr"
+  add_text@
+    addtext@ txtpos_xl1#,txtpos_yld1#,txtpos_xl1#,txtpos_yld2#,txtld1$
+    addtext@ txtpos_xl2#,txtpos_yld1#,txtpos_xl2#,txtpos_yld2#,txtld2$
+    addtext@ txtpos_xl1#,txtpos_ylu3#,txtpos_xl1#,txtpos_ylu4#,txtlu3$
+    addtext@ txtpos_xl2#,txtpos_ylu3#,txtpos_xl2#,txtpos_ylu4#,txtlu4$
+  back@
+  setdcode@ temp_dcode%
+  update_dcodebar@
+  add_rectangle@
+    axy@ ppanel_xstart#,ppanel_ystart#
+    axy@ ppanel_xend#,ppanel_yend#
+  back@
+end if

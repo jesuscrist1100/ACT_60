@@ -1,0 +1,18 @@
+;;== Calc bit
+times1000# = calc_bit# * 1000
+times1000$ = times1000#
+times1000% = val(left$(times1000$, instr(1, times1000$, ".") - 1))
+
+mod100% = times1000% mod 100
+first% = times1000% - mod100%
+if mod100% >= 0 and mod100% < 25 then
+	second% = 0
+elseif mod100% >= 25 and mod100% < 75 then
+	second% = 50
+elseif mod100% >= 75 then
+	second% = 100
+end if
+calc_bit% = first% + second%
+calc_bit# = calc_bit%
+calc_bit# = calc_bit# / 1000
+

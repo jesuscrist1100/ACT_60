@@ -1,0 +1,124 @@
+;;== Mirror and Scale
+;;== Inner Layer
+if layer_max% > 3 then
+	for i% = inn_layer_min% to inn_layer_max%
+		i$ = i%
+		setlayer@ inner%(i%)
+		layer_alloff@ 1
+		scale_x# = scale_corexfactor#
+		scale_y# = scale_coreyfactor#
+		scale_execute% = 0
+		if core_scale_ex% = 1 then
+			scale_execute% = 1
+		end if
+
+		if scale_execute% = 1 then
+			;;== Mirror
+			setlayer@ inner_posi%(i%)
+			layer_alloff@ 1
+			setlayer@ inner%(i%)
+			if exp_inn_mirror_state%(i%) = 1 then
+				for j% = 1 to 20
+					if inner_compo%(i%,j%) <> 1000 then
+						setlayer@ inner_compo%(i%, j%)
+					end if
+				next
+				query_all@
+					axy@ visminx!, visminy!
+				back@
+
+				edit_mirv@
+					edit_selectall2@
+					axy@ 0,0
+				back@
+				back@
+			end if
+		end if
+	next
+end if
+
+;;== Outer Layer
+;;== Mirror
+for i% = 1 to 2
+	if (outer_scale_ex% = 1) and (outer%(i%) <> 1000) then
+		if exp_outer_mirror_state%(i%) = 1 then
+
+			if outer_posi%(i%) <> 1000 then
+				setlayer@ outer_posi%(i%)
+				layer_alloff@ 1
+				setlayer@ outer%(i%)
+			else
+				setlayer@ outer%(i%)
+				layer_alloff@ 1
+			end if
+
+			for j% = 1 to 20
+				if outer_compo%(i%,j%) <> 1000 then
+					setlayer@ outer_compo%(i%, j%)
+				end if
+			next
+			query_all@
+				axy@ visminx!, visminy!
+			back@
+
+			edit_mirv@
+				edit_selectall2@
+				axy@ 0,0
+			back@
+			back@
+		end if
+	end if
+next
+
+;;== Mask Layer
+;;== Mirror
+for i% = 1 to 2
+	if (mask_scale_ex% = 1) and (mask%(i%) <> 1000) then
+		if exp_mask_mirror_state%(i%) = 1 then
+			setlayer@ mask%(i%)
+			layer_alloff@ 1
+			for j% = 1 to 20
+				if mask_compo%(i%,j%) <> 1000 then
+					setlayer@ mask_compo%(i%, j%)
+				end if
+			next
+			query_all@
+				axy@ visminx!, visminy!
+			back@
+
+			edit_mirv@
+				edit_selectall2@
+				axy@ 0,0
+			back@
+			back@
+		end if
+	end if
+next
+
+;;== Plug Layer
+;;== Mirror
+for i% = 1 to 2
+	if (plug_scale_ex% = 1) and (plug%(i%) <> 1000) then
+		if exp_plug_mirror_state%(i%) = 1 then
+			setlayer@ plug%(i%)
+			layer_alloff@ 1
+			for j% = 1 to 20
+				if plug_compo%(i%,j%) <> 1000 then
+					setlayer@ plug_compo%(i%, j%)
+				end if
+			next
+
+			query_all@
+				axy@ visminx!, visminy!
+			back@
+
+			edit_mirv@
+				edit_selectall2@
+				axy@ 0,0
+			back@
+			back@
+		end if
+	end if
+next
+
+;;== end of scale mirror

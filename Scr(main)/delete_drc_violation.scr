@@ -1,0 +1,18 @@
+;;== delete_drc_violation
+messege_2$ = "DRC ERROR Á¦°Å"
+!include "c:\act_60\scr(main)\write_process_text.scr"
+
+execute_file$ = "C:\ACT_60\Tools\create_drc_error_layer.exe"
+execute_file$ = execute_file$ + " "
+execute_file$ = execute_file$ + "#" + model_name$
+
+winexec execute_file$
+
+suspend "Stop!!!"
+
+drc_deleteall@
+
+execute_file$ = "C:\ACT_60\Tools\close_drc_panel.exe"
+execute_file$ = execute_file$ + " "
+execute_file$ = execute_file$ + "#" + model_name$
+wincall execute_file$

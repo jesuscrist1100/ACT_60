@@ -1,0 +1,321 @@
+;;== Join Line
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\dbname.scr"
+layer_renumber@
+
+;;== Global variable setting
+app_layer% = activelayer!
+
+search_line# = 0.01
+search_line_dcode% = blankdcode!
+edit_aperture@ search_line_dcode%,1,search_line#,search_line#,search_line_dcode%,""
+
+line1_shift$ = "0.05"
+line2_shift$ = "0.05"
+join_method_1$ = "직선"
+join_method_2$ = "아크"
+dcode_filter$ = "0"
+
+openform #1,30,10, "연결선 설정", character, ok
+	addform #1,1,0, "연결방법", choice, join_method%, join_method_1$, join_method_2$
+	addform #1,1,4, "line1_shift$", print
+	addform #1,5,5, "(mm)", input, line1_shift$, 10
+	addform #1,1,6, "line2_shift$", print
+	addform #1,5,7, "(mm)", input, line2_shift$, 10
+	addform #1,1,9, "dcode_filter", input, dcode_filter$, 10
+displayform #1
+deleteform #1
+join_method$ = join_method%
+
+arc_method% = 1
+arc_method$ = arc_method%
+line1_shift# = val(line1_shift$)
+line2_shift# = val(line2_shift$)
+
+do
+	for i% = 1 to 2
+		setlayer@ app_layer%
+		layer_alloff@ 1
+		view_redraw@
+
+		;;== 좌표 Input 받기
+		if i% = 1  then
+			suspend "첫번째 그룹 선택"
+		else
+			suspend "두번째 그룹 선택"
+		end if
+		view_redraw@
+		setsnap@ 0
+		first_line_layer% = activelayer!
+
+		getmousepos@
+		If Button! = 1 then
+			first_coord_x# = mouseposx!
+			first_coord_y# = mouseposy!
+		end if
+
+		if button! = 2 then
+			exit macro
+		end if
+
+		view_redraw@
+		getmousepos@
+		If Button! = 1 then
+			second_coord_x# = mouseposx!
+			second_coord_y# = mouseposy!
+		end if
+
+		if button! = 2 then
+			exit macro
+		end if
+
+		line1_layer% = blanklayer!
+		edit_layer@ line1_layer%,15,15,4,1, "line1"
+		if i% = 1 then
+			first_group_layer% = line1_layer%
+			edit_layer@ line1_layer%,15,15,4,1, "first_group"
+		elseif i% = 2 then
+			second_group_layer% = line1_layer%
+			edit_layer@ line1_layer%,15,15,4,1, "second_group"
+		end if
+
+		temp_layer% = blanklayer!
+		edit_layer@ temp_layer%,2,2,4,1, "temp"
+
+	;;== line1_layer으로 이동
+		setlayer@ first_line_layer%
+		layer_alloff@ 1
+		edit_move@
+			seteditflash@ 0
+			seteditdraw@ 1
+			setbytoolref@ ""
+			setbytabid@ ""
+			set_polyraster_filter@ 0
+			set_polyvector_filter@ 0
+			set_polyoutline_filter@ 0
+			setbydcode@ dcode_filter$
+
+			edit_group@
+			edit_cross@
+				axy@ first_coord_x#,first_coord_y#
+				axy@ second_coord_x#,second_coord_y#
+			edit_cross@
+				axy@ first_coord_x#,first_coord_y#
+				axy@ second_coord_x#,second_coord_y#
+			movetolayer@ line1_layer%,1
+		back@
+
+		setlayer@ line1_layer%
+		layer_alloff@ 1
+
+		ed_minx# = 0
+		ed_miny# = 0
+		ed_maxx# = 0
+		ed_maxy# = 0
+
+		if layerblank! = 1 then
+			edit_line% = 0
+			suspend "데이터가 잡히지 않았습니다."
+			bug% = 1
+		else
+			edit_line% = 1
+			ed_minx# = visminx! - 10
+			ed_miny# = visminy! - 10
+			ed_maxx# = vismaxx! + 10
+			ed_maxy# = vismaxy! + 10
+		end if
+
+		if edit_line% = 1 then
+			setlayer@ temp_layer%
+			layer_alloff@ 1
+
+			;;== 선택영역의 선 그리기
+			setdcode@ search_line_dcode%
+			add_line@
+				axy@ first_coord_x#,first_coord_y#
+				axy@ second_coord_x#,second_coord_y#
+			back@
+			back@
+
+			;;== 영역에 폴리곤 채우기
+			polylayer@ -1
+			polyfilldcode@ 10
+			polyclearance@ 0.0000
+			polyfillpattern@ "SOLID"
+			polyfillmethod@ "RASTER"
+			polyaddtype@ "DRAWBORDER"
+			polycenterline@ "No"
+			polydeleteislands@ "No"
+			add_poly_pouring@
+				axy@ ed_minx#,ed_miny#
+				axy@ ed_maxx#,ed_miny#
+				axy@ ed_maxx#,ed_maxy#
+				axy@ ed_minx#,ed_maxy#
+			back@
+			back@
+
+			;;== 폴리곤 제외 지우기
+			edit_delete@
+				setbydcode@ ""
+				setbytoolref@ ""
+				setbytabid@ ""
+				set_polyraster_filter@ 0
+				set_polyvector_filter@ 0
+				set_polyoutline_filter@ 0
+				edit_selectall2@
+			delete_edits@ 4,1
+			back@
+
+			;;== move line1 to temp_layer%
+			setlayer@ line1_layer%
+			layer_alloff@ 1
+
+			edit_move@
+				setbydcode@ ""
+				setbytoolref@ ""
+				setbytabid@ ""
+				set_polyraster_filter@ 0
+				set_polyvector_filter@ 0
+				set_polyoutline_filter@ 0
+				edit_selectall2@
+			movetolayer@ temp_layer%
+			back@
+
+			;;== covered_data 로 연결선을 line2_layer%로 이동
+			setlayer@ temp_layer%
+			layer_alloff@ 1
+			util_remove_covered_data@
+				remove_covered_data_layer@ 0.0020,0,0,1
+			back@
+
+			;;== highestalyer! + 1 레이어를 line2_layer%로 인식
+			line2_layer% = highestlayer!
+			edit_layer@ line2_layer%,2,2,4,1, "line2"
+
+			setlayer@ line2_layer%
+			layer_alloff@ 1
+
+			edit_move@
+				setsnap@ 0
+				edit_selectall2@
+				movetolayer@ first_line_layer%
+			back@
+			back@
+
+			;;== move data to line1_layer% exclude polygon
+			setlayer@ temp_layer%
+			layer_alloff@ 1
+			edit_removelyr@ line2_layer%
+
+			edit_move@
+				setbydcode@ ""
+				setbytoolref@ ""
+				setbytabid@ ""
+				set_polyraster_filter@ 0
+				set_polyvector_filter@ 0
+				set_polyoutline_filter@ 0
+				edit_selectall2@
+			movetolayer@ line1_layer%
+			back@
+
+			;;== remove temp%
+			setlayer@ line1_layer%
+			edit_removelyr@ temp_layer%
+			temp_layer% = 1000
+			view_redraw@
+		end if
+	next
+
+	;;== first_group_layer% 출력
+	setlayer@ first_group_layer%
+	layer_alloff@ 1
+	gerber_file$ = temp_export_dir$ + model_name$ + ".fgroup"
+	kill gerber_file$
+	!include "c:\act_60\scr(main)\setup.scr"
+	setup_fmtunit@ 0,1
+	setup_fmtdigits@ 0,3,6
+	setup_fmtmode@ 0,0
+	setup_fmtzero@ 0,2
+	exportgbrfile@ first_group_layer%,-1,gerber_file$
+
+	;;== second_group_layer% 출력
+	setlayer@ second_group_layer%
+	layer_alloff@ 1
+	gerber_file$ = temp_export_dir$ + model_name$ + ".sgroup"
+	kill gerber_file$
+	!include "c:\act_60\scr(main)\setup.scr"
+	setup_fmtunit@ 0,1
+	setup_fmtdigits@ 0,3,6
+	setup_fmtzero@ 0,2
+	exportgbrfile@ second_group_layer%,-1,gerber_file$
+
+	joinline_file$ = temp_export_dir$ + model_name$ + "_joinline.gbr"
+	kill joinline_file$
+
+	setlayer@ first_group_layer%
+	layer_alloff@ 1
+	setlayer@ second_group_layer%
+	view_redraw@
+
+	bug% = 0
+	debug_data$ = ""
+	debug_file$ = temp_export_dir$ + model_name$ + "_joinline.debug"
+	kill debug_file$
+
+	execute_file$ = "C:\ACT_60\Tools\join_line.exe"
+	execute_file$ = execute_file$ + " "
+	execute_file$ = execute_file$ + quote! + model_name$ + quote!
+	execute_file$ = execute_file$ + " "
+	execute_file$ = execute_file$ + "-" + join_method$
+	execute_file$ = execute_file$ + " "
+	execute_file$ = execute_file$ + "-" + line1_shift$
+	execute_file$ = execute_file$ + " "
+	execute_file$ = execute_file$ + "-" + line2_shift$
+	execute_file$ = execute_file$ + " "
+	execute_file$ = execute_file$ + "-" + arc_method$
+	wincall execute_file$
+
+	bug% = 0
+	debug_data$ = ""
+	debug_file$ = temp_export_dir$ + model_name$ + "_joinline.debug"
+
+	if fileexists(debug_file$) then
+		bug% = 1
+		open debug_file$ for input as #1
+			line input #1, debug_data$
+		close #1
+		print "debug : 선이 쌍으로 이루어 지지 않습니다."
+	end if
+
+	if bug% = 0 then
+		joinline_file$ = temp_export_dir$ + model_name$ + "_joinline.gbr"
+		joinline_layer% = blanklayer!
+		edit_layer@ joinline_layer%,15,15,4,1,"joinline"
+		importgbrfile@ joinline_layer%,0,0,joinline_file$
+
+		setlayer@ joinline_layer%
+		layer_alloff@ 1
+		view_redraw@
+
+		edit_move@
+		  edit_selectall2@
+		  movetolayer@ app_layer%
+		back@
+
+		setlayer@ app_layer%
+		layer_alloff@ 1
+		edit_removelyr@ first_group_layer%
+		edit_removelyr@ second_group_layer%
+		edit_removelyr@ joinline_layer%
+	elseif bug% = 1 then
+		setlayer@ first_group_layer%
+		layer_alloff@ 1
+		setlayer@ second_group_layer%
+		edit_move@
+		  edit_selectall2@
+		  movetolayer@ app_layer%
+		back@
+		edit_removelyr@ first_group_layer%
+		edit_removelyr@ second_group_layer%
+	end if
+loop until 0

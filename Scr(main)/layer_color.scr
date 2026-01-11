@@ -1,0 +1,164 @@
+;;== Color change
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\slave_or_master.scr"
+messege_1$ = "layer_color"
+messege_2$ = "layer_color start"
+!include "c:\act_60\scr(main)\write_process_text.scr"
+
+view_SuppressGrphcs@ 1
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\dbname.scr"
+!include "c:\act_60\scr(main)\cam_info_load.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+!include "c:\act_60\scr(main)\board_attrib.scr"
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+!include "c:\act_60\scr(main)\cam_info_create.scr"
+!include "c:\act_60\scr(main)\check_pcb_size.scr"
+!include "c:\act_60\scr(main)\setup.scr"
+!include "c:\act_60\scr(main)\gnd_info_load.scr"
+!include "c:\act_60\scr(main)\gnd_info_create.scr"
+
+;;== color change
+for layer% = 0 to highestlayer!
+	setlayer@ layer%
+	layer_alloff@ 1
+	check_color% = 0
+	for i% = 1 to 2
+		if layer% = outer%(i%) then
+			edit_layer@ layer%,0,0,-2,-2
+			check_color% = 1
+		elseif layer% = outer_posi%(i%) then
+			edit_layer@ layer%,6,6,-2,-2
+			check_color% = 1
+		elseif layer% = outer_compo%(i%,1) then
+			edit_layer@ layer%,2,2,-2,-2
+			check_color% = 1
+		elseif layer% = outer_compo%(i%,2) then
+			edit_layer@ layer%,4,4,-2,-2
+			check_color% = 1
+		end if
+	next
+	if layer_max% > 3 then
+		for i% = inn_layer_min% to inn_layer_max%
+			if layer% = inner%(i%) and inner_gndpwr%(i%) = 0 then
+				edit_layer@ layer%,0,0,-2,-2
+				check_color% = 1
+			elseif layer% = inner%(i%) and inner_gndpwr%(i%) = 1 then
+				edit_layer@ layer%,3,3,-2,-2
+				check_color% = 1
+  		elseif layer% = inner_posi%(i%) then
+  			edit_layer@ layer%,6,6,-2,-2
+  			check_color% = 1
+			elseif layer% = inner_compo%(i%,1) then
+				edit_layer@ layer%,2,2,-2,-2
+				check_color% = 1
+			elseif layer% = inner_compo%(i%,2) then
+				edit_layer@ layer%,4,4,-2,-2
+				check_color% = 1
+			end if
+		next
+	end if
+
+	for i% = 1 to 2
+		if layer% = mask%(i%) then
+			edit_layer@ layer%,2,2,-2,-2
+			check_color% = 1
+		elseif layer% = mask_compo%(i%,1) then
+			edit_layer@ layer%,4,4,-2,-2
+			check_color% = 1
+		end if
+	next
+
+	for i% = 1 to 2
+		if layer% = org_mask%(i%) then
+			edit_layer@ layer%,0,0,-2,-2
+			check_color% = 1
+		end if
+	next
+
+	for i% = 1 to 2
+		if layer% = silk%(i%) then
+			edit_layer@ layer%,8,8,-2,-2
+			check_color% = 1
+		elseif layer% = silk_posi%(i%) then
+			edit_layer@ layer%,6,6,-2,-2
+			check_color% = 1
+  	elseif layer% = silk_compo%(i%,1) then
+			edit_layer@ layer%,0,0,-2,-2
+			check_color% = 1
+		end if
+	next
+
+	for i% = 1 to 2
+		if layer% = psr%(i%) then
+			edit_layer@ layer%,0,0,-2,-2
+			check_color% = 1
+		end if
+	next
+
+	if layer% = out_layer% then
+		edit_layer@ layer%,14,14,-2,-2
+		check_color% = 1
+	end if
+
+	if layer% = drill_layer% then
+		edit_layer@ layer%,10,10,-2,-2
+		check_color% = 1
+	end if
+
+	if build_up% = 1 then
+		for id% = inn_layer_min% to ivh_comp%
+			if layer% = ivh_drill% (id%) then
+				edit_layer@ layer%,10,10,-2,-2
+				check_color% = 1
+			end if
+		next
+		for bd% = 1 to bvh_and_ivh_layer_max%
+			if layer% = bvh_drill% (bd%) then
+				edit_layer@ layer%,10,10,-2,-2
+				check_color% = 1
+			end if
+		next
+	end if
+
+	if layer% = pth_layer% then
+		edit_layer@ layer%,2,2,-2,-2
+		check_color% = 1
+	end if
+
+	if layer% = nth_layer% then
+		edit_layer@ layer%,2,2,-2,-2
+		check_color% = 1
+	end if
+
+	if layer% = clearance_layer% then
+		edit_layer@ layer%,2,2,-2,-2
+		check_color% = 1
+	end if
+
+	if layer% = ann_layer% then
+		edit_layer@ layer%,2,2,-2,-2
+		check_color% = 1
+	end if
+
+	if layer% = poly_layer% then
+		edit_layer@ layer%,1,1,-2,-2
+		check_color% = 1
+	end if
+
+	if layer% = add_slot_layer% then
+		edit_layer@ layer%,6,6,-2,-2
+		check_color% = 1
+	end if
+
+	if check_color% = 0 then
+		edit_layer@ layer%,3,3,-2,-2
+		check_color% = 1
+	end if
+next
+
+view_SuppressGrphcs@ 0
+
+messege_2$ = "layer_color completed"
+!include "c:\act_60\scr(main)\write_process_text.scr"

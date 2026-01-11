@@ -1,0 +1,56 @@
+;;==== DRC 90
+land_cut_execute_var_file$ = temp_export_dir$ + model_name$ + "_land_cut_execute_var"
+kill land_cut_execute_var_file$
+open land_cut_execute_var_file$ for output as #1
+	_print #1, lcase$(model_name$)
+	_print #1, lcase$(land_cut_execute_file_name$)
+	_print #1, auto_mode%
+	_print #1, cut_size$
+	_print #1, create_rounded_rect%
+	_print #1, mask_to_mask_cut_size$
+	_print #1, mask_to_pattern_cut_size$
+close #1
+input_file2$ = temp_export_dir$ + model_name$ + "error2.drc"
+
+setup_fmtunit@ 0,1
+setup_fmtdigits@ 0,3,6
+setup_fmtzero@ 0,2
+setresolution@ 1000000
+
+util_drc@
+	drc_seterrorfile@ input_file$
+	drc_deletefile@ input_file$
+
+	drc_Set_Trk2Trk_Test@ 0,1
+	drc_Set_Trk2Pad_Test@ 0,0
+	drc_Set_Pad2Pad_Test@ 0,0
+
+	for i% = 0 to highestlayer!
+		drc_Delete_Drc_Lyr@ 0,i%,-1,0
+	next
+	drc_Add_Drc_Lyr_To_Pass@ 0,app_layer%,-1,0
+
+	drc_Set_Trk2Trk_Val@ 0,cut_size#
+	drc_Set_Trk2Pad_Val@ 0,cut_size#
+	drc_Set_Pad2Pad_Val@ 0,cut_size#
+
+	axy@ pcb_xmin#,pcb_ymin#
+	axy@ pcb_xmax#,pcb_ymax#
+
+	drc_deleteall@
+	drc_NetlistExtract@
+	drc_Run_Pass@ 0
+end@
+
+execute_file$ = "C:\ACT_60\Tools\create_drc_error_layer.exe"
+winexec execute_file$
+
+suspend "Stop!!!"
+
+find_drcmakelayer@ drc_error_layer$
+
+report_init_sorting@
+report_drc_save@ 0,0,0,input_file2$
+
+execute_file$ = "C:\ACT_60\Tools\close_drc_panel.exe"
+wincall execute_file$

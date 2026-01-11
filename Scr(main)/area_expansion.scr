@@ -1,0 +1,192 @@
+;;== Area Expansion
+!include "c:\act_60\scr(main)\company_file_load.scr"
+layer_renumber@
+overed_sizex$ = "0.24"
+overed_sizey$ = "0.24"
+app_layer% = activelayer!
+layer_alloff@ 1
+change_same_pt% = 1
+search_rotation% = 1
+
+do
+	!include "c:\act_60\scr(main)\day.scr"
+	if app_layer% <> highestlayer! then
+		setlayer@ app_layer% + 1
+	end if
+
+	setlayer@ app_layer%
+	view_redraw@
+
+	;;== 좌표 Input 받기
+	suspend "영역을 선택 하시오."
+	view_redraw@
+	setsnap@ 0
+
+	getmousepos@
+	If Button! = 1 then
+		first_coord_x# = mouseposx!
+		first_coord_y# = mouseposy!
+	end if
+	addmarker@ 1,first_coord_x#,first_coord_y#,2
+
+	getmousepos@
+	If Button! = 1 then
+		second_coord_x# = mouseposx!
+		second_coord_y# = mouseposy!
+	end if
+	addmarker@ 2,second_coord_x#,second_coord_y#,2
+
+	openform #1,30,5, "영역 확장 (UNIT : MM)", character, ok
+		addform #1,1,1, "OVER SIZE X#", print
+		addform #1,13,1, "☞", print
+		addform #1,20,1, "", input, overed_sizex$, 5
+		addform #1,1,2, "OVER SIZE Y#", print
+		addform #1,13,2, "☞", print
+		addform #1,20,2, "", input, overed_sizey$, 5
+
+		addform #1,1,3, "같은 형상 교체", check, change_same_pt%
+		if company_name$ <>  "hwanduk" then
+			addform #1,1,4, "돌아간 형상 교체", check, search_rotation%
+		else
+			search_rotation% = 0
+		end if
+	displayform #1
+	deleteform #1
+
+	clearmarkers@
+
+	overed_sizex# = val(overed_sizex$)
+	overed_sizey# = val(overed_sizey$)
+
+	temp_layer% = blanklayer!
+	edit_layer@ temp_layer%,15,15,4,1, "temp"
+	expansion_layer% = blanklayer!
+	edit_layer@ expansion_layer%,15,15,4,1, "expansion"
+
+	if change_same_pt% = 1 then
+		;;== temp layer로 복사
+		setlayer@ app_layer%
+		layer_alloff@ 1
+		edit_copy@
+			setsnap@ 0
+			edit_group@
+				axy@ first_coord_x#,first_coord_y#
+				axy@ second_coord_x#,second_coord_y#
+			back@
+			setcoplayer@ temp_layer%,1
+			copy_to_layer@
+		back@
+	elseif change_same_pt% = 0 then
+		;;== temp layer로 이동
+		setlayer@ app_layer%
+		layer_alloff@ 1
+		edit_move@
+			setsnap@ 0
+			edit_group@
+				axy@ first_coord_x#,first_coord_y#
+				axy@ second_coord_x#,second_coord_y#
+			back@
+			movetolayer@ temp_layer%
+		back@
+	end if
+
+	setlayer@ temp_layer%
+	layer_alloff@ 1
+	if layerblank! = 1 then
+		suspend "데이터가 잡히지 않았습니다."
+	end if
+
+	area_minx# = visminx!
+	area_miny# = visminy!
+	area_maxx# = vismaxx!
+	area_maxy# = vismaxy!
+
+	area_center_x# = area_minx# + (area_maxx# - area_minx#) / 2
+	area_center_y# = area_miny# + (area_maxy# - area_miny#) / 2
+	change_origin@ area_center_x#,area_center_y#
+
+	;;== expansion layer 데이터 Scale
+	org_xfactor# = area_maxx# - area_minx#
+	scale_time_x# = ((org_xfactor# + overed_sizex#) * 100 / org_xfactor#) * 1000000
+	org_yfactor# = area_maxy# - area_miny#
+	scale_time_y# = ((org_yfactor# + overed_sizey#) * 100 / org_yfactor#) * 1000000
+
+	edit_scale@ temp_layer%,expansion_layer%,scale_time_x#,scale_time_y#
+
+	if change_same_pt% = 1 then
+		setlayer@ expansion_layer%
+		layer_alloff@ 1
+		;;== Custom 만들기
+		custom_area_xmin# = visminx! - 3
+		custom_area_ymin# = visminy! - 3
+		custom_area_xmax# = vismaxx! + 3
+		custom_area_ymax# = vismaxy! + 3
+		custom_area_xcenter# = 0
+		custom_area_ycenter# = 0
+
+		custom_name$ = "D" + mon$ + dt$ + times$ + minute$ + seconds$
+		begin_draw2custom@
+			axy@ custom_area_xmin#,custom_area_ymin#
+			axy@ custom_area_xmax#,custom_area_ymax#
+		back@
+		add_draw2custom1@ 0,custom_name$
+		custom_dcode% = blankdcode!
+		custom_dcode$ = custom_dcode%
+		edit_aperture@ custom_dcode%,6,0,0,0,custom_name$
+		back@
+	end if
+
+	;;== 원점 복귀
+	change_origin@ -area_center_x#,-area_center_y#
+
+	if change_same_pt% = 1 then
+		;;== D2F 실행
+		util_draw2flash1@
+		setlayer@ app_layer%
+		layer_alloff@ 1
+		if version! = 6.000000 then
+			setd2foptparm1@ 0.01,1,0,""
+		else
+			setd2foptparm2@ 0.01,search_rotation%,0,0,""
+		end if
+			axy@ first_coord_x#,first_coord_y#
+			axy@ second_coord_x#,second_coord_y#
+			setd2fparm@ 0,0,0,0,custom_dcode$
+		back@
+	end if
+
+	if change_same_pt% = 0 then
+		setlayer@ expansion_layer%
+		layer_alloff@ 1
+
+		edit_move@
+			edit_selectall2@
+			movetolayer@ app_layer%
+		back@
+		back@
+	end if
+
+	setlayer@ app_layer%
+	layer_alloff@ 1
+
+	explode_custom@
+		edit_selectall2@
+		explode_FillCustPoly@ -1
+	back@
+	edit_removelyr@ temp_layer%
+	temp_layer% = 1000
+	edit_removelyr@ expansion_layer%
+	expansion_layer% = 1000
+	setsnap@ 1
+	setsnapdist@ 20
+
+	view_zoomout@
+		axy@ area_center_x#,area_center_y#
+	end@
+
+	if app_layer% <> highestlayer! then
+		setlayer@ app_layer% + 1
+	end if
+	setlayer@ app_layer%
+	view_redraw@
+loop until 0

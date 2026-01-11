@@ -1,0 +1,41 @@
+;;== land_cut_dim
+if land_cut_dim% = 0 then
+  if layer_max% > 3 and inner_gndpwr_dim% = 0 then
+    dim inner_gndpwr%(inn_layer_min% to inn_layer_max%)
+    inner_gndpwr_dim% = 1
+  end if
+  !include "c:\act_60\scr(main)\gnd_info_load.scr"
+  if layer_max% > 3 then
+    dim inner_cutlyr%(inn_layer_min% to inn_layer_max%)
+  end if
+
+  dim outer_cutlyr%(1 to 2)
+  dim mask_cutlyr%(1 to 2)
+
+  if layer_max% > 3 then
+    dim inner_executed% (inn_layer_min% to inn_layer_max%)
+  end if
+  dim outer_executed% (1 to 2)
+  dim mask_executed% (1 to 2)
+
+  dim save_ptop_or_ltop$(1 to 100000)
+  dim save_distance#(1 to 100000)
+  dim save_lx1#(1 to 100000)
+  dim save_ly1#(1 to 100000)
+  dim save_lx2#(1 to 100000)
+  dim save_ly2#(1 to 100000)
+  dim save_rx1#(1 to 100000)
+  dim save_ry1#(1 to 100000)
+  dim save_rx2#(1 to 100000)
+  dim save_ry2#(1 to 100000)
+  dim save_line1_dcode_shape%(1 to 100000)
+  dim save_line1_xsize#(1 to 100000)
+  dim save_line1_ysize#(1 to 100000)
+  dim save_pad1_dcode_shape%(1 to 100000)
+  dim save_pad1_xsize#(1 to 100000)
+  dim save_pad1_ysize#(1 to 100000)
+  dim save_pad2_dcode_shape%(1 to 100000)
+  dim save_pad2_xsize#(1 to 100000)
+  dim save_pad2_ysize#(1 to 100000)
+  land_cut_dim% = 1
+end if

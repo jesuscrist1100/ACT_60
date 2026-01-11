@@ -1,0 +1,368 @@
+;;== trimming line
+app_layer% = activelayer!
+layer_alloff@ 1
+
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\drl_tag.scr"
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\dbname.scr"
+!include "c:\act_60\scr(main)\cam_info_load.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+!include "c:\act_60\scr(main)\board_attrib.scr"
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+!include "c:\act_60\scr(main)\cam_info_create.scr"
+!include "c:\act_60\scr(main)\check_pcb_size.scr"
+
+trim_ground% = 1
+
+setlayer@ app_layer%
+layer_alloff@ 1
+view_redraw@
+
+dist$ = "0.2"
+trim_method% = 1
+trim_method1$ = "By trim Line"
+trim_method2$ = "By Flash OUTLine"
+
+openform #1,30,10, "선분처리방법", character, ok
+	addform #1,1,0, "trim dist#", print
+	addform #1,5,1, "(mm)", input, dist$, 5
+
+	addform #1,1,3, "trim Dcode$", print
+	addform #1,1,4, "#,# or # # or #:#", input, trim_dcode$, 5
+	addform #1,1,5, "최외곡의 dcode를 먼저 입력", print
+
+	addform #1,1,7, "trim Method", choice, trim_method%, trim_method1$,trim_method2$
+displayform #1
+deleteform #1
+
+dist# = val(dist$)
+
+if ltrim$(rtrim$(trim_dcode$)) <> "" then
+	if instr(1, trim_dcode$, " ") <> 0 then
+		outermost_dcode$ = left$(trim_dcode$, instr(1, trim_dcode$, " ") - 1)
+	elseif instr(1, trim_dcode$, ",") <> 0 then
+		outermost_dcode$ = left$(trim_dcode$, instr(1, trim_dcode$, ",") - 1)
+	elseif instr(1, trim_dcode$, ":") <> 0 then
+		outermost_dcode$ = left$(trim_dcode$, instr(1, trim_dcode$, ":") - 1)
+	else
+		outermost_dcode$ = trim_dcode$
+	end if
+else
+	exit macro
+end if
+
+;;== 잘려질 레이어 생성
+pre_trim_layer% = blanklayer!
+edit_layer@ pre_trim_layer%,0,0,4,1, "pre_trim"
+
+setlayer@ app_layer%
+layer_alloff@ 1
+edit_move@
+	setbydcode@ trim_dcode$
+	set_polyraster_filter@ 0
+	set_polyvector_filter@ 0
+	set_polyoutline_filter@ 0
+	seteditflash@ 1
+	seteditdraw@ 1
+	edit_selectall2@
+	movetolayer@ pre_trim_layer%
+back@
+
+setlayer@ pretrim_layer%
+layer_alloff@ 1
+
+if layerblank! = 1 then
+	print "레퍼런스 디코드로 잡힌 데이터가 없습니다."
+	exit macro
+end if
+
+;;== pre_trim_layer% 출력
+setlayer@ pre_trim_layer%
+layer_alloff@ 1
+gerber_file$ = temp_export_dir$ + model_name$ + ".pre_trim"
+kill gerber_file$
+
+!include "c:\act_60\scr(main)\setup.scr"
+setup_fmtunit@ 0,1
+setup_fmtdigits@ 0,3,6
+setup_fmtzero@ 0,2
+setup_fmtmode@ 0,0
+exportgbrfile@ pre_trim_layer%,-1,gerber_file$
+
+;;== 최외곽 외형을 따기 위한 폴리곤 작업
+setlayer@ pre_trim_layer%
+layer_alloff@ 1
+
+pre_poly_layer% = blanklayer!
+edit_layer@ pre_poly_layer%,0,0,4,1, "pre_poly"
+edit_copy@
+	edit_selectall2@
+	setcoplayer@ pre_poly_layer%,1
+copy_to_layer@
+back@
+
+setlayer@ pre_poly_layer%
+layer_alloff@ 1
+;;== poly_line_thick# = 0.0001
+poly_line_dcode% = blankdcode!
+poly_line_thick# = 0.0001
+edit_aperture@ poly_line_dcode%,1,poly_line_thick#,poly_line_thick#,poly_line_dcode%,""
+
+change_dcode@
+	edit_selectall2@
+	edit_chgdcode@ poly_line_dcode
+back@
+
+;;== rasterlize pre_poly_layer
+reset_composite@ 0
+edit_compo@ 0,-2,-2,-2,"pre_poly"
+edit_compo_bkg@ 0, -1
+edit_compo@ 0,0,pre_poly_layer%,1
+
+poly_line_dcode% = blankdcode!
+poly_line_thick# = 0.0001
+
+composite2layer@ 0,-1,0.0000,1
+
+poly_layer% = highestlayer!
+edit_layer@ poly_layer%,0,0,4,1, "poly"
+
+setlayer@ poly_layer%
+layer_alloff@ 1
+edit_removelyr@ pre_poly_layer%
+
+;;== poly_layer% 출력
+setlayer@ poly_layer%
+layer_alloff@ 1
+gerber_file$ = temp_export_dir$ + model_name$ + ".extract_poly_out"
+kill gerber_file$
+
+!include "c:\act_60\scr(main)\setup.scr"
+setup_fmtunit@ 0,1
+setup_fmtdigits@ 0,3,6
+setup_fmtzero@ 0,2
+setup_fmtmode@ 0,0
+exportgbrfile@ poly_layer%,-1,gerber_file$
+
+execute_file$ = "C:\ACT_60\Tools\extract_polygon_outline.exe"
+execute_file$ = execute_file$ + " "
+execute_file$ = execute_file$ + quote! + model_name$ + quote!
+wincall execute_file$
+
+pour_file$ = temp_export_dir$ + model_name$ + "_pour.gbr"
+pour_layer% = blanklayer!
+edit_layer@ pour_layer%,15,15,4,1,"pour"
+importgbrfile@ pour_layer%,0,0,pour_file$
+
+setlayer@ pour_layer%
+layer_alloff@ 1
+edit_removelyr@ pre_poly_layer%
+edit_removelyr@ poly_layer%
+
+setlayer@ pour_layer%
+layer_alloff@ 1
+;;== 인풋 후 정제된 외형선 데이터를 다시 출력
+util_remove_covered_data@
+remove_covered_data_layer@ 0.0020,0,0,0
+
+gerber_file$ = temp_export_dir$ + model_name$ + ".extract_poly_out"
+kill gerber_file$
+
+!include "c:\act_60\scr(main)\setup.scr"
+setup_fmtunit@ 0,1
+setup_fmtdigits@ 0,3,6
+setup_fmtzero@ 0,2
+setup_fmtmode@ 0,0
+exportgbrfile@ pour_layer%,-1,gerber_file$
+
+setlayer@ trim_layer%
+layer_alloff@ 1
+
+if trim_method% = 1 then
+	;;== 선의 좌표 Input 받기
+	suspend "1. 트림선 선택" + CR! + "2. 이동 방향 선택"
+	view_redraw@
+	setsnap@ 1
+	setsnapdist@ 20
+
+	getmousepos@
+	If Button! = 1 then
+		first_coord_x# = mouseposx!
+		first_coord_y# = mouseposy!
+	end if
+	addmarker@ 1,first_coord_x#,first_coord_y#,2
+	view_redraw@
+
+	query_string$ = ""
+	query_all@
+		axy@ first_coord_x#,first_coord_y#
+		query_found% = queryfound!
+	  query_string$ = querystring!
+	back@
+
+	if query_found% = 0 or query_string$ = "" then
+	  suspend "query bug"
+	  exit macro
+	end if
+
+	f_coord_x_start% = instr(1, query_string$, "Pt:,") + 5
+	f_coord_x_end% = instr(f_coord_x_start%, query_string$, ":") - 1
+	f_coord_x$ = mid$(query_string$, f_coord_x_start%,f_coord_x_end% - f_coord_x_start% + 1)
+	f_coord_x# = val(f_coord_x$)
+
+	f_coord_y_start% = f_coord_x_end% + 2
+	f_coord_y_end% = instr(f_coord_y_start%, query_string$, ",") - 1
+	f_coord_y$ = mid$(query_string$, f_coord_y_start%,f_coord_y_end% - f_coord_y_start% + 1)
+	f_coord_y# = val(f_coord_y$)
+
+	s_coord_x_start% = instr(f_coord_y_end%, query_string$, "Pt:,") + 5
+	s_coord_x_end% = instr(s_coord_x_start%, query_string$, ":") - 1
+	s_coord_x$ = mid$(query_string$, s_coord_x_start%,s_coord_x_end% - s_coord_x_start% + 1)
+	s_coord_x# = val(s_coord_x$)
+
+	s_coord_y_start% = s_coord_x_end% + 2
+	s_coord_y_end% = instr(s_coord_y_start%, query_string$, ",") - 1
+	s_coord_y$ = mid$(query_string$, s_coord_y_start%,s_coord_y_end% - s_coord_y_start% + 1)
+	s_coord_y# = val(s_coord_y$)
+
+	;;== 좌표정렬
+	if s_coord_y# < f_coord_y# then
+		swap f_coord_x#, s_coord_x#
+		swap f_coord_y#, s_coord_y#
+	end if
+	if (s_coord_y# = f_coord_y#) and (s_coord_x# < f_coord_x#) then
+		swap f_coord_x#, s_coord_x#
+		swap f_coord_y#, s_coord_y#
+	end if
+
+	view_redraw@
+	setsnap@ 0
+
+	getmousepos@
+	If Button! = 1 then
+		click_x# = mouseposx!
+		click_y# = mouseposy!
+	end if
+	addmarker@ 1,click_x#,click_y#,2
+
+	reference_layer% = activelayer!
+
+	!include "c:\act_60\scr(main)\calc_parallel_move_by_click.scr"
+	trim_x1# = f_moved_x#
+	trim_y1# = f_moved_y#
+	trim_x2# = s_moved_x#
+	trim_y1# = s_moved_y#
+
+	trmgnd_file$ = temp_export_dir$ + model_name$ + ".linetrm_var"
+	open trmgnd_file$ for output as #1
+		print #1, click_x#
+		print #1, click_y#
+		print #1, trim_x1#
+		print #1, trim_y1#
+		print #1, trim_x2#
+		print #1, trim_y2#
+	close #1
+elseif trim_method% = 2 then
+	;;== reference layer active
+	suspend "트리밍의 레퍼런스 레이어를 Active 하고 Resume!"
+	reference_layer% = activelayer!
+
+	setlayer@ reference_layer%
+	layer_alloff@ 1
+
+	over_size# = dist# * 2
+	util_over_under@
+		set_over_under@ reference_layer%, pour_layer%,over_size#,0,0
+	gen_selectall2@
+
+	setlayer@ pour_layer%
+	layer_alloff@ 1
+
+	util_remove_covered_data@
+	remove_covered_data_layer@ 0.0020,1,0,1
+
+	buried_layer% = highestlayer!
+	edit_layer@ buried_layer%,0,0,4,1, "buried"
+
+	not_buried_layer% = pour_layer%
+	edit_layer@ not_buried_layer%,0,0,4,1, "not_buried"
+
+	setlayer@ not_buried_layer%
+	layer_alloff@ 1
+	edit_delete@
+		seteditdraw@ 1
+		setbydcode@ "-10:99999"
+		edit_selectall2@
+		delete_edits@ 4,1
+	back@
+
+	;;== buried_layer% 출력
+	setlayer@ buried_layer%
+	layer_alloff@ 1
+	gerber_file$ = temp_export_dir$ + model_name$ + ".buriedref"
+	!include "c:\act_60\scr(main)\setup.scr"
+	setup_fmtunit@ 0,1
+	setup_fmtdigits@ 0,3,6
+	setup_fmtzero@ 0,2
+	setup_fmtmode@ 0,0
+	exportgbrfile@ buried_layer%,-1,gerber_file$
+
+	;;== not_buried_layer% 출력
+	setlayer@ not_buried_layer%
+	layer_alloff@ 1
+	gerber_file$ = temp_export_dir$ + model_name$ + ".notburiedref"
+	!include "c:\act_60\scr(main)\setup.scr"
+	setup_fmtunit@ 0,1
+	setup_fmtdigits@ 0,3,6
+	setup_fmtzero@ 0,2
+	setup_fmtmode@ 0,0
+	exportgbrfile@ not_buried_layer%,-1,gerber_file$
+
+	setlayer@ reference_layer%
+	layer_alloff@ 1
+	edit_removelyr@ buried_layer%
+	edit_removelyr@ not_buried_layer%
+end if
+
+execute_file$ = "C:\ACT_60\Tools\trimming_line.exe"
+execute_file$ = execute_file$ + " "
+execute_file$ = execute_file$ + quote! + model_name$ + quote!
+
+if trim_method% = 1 then
+	execute_file$ = execute_file$ + " "
+	execute_file$ = execute_file$ + "-1"
+elseif trim_method% = 2 then
+	execute_file$ = execute_file$ + " "
+	execute_file$ = execute_file$ + "-2"
+end if
+execute_file$ = execute_file$ + " "
+execute_file$ = execute_file$ + "-" + outermost_dcode$
+
+wincall execute_file$
+
+trim_file$ = temp_export_dir$ + model_name$ + "_trm.gbr"
+trim_layer% = blanklayer!
+edit_layer@ trim_layer%,15,15,4,1,"trim"
+importgbrfile@ trim_layer%,0,0,trim_file$
+
+setlayer@ trim_layer%
+layer_alloff@ 1
+edit_move@
+  edit_selectall2@
+  movetolayer@ app_layer%
+back@
+
+setlayer@ app_layer%
+layer_alloff@ 1
+
+edit_removelyr@ pre_trim_layer%
+edit_removelyr@ trim_layer%
+edit_removelyr@ pour_layer%
+
+setlayer@ app_layer%
+layer_alloff@ 1
+view_redraw@

@@ -1,0 +1,331 @@
+***** WHAT'S NEW IN THE CAM350 FAMILY VERSION 6.0 *****
+
+Our ADDRESS and PHONE NUMBERS:
+
+	Advanced CAM Technologies
+	16450 Los Gatos Blvd.  Suite 110
+	Los Gatos, CA  95032
+	  Phone: 408-358-4680
+	  Fax:   408-358-4691
+	
+	Web Address:  http://www.ecam.com
+	FTP Address:  ftp://ftp.ecam.com
+	
+*****************************************************************
+6.0
+*****************************************************************
+July 1999
+Version 6.0 - Major Release
+All versions, All platforms
+
+
+
+-------------------------- SERVICES -----------------------------
+
+*** Custom Scripting ***
+
+Our manufacturing customers are motivated by THROUGHPUT!  This 
+means increasing how many jobs can be run through the CAM station 
+per day. The CAM350 Family is known for its interactive ease of 
+use, but real throughput comes from "automation".  Scripts can be 
+used in any area where pushing a single button would be nice.  
+Since many of our larger customers have asked us to help them 
+increase their throughput, we have decided to offer the service to 
+everyone.  There are three areas that can benefit immediately:
+- Job Quoting
+- Manufacturing rule checking (MRC)
+- Panelization
+We have included a few new sample scripts as examples with the 6.0 
+release, but our experience has shown that no two companies do 
+things the same way and when automation is the question - a custom 
+script is the answer.
+
+Performance:
+Improvements in throughput are significant. If you're doing 2 to 3 
+jobs per shift per station, a script can increase the throughput 
+to 6 - 10 jobs.
+ 
+In addition, each scripted job will be processed the same way and 
+guaranteed against your specific manufacturing rule set, so the 
+results are consistent, verifiable and traceable.
+
+Procedure:
+1)We usually meet at your site to get a clear understanding of 
+the processes you want to automate.  Then we write a spec, 
+which defines what the script will do and we quote the cost of 
+the script.
+2) You sign off on the spec before we write the script(s).
+3) Beta versions are sent to you for testing and acceptance.
+
+You cover our expenses and pay for the spec and script.  The 
+script belongs to you so you may use it on as many stations as you 
+wish.  There is no fee for multiple seats.
+
+Scripts are programs and need to be supported.  You have the 
+option of being trained to support them yourself or purchasing 
+script maintenance from us.
+
+Contact sales@ecam.com for more info.
+
+*** Reverse Engineering ***
+
+If you have Gerber files from old designs but you no longer have 
+access to the CAD system they were designed on, we can reverse 
+engineer those files and generate a CAD database for you.  If you 
+only have a few of these it's cost effective to hire us to do the 
+work.  If your company has a legacy of old designs, then you 
+should consider purchasing a CAM350 plus the appropriate CAD 
+interface, and letting us train you on how to do it.  Again, 
+contact sales@ecam.com.
+
+-------------------------- NEW FEATURES -------------------------
+
+*** Cool Stuff you may not otherwise notice:
+
+The "Buttons" have moved...
+
+Hey!  What happened to the Z, S and V buttons on the top tool bar?  
+Well, customers told us that they also wanted buttons to show the 
+status of the H key (highlight active Dcode) and the T key 
+(transparency).  Rather than take up more valuable space on the 
+tool bar we moved the to the lower right area of the status line.  
+
+- What's this .CAM extension all about?
+
+Many of our OEMs and other applications use the .PCB file
+extension.  That can cause confusion as to what type of file 
+you're trying to load.  Version 6 assumes the .CAM extension, but 
+to be friendly it will also look for and load any older .PCB files 
+as well.  But the trend is to use the .CAM extension.
+
+- I hit the X Key for my full screen cursor and whoa....
+
+It's a minor point, but in addition to the small and full screen 
+cross cursors, the X key will cycle through a large 45 degree X 
+cursor too.  Nice for rerouting signals at 45 degree angles.
+
+- I can export a 5.0 version of the database?
+
+Yes Virginia, you can do this.  This is the first time we have 
+ever provided the ability to export an older version of the 
+database, so we hear you asking why.  It's actually quite simple.  
+Thanks to you, our customer base has grown quite large with many 
+large companies now using our .PCB (now .CAM) database as their 
+CAM standard.  Well, when a company has 50 to 100 seats of our 
+software installed at various locations, it's almost logistically 
+impossible to upgrade all the seats at the same time.  Even taking 
+one day to do it would shut them down for that day, which they 
+cannot afford.  Allowing them to export a 5.0 version gives them a 
+little more time to get everyone upgraded to the new version.
+
+CAUTION - Version 6 supports a lot more information that version 5 
+did, so exporting back to version 5 will potentially lose data 
+such as the new NC data constructs.  This feature is only provided 
+to assist customers with the transition to version 6, not as a 
+translation between versions.
+
+*** New NC-Editor:
+
+Drill and mill (routing) are important parts of the overall CAM
+requirements.  While we have always supported drill and mill 
+functions with the CAM350 Family, many customers were still using 
+other third-party products for drill and mill.  So we did our 
+homework, studied the market, asked you questions, and found out 
+what you really needed to do.  We ended up completely redoing 
+these functions.  The improvements are so significant that we 
+added a separate NC-Editor selection under the Tools menu.  Note: 
+There are no longer Drill and Mill layer types.  Since many newer 
+machines can do both it is not uncommon for drill and mill to be 
+done on the same machine.  Therefore, there's a replacement layer 
+type called "NC Data" which can store either type of data or both.
+
+Once you're in the NC-Editor, things will look the same as the CAM 
+Editor.  However, once you start selecting menus items you'll see 
+that the environment has changed.  Here's a quick glance:
+
+FILE: You can now import or export directly into the NC Editor.  
+In addition, AutoImport recognizes both Drill and Mill files.  
+Setup allows you to configure for your specific machine(s).
+
+EDIT: The commands may look the same, and that's good, except that 
+everything here pertains to NC data.  Look at Edit/Change to get a 
+real feel for the capabilities.  Notice the specific tab commands.  
+Tabs are now separate entities that can be customized, placed, 
+moved, etc.  They even work on arcs.
+
+ADD: Add a drilled slot? Cool! Add a Mill Tab.  Insert a message 
+that will be displayed to the machine operator.  This is all new 
+functionality that we hope will impress.
+
+VIEW: View path direction with and without tool compensation.
+
+INFO: Here again, just try these commands.  Show machine moves, 
+show machine park locations, query NC data, find a specific tool.
+
+UTILITIES: This is where the familiar Create/Drill command ended 
+up, but you can also just convert generic Gerber data into mill 
+and drill data.  This is very helpful for customers that use 
+products like AutoCAD to draw their mill path and "just want to 
+use it".  However, you can also convert NC Data into a new Gerber 
+layer for those cases where you need printable documentation.  You 
+can also control (and see) the sequence of both drill and mill 
+data with SORT, as well as set the order in which data is 
+processed for panels.
+
+ANALYZE: Allows you to check both drill and mill data.  This is 
+more powerful than it looks because it will find problems that the 
+typical DRC may miss.
+
+TABLES: Here's how to get to the tool tables.  We say tables 
+(plural) because each NC data layer can have its own tool table 
+and drill and mill tools can be mixed.  You are no longer limited 
+to one table.  In addition, this menu allows you to build and 
+manipulate custom TABS.
+
+MACROS, SETTINGS and HELP are the same as the CAM editor.
+
+*** Powerful new DFF checks with Auto-Correct:
+
+Solder Mask Slivers, Acid Traps, Starved Thermals, Potential 
+Solder Bridges, and Negative Plane shorts due to incorrect thermal 
+usage are all examples of checks that are in addition to the 
+spacing checks done within DRC.  Version 6 can find these problems 
+and automatically correct them (except for Starved Thermals since 
+we do not modify design data without your input).
+
+In addition, all these new DFF capabilities and their results are 
+fully controllable from the macro language.
+ 
+*** AutoImport imports everything:
+Version 6 will now AutoImport Drill and Mill files in addition to 
+Gerber data. 
+
+*** New Polygon Engine and capabilities:
+
+This new technology is, for the most part, invisible to you.  What 
+it does is speed up polygon processing, and more importantly 
+improves the accuracy of complex netlist extracts and comparisons.
+
+*** Support for AutoCAD release 14:
+Yes, we now read and write AutoCAD 14 DXF files.
+
+*** New GENCAD interface:
+
+GENCAD is a standard in the assembly world which many users have 
+asked for.  Note: This is different than GENCAM, which is the new 
+IPC CAD to CAM standard that we will support in an upcoming 
+release.
+
+*** New Data Optimization:
+
+In addition to being able to remove isolated pads, you can now 
+remove covered data as well.
+
+*** Automatic Arc conversion:
+
+When was the last time that you wished your dumb sectorized arcs 
+could be automatically replaced with true arcs?  This not only 
+makes your files smaller but it increases accuracy too.  This new 
+technology is also used in the NC Editor for automatically 
+handling rout corners as well.
+
+*** Layer Compare:
+
+This command does a pixel by pixel raster compare of any two 
+layers, which is independent of how the data is drawn.  If the two 
+layers match, their films will be exactly the same!
+
+*** Layer to Layer Pad Snap:
+
+This new edit command allows you to automatically snap pads to 
+drills or drills to pads using any tolerance you choose.  With one 
+button push you can change those old designs that are close, but 
+not exact, and make them perfect.
+
+-------------------------- ENHANCEMENTS -------------------------
+
+*** DRC runs without Netlist Extract:
+
+One of your long running questions has been "Why do I have to run 
+a netlist extract in order to get DRC to run correctly?"  The 
+answer has always been because we need to know what the continuity 
+is in order to decide if a spacing violation was real.  But many 
+of you just want to run a DRC without going through the entire 
+netlist extract process, especially with large boards that have a 
+lot of power planes and may take to long to run.  
+
+DRC will now run on any layer and automatically extract continuity 
+on a per layer basis so that DRC results are correct.  This is NOT 
+THE SAME as a true netlist extract because layer to layer 
+connectivity is not computed, but it makes your fast and simple 
+DRC runs ... well ... faster and simpler.
+
+*** Many improvements to Macros and Scripts:
+
+- There's now an integrated Macro debugger option.  For complex 
+script writers the debugger really speeds up development because 
+you can single step, set break points, trace 	variables, etc. You 
+can also use the typical Basic technique and change the value of 
+any variable at any time.
+
+- New macro commands have been added to support all the new 
+features.  Since the on-line help system now carries so much 
+information, and many of you have asked for a printed version 
+of the macro language guide, all you have to do is to go into 
+the Help system/Macro Language Guide and choose print.  An 
+entire manual will be printed for you.
+
+- The new features have obsoleted a few older macro commands so 
+the system will tell you if an update needs to be made.
+
+- Many advanced script writers asked to be able to build a 
+customized dialog box.  Something like a "form" that the user 
+could just fill in.  Version 6 supports a new construct called, 
+ironically enough, ... FORMS.  You can build a form with radio 
+buttons, check boxes, file selectors, text fields, etc.  This
+can really make the execution of a script very friendly - and 
+habit forming.
+
+*** Test Fixturing:
+
+- Macro Enabled
+As users got into our new (for 5.0) bed of nails and flying probe 
+test fixturing, they then wanted to automate that process.  5.0 
+scripting was not fully supporting the test fixturing functions.  
+They are now!
+
+- Tester Formats:
+Version 6 supports virtually all tester formats such as, 
+Circuitline, BSL, Integritest, Mania, ATG, TTI, Probot and most 
+importantly the new IPC-D-356A format.  Consider these formats as 
+Beta level since we have not received a lot of feedback from the 
+specific companies.
+
+*** Window out the entire board if you want:
+
+- Vector to Raster and Raster to Vector Polygon conversions
+You can now window out the entire board and process all the 
+polygon areas with one command.  You used to have to select them 
+one at a time.
+
+- Edit/Join/Lines
+Users liked this cleanup command so much that we enabled it to 
+process the entire board if you choose.
+
+
+
+------------------------ MAJOR BUGS FIXED -----------------------
+
+Note: Most MAJOR BUGS were corrected as part of our standard 
+Rolling Release philosophy for version 5 and updated on our web 
+site.  The only major bugs that would be corrected as part of 
+version 6 would be those that came up late during the 6.0 release 
+process such that a 5.0 Rolling Release was not appropriate.
+
+*** DRC misses some Drill to pad annular ring checks
+
+The annular ring check for Drills on top of Donuts, Thermals, and 
+Rectangles would sometimes use the larger pad dimension rather 
+than the smaller value.
+
+

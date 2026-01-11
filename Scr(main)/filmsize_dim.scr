@@ -1,0 +1,94 @@
+;;== dim film size
+film_size_type% = 8
+if (filmsize_dim% <> 1) then
+	dim film_xsize#(1 to film_size_type%)
+	dim film_ysize#(1 to film_size_type%)
+	dim film_size$(1 to film_size_type%)
+	dim film_array_x_ea%(1 to film_size_type%)
+	dim film_array_y_ea%(1 to film_size_type%)
+	dim film_array_max_ea%(1 to film_size_type%)
+	dim film_array_max_ea$(1 to film_size_type%)
+
+	dim extra_film_x_ea%(1 to film_size_type%)
+	dim extra_film_y_ea%(1 to film_size_type%)
+	dim extra_film_array_max_ea$(1 to film_size_type%)
+	dim extra_film_array_max_ea%(1 to film_size_type%)
+
+	dim total_film_array_max_ea%(1 to film_size_type%)
+	dim total_film_array_max_ea$(1 to film_size_type%)
+
+	dim extra_film_exist%(1 to film_size_type%)
+
+	dim film_movepoint_x#(1 to film_size_type%, 1 to 50, 1 to 50)
+	dim film_movepoint_y#(1 to film_size_type%, 1 to 50, 1 to 50)
+
+	dim extra_film_movepoint_x#(1 to film_size_type%, 1 to 50, 1 to 50)
+	dim extra_film_movepoint_y#(1 to film_size_type%, 1 to 50, 1 to 50)
+
+	dim major_film_type%(1 to film_size_type%)
+
+	filmsize_dim% = 1
+end if
+
+film_size$(1) = "20X16"
+film_size$(2) = "16X20"
+film_size$(3) = "20X24"
+film_size$(4) = "24X20"
+film_size$(5) = "30X24"
+film_size$(6) = "24X30"
+
+film_xsize#(1) = 503	'20 * 16 inch
+film_ysize#(1) = 401.4
+film_ysize#(2) = 503	'16 * 20 inch
+film_xsize#(2) = 401.4
+film_xsize#(3) = 503	'20 * 24 inch
+film_ysize#(3) = 604.6
+film_ysize#(4) = 503	'24 * 20 inch
+film_xsize#(4) = 604.6
+film_xsize#(5) = 757	'30 * 24 inch
+film_ysize#(5) = 604.6
+film_ysize#(6) = 757	'24 * 30 inch
+film_xsize#(6) = 604.6
+
+if company_name$ = "dmt" then
+	film_size$(7) = "36X24"
+	film_size$(8) = "24X36"
+	film_xsize#(7) = 909.4	'36 * 24 inch
+	film_ysize#(7) = 604.6
+	film_ysize#(8) = 909.4
+	film_xsize#(8) = 609.6
+elseif company_name$ = "intime" then
+	film_size$(7) = "36X24"
+	film_size$(8) = "24X36"
+	film_xsize#(7) = 909.4	'36 * 24 inch
+	film_ysize#(7) = 604.6
+	film_ysize#(8) = 909.4
+	film_xsize#(8) = 609.6
+elseif company_name$ = "gaon" then
+	film_size$(7) = "32X28"
+	film_size$(8) = "28X32"
+	film_xsize#(7) = 812.8	'32 * 28 inch
+	film_ysize#(7) = 711.2
+	film_ysize#(8) = 812.8
+	film_xsize#(8) = 711.2
+elseif company_name$ = "eunsung" then
+	film_xsize#(1) = 495	'20 * 16 inch
+	film_ysize#(1) = 440
+	film_ysize#(2) = 495	'16 * 20 inch
+	film_xsize#(2) = 440
+	film_xsize#(3) = 495	'20 * 24 inch
+	film_ysize#(3) = 595
+	film_ysize#(4) = 495	'24 * 20 inch
+	film_xsize#(4) = 595
+	film_xsize#(5) = 750	'30 * 24 inch
+	film_ysize#(5) = 495
+	film_ysize#(6) = 750	'24 * 30 inch
+	film_xsize#(6) = 595
+
+	film_size$(7) = "0X0"
+	film_size$(8) = "0X0"
+	film_xsize#(7) = 1
+	film_ysize#(7) = 1
+	film_ysize#(8) = 1
+	film_xsize#(8) = 1
+end if

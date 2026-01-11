@@ -1,0 +1,28 @@
+;;== View filmsize
+;;== Inithalize
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\company_file_load.scr"
+
+;;== ¹è¿­
+!include "c:\act_60\scr(main)\filmsize_dim.scr"
+
+openform #1,15,10, "Major size Select", character, ok
+	addform #1,1,0,"", choice, major_film_size%, film_size$(1),film_size$(2),film_size$(3),film_size$(4),film_size$(5),film_size$(6),film_size$(7),film_size$(8)
+displayform #1
+deleteform #1
+
+major_film_size$ = film_size$(major_film_size%)
+major_film_xsize# = film_xsize#(major_film_size%)
+major_film_ysize# = film_ysize#(major_film_size%)
+dim film%(1 to 20)
+dim film$(1 to 20)
+dim film_merge%(1 to 20, 1 to 10)
+dim film_merge$(1 to 20, 1 to 10)
+setfilmbox@ 0,major_film_ysize#,major_film_xsize#,0
+view_filmbox@
+view_window@
+setsnap@ 0
+	axy@ visminx!, visminy!
+	axy@ vismaxx!, vismaxy!
+back@
+view_redraw@

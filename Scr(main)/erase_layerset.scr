@@ -1,0 +1,21 @@
+;;== erase layer_set
+messege_1$ = "erase_layerset"
+messege_2$ = "erase_layerset start"
+!include "c:\act_60\scr(main)\write_process_text.scr"
+
+for layer_set% = 1 to 1000
+	layerset_delete@ layer_set%
+next
+
+;;== 여기서 패드스택을 지움
+;; padstack_remunused@
+
+progress_text_file$ = temp_export_dir$ + "progress_text_file"
+if fileexists (progress_text_file$) then
+	kill progress_text_file$
+end if
+open progress_text_file$ for output as #1
+	_print #1, "erase_layerset.scr"
+	_print #1, "erase_layerset completed"
+close #1
+;;==

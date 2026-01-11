@@ -1,0 +1,41 @@
+;;== Border to 0.2
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\inithalize.scr"
+
+layer_renumber@
+target_borderto_layer% = activelayer!
+target_borderto_layer$ = layername!
+
+if target_borderto_layer$ = "out" or target_borderto_layer$ = "OUT" then
+  border_dcode% = blankdcode!
+  edit_aperture@ border_dcode%,1,0.2,0.2,border_dcode%,""
+else
+  borderto_2% = 0
+  borderto_001% = 1
+  borderto_size1$ = "0.2"
+  borderto_size2$ = "0.001"
+  openform #1,8,2, "변경할크기", character, ok
+    addform #1,1,0, "0.200?", check, borderto_2%
+    addform #1,1,1, "0.001?", check, borderto_001%
+  displayform #1
+  deleteform #1
+
+  border_dcode% = blankdcode!
+  if borderto_2% = 1 then
+    edit_aperture@ border_dcode%,1,0.2,0.2,border_dcode%,""
+  elseif borderto_001% = 1 then
+    edit_aperture@ border_dcode%,1,0.001,0.001,border_dcode%,""
+  elseif borderto_001% = 1 and borderto_2% = 1 then
+    print_msg "0.2 Selected"
+    delay (500)
+    close_msg
+    edit_aperture@ border_dcode%,1,0.2,0.2,border_dcode%,""
+  end if
+end if
+
+layer_alloff@ 1
+
+change_dcode@
+  edit_selectall2@
+  edit_chgdcode@ border_dcode%
+back@

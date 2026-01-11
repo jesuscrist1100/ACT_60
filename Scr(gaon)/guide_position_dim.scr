@@ -1,0 +1,8 @@
+;;== guide_position_dim
+if guide_position_dim% = 0 then
+  if drill_layer% <> 1000 then
+    dim check_hole_x#(1 to drill_ref_max%)
+  end if
+  dim layercoupon_y#(1 to layer_max%)
+  guide_position_dim% = 1
+end if

@@ -1,0 +1,1045 @@
+;;== Film export
+;;== Inithalize
+film_export% = 1
+!include "c:\act_60\scr(main)\calc_film.scr"
+
+view_SuppressGrphcs@ 1
+
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\inithal_file_load.scr"
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\day.scr"
+!include "c:\act_60\scr(main)\cam_info_load.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+!include "c:\act_60\scr(main)\board_attrib.scr"
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+!include "c:\act_60\scr(main)\pnl_dbname.scr"
+!include "c:\act_60\scr(main)\cam_info_create.scr"
+!include "c:\act_60\scr(main)\gnd_info_load.scr"
+!include "c:\act_60\scr(main)\gnd_info_create.scr"
+
+export_dir$ = db_dir$
+export_dir$ = export_dir$ + model_name$ + "(FILM)\"
+mkdir export_dir$
+
+drill_export_dir$ = db_dir$
+
+!include "C:\act_60\scr(hwanduk)\explode_panel.scr"
+!include "C:\act_60\scr(hwanduk)\ip_mdtlop.scr"
+!include "c:\act_60\scr(main)\mirror_state_dim.scr"
+!include "C:\act_60\scr(hwanduk)\guide_sensing.scr"
+!include "C:\act_60\scr(hwanduk)\layer_to_scale.scr"
+!include "C:\act_60\scr(hwanduk)\guide_position.scr"
+
+view_SuppressGrphcs@ 1
+;;== Open PCB
+!include "C:\act_60\scr(hwanduk)\open_pcb.scr"
+view_SuppressGrphcs@ 1
+
+;;== Save PCB
+;;	!include "C:\act_60\scr(hwanduk)\save_pcb.scr"
+
+;;== Explode Panel and Text
+!include "C:\act_60\scr(hwanduk)\explode_panelandtext.scr"
+
+;;== Change Film Area To Origin
+!include "C:\act_60\scr(hwanduk)\change_film_origin.scr"
+
+;;== mirror_scale
+!include "C:\act_60\scr(hwanduk)\mirror_scale.scr"
+
+;;== setup
+!include "c:\act_60\scr(main)\setup.scr"
+setup_fmtunit@ 0,1
+setup_fmtdigits@ 0,4,5
+setup_fmtmode@ 0,0
+setup_fmtzero@ 0,0
+
+;;== Create composite ID
+com_counter% = 0
+
+;;== Inner Layer
+if layer_max% > 3 then
+	dim inner_compo_id%(core_comp% to core_sold%)
+	for i% = core_comp% to core_sold%
+		inner_compo_id%(i%) = 1000
+		if inner%(i%) <> 1000 then
+			inner_compo_id%(i%) = com_counter%
+			com_counter% = com_counter% + 1
+		end if
+	next
+end if
+
+;;== Outer Layer
+dim outer_compo_id%(1 to 2)
+for i% = 1 to 2
+	outer_compo_id%(i%) = 1000
+	if (outer%(i%) <> 1000) then
+		outer_compo_id%(i%) = com_counter%
+		com_counter% = com_counter% + 1
+	end if
+next
+
+;;== Mask Layer
+dim mask_compo_id%(1 to 2)
+for i% = 1 to 2
+	mask_compo_id%(i%) = 1000
+	if (mask%(i%) <> 1000) then
+		mask_compo_id%(i%) = com_counter%
+		com_counter% = com_counter% + 1
+	end if
+next
+
+;;== CuMask Layer
+ 	dim cumask_compo_id%(1 to 2)
+ 	for i% = 1 to 2
+ 		cumask_compo_id%(i%) = 1000
+ 		if (mask%(i%) <> 1000) then
+ 			cumask_compo_id%(i%) = com_counter%
+ 			com_counter% = com_counter% + 1
+ 		end if
+ 	next
+
+;;== Silk Layer
+dim silk_compo_id%(1 to 2)
+for i% = 1 to 2
+	silk_compo_id%(i%) = 1000
+	if (silk%(i%) <> 1000) then
+		silk_compo_id%(i%) = com_counter%
+		com_counter% = com_counter% + 1
+	end if
+next
+
+;;== Plug Layer
+dim plug_compo_id%(1 to 2)
+for i% = 1 to 2
+	plug_compo_id%(i%) = 1000
+	if (plug%(i%) <> 1000) then
+		plug_compo_id%(i%) = com_counter%
+		com_counter% = com_counter% + 1
+	end if
+next
+
+;;== Composite Execute
+;;== Inner Layer
+if layer_max% > 3 then
+	dim inner_compo_xsize#(core_comp% to core_sold%)
+	dim inner_compo_ysize#(core_comp% to core_sold%)
+	if core_scale_ex% = 1 then
+		for i% = core_comp% to core_sold%
+			i$ = i%
+			reset_composite@ inner_compo_id%(i%)
+			edit_compo@ inner_compo_id%(i%),-2,-2,-2,inner$(i%)
+			edit_compo_bkg@ inner_compo_id%(i%), -1
+			edit_compo@ inner_compo_id%(i%),0,inner_posi%(i%),1
+			edit_compo@ inner_compo_id%(i%),1,inner%(i%),-1
+			for compo_counter% = 1 to 10
+				if inner_compo%(i%, compo_counter%) <> 1000 then
+					position% = compo_counter% + 1
+					pol% = position% mod 2
+					if pol% = 0 then
+						edit_compo@ inner_compo_id%(i%),position%,inner_compo%(i%, compo_counter%),1
+					elseif pol% = 1 then
+						edit_compo@ inner_compo_id%(i%),position%,inner_compo%(i%, compo_counter%),-1
+					end if
+				end if
+			next
+		next
+	end if
+end if
+
+;;== Outer Layer
+dim outer_compo_xsize#(1 to 2)
+dim outer_compo_ysize#(1 to 2)
+for i% = 1 to 2
+	if (outer_scale_ex% = 1) and (outer%(i%) <> 1000) then
+		reset_composite@ outer_compo_id%(i%)
+		edit_compo@ outer_compo_id%(i%),-2,-2,-2,outer$(i%)
+		edit_compo_bkg@ outer_compo_id%(i%), -1
+		if register_spec% = 1 then
+			edit_compo@ outer_compo_id%(i%),0,outer_posi%(i%),1
+			edit_compo@ outer_compo_id%(i%),1,outer%(i%),-1
+		elseif register_spec% = 2 then
+				edit_compo@ outer_compo_id%(i%),0,outer%(i%),1
+		end if
+		for compo_counter% = 1 to 10
+			if outer_compo%(i%, compo_counter%) <> 1000 then
+				if register_spec% = 1 then
+					position% = compo_counter% + 1
+					pol% = position% mod 2
+					if pol% = 0 then
+						edit_compo@ outer_compo_id%(i%),position%,outer_compo%(i%, compo_counter%),1
+					elseif pol% = 1 then
+						edit_compo@ outer_compo_id%(i%),position%,outer_compo%(i%, compo_counter%),-1
+					end if
+				elseif register_spec% = 2 then
+					position% = compo_counter%
+					pol% = position% mod 2
+					if pol% = 0 then
+						edit_compo@ outer_compo_id%(i%),position%,outer_compo%(i%, compo_counter%),1
+					elseif pol% = 1 then
+						edit_compo@ outer_compo_id%(i%),position%,outer_compo%(i%, compo_counter%),-1
+					end if
+				end if
+			end if
+		next
+	end if
+next
+
+;;== Mask Layer
+dim mask_compo_xsize#(1 to 2)
+dim mask_compo_ysize#(1 to 2)
+for i% = 1 to 2
+	if (mask_scale_ex% = 1) and (mask%(i%) <> 1000) then
+		reset_composite@ mask_compo_id%(i%)
+		edit_compo@ mask_compo_id%(i%),-2,-2,-2,mask$(i%)
+		edit_compo_bkg@ mask_compo_id%(i%), -1
+		edit_compo@ mask_compo_id%(i%),0,mask%(i%),1
+		for compo_counter% = 1 to 10
+			if mask_compo%(i%, compo_counter%) <> 1000 then
+				position% = compo_counter%
+				pol% = position% mod 2
+				if pol% = 0 then
+					edit_compo@ mask_compo_id%(i%),position%,mask_compo%(i%, compo_counter%),1
+				elseif pol% = 1 then
+					edit_compo@ mask_compo_id%(i%),position%,mask_compo%(i%, compo_counter%),-1
+				end if
+			end if
+		next
+	end if
+next
+
+;;== cumask Layer
+	dim cumask_compo_xsize#(1 to 2)
+	dim cumask_compo_ysize#(1 to 2)
+	for i% = 1 to 2
+		if (cumask_scale_ex% = 1) and (cumask%(i%) <> 1000) then
+			reset_composite@ cumask_compo_id%(i%)
+			edit_compo@ cumask_compo_id%(i%),-2,-2,-2,cumask$(i%)
+			edit_compo_bkg@ cumask_compo_id%(i%), -1
+			edit_compo@ cumask_compo_id%(i%),0,cumask%(i%),1
+			for compo_counter% = 1 to 10
+				if cumask_compo%(i%, compo_counter%) <> 1000 then
+					position% = compo_counter%
+					pol% = position% mod 2
+					if pol% = 0 then
+						edit_compo@ cumask_compo_id%(i%),position%,cumask_compo%(i%, compo_counter%),1
+					elseif pol% = 1 then
+						edit_compo@ cumask_compo_id%(i%),position%,cumask_compo%(i%, compo_counter%),-1
+					end if
+				end if
+			next
+		end if
+	next
+
+;;== Silk Layer
+dim silk_compo_xsize#(1 to 2)
+dim silk_compo_ysize#(1 to 2)
+for i% = 1 to 2
+	if (silk_scale_ex% = 1) and (silk%(i%) <> 1000) then
+		i$ = i%
+		reset_composite@ silk_compo_id%(i%)
+		edit_compo@ silk_compo_id%(i%),-2,-2,-2,silk$(i%)
+		edit_compo_bkg@ silk_compo_id%(i%), -1
+		if silk_exposure% = 1 then
+			edit_compo@ silk_compo_id%(i%),0,silk_posi%(i%),1
+			edit_compo@ silk_compo_id%(i%),1,silk%(i%),-1
+		elseif silk_exposure% = 0 then
+			edit_compo@ silk_compo_id%(i%),0,silk%(i%),1
+		end if
+		for compo_counter% = 1 to 10
+			if silk_compo%(i%, compo_counter%) <> 1000 then
+				if silk_exposure% = 1 then
+					position% = compo_counter% + 1
+					pol% = position% mod 2
+					if pol% = 0 then
+						edit_compo@ silk_compo_id%(i%),position%,silk_compo%(i%, compo_counter%),1
+					elseif pol% = 1 then
+						edit_compo@ silk_compo_id%(i%),position%,silk_compo%(i%, compo_counter%),-1
+					end if
+				elseif silk_exposure% = 0 then
+					position% = compo_counter%
+					pol% = position% mod 2
+					if pol% = 0 then
+						edit_compo@ silk_compo_id%(i%),position%,silk_compo%(i%, compo_counter%),1
+					elseif pol% = 1 then
+						edit_compo@ silk_compo_id%(i%),position%,silk_compo%(i%, compo_counter%),-1
+					end if
+				end if
+			end if
+		next
+	end if
+next
+
+;;== Plug Layer
+dim plug_compo_xsize#(1 to 2)
+dim plug_compo_ysize#(1 to 2)
+for i% = 1 to 2
+	if (plug_scale_ex% = 1) and (plug%(i%) <> 1000) then
+		reset_composite@ plug_compo_id%(i%)
+		edit_compo@ plug_compo_id%(i%),-2,-2,-2,plug$(i%)
+		edit_compo_bkg@ plug_compo_id%(i%), -1
+		edit_compo@ plug_compo_id%(i%),0,plug%(i%),1
+		for compo_counter% = 1 to 10
+			if plug_compo%(i%, compo_counter%) <> 1000 then
+				position% = compo_counter%
+				pol% = position% mod 2
+				if pol% = 0 then
+					edit_compo@ plug_compo_id%(i%),position%,plug_compo%(i%, compo_counter%),1
+				elseif pol% = 1 then
+					edit_compo@ plug_compo_id%(i%),position%,plug_compo%(i%, compo_counter%),-1
+				end if
+			end if
+		next
+	end if
+next
+
+;;== 배열
+major_film_xsize# = film_xsize#(major_film_size%)
+major_film_ysize# = film_ysize#(major_film_size%)
+dim film%(1 to 20)
+dim film$(1 to 20)
+dim film_merge%(1 to 20, 1 to 10)
+dim film_merge$(1 to 20, 1 to 10)
+setfilmbox@ 0,major_film_ysize#,major_film_xsize#,0
+view_filmbox@
+
+for i% = 1 to 20
+	i$ = i%
+	film%(i%) = 1000
+	film$(i%) = "film" + i$
+	for j% = 1 to 10
+		j$ = j%
+		film_merge%(i%, j%) = 1000
+		film_merge$(i%, j%) = "film" + i$ + "." + j$
+	next
+next
+
+move_po_x# = 0
+move_po_y# = 0
+
+film_count% = 1
+film_merge_count% = 0
+film_array_count% = 0
+
+array_x_count% = 0
+array_y_count% = 1
+extra_array_x_count% = 0
+extra_array_y_count% = 1
+extra_array% = 0
+
+if core_scale_ex% = 1 then
+''		for i% = 5 to 7 ''out of mem 일때 조정해서 사용할것
+	for i% = core_comp% to core_sold%
+		if inner%(i%) <> 1000 then
+			setlayer@ inner_posi%(i%)
+			layer_alloff@ 1
+			setlayer@ inner%(i%)
+			for j% = 1 to 10
+				if inner_compo%(i%,j%) <> 1000 then
+					setlayer@ inner_compo%(i%,j%)
+				end if
+			next
+			inner_compo_xsize#(i%) = vismaxx! - visminx!
+			inner_compo_ysize#(i%) = vismaxy! - visminy!
+			temp_xsize# = inner_compo_xsize#(i%)
+			temp_ysize# = inner_compo_ysize#(i%)
+
+		 	!include "c:\act_60\scr(main)\calc_move_po.scr"
+
+			setlayer@ inner_posi%(i%)
+			layer_alloff@ 1
+			setlayer@ inner%(i%)
+			for j% = 1 to 10
+				if inner_compo%(i%,j%) <> 1000 then
+					setlayer@ inner_compo%(i%,j%)
+					film_merge_count% = j%
+				end if
+			next
+
+			start_point_x# = visminx!
+			start_point_y# = visminy!
+
+			query_all@
+				axy@ visminx!, visminy!
+			back@
+
+			edit_move@
+				setortho@ 2
+				edit_selectall2@
+				axy@ start_point_x#,start_point_y#
+				axy@ move_po_x#,move_po_y#
+			back@
+
+			if film%(film_count%) = 1000 then
+				film%(film_count%) = blanklayer!
+				edit_layer@ film%(film_count%),0,0,4,1,film$(film_count%)
+			end if
+
+			setlayer@ inner_posi%(i%)
+			layer_alloff@ 1
+			edit_copy@
+				setsnap@ 0
+				edit_selectall2@
+				setcoplayer@ film%(film_count%),1
+				copy_to_layer@
+			back@
+
+			;;==== 필름레이어에 합치기
+			setlayer@ inner%(i%)
+			layer_alloff@ 1
+			if film_merge%(film_count%, 1) = 1000 then
+				film_merge%(film_count%, 1) = blanklayer!
+				edit_layer@ film_merge%(film_count%, 1),2,2,4,1,film_merge$(film_count%, 1)
+			end if
+			edit_copy@
+				setsnap@ 0
+				edit_selectall2@
+				setcoplayer@ film_merge%(film_count%,1),1
+				copy_to_layer@
+			back@
+
+			for j% = 1 to film_merge_count%
+				if inner_compo%(i%,j%) <> 1000 then
+					if film_merge%(film_count%, j% + 1) = 1000 then
+						film_merge%(film_count%, j% + 1) = blanklayer!
+						edit_layer@ film_merge%(film_count%, j% + 1),15,15,4,1,film_merge$(film_count%, j% + 1)
+					end if
+					setlayer@ inner_compo%(i%,j%)
+					layer_alloff@ 1
+					edit_copy@
+						setsnap@ 0
+						edit_selectall2@
+						setcoplayer@ film_merge%(film_count%,j% + 1),1
+						copy_to_layer@
+					back@
+				end if
+			next
+		end if
+	next
+end if
+
+;;== 외층
+if outer_scale_ex% = 1 then
+	for i% = 1 to 2
+		if outer%(i%) <> 1000 then
+			setlayer@ outer_posi%(i%)
+			layer_alloff@ 1
+			setlayer@ outer%(i%)
+			for j% = 1 to 10
+				if outer_compo%(i%,j%) <> 1000 then
+					setlayer@ outer_compo%(i%,j%)
+				end if
+			next
+
+			start_point_x# = visminx!
+			start_point_y# = visminy!
+			outer_compo_xsize#(i%) = vismaxx! - visminx!
+			outer_compo_ysize#(i%) = vismaxy! - visminy!
+			temp_xsize# = outer_compo_xsize#(i%)
+			temp_ysize# = outer_compo_ysize#(i%)
+
+			!include "c:\act_60\scr(main)\calc_move_po.scr"
+
+			setlayer@ outer_posi%(i%)
+			layer_alloff@ 1
+			setlayer@ outer%(i%)
+			for j% = 1 to 10
+				if outer_compo%(i%,j%) <> 1000 then
+					setlayer@ outer_compo%(i%,j%)
+					film_merge_count% = j%
+				end if
+			next
+
+			start_point_x# = visminx!
+			start_point_y# = visminy!
+
+			query_all@
+				axy@ visminx!, visminy!
+			back@
+
+			edit_move@
+				setortho@ 2
+				edit_selectall2@
+				axy@ start_point_x#,start_point_y#
+				axy@ move_po_x#,move_po_y#
+			back@
+
+			if film%(film_count%) = 1000 then
+				film%(film_count%) = blanklayer!
+				edit_layer@ film%(film_count%),0,0,4,1,film$(film_count%)
+			end if
+
+			if register_spec% = 1 then
+				setlayer@ outer_posi%(i%)
+				layer_alloff@ 1
+				edit_copy@
+					setsnap@ 0
+					edit_selectall2@
+					setcoplayer@ film%(film_count%),1
+					copy_to_layer@
+				back@
+
+				setlayer@ outer%(i%)
+				layer_alloff@ 1
+				if film_merge%(film_count%, 1) = 1000 then
+					film_merge%(film_count%, 1) = blanklayer!
+					edit_layer@ film_merge%(film_count%, 1),2,2,4,1,film_merge$(film_count%, 1)
+				end if
+				edit_copy@
+					setsnap@ 0
+					edit_selectall2@
+					setcoplayer@ film_merge%(film_count%,1),1
+					copy_to_layer@
+				back@
+
+				for j% = 1 to film_merge_count%
+					if outer_compo%(i%,j%) <> 1000 then
+						if film_merge%(film_count%, j% + 1) = 1000 then
+							film_merge%(film_count%, j% + 1) = blanklayer!
+							edit_layer@ film_merge%(film_count%, j% + 1),15,15,4,1,film_merge$(film_count%, j% + 1)
+						end if
+						setlayer@ outer_compo%(i%,j%)
+						layer_alloff@ 1
+						edit_copy@
+							setsnap@ 0
+							edit_selectall2@
+							setcoplayer@ film_merge%(film_count%,j% + 1),1
+							copy_to_layer@
+						back@
+					end if
+				next
+
+			elseif register_spec% = 2 then
+				setlayer@ outer%(i%)
+				layer_alloff@ 1
+				edit_copy@
+					setsnap@ 0
+					edit_selectall2@
+					setcoplayer@ film%(film_count%),1
+					copy_to_layer@
+				back@
+
+				for j% = 1 to film_merge_count%
+					if outer_compo%(i%,j%) <> 1000 then
+						if film_merge%(film_count%, j%) = 1000 then
+							film_merge%(film_count%, j%) = blanklayer!
+							edit_layer@ film_merge%(film_count%, j%),15,15,4,1,film_merge$(film_count%, j%)
+						end if
+						setlayer@ outer_compo%(i%,j%)
+						layer_alloff@ 1
+						edit_copy@
+							setsnap@ 0
+							edit_selectall2@
+							setcoplayer@ film_merge%(film_count%,j%),1
+							copy_to_layer@
+						back@
+					end if
+				next
+			end if
+
+		end if
+	next
+end if
+
+if mask_scale_ex% = 1 then
+	for i% = 1 to 2
+		if mask%(i%) <> 1000 then
+			setlayer@ mask%(i%)
+			layer_alloff@ 1
+			for j% = 1 to 10
+				if mask_compo%(i%,j%) <> 1000 then
+					setlayer@ mask_compo%(i%,j%)
+				end if
+			next
+
+			start_point_x# = visminx!
+			start_point_y# = visminy!
+			mask_compo_xsize#(i%) = vismaxx! - visminx!
+			mask_compo_ysize#(i%) = vismaxy! - visminy!
+			temp_xsize# = mask_compo_xsize#(i%)
+			temp_ysize# = mask_compo_ysize#(i%)
+
+			!include "c:\act_60\scr(main)\calc_move_po.scr"
+
+			setlayer@ mask%(i%)
+			layer_alloff@ 1
+			setlayer@ mask%(i%)
+			for j% = 1 to 10
+				if mask_compo%(i%,j%) <> 1000 then
+					setlayer@ mask_compo%(i%,j%)
+					film_merge_count% = j%
+				end if
+			next
+
+			start_point_x# = visminx!
+			start_point_y# = visminy!
+
+			query_all@
+				axy@ visminx!, visminy!
+			back@
+
+			edit_move@
+				setortho@ 2
+				edit_selectall2@
+				axy@ start_point_x#,start_point_y#
+				axy@ move_po_x#,move_po_y#
+			back@
+
+			if film%(film_count%) = 1000 then
+				film%(film_count%) = blanklayer!
+				edit_layer@ film%(film_count%),0,0,4,1,film$(film_count%)
+			end if
+
+			setlayer@ mask%(i%)
+			layer_alloff@ 1
+			edit_copy@
+				setsnap@ 0
+				edit_selectall2@
+				setcoplayer@ film%(film_count%),1
+				copy_to_layer@
+			back@
+
+			for j% = 1 to film_merge_count%
+				if mask_compo%(i%,j%) <> 1000 then
+					if film_merge%(film_count%, j%) = 1000 then
+						film_merge%(film_count%, j%) = blanklayer!
+						edit_layer@ film_merge%(film_count%, j%),15,15,4,1,film_merge$(film_count%, j%)
+					end if
+					setlayer@ mask_compo%(i%,j%)
+					layer_alloff@ 1
+					edit_copy@
+						setsnap@ 0
+						edit_selectall2@
+						setcoplayer@ film_merge%(film_count%,j%),1
+						copy_to_layer@
+					back@
+				end if
+			next
+
+		end if
+	next
+end if
+
+if cumask_scale_ex% = 1 then
+	for i% = 1 to 2
+		if cumask%(i%) <> 1000 then
+			setlayer@ cumask%(i%)
+			layer_alloff@ 1
+			for j% = 1 to 10
+				if cumask_compo%(i%,j%) <> 1000 then
+					setlayer@ cumask_compo%(i%,j%)
+				end if
+			next
+
+			start_point_x# = visminx!
+			start_point_y# = visminy!
+			cumask_compo_xsize#(i%) = vismaxx! - visminx!
+			cumask_compo_ysize#(i%) = vismaxy! - visminy!
+			temp_xsize# = cumask_compo_xsize#(i%)
+			temp_ysize# = cumask_compo_ysize#(i%)
+
+			!include "c:\act_60\scr(main)\calc_move_po.scr"
+
+			setlayer@ cumask%(i%)
+			layer_alloff@ 1
+			setlayer@ cumask%(i%)
+			for j% = 1 to 10
+				if cumask_compo%(i%,j%) <> 1000 then
+					setlayer@ cumask_compo%(i%,j%)
+					film_merge_count% = j%
+				end if
+			next
+
+			start_point_x# = visminx!
+			start_point_y# = visminy!
+
+			query_all@
+				axy@ visminx!, visminy!
+			back@
+
+			edit_move@
+				setortho@ 2
+				edit_selectall2@
+				axy@ start_point_x#,start_point_y#
+				axy@ move_po_x#,move_po_y#
+			back@
+
+			if film%(film_count%) = 1000 then
+				film%(film_count%) = blanklayer!
+				edit_layer@ film%(film_count%),0,0,4,1,film$(film_count%)
+			end if
+
+			setlayer@ cumask%(i%)
+			layer_alloff@ 1
+			edit_copy@
+				setsnap@ 0
+				edit_selectall2@
+				setcoplayer@ film%(film_count%),1
+				copy_to_layer@
+			back@
+
+			for j% = 1 to film_merge_count%
+				if cumask_compo%(i%,j%) <> 1000 then
+					if film_merge%(film_count%, j%) = 1000 then
+						film_merge%(film_count%, j%) = blanklayer!
+						edit_layer@ film_merge%(film_count%, j%),15,15,4,1,film_merge$(film_count%, j%)
+					end if
+					setlayer@ cumask_compo%(i%,j%)
+					layer_alloff@ 1
+					edit_copy@
+						setsnap@ 0
+						edit_selectall2@
+						setcoplayer@ film_merge%(film_count%,j%),1
+						copy_to_layer@
+					back@
+				end if
+			next
+
+		end if
+	next
+end if
+
+if silk_scale_ex% = 1 then
+	for i% = 1 to 2
+		if silk%(i%) <> 1000 then
+			if silk_exposure% = 1 then
+				setlayer@ silk_posi%(i%)
+				layer_alloff@ 1
+				setlayer@ silk%(i%)
+			else
+				setlayer@ silk%(i%)
+				layer_alloff@ 1
+			end if
+			for j% = 1 to 10
+				if silk_compo%(i%,j%) <> 1000 then
+					setlayer@ silk_compo%(i%,j%)
+				end if
+			next
+
+			if silk_exposure% = 0 then
+				start_point_x# = visminx! - 3.5
+				start_point_y# = visminy! - 3.5
+				silk_compo_xsize#(i%) = vismaxx! - visminx! + 3.5
+				silk_compo_ysize#(i%) = vismaxy! - visminy! + 3.5
+			elseif silk_exposure% = 1 then
+				start_point_x# = visminx!
+				start_point_y# = visminy!
+				silk_compo_xsize#(i%) = vismaxx! - visminx!
+				silk_compo_ysize#(i%) = vismaxy! - visminy!
+			end if
+
+			temp_xsize# = silk_compo_xsize#(i%)
+			temp_ysize# = silk_compo_ysize#(i%)
+			!include "c:\act_60\scr(main)\calc_move_po.scr"
+
+			if silk_exposure% = 1 then
+				setlayer@ silk_posi%(i%)
+				layer_alloff@ 1
+				setlayer@ silk%(i%)
+				for j% = 1 to 10
+					if silk_compo%(i%,j%) <> 1000 then
+						setlayer@ silk_compo%(i%,j%)
+						film_merge_count% = j%
+					end if
+				next
+
+				start_point_x# = visminx!
+				start_point_y# = visminy!
+
+				query_all@
+					axy@ visminx!, visminy!
+				back@
+
+				edit_move@
+					setortho@ 2
+					edit_selectall2@
+					axy@ start_point_x#,start_point_y#
+					axy@ move_po_x#,move_po_y#
+				back@
+
+				if film%(film_count%) = 1000 then
+					film%(film_count%) = blanklayer!
+					edit_layer@ film%(film_count%),0,0,4,1,film$(film_count%)
+				end if
+				setlayer@ silk_posi%(i%)
+				layer_alloff@ 1
+				edit_copy@
+					setsnap@ 0
+					edit_selectall2@
+					setcoplayer@ film%(film_count%),1
+					copy_to_layer@
+				back@
+
+				setlayer@ silk%(i%)
+				layer_alloff@ 1
+				if film_merge%(film_count%, 1) = 1000 then
+					film_merge%(film_count%, 1) = blanklayer!
+					edit_layer@ film_merge%(film_count%, 1),2,2,4,1,film_merge$(film_count%, 1)
+				end if
+				edit_copy@
+					setsnap@ 0
+					edit_selectall2@
+					setcoplayer@ film_merge%(film_count%,1),1
+					copy_to_layer@
+				back@
+
+				for j% = 1 to film_merge_count%
+					if silk_compo%(i%,j%) <> 1000 then
+						if film_merge%(film_count%, j% + 1) = 1000 then
+							film_merge%(film_count%, j% + 1) = blanklayer!
+							edit_layer@ film_merge%(film_count%, j% + 1),15,15,4,1,film_merge$(film_count%, j% + 1)
+						end if
+						setlayer@ silk_compo%(i%,j%)
+						layer_alloff@ 1
+						edit_copy@
+							setsnap@ 0
+							edit_selectall2@
+							setcoplayer@ film_merge%(film_count%,j% + 1),1
+							copy_to_layer@
+						back@
+					end if
+				next
+
+			elseif silk_exposure% = 0 then
+				setlayer@ silk%(i%)
+				layer_alloff@ 1
+				setlayer@ silk%(i%)
+				for j% = 1 to 10
+					if silk_compo%(i%,j%) <> 1000 then
+						setlayer@ silk_compo%(i%,j%)
+						film_merge_count% = j%
+					end if
+				next
+
+				start_point_x# = visminx!
+				start_point_y# = visminy!
+
+				query_all@
+					axy@ visminx!, visminy!
+				back@
+
+				edit_move@
+					setortho@ 2
+					edit_selectall2@
+					axy@ start_point_x#,start_point_y#
+					axy@ move_po_x#,move_po_y#
+				back@
+
+				if film%(film_count%) = 1000 then
+					film%(film_count%) = blanklayer!
+					edit_layer@ film%(film_count%),0,0,4,1,film$(film_count%)
+				end if
+
+				setlayer@ silk%(i%)
+				layer_alloff@ 1
+				edit_copy@
+					setsnap@ 0
+					edit_selectall2@
+					setcoplayer@ film%(film_count%),1
+					copy_to_layer@
+				back@
+
+				for j% = 1 to film_merge_count%
+					if silk_compo%(i%,j%) <> 1000 then
+						if film_merge%(film_count%, j%) = 1000 then
+							film_merge%(film_count%, j%) = blanklayer!
+							edit_layer@ film_merge%(film_count%, j%),15,15,4,1,film_merge$(film_count%, j%)
+						end if
+						setlayer@ silk_compo%(i%,j%)
+						layer_alloff@ 1
+						edit_copy@
+							setsnap@ 0
+							edit_selectall2@
+							setcoplayer@ film_merge%(film_count%,j%),1
+							copy_to_layer@
+						back@
+					end if
+				next
+			end if
+
+		end if
+	next
+end if
+
+if plug_scale_ex% = 1 then
+	for i% = 1 to 2
+		if plug%(i%) <> 1000 then
+			setlayer@ plug%(i%)
+			layer_alloff@ 1
+			for j% = 1 to 10
+				if plug_compo%(i%,j%) <> 1000 then
+					setlayer@ plug_compo%(i%,j%)
+				end if
+			next
+			start_point_x# = visminx!
+			start_point_y# = visminy!
+			plug_compo_xsize#(i%) = vismaxx! - visminx!
+			plug_compo_ysize#(i%) = vismaxy! - visminy!
+
+			start_point_x# = visminx! - 3.5
+			start_point_y# = visminy! - 3.5
+			plug_compo_xsize#(i%) = vismaxx! - visminx! + 3.5
+			plug_compo_ysize#(i%) = vismaxy! - visminy! + 3.5
+			temp_xsize# = plug_compo_xsize#(i%)
+			temp_ysize# = plug_compo_ysize#(i%)
+
+			!include "c:\act_60\scr(main)\calc_move_po.scr"
+
+			setlayer@ plug%(i%)
+			layer_alloff@ 1
+			for j% = 1 to 10
+				if plug_compo%(i%,j%) <> 1000 then
+					setlayer@ plug_compo%(i%,j%)
+					film_merge_count% = j%
+				end if
+			next
+
+			start_point_x# = visminx!
+			start_point_y# = visminy!
+
+			query_all@
+				axy@ visminx!, visminy!
+			back@
+
+			edit_move@
+				setortho@ 2
+				edit_selectall2@
+				axy@ start_point_x#,start_point_y#
+				axy@ move_po_x#,move_po_y#
+			back@
+
+			if film%(film_count%) = 1000 then
+				film%(film_count%) = blanklayer!
+				edit_layer@ film%(film_count%),0,0,4,1,film$(film_count%)
+			end if
+
+			setlayer@ plug%(i%)
+			layer_alloff@ 1
+			edit_copy@
+				setsnap@ 0
+				edit_selectall2@
+				setcoplayer@ film%(film_count%),1
+				copy_to_layer@
+			back@
+
+			for j% = 1 to film_merge_count%
+				if plug_compo%(i%,j%) <> 1000 then
+					if film_merge%(film_count%, j%) = 1000 then
+						film_merge%(film_count%, j%) = blanklayer!
+						edit_layer@ film_merge%(film_count%, j%),15,15,4,1,film_merge$(film_count%, j%)
+					end if
+					setlayer@ plug_compo%(i%,j%)
+					layer_alloff@ 1
+					edit_copy@
+						setsnap@ 0
+						edit_selectall2@
+						setcoplayer@ film_merge%(film_count%,j%),1
+						copy_to_layer@
+					back@
+				end if
+			next
+		end if
+	next
+end if
+
+film_export_calc% = 1
+;;== film composite
+for i% = 0 to 50
+	reset_composite@ i%
+next
+
+if len(model_name$) < 10 then
+	tool_name_l10$ = model_name$
+else
+	tool_name_l10$ = left$(model_name$,10)
+end if
+
+for com_counter% = 1 to film_count%
+	com_counter$ = com_counter%
+	if film%(com_counter%) <> 1000 then
+		setlayer@ film%(com_counter%)
+		layer_alloff@ 1
+		for compo_counter% = 1 to 10
+			if film_merge%(com_counter%, compo_counter%) <> 1000 then
+				setlayer@ film_merge%(com_counter%, compo_counter%)
+			end if
+		next
+
+		!include "c:\act_60\scr(main)\calc_film.scr"
+		best% = film_size_type%
+		for i% = film_size_type% to 1 step -1
+			if total_film_array_max_ea%(i%) <> 0 then
+				best% = i%
+			end if
+		next
+
+		data_xcenter# = vismaxx! / 2
+		data_ycenter# = vismaxy! / 2
+
+		if best% = 2 or best% = 4 or best% = 6 then
+			edit_rotate@
+				edit_selectall2@
+				setrot100angle@ 9000
+				axy@ data_xcenter#,data_xcenter#
+			back@
+			back@
+		elseif best% = 4 then
+			edit_rotate@
+				edit_selectall2@
+				setrot100angle@ 9000
+				axy@ data_ycenter#,data_ycenter#
+			back@
+			back@
+		end if
+
+		if best% = 1 or best% = 2 then
+			film_size_t$ = "S"
+		elseif best% = 3 or best% = 4 then
+			film_size_t$ = "M"
+		elseif best% = 5 or best% = 6 then
+			film_size_t$ = "L"
+		end if
+
+		if core_scale_ex% = 1 then
+			compo_name$ = tool_name_l10$ + "(INNER)_"  + film_size_t$ + com_counter$
+		else
+			compo_name$ = tool_name_l10$ + "_" + film_size_t$ + com_counter$
+		end if
+
+		reset_composite@ com_counter%
+		edit_compo@ com_counter%,-2,-2,-2,compo_name$
+		edit_compo_bkg@ com_counter%, -1
+		edit_compo@ com_counter%,0,film%(com_counter%),1
+		for compo_counter% = 1 to 10
+			if film_merge%(com_counter%, compo_counter%) <> 1000 then
+				position% = compo_counter%
+				pol% = position% mod 2
+				if pol% = 0 then
+					edit_compo@ com_counter%,position%,film_merge%(com_counter%, compo_counter%),1
+				elseif pol% = 1 then
+					edit_compo@ com_counter%,position%,film_merge%(com_counter%, compo_counter%),-1
+				end if
+			end if
+		next
+
+		export$ = export_dir$ + compo_name$
+		exportgbrfile@ film%(com_counter%),com_counter%,export$
+		setup_fmtype@ 0,1
+		setcompo@ com_counter%
+	end if
+next
+
+;;== Resume Setting
+setunit@ 0
+update_dcodebar@
+update_buttonbars@
+setsnap@ 0
+setresolution@ 10000
+view_SuppressGrphcs@ 0
+
+setlayer@ out_layer%
+layer_alloff@ 1
+
+print "Scale Export Done"

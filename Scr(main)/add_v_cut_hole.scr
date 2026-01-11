@@ -1,0 +1,109 @@
+;;== Add v_cut hole
+layer_renumber@
+out_layer% = activelayer!
+layer_alloff@ 1
+
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\drl_tag.scr"
+!include "c:\act_60\scr(main)\inithalize.scr"
+
+pcb_area_xmin# = visminx!
+pcb_area_ymin# = visminy!
+pcb_area_xmax# = vismaxx!
+pcb_area_ymax# = vismaxy!
+
+v_cut_hole_size$ = 0.50
+v_cut_hole_size# = val(v_cut_hole_size$)
+v_cut_hole_bit# = v_cut_hole_size# + v_cut_tag_plus#
+v_cut_hole_bit$ = v_cut_hole_bit#
+
+v_cut_hole_dcode% = blankdcode!
+edit_aperture@ v_cut_hole_dcode%,1,v_cut_hole_bit#,v_cut_hole_bit#,v_cut_hole_dcode%,""
+
+v_cut_line_dcode# = val(v_cut_line_dcode$)
+
+do
+;;== 좌표 Input 받기
+	view_redraw@
+	setsnap@ 1
+	setsnapdist@ 20
+	suspend "V-cut Location Choice"
+	getmousepos@ "V-cut Hole Location Choice"
+
+	react% = 0
+	if button! = 0 then
+		react% = 1
+	end if
+
+	if react% = 0 then
+		if button! = 1 then
+			first_coord_x# = Coordx!
+			first_coord_y# = Coordy!
+			Addmarker@ 1,first_coord_x#,first_coord_y#,5
+			query_all@
+				axy@ first_coord_x#,first_coord_y#
+				query_found% = queryfound!
+			back@
+		end if
+
+		if query_found% = 0 or react% = 1 then
+			if query_found% = 0 then
+				print "NonExist Any Data"
+			elseif react% = 1 then
+				print "Press Left Mouse"
+			end if
+
+			setsnap@ 1
+			setsnapdist@ 20
+			clearmarkers@
+			view_redraw@
+			exit macro
+		end if
+
+		dire1$ = "Left to Right"
+		dire2$ = "Up to Down"
+		openform #1,35,6, "V_CUT 방향", character, ok
+			addform #1,1,0, "방향선택", choice, dire%,dire1$,dire2$
+			addform #1,1,3, "V-cut선폭", input, v_cut_line_dcode$, 7
+			addform #1,1,4, "Note : Line 두께 = 회로스크러치 - 0.2", print
+		displayform #1
+		deleteform #1
+
+		v_cut_line_dcode# = val(v_cut_line_dcode$)
+
+		v_cut_line_dcode% = blankdcode!
+		edit_aperture@ v_cut_line_dcode%,1,v_cut_line_dcode#,v_cut_line_dcode#,v_cut_line_dcode%,""
+
+		if dire% = 1 then
+			setdcode@ v_cut_line_dcode%
+			add_line@
+				axy@ pcb_area_xmin#, first_coord_y#
+				axy@ pcb_area_xmax#, first_coord_y#
+			back@
+			back@
+			setdcode@ v_cut_hole_dcode%
+			add_flash@
+				axy@ pcb_area_xmin#, first_coord_y#
+				axy@ pcb_area_xmax#, first_coord_y#
+			back@
+		elseif dire% = 2 then
+			setdcode@ v_cut_line_dcode%
+			add_line@
+				axy@ first_coord_x#, pcb_area_ymin#
+				axy@ first_coord_x#, pcb_area_ymax#
+			back@
+			back@
+			setdcode@ v_cut_hole_dcode%
+			add_flash@
+				axy@ first_coord_x#, pcb_area_ymin#
+				axy@ first_coord_x#, pcb_area_ymax#
+			back@
+		end if
+
+		;;== resume setting
+		setsnap@ 1
+		setsnapdist@ 20
+		clearmarkers@
+		view_redraw@
+	end if
+loop until 0

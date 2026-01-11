@@ -1,0 +1,5 @@
+;;== Save pcb
+setlayer@ out_layer%
+layer_alloff@ 1
+save$ = db_dir$ + model_name$ + "-" + tool_no$ + "." + pcb_name$
+setsaveasfile@ save$

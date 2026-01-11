@@ -1,0 +1,11 @@
+;;== Open File
+setlayer@ out_layer%
+layer_alloff@ 1
+view_window@
+setsnap@ 0
+	axy@ visminx!, visminy!
+	axy@ vismaxx!, vismaxy!
+back@
+setopenfile@ save$
+layer_renumber@
+

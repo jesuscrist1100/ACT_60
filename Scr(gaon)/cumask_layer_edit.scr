@@ -1,0 +1,111 @@
+;;== CUMask layer edit
+for i% = 1 to 2
+  if cumask%(i%) <> 1000 then
+    i$ = i%
+    setlayer@ cumask_thiev%
+    layer_alloff@ 1
+    edit_copy@
+    edit_selectall2@
+    setcoplayer@ cumask%(i%),1
+    copy_to_layer@
+    back@
+    setlayer@ cumask%(i%)
+    layer_alloff@ 1
+
+    ;;== Adding text
+    txtld1$ = append_spec$
+    if i% = 1 then
+      txtld2$ = model_name$ + "/" + tool_no$ + "/" + layer_max$ + "-" + i$ + " CUMASKC"
+    elseif i% = 2 then
+      txtld2$ = model_name$ + "/" + tool_no$ + "/" + layer_max$ + "-" + layer_max$ + "CUMASKS"
+    end if
+
+    txtlu1$ = "X<" + stretch_cumaskx$ + ">"
+    txtlu2$ = "Y<" + stretch_cumasky$ + ">"
+    txtlu3$ = "<" + panel_xsize$ + "X" + panel_ysize$ + ">"
+    txtlu4$ = "[GAON] " + date$
+
+    mirror_state% = cumask_mirror_state%(i%)
+    text_font$ = "simple.efn"; text_height# = 3.5; text_fitting% = 0; text_mirror% = mirror_state%
+    !include "c:\act_60\scr(main)\text_setting.scr"
+
+    setdcode@ apptext_dcode%
+    update_dcodebar@
+    add_text@
+      addtext@ txtpos_xl1#,txtpos_yld1#,txtpos_xl1#,txtpos_yld2#,txtld1$
+      addtext@ txtpos_xl2#,txtpos_yld1#,txtpos_xl2#,txtpos_yld2#,txtld2$
+      addtext@ txtpos_xl1#,txtpos_ylu1#,txtpos_xl1#,txtpos_ylu2#,txtlu1$
+      addtext@ txtpos_xl2#,txtpos_ylu1#,txtpos_xl2#,txtpos_ylu2#,txtlu2$
+      addtext@ txtpos_xl1#,txtpos_ylu3#,txtpos_xl1#,txtpos_ylu4#,txtlu3$
+      addtext@ txtpos_xl2#,txtpos_ylu3#,txtpos_xl2#,txtpos_ylu4#,txtlu4$
+    back@
+
+    ;;== Adding guide
+    setdcode@ p_area_dcode%
+    update_dcodebar@
+    add_flash@
+      axy@ 0,0
+      axy@ 0,panel_ysize#
+      axy@ panel_xsize#,panel_ysize#
+      axy@ panel_xsize#,0
+    back@
+
+    setdcode@ punch_dcode%
+    update_dcodebar@
+    add_flash@
+      axy@ print_x1#,print_y1#
+      axy@ punchdu_x1#,punchdu_y1#
+      axy@ punchdu_x2#,punchdu_y1#
+      axy@ print_x1#,print_y2#
+      axy@ punchdu_x3#,punchdu_y1#
+      axy@ punchdu_x4#,punchdu_y1#
+      axy@ print_x2#,print_y1#
+      axy@ punchdu_x1#,punchdu_y2#
+      axy@ punchdu_x2#,punchdu_y2#
+      axy@ print_x3#,print_y2#
+      axy@ punchdu_x5#,punchdu_y2#
+      axy@ punchdu_x6#,punchdu_y2#
+      axy@ punchdu_x7#,punchdu_y2#
+    back@
+  end if
+
+  if surface_treatment% = 2 then
+    ;;== 좌우선
+    setdcode@ elec_xpad%
+    update_dcodebar@
+    add_line@
+      axy@ elec_pad_lr_x1#,elec_pad_lr_y1#
+      axy@ elec_pad_lr_x1#,elec_pad_lr_y2#
+    back@
+      axy@ elec_pad_lr_x2#,elec_pad_lr_y1#
+      axy@ elec_pad_lr_x2#,elec_pad_lr_y2#
+    back@
+      axy@ elec_pad_lr_x1#,elec_pad_lr_y3#
+      axy@ elec_pad_lr_x1#,elec_pad_lr_y4#
+    back@
+      axy@ elec_pad_lr_x2#,elec_pad_lr_y3#
+      axy@ elec_pad_lr_x2#,elec_pad_lr_y4#
+    back@
+
+    ;;== 상하선
+    setdcode@ elec_ypad%
+    update_dcodebar@
+    add_line@
+      axy@ elec_pad_du_x1#,elec_pad_du_y1#
+      axy@ elec_pad_du_x2#,elec_pad_du_y1#
+    back@
+      axy@ elec_pad_du_x3#,elec_pad_du_y1#
+      axy@ elec_pad_du_x4#,elec_pad_du_y1#
+    back@
+      axy@ elec_pad_du_x1#,elec_pad_du_y2#
+      axy@ elec_pad_du_x2#,elec_pad_du_y2#
+    back@
+      axy@ elec_pad_du_x3#,elec_pad_du_y2#
+      axy@ elec_pad_du_x4#,elec_pad_du_y2#
+    back@
+  end if
+next
+
+if cumask%(1) <> 1000 or cumask%(2) <> 1000 then
+  edit_removelyr@ cumask_thiev%
+end if

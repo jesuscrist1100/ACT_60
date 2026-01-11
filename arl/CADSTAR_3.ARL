@@ -1,0 +1,12 @@
+NAME CADSTAR_3
+FILE_EXTENSION rep
+
+VERSION 1
+S_ROUND         CIRCLE
+S_SQUARE        SQUARE
+
+# Line formats:
+FMT_SKIPUNTIL +2 Predefined Symbols $skipe
+FMT_ROUND      $dcode   $shape   $skip   $xsize   $skipe
+FMT_SQUARE     $dcode   $shape   $skip   $xsize   $skipe
+FMT_SKIPEOF    Auto Allocated Symbols  $skipe

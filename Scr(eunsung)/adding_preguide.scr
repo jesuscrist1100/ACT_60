@@ -1,0 +1,336 @@
+;;== Adding Preguide
+;;== inner layer
+if layer_max% > 3 then
+	inn_pre_bdr% = blanklayer!
+	edit_layer@ inn_pre_bdr%,15,15,6,1,"inn_pre_bdr"
+	inn_pre_gud% = blanklayer!
+	edit_layer@ inn_pre_gud%,15,15,6,1,"inn_pre_gud"
+	inn_pre_gud2% = blanklayer!
+	edit_layer@ inn_pre_gud2%,15,15,6,1,"inn_pre_gud2"
+	setdcode@ temp_dcode%
+	update_dcodebar@
+
+	setlayer@ inn_pre_bdr%
+	layer_alloff@ 1
+	if dot_resin% = 0 then
+		pppanel_xstart# = panel_xstart# + 2
+		pppanel_ystart# = panel_ystart# + 2
+		pppanel_xend# = panel_xend# - 2
+		pppanel_yend# = panel_yend# - 2
+		add_rectangle@
+			axy@ pppanel_xstart#,pppanel_ystart#
+			axy@ pppanel_xend#,pppanel_yend#
+		back@
+		back@
+		add_rectangle@
+			axy@ inn_edge_xstart#,inn_edge_ystart#
+			axy@ inn_edge_xend#,inn_edge_yend#
+		back@
+		back@
+	elseif dot_resin% = 1 then
+		pppanel_xstart# = panel_xstart# - 5
+		pppanel_ystart# = panel_ystart# - 5
+		pppanel_xend# = panel_xend# + 5
+		pppanel_yend# = panel_yend# + 5
+		add_rectangle@
+			axy@ pppanel_xstart#,pppanel_ystart#
+			axy@ pppanel_xend#,pppanel_yend#
+		back@
+		back@
+		ttemp_layer% = blanklayer!
+		edit_layer@ ttemp_layer%,2,2,4,1,"ttemp"
+		setlayer@ out_layer%
+		layer_alloff@ 1
+		edit_copy@
+			edit_selectall2@
+			setcoplayer@ ttemp_layer%,1
+		copy_to_layer@
+		back@
+		back@
+		setlayer@ ttemp_layer%
+		layer_alloff@ 1
+		inthiev_dcode% = blankdcode!
+		edit_aperture@ inthiev_dcode%,1,2,2,0,""
+		change_dcode@
+			edit_selectall2@
+			edit_chgdcode@ inthiev_dcode%
+		back@
+		back@
+		edit_copy@
+			edit_selectall2@
+			setcoplayer@ inn_pre_bdr%,1
+			copy_to_layer@
+		back@
+		setlayer@ inn_pre_bdr%
+		layer_alloff@ 1
+		edit_removelyr@ ttemp_layer%
+	end if
+
+	for pre_gud% = 1 to 2
+		if pre_gud% = 1 then
+			setlayer@ inn_pre_gud%
+			layer_alloff@ 1
+		elseif pre_gud% = 2 then
+			setlayer@ inn_pre_gud2%
+			layer_alloff@ 1
+		end if
+
+		setdcode@ x_ray_d%
+		update_dcodebar@
+		add_flash@
+			if out_core% = 1 then
+				axy@ oc_x_ray_x1#,x_ray_y1#
+				axy@ oc_x_ray_x1#,x_ray_y2#
+			end if
+			axy@ x_ray_x1#,x_ray_y1#
+			axy@ x_ray_x1#,x_ray_y2#
+			axy@ x_ray_x2#,x_ray_y1#
+		back@
+		back@
+
+		setdcode@ punch_d%
+		add_flash@
+      if out_core% = 0 then
+  			axy@ punchdu_x1#,punchdu_y1#
+  			axy@ punchdu_x2#,punchdu_y1#
+  			axy@ punchdu_x3#,punchdu_y1#
+  			axy@ punchdu_x4#,punchdu_y1#
+  			axy@ punchdu_xx1#,punchdu_y1#
+
+  			axy@ punchdu_x55#,punchdu_y2#
+  			axy@ punchdu_x66#,punchdu_y2#
+  			axy@ punchdu_x77#,punchdu_y2#
+  			axy@ punchdu_x88#,punchdu_y2#
+
+  			axy@ punchdu_x5#,punchdu_y1#
+  			axy@ punchdu_x6#,punchdu_y1#
+  			axy@ punchdu_x7#,punchdu_y1#
+  			axy@ punchdu_x8#,punchdu_y1#
+
+  			axy@ punchdu_x1#,punchdu_y2#
+  			axy@ punchdu_x2#,punchdu_y2#
+  			axy@ punchdu_x3#,punchdu_y2#
+  			axy@ punchdu_x4#,punchdu_y2#
+      elseif out_core% = 1 then
+   			axy@ punchdu_x1#,oc_punchdu_y1#
+  			axy@ punchdu_x2#,oc_punchdu_y1#
+  			axy@ punchdu_x3#,oc_punchdu_y1#
+  			axy@ punchdu_x4#,oc_punchdu_y1#
+  			axy@ punchdu_xx1#,oc_punchdu_y1#
+
+  			axy@ punchdu_x55#,oc_punchdu_y2#
+  			axy@ punchdu_x66#,oc_punchdu_y2#
+  			axy@ punchdu_x77#,oc_punchdu_y2#
+  			axy@ punchdu_x88#,oc_punchdu_y2#
+
+  			axy@ punchdu_x5#,oc_punchdu_y1#
+  			axy@ punchdu_x6#,oc_punchdu_y1#
+  			axy@ punchdu_x7#,oc_punchdu_y1#
+  			axy@ punchdu_x8#,oc_punchdu_y1#
+
+  			axy@ punchdu_x1#,oc_punchdu_y2#
+  			axy@ punchdu_x2#,oc_punchdu_y2#
+  			axy@ punchdu_x3#,oc_punchdu_y2#
+  			axy@ punchdu_x4#,oc_punchdu_y2#
+      end if
+		back@
+
+		setdcode@ etch_test_d%
+		update_dcodebar@
+		add_flash@
+			axy@ etch_test_x1#,etch_test_y1#
+			axy@ etch_test_x2#,etch_test_y1#
+			axy@ etch_test_x1#,etch_test_y2#
+			axy@ etch_test_x2#,etch_test_y2#
+		back@
+
+		setdcode@ txt_dlcode%
+		update_dcodebar@
+		add_line@
+			axy@ txt_pos_r_x#,txt_pos_r_y1#
+			axy@ txt_pos_r_x#,txt_pos_r_y2#
+		back@
+;;			axy@ txt_pos_u_x1#,txt_pos_u_y#
+;;			axy@ txt_pos_u_x2#,txt_pos_u_y#
+;;		back@
+			axy@ txt_tg_x#,txt_tg_y1#
+			axy@ txt_tg_x#,txt_tg_y2#
+		back@
+			axy@ txt_layer_x#,txt_layer_y1#
+			axy@ txt_layer_x#,txt_layer_y2#
+		back@
+			axy@ txt_layer_x#,txt_layer_y3#
+			axy@ txt_layer_x#,txt_layer_y4#
+		back@
+		back@
+
+		if dot_resin% = 0 then
+			!include "C:\act_60\scr(eunsung)\starbrush.scr"
+		end if
+		if layer_max% > 3 then
+			rbm_play$ = "pre_gud"
+			!include "C:\act_60\scr(eunsung)\rbm.scr"
+		end if
+	next
+end if
+
+;;== outer layer
+out_pre_bdr% = blanklayer!
+edit_layer@ out_pre_bdr%,15,15,6,1,"out_pre_bdr"
+out_pre_gud% = blanklayer!
+edit_layer@ out_pre_gud%,15,15,6,1,"out_pre_gud"
+setlayer@ out_pre_bdr%
+layer_alloff@ 1
+pppanel_xstart# = panel_xstart# + 1.3
+pppanel_ystart# = panel_ystart# + 1.3
+pppanel_xend# = panel_xend# - 1.3
+pppanel_yend# = panel_yend# - 1.3
+
+setdcode@ temp_dcode%
+update_dcodebar@
+add_rectangle@
+	axy@ pppanel_xstart#,pppanel_ystart#
+	axy@ pppanel_xend#,pppanel_yend#
+back@
+add_rectangle@
+	axy@ out_edge_xstart#,out_edge_ystart#
+	axy@ out_edge_xend#,out_edge_yend#
+back@
+
+setlayer@ out_pre_gud%
+layer_alloff@ 1
+
+setdcode@ punch_d%
+add_flash@
+	axy@ punchdu_x1#,punchdu_y1#
+	axy@ punchdu_x2#,punchdu_y1#
+	axy@ punchdu_x3#,punchdu_y1#
+	axy@ punchdu_x4#,punchdu_y1#
+	axy@ punchdu_xx1#,punchdu_y1#
+
+	axy@ punchdu_x55#,punchdu_y2#
+	axy@ punchdu_x66#,punchdu_y2#
+	axy@ punchdu_x77#,punchdu_y2#
+	axy@ punchdu_x88#,punchdu_y2#
+
+	axy@ punchdu_x5#,punchdu_y1#
+	axy@ punchdu_x6#,punchdu_y1#
+	axy@ punchdu_x7#,punchdu_y1#
+	axy@ punchdu_x8#,punchdu_y1#
+
+	axy@ punchdu_x1#,punchdu_y2#
+	axy@ punchdu_x2#,punchdu_y2#
+	axy@ punchdu_x3#,punchdu_y2#
+	axy@ punchdu_x4#,punchdu_y2#
+back@
+
+setdcode@ etch_test_d%
+update_dcodebar@
+add_flash@
+	axy@ etch_test_x1#,etch_test_y1#
+	axy@ etch_test_x2#,etch_test_y1#
+	axy@ etch_test_x1#,etch_test_y2#
+	axy@ etch_test_x2#,etch_test_y2#
+back@
+
+setdcode@ inkjet_guide_d%
+update_dcodebar@
+add_flash@
+	axy@ inkjet_x1#,inkjet_y1#
+	axy@ inkjet_x1#,inkjet_y2#
+	axy@ inkjet_x2#,inkjet_y1#
+	axy@ inkjet_x2#,inkjet_y2#
+	axy@ inkjet_x2#,inkjet_y11#
+	axy@ inkjet_x1#,inkjet_y22#
+back@
+
+setdcode@ txt_dlcode%
+update_dcodebar@
+add_line@
+	axy@ txt_pos_r_x#,txt_pos_r_y1#
+	axy@ txt_pos_r_x#,txt_pos_r_y2#
+back@
+	axy@ txt_pos_u_x1#,txt_pos_u_y#
+	axy@ txt_pos_u_x2#,txt_pos_u_y#
+back@
+back@
+
+if layer_max% > 3 and out_core% = 1 then
+	rbm_play$ = "pre_gud"
+	!include "C:\act_60\scr(eunsung)\rbm.scr"
+end if
+
+;;== mask layer
+mask_pre_bdr% = blanklayer!
+edit_layer@ mask_pre_bdr%,15,15,6,1,"mask_pre_bdr"
+mask_pre_gud% = blanklayer!
+edit_layer@ mask_pre_gud%,15,15,6,1,"mask_pre_gud"
+setlayer@ mask_pre_bdr%
+layer_alloff@ 1
+setdcode@ temp_dcode%
+add_rectangle@
+	axy@ panel_xstart#-2,panel_ystart#-2
+	axy@ panel_xend#+2,panel_yend#+2
+back@
+add_rectangle@
+	axy@ mask_edge_xstart#,mask_edge_ystart#
+	axy@ mask_edge_xend#,mask_edge_yend#
+back@
+
+setlayer@ mask_pre_gud%
+layer_alloff@ 1
+setdcode@ punch_d%
+add_flash@
+	axy@ punchdu_x1#,punchdu_y1#
+	axy@ punchdu_x2#,punchdu_y1#
+	axy@ punchdu_x3#,punchdu_y1#
+	axy@ punchdu_x4#,punchdu_y1#
+	axy@ punchdu_xx1#,punchdu_y1#
+
+	axy@ punchdu_x55#,punchdu_y2#
+	axy@ punchdu_x66#,punchdu_y2#
+	axy@ punchdu_x77#,punchdu_y2#
+	axy@ punchdu_x88#,punchdu_y2#
+
+	axy@ punchdu_x5#,punchdu_y1#
+	axy@ punchdu_x6#,punchdu_y1#
+	axy@ punchdu_x7#,punchdu_y1#
+	axy@ punchdu_x8#,punchdu_y1#
+
+	axy@ punchdu_x1#,punchdu_y2#
+	axy@ punchdu_x2#,punchdu_y2#
+	axy@ punchdu_x3#,punchdu_y2#
+	axy@ punchdu_x4#,punchdu_y2#
+back@
+
+setdcode@ etch_test_d%
+update_dcodebar@
+add_flash@
+	axy@ etch_test_x1#,etch_test_y1#
+	axy@ etch_test_x2#,etch_test_y1#
+	axy@ etch_test_x1#,etch_test_y2#
+	axy@ etch_test_x2#,etch_test_y2#
+back@
+
+setdcode@ inkjet_guide_d%
+update_dcodebar@
+add_flash@
+	axy@ inkjet_x1#,inkjet_y1#
+	axy@ inkjet_x1#,inkjet_y2#
+	axy@ inkjet_x2#,inkjet_y1#
+	axy@ inkjet_x2#,inkjet_y2#
+	axy@ inkjet_x2#,inkjet_y11#
+	axy@ inkjet_x1#,inkjet_y22#
+back@
+
+setdcode@ txt_dlcode%
+update_dcodebar@
+add_line@
+	axy@ txt_pos_r_x#,txt_pos_r_y1#
+	axy@ txt_pos_r_x#,txt_pos_r_y2#
+back@
+	axy@ txt_pos_lu_x#,txt_pos_lu_y1#
+	axy@ txt_pos_lu_x#,txt_pos_lu_y2#
+back@
+back@
+

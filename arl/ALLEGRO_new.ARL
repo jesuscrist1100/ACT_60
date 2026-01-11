@@ -1,0 +1,15 @@
+NAME ALLEGRO_new
+FILE_EXTENSION gb
+
+UNIT MM
+
+# Shape definitions:
+S_ROUND        ROUND
+S_SQUARE       SQUARE
+S_THERMAL      THERMAL
+
+# Line formats:
+FMT_SKIPUNTIL +1 	 mm     mil                              mm     mil      $skipe
+FMT_ROUND      $dcode    $xsize    $skip     $shape    $skipe
+FMT_SQUARE     $dcode    $xsize    $skip     $shape    $skipe
+FMT_THERMAL    $dcode    $skip     $skip     $id       $skip   $od   $shape  $skipe

@@ -1,0 +1,85 @@
+;;== Psr layer edit
+	for i% = 1 to 2
+		if psr%(i%) <> 1000 then
+			i$ = i%
+			setlayer@ psr_thiev%
+			layer_alloff@ 1
+			edit_copy@
+			edit_selectall2@
+			setcopies@ 1
+			setcoplayer@ psr%(i%),1
+			copy_to_layer@
+			back@
+			setlayer@ psr%(i%)
+
+;;== Adding text
+			txtld2$ = model_name$
+			if i% = 1 then
+				txtld1$ = tool_no$ + "," + layer_max$ + "-" + i$ + "CMP"
+			elseif i% = 2 then
+				txtld1$ = tool_no$ + "," + layer_max$ + "-" + layer_max$ + "SMP"
+			end if
+			txtlu1$ = "X<" + stretch_psrx$ + ">"
+			txtlu2$ = "Y<" + stretch_psry$ + ">"
+			txtlu3$ = "<" + panel_xsize$ + "X" + panel_ysize$ + ">"
+			txtlu4$ = "[INTIME] " + date$
+			setdcode@ apptext_dcode%
+			update_dcodebar@
+			textmirror@ psr_mirror_state%(i%)
+			add_text@
+				addtext@ txtpos_xl1#,txtpos_yld1#,txtpos_xl1#,txtpos_yld2#,txtld1$
+				addtext@ txtpos_xl2#,txtpos_yld1#,txtpos_xl2#,txtpos_yld2#,txtld2$
+				addtext@ txtpos_xl1#,txtpos_ylu1#,txtpos_xl1#,txtpos_ylu2#,txtlu1$
+				addtext@ txtpos_xl2#,txtpos_ylu1#,txtpos_xl2#,txtpos_ylu2#,txtlu2$
+				addtext@ txtpos_xl1#,txtpos_ylu3#,txtpos_xl1#,txtpos_ylu4#,txtlu3$
+				addtext@ txtpos_xl2#,txtpos_ylu3#,txtpos_xl2#,txtpos_ylu4#,txtlu4$
+			back@
+
+;;== Adding guide
+			setdcode@ punch_d%
+			update_dcodebar@
+			add_flash@
+				axy@ punchdu_x1#,punchdu_y1#
+				axy@ punchdu_x2#,punchdu_y1#
+				axy@ punchdu_x3#,punchdu_y1#
+				axy@ punchdu_x4#,punchdu_y1#
+				axy@ punchdu_x1#,punchdu_y2#
+				axy@ punchdu_x2#,punchdu_y2#
+				axy@ punchdu_x5#,punchdu_y2#
+				axy@ punchdu_x6#,punchdu_y2#
+				axy@ punchdu_x7#,punchdu_y2#
+				axy@ punchlr_x1#,punchlr_y1#
+				axy@ punchlr_x1#,punchlr_y2#
+				axy@ punchlr_x1#,punchlr_y3#
+				axy@ punchlr_x1#,punchlr_y4#
+				axy@ punchlr_x2#,punchlr_y1#
+				axy@ punchlr_x2#,punchlr_y2#
+				axy@ punchlr_x2#,punchlr_y5#
+				axy@ punchlr_x2#,punchlr_y6#
+			back@
+			setdcode@ ar_check_d%
+			update_dcodebar@
+			add_flash@
+				axy@ ar_check_x1#,ar_check_y1#
+				axy@ ar_check_x1#,ar_check_yy1#
+				axy@ ar_check_x2#,ar_check_yy1#
+				axy@ ar_check_x1#,ar_check_y2#
+				axy@ ar_check_x1#,ar_check_yy2#
+				axy@ ar_check_x2#,ar_check_yy2#
+			back@
+
+			if drill_layer% <> 1000 then
+				setdcode@ check_hole_d%
+				update_dcodebar@
+				add_flash@
+					for check% = 1 to drill_ref_max%
+						y# = check_hole_y# + (5 * (check% - 1))
+						axy@ check_hole_x#,y#
+					next
+				back@
+			end if
+		end if
+	next
+	edit_removelyr@ psr_thiev%
+
+;;== End of Psr layer edit

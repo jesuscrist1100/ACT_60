@@ -1,0 +1,23 @@
+;;== kill old files
+dim kill_file$ (1 to 20)
+kill_file$(1) = temp_export_dir$ + "global_variable"
+kill_file$(2) = temp_export_dir$ + "segment_line"
+kill_file$(3) = temp_export_dir$ + "drc"
+kill_file$(4) = temp_export_dir$ + "drc_error"
+kill_file$(5) = temp_export_dir$ + "final"
+kill_file$(6) = temp_export_dir$ + "pre_final"
+kill_file$(7) = temp_export_dir$ + "pre_final2"
+kill_file$(8) = temp_export_dir$ + "in_file"
+kill_file$(9) = temp_export_dir$ + "add_line_all"
+kill_file$(10) = temp_export_dir$ + "org_line"
+kill_file$(11) = temp_export_dir$ + "out_file"
+kill_file$(12) = temp_export_dir$ + "temp.gbr"
+kill_file$(13) = temp_export_dir$ + "temp2.gbr"
+kill_file$(14) = temp_export_dir$ + "add_line"
+kill_file$(15) = temp_export_dir$ + "temp"
+
+for i% = 1 to 20
+	if kill_file$(i%) <> "" and fileexists(kill_file$(i%)) then
+		kill kill_file$(i%)
+	end if
+next

@@ -1,0 +1,170 @@
+;;== Tear drop
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\slave_or_master.scr"
+
+messege_1$ = "tear_drop"
+messege_2$ = "tear_drop start"
+!include "c:\act_60\scr(main)\write_process_text.scr"
+
+if version! = 6.000000 then
+	aptable_remunused@
+	aptable_compress@
+end if
+
+!include "c:\act_60\scr(main)\dbname.scr"
+!include "c:\act_60\scr(main)\cam_info_load.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+!include "c:\act_60\scr(main)\board_attrib.scr"
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+!include "c:\act_60\scr(main)\cam_info_create.scr"
+!include "c:\act_60\scr(main)\gnd_info_load.scr"
+!include "c:\act_60\scr(main)\gnd_info_create.scr"
+!include "c:\act_60\scr(main)\check_pcb_size.scr"
+
+;;== Tear drop
+if tear_drop_dim% = 0 then
+	dim tear_outer_layer%(1 to 2)
+	if layer_max% > 3 then
+		dim tear_inner_layer%(inn_layer_min% to inn_layer_max%)
+	end if
+	tear_drop_dim% = 1
+end if
+
+spec_info_usage$ = "load"
+spec_info_file$ = db_dir$ + model_name$ + "_working_spec"
+if fileexists (spec_info_file$) then
+	!include "c:\act_60\scr(main)\specinfo_load_write.scr"
+end if
+
+for layer% = 1 to 2
+	if outer%(layer%) <> 1000 then
+		tear_outer_layer%(layer%) = outer_tear_drop%
+	end if
+next
+
+if layer_max% > 3 then
+	for layer% = inn_layer_min% to inn_layer_max%
+		if inner_gndpwr%(layer%) = 0 then
+			tear_inner_layer%(layer%) = inner_tear_drop%
+		end if
+	next
+end if
+
+if auto_mode% <> 1 then
+	outer_tear_drop% = 0
+	inner_tear_drop% = 0
+	if tear_drop_drc$ = "" then tear_drop_drc$ = "0.12"
+
+	for layer% = 1 to 2
+		if outer%(layer%) <> 1000 then
+			tear_outer_layer%(layer%) = outer_tear_drop%
+		end if
+	next
+
+	if layer_max% > 3 then
+		for layer% = inn_layer_min% to inn_layer_max%
+			if inner_gndpwr%(layer%) = 0 then
+				tear_inner_layer%(layer%) = inner_tear_drop%
+			end if
+		next
+	end if
+
+;;== choice tear layer
+	openform #1,33,12, "Choice Teardrop Layer (UNIT : MM)", character, ok
+		addform #1, 1, 0, "Choice Tear_drop Layer...", print
+		j% = 0
+		k% = 1
+
+		if outer%(1) <> 1000 then
+			j% = j% mod 10
+			j% = j% + 1
+			addform #1, k%, j%, outer$(1), check, tear_outer_layer%(1)
+		end if
+
+		for layer% = inn_layer_min% to inn_layer_max%
+			if inner%(layer%) <> 1000 then
+				j% = j% mod 10
+				if j% = 0 then
+					k% = k% + 10
+				end if
+				j% = j% + 1
+				addform #1, k%, j%, inner$(layer%), check, tear_inner_layer%(layer%)
+			end if
+		next
+
+		if outer%(2) <> 1000 then
+			j% = j% mod 10
+			if j% = 0 then
+				k% = k% + 10
+			end if
+			j% = j% + 1
+			addform #1, k%, j%, outer$(2), check, tear_outer_layer%(2)
+		end if
+
+		addform #1,1,11, "Tear Drop DRC", print
+		addform #1,19,11, "ขั", print
+		addform #1,25,11, "", input, tear_drop_drc$, 5
+	displayform #1
+	deleteform #1
+end if
+
+tear_drop_drc# = val(tear_drop_drc$)
+
+;;== default setting
+
+util_drc@
+if version! = 6.000000 then
+	drc_trktrk@ 0, drc_layer%,tear_drop_drc#,""
+	drc_trkpad@ 0, drc_layer%,tear_drop_drc#,""
+	drc_padpad@ 0, drc_layer%,tear_drop_drc#,""
+elseif version! <> 6.000000 then
+	drc_Set_Trk2Trk_Test@ 0, 1
+	drc_Set_Trk2Trk_Val@ 0, tear_drop_drc#
+	drc_set_trk2pad_test@ 0, 1
+	drc_set_trk2pad_val@ 0, tear_drop_drc#
+	drc_set_pad2pad_test@ 0, 1
+	drc_set_pad2pad_val@ 0, tear_drop_drc#
+end if
+end@
+
+;;== inner
+if layer_max% > 3 then
+	for layer% = inn_layer_min% to inn_layer_max%
+		if tear_inner_layer%(layer%) = 1 then
+			setlayer@ inner%(layer%)
+			layer_alloff@ 1
+			util_teardrp1@
+			teardrop_set@ 2,100,1
+				axy@ 0,0
+				axy@ pcb_xsize#,pcb_ysize#
+			back@
+		end if
+	next
+end if
+
+;;== outer
+for layer% = 1 to 2
+	if outer%(layer%) <> 1000 then
+		if tear_outer_layer%(layer%) = 1 then
+			setlayer@ outer%(layer%)
+			layer_alloff@ 1
+			util_teardrp1@
+			teardrop_set@ 2,100,1
+				axy@ 0,0
+				axy@ pcb_xsize#,pcb_ysize#
+			back@
+		end if
+	end if
+next
+if auto_mode% = 0 then
+	spec_info_usage$ = "write"
+	spec_info_file$ = db_dir$ + model_name$ + "_working_spec"
+	kill working_spec_info_file$
+	!include "c:\act_60\scr(main)\specinfo_load_write.scr"
+end if
+
+view_redraw@
+
+messege_2$ = "tear_drop completed"
+!include "c:\act_60\scr(main)\write_process_text.scr"

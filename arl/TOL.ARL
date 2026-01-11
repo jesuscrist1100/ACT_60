@@ -1,0 +1,19 @@
+NAME TOL
+FILE_EXTENSION TOL
+
+VERSION 1
+UNIT INCH
+NPIGNORE_CHAR 1
+
+# Shape definitions
+S_ROUND             L
+S_ROUND             C
+S_SQUARE            R
+S_SQUARE            R
+S_RECTANGLE         R
+
+
+# Line formats:
+FMT_ROUND      $ysize  $xsize  $shape  D$dcode  
+FMT_SQUARE     $ysize  $xsize  $shape  D$dcode  
+FMT_RECTANGLE  $ysize  $xsize  $shape  D$dcode  

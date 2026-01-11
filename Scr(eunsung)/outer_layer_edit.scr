@@ -1,0 +1,152 @@
+;;== Outer layer editing
+for i% = 1 to 2
+  if outer%(i%) <> 1000 then
+    i$ = i%
+    if outer_venting_copy% = 1 then
+      setlayer@ out_thiev%
+      layer_alloff@ 1
+      edit_copy@
+      edit_selectall2@
+      setcoplayer@ outer%(i%),1
+      copy_to_layer@
+      back@
+    end if
+
+    setlayer@ outer%(i%)
+    layer_alloff@ 1
+
+    ;;== Adding text
+    if i% = 1 then
+      txtr$ = model_name$ + "/COMP SIDE/" + korean_date$ + "/" + operator$ + "/" + pcb_xarea$ + "X" + pcb_yarea$ + "/EUN-SUNG"
+    elseif i% = 2 then
+      txtr$ = model_name$ + "/SOLD SIDE/" + korean_date$ + "/" + operator$ + "/" + pcb_xarea$ + "X" + pcb_yarea$ + "/EUN-SUNG"
+    end if
+    txtl$ = append_spec$
+    txtu$ = append_spec1$
+
+    mirror_state% = outer_mirror_state%(i%)
+    text_font$ = "simple.efn"; text_height# = 3.5; text_fitting% = 0; text_mirror% = mirror_state%
+    !include "c:\act_60\scr(main)\text_setting.scr"
+
+    setdcode@ apptext_dcode%
+    update_dcodebar@
+    add_text@
+      addtext@ txt_pos_r_x#,txt_pos_r_y1#,txt_pos_r_x#,txt_pos_r_y2#,txtr$
+      addtext@ txt_pos_l_x#,txt_pos_l_y1#,txt_pos_l_x#,txt_pos_l_y2#,txtl$
+      addtext@ txt_pos_u_x1#,txt_pos_u_y#,txt_pos_u_x2#,txt_pos_u_y#,txtu$
+    back@
+
+    ;;== 가이드 삽입
+    setdcode@ punch_dcode%
+    add_flash@
+      axy@ punchdu_x1#,punchdu_y1#
+      axy@ punchdu_x2#,punchdu_y1#
+      axy@ punchdu_x3#,punchdu_y1#
+      axy@ punchdu_x4#,punchdu_y1#
+      axy@ punchdu_xx1#,punchdu_y1#
+
+      axy@ punchdu_x55#,punchdu_y2#
+      axy@ punchdu_x66#,punchdu_y2#
+      axy@ punchdu_x77#,punchdu_y2#
+      axy@ punchdu_x88#,punchdu_y2#
+
+      axy@ punchdu_x5#,punchdu_y1#
+      axy@ punchdu_x6#,punchdu_y1#
+      axy@ punchdu_x7#,punchdu_y1#
+      axy@ punchdu_x8#,punchdu_y1#
+
+      axy@ punchdu_x1#,punchdu_y2#
+      axy@ punchdu_x2#,punchdu_y2#
+      axy@ punchdu_x3#,punchdu_y2#
+      axy@ punchdu_x4#,punchdu_y2#
+    back@
+
+    if i% = 1 then
+      setdcode@ etch_test_top_left_dcode%
+      add_flash@
+        axy@ etch_test_x1#,etch_test_y1#
+        axy@ etch_test_x1#,etch_test_y2#
+      back@
+      setdcode@ etch_test_top_right_dcode%
+      add_flash@
+        axy@ etch_test_x2#,etch_test_y1#
+        axy@ etch_test_x2#,etch_test_y2#
+      back@
+      back@
+    elseif i% = 2 then
+      setdcode@ etch_test_bot_left_dcode%
+      add_flash@
+        axy@ etch_test_x1#,etch_test_y1#
+        axy@ etch_test_x1#,etch_test_y2#
+      back@
+      setdcode@ etch_test_bot_right_dcode%
+      add_flash@
+        axy@ etch_test_x2#,etch_test_y1#
+        axy@ etch_test_x2#,etch_test_y2#
+      back@
+      back@
+    end if
+
+    setdcode@ inkjet_guide_dcode%
+    update_dcodebar@
+    add_flash@
+      axy@ inkjet_x1#,inkjet_y1#
+      axy@ inkjet_x2#,inkjet_y2#
+
+      if i% = 1 then
+        axy@ inkjet_x2#,inkjet_y1#
+        axy@ inkjet_x1#,inkjet_y2#
+      elseif i% = 2 then
+        axy@ inkjet_x2#,inkjet_y11#
+        axy@ inkjet_x1#,inkjet_y22#
+      end if
+    back@
+    back@
+
+    ;;== 전해금 도금선
+    if surface_treatment% = 2 then
+      setdcode@ elec_line%
+      update_dcodebar@
+      add_rectangle@
+        axy@ elec_line_x1#,elec_line_y1#
+        axy@ elec_line_x2#,elec_line_y2#
+      back@
+      back@
+
+      ;;== 좌우선
+      setdcode@ elec_xpad%
+      update_dcodebar@
+      add_line@
+        axy@ elec_pad_lr_x1#,elec_pad_lr_y1#
+        axy@ elec_pad_lr_x1#,elec_pad_lr_y2#
+      back@
+        axy@ elec_pad_lr_x2#,elec_pad_lr_y1#
+        axy@ elec_pad_lr_x2#,elec_pad_lr_y2#
+      back@
+        axy@ elec_pad_lr_x1#,elec_pad_lr_y3#
+        axy@ elec_pad_lr_x1#,elec_pad_lr_y4#
+      back@
+        axy@ elec_pad_lr_x2#,elec_pad_lr_y3#
+        axy@ elec_pad_lr_x2#,elec_pad_lr_y4#
+      back@
+;;== 상하선
+      setdcode@ elec_ypad%
+      update_dcodebar@
+      add_line@
+        axy@ elec_pad_du_x1#,elec_pad_du_y1#
+        axy@ elec_pad_du_x2#,elec_pad_du_y1#
+      back@
+        axy@ elec_pad_du_x3#,elec_pad_du_y1#
+        axy@ elec_pad_du_x4#,elec_pad_du_y1#
+      back@
+        axy@ elec_pad_du_x1#,elec_pad_du_y2#
+        axy@ elec_pad_du_x2#,elec_pad_du_y2#
+      back@
+        axy@ elec_pad_du_x3#,elec_pad_du_y2#
+        axy@ elec_pad_du_x4#,elec_pad_du_y2#
+      back@
+    end if
+
+  end if
+next
+edit_removelyr@ out_thiev%

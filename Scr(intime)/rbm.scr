@@ -1,0 +1,133 @@
+;;== RBM pre guiding
+if rbm_play$ = "pre_gud" then
+	setdcode@ bonding2_d%
+	update_dcodebar@
+	add_flash@
+		axy@ rbm_guide_new_x1#,rbm_guide_new_y1#
+		axy@ rbm_guide_new_x2#,rbm_guide_new_y2#
+		axy@ rbm_guide_new_x1#,rbm_guide_new_y3#
+		axy@ rbm_guide_new_x2#,rbm_guide_new_y3#
+		axy@ rbm_guide_new_x1#,rbm_guide_new_y4#
+		axy@ rbm_guide_new_x2#,rbm_guide_new_y4#
+		axy@ rbm_guide_x1#,rbm_guide_y1#
+		axy@ rbm_guide_x1#,rbm_guide_y2#
+		axy@ rbm_guide_new_xx1#,rbm_guide_new_yy1#
+		axy@ rbm_guide_new_xx2#,rbm_guide_new_yy1#
+		axy@ rbm_guide_new_xx1#,rbm_guide_new_yy2#
+		axy@ rbm_guide_new_xx2#,rbm_guide_new_yy3#
+	back@
+
+	rbm_pos_x1# = 5
+	rbm_pos_x2# = panel_xsize# - 5
+	rbm_new_pos_y1# = panel_ycenter# + 65
+	rbm_new_pos_y2# = panel_ycenter# + 150
+	rbm_new_pos_y3# = panel_ycenter# + 275
+
+	rbm_pos_ds_x1# = 5
+	rbm_pos_ds_x2# = panel_xsize# - 5
+
+	rbm_pos_ds_y1# = panel_ycenter# + 75
+	rbm_pos_ds_y2# = panel_ycenter# + 155
+	rbm_pos_ds_y3# = panel_ycenter# + 235
+	rbm_pos_ds_y4# = panel_ycenter# + 295
+	rbm_pos_ds_y5# = panel_ycenter# - 55
+	rbm_pos_ds_y6# = panel_ycenter# - 135
+	rbm_pos_ds_y7# = panel_ycenter# - 215
+	rbm_pos_ds_y8# = panel_ycenter# - 275
+
+	rbm_new_y3# = panel_yend# - 255
+	rbm_new_pos_y4# = panel_ycenter# - 65
+	rbm_new_pos_y5# = panel_ycenter# - 150
+	rbm_new_pos_y6# = panel_ycenter# - 275
+	rbm_new_y6# = panel_ystart# + 255
+	if layer_max% > 5 then
+		setdcode@ rbm_new_d%
+		update_dcodebar@
+		add_flash@
+			axy@ rbm_pos_x1#,rbm_new_pos_y1#
+			axy@ rbm_pos_x2#,rbm_new_pos_y1#
+			axy@ rbm_pos_x1#,rbm_new_pos_y2#
+			axy@ rbm_pos_x2#,rbm_new_pos_y2#
+			axy@ rbm_pos_x1#,rbm_new_pos_y3#
+			axy@ rbm_pos_x2#,rbm_new_pos_y3#
+		back@
+		setdcode@ rbm_new_d%
+		update_dcodebar@
+		add_flash@
+			axy@ rbm_pos_x1#,rbm_new_pos_y4#
+			axy@ rbm_pos_x2#,rbm_new_pos_y4#
+			axy@ rbm_pos_x1#,rbm_new_pos_y5#
+			axy@ rbm_pos_x2#,rbm_new_pos_y5#
+			axy@ rbm_pos_x1#,rbm_new_pos_y6#
+			axy@ rbm_pos_x2#,rbm_new_pos_y6#
+		back@
+		for rbm_pos_y# = panel_ycenter# + 70 to panel_yend# - 40 step 70
+			setdcode@ rbm_d%
+			update_dcodebar@
+			add_flash@
+				axy@ rbm_pos_x1#,rbm_pos_y#
+				axy@ rbm_pos_x2#,rbm_pos_y#
+			back@
+		next
+		for rbm_pos_y# = panel_ycenter# - 70 to 40 step -70
+			add_flash@
+			axy@ rbm_pos_x1#,rbm_pos_y#
+			axy@ rbm_pos_x2#,rbm_pos_y#
+			back@
+		next
+
+		setdcode@ rbm_ds_d%
+		update_dcodebar@
+		add_flash@
+			axy@ rbm_pos_ds_x1#,rbm_pos_ds_y1#
+			axy@ rbm_pos_ds_x1#,rbm_pos_ds_y2#
+			axy@ rbm_pos_ds_x1#,rbm_pos_ds_y3#
+			axy@ rbm_pos_ds_x1#,rbm_pos_ds_y4#
+			axy@ rbm_pos_ds_x1#,rbm_pos_ds_y5#
+			axy@ rbm_pos_ds_x1#,rbm_pos_ds_y6#
+			axy@ rbm_pos_ds_x1#,rbm_pos_ds_y7#
+			axy@ rbm_pos_ds_x1#,rbm_pos_ds_y8#
+			axy@ rbm_pos_ds_x2#,rbm_pos_ds_y1#
+			axy@ rbm_pos_ds_x2#,rbm_pos_ds_y2#
+			axy@ rbm_pos_ds_x2#,rbm_pos_ds_y3#
+			axy@ rbm_pos_ds_x2#,rbm_pos_ds_y4#
+			axy@ rbm_pos_ds_x2#,rbm_pos_ds_y5#
+			axy@ rbm_pos_ds_x2#,rbm_pos_ds_y6#
+			axy@ rbm_pos_ds_x2#,rbm_pos_ds_y7#
+			axy@ rbm_pos_ds_x2#,rbm_pos_ds_y8#
+		back@
+
+	end if
+end if
+
+if rbm_play$ = "adding_guide" then
+	setdcode@ bonding2_dcode%
+	update_dcodebar@
+	add_flash@
+		axy@ rbm_guide_x1#,rbm_guide_y1#
+		axy@ rbm_guide_x1#,rbm_guide_y2#
+		axy@ rbm_guide_new_x1#,rbm_guide_new_y1#
+		axy@ rbm_guide_new_x2#,rbm_guide_new_y2#
+		axy@ rbm_guide_new_x1#, rbm_guide_new_y3#
+		axy@ rbm_guide_new_x2#, rbm_guide_new_y3#
+		axy@ rbm_guide_new_x1#, rbm_guide_new_y4#
+		axy@ rbm_guide_new_x2#, rbm_guide_new_y4#
+	back@
+
+	if inn_mirror_state%(i%) = 0 then
+		setdcode@ inner_auto_fiducial_even_dcode%
+		update_dcodebar@
+	elseif inn_mirror_state%(i%) = 1 then
+		setdcode@ inner_auto_fiducial_odd_dcode%
+		update_dcodebar@
+	end if
+	add_flash@
+		axy@ rbm_guide_new_xx1#,rbm_guide_new_yy1#
+		axy@ rbm_guide_new_xx2#,rbm_guide_new_yy1#
+		axy@ rbm_guide_new_xx1#,rbm_guide_new_yy2#
+		axy@ rbm_guide_new_xx2#,rbm_guide_new_yy3#
+	back@
+
+end if
+
+;;== End of RBM pre guiding

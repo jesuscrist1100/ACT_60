@@ -1,0 +1,177 @@
+;;== 60 land cut save
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\setup.scr"
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\dbname.scr"
+!include "c:\act_60\scr(main)\drl_tag.scr"
+
+;;== drc 에러가 있을때 지우고 시작함
+!include "C:\ACT_60\Scr(main)\delete_drc_violation.scr"
+
+if mask_dam_coverage_exec% = 1 then
+	messege_1$ = "mask_dam_coverage"
+	messege_2$ = "mask_dam_coverage start"
+	!include "c:\act_60\scr(main)\write_process_text.scr"
+elseif land_cut_exec% = 1 then
+	messege_1$ = "land_cut"
+	messege_2$ = "pattern_cut start"
+	!include "c:\act_60\scr(main)\write_process_text.scr"
+end if
+setsaveasfile@ save$
+
+;;== mask_dam_coverage 일때
+if mask_dam_coverage_exec% = 1 then
+	if auto_mode% <> 1 then
+		if create_rounded_rect$ = "" then
+			create_rounded_rect% = 0
+		end if
+		if mask_to_mask_cut_size$ = "" then
+			mask_to_mask_cut_size$ = "0.070"
+		end if
+		if mask_to_pattern_cut_size$ = "" then
+			mask_to_pattern_cut_size$ = "0.050"
+		end if
+	end if
+
+	land_cut_execute_file_name$ = db_dir$ + lcase$(model_name$) + "land_cut_execute.pcb"
+	export_60_database@ land_cut_execute_file_name$
+
+	execute_file$ = "C:\ACT_60\Tools\mask_dam_coverage_execute.exe"
+	execute_file$ = execute_file$ + " "
+	execute_file$ = execute_file$ + "#" + model_name$
+	execute_file$ = execute_file$ + "#" + land_cut_execute_file_name$
+	auto_mode$ = auto_mode%
+	if auto_mode$ = "" then auto_mode$ = "0"
+	execute_file$ = execute_file$ + "#" + auto_mode$
+	if cut_size$ = ""  then cut_size$ = "0"
+	execute_file$ = execute_file$ + "#" + cut_size$
+	create_rounded_rect$ = create_rounded_rect%
+	if create_rounded_rect$ = "" then create_rounded_rect$ = "0"
+	execute_file$ = execute_file$ + "#" + create_rounded_rect$
+	if mask_to_mask_cut_size$ = ""  then mask_to_mask_cut_size$ = "0"
+	execute_file$ = execute_file$ + "#" + mask_to_mask_cut_size$
+	if mask_to_pattern_cut_size$ = ""  then mask_to_pattern_cut_size$ = "0"
+	execute_file$ = execute_file$ + "#" + mask_to_pattern_cut_size$
+	mask_cut$ = mask_cut%
+	if mask_cut$ = "" then mask_cut$ = "0"
+	execute_file$ = execute_file$  + "#" + mask_cut$
+	wincall execute_file$
+
+	execute_file$ = "C:\ACT_60\Tools\close_land_cut_excute_pcb.exe"
+	execute_file$ = execute_file$ + " "
+	execute_file$ = execute_file$ + "#" + model_name$
+	execute_file$ = execute_file$ + "#" + land_cut_execute_file_name$
+	auto_mode$ = auto_mode%
+	if auto_mode$ = "" then auto_mode$ = "0"
+	execute_file$ = execute_file$ + "#" + auto_mode$
+	if cut_size$ = ""  then cut_size$ = "0"
+	execute_file$ = execute_file$ + "#" + cut_size$
+	create_rounded_rect$ = create_rounded_rect%
+	if create_rounded_rect$ = "" then create_rounded_rect$ = "0"
+	execute_file$ = execute_file$ + "#" + create_rounded_rect$
+	if mask_to_mask_cut_size$ = ""  then mask_to_mask_cut_size$ = "0"
+	execute_file$ = execute_file$ + "#" + mask_to_mask_cut_size$
+	if mask_to_pattern_cut_size$ = ""  then mask_to_pattern_cut_size$ = "0"
+	execute_file$ = execute_file$ + "#" + mask_to_pattern_cut_size$
+	mask_cut$ = mask_cut%
+	if mask_cut$ = "" then mask_cut$ = "0"
+	execute_file$ = execute_file$  + "#" + mask_cut$
+	winexec execute_file$
+
+	openform #1,30,1, model_name$, character, ok
+		addform #1,1,0, "Macro suspended...", print
+	displayform #1
+	deleteform #1
+
+	setopenfile@ land_cut_execute_file_name$
+	setsaveasfile@ save$
+
+	file_exist_count% = 0
+	file_exist% = 0
+	if fileexists (land_cut_execute_file_name$) then
+		file_exist% = 1
+		do
+			if fileexists (land_cut_execute_file_name$) then
+				kill land_cut_execute_file_name$
+				file_exist_count% = file_exist_count% + 1
+				file_exist% = 1
+			else
+				file_exist% = 0
+			end if
+		loop until (file_exist_count% <> 11 and file_exist% = 1)
+	end if
+
+;;== land_cut 일때
+elseif land_cut_exec% = 1 then
+	messege_2$ = "pattern_cut start"
+	!include "c:\act_60\scr(main)\write_process_text.scr"
+
+	land_cut_execute_file_name$ = db_dir$ + lcase$(model_name$) + "land_cut_execute.pcb"
+	export_60_database@ land_cut_execute_file_name$
+
+	execute_file$ = "C:\ACT_60\Tools\land_cut_execute.exe"
+	execute_file$ = execute_file$ + " "
+	execute_file$ = execute_file$ + "#" + model_name$
+	execute_file$ = execute_file$ + "#" + land_cut_execute_file_name$
+	auto_mode$ = auto_mode%
+	if auto_mode$ = "" then auto_mode$ = "0"
+	execute_file$ = execute_file$ + "#" + auto_mode$
+	if cut_size$ = ""  then cut_size$ = "0"
+	execute_file$ = execute_file$ + "#" + cut_size$
+	create_rounded_rect$ = create_rounded_rect%
+	if create_rounded_rect$ = "" then create_rounded_rect$ = "0"
+	execute_file$ = execute_file$ + "#" + create_rounded_rect$
+	if mask_to_mask_cut_size$ = ""  then mask_to_mask_cut_size$ = "0"
+	execute_file$ = execute_file$ + "#" + mask_to_mask_cut_size$
+	if mask_to_pattern_cut_size$ = ""  then mask_to_pattern_cut_size$ = "0"
+	execute_file$ = execute_file$ + "#" + mask_to_pattern_cut_size$
+	mask_cut$ = mask_cut%
+	if mask_cut$ = "" then mask_cut$ = "0"
+	execute_file$ = execute_file$  + "#" + mask_cut$
+	wincall execute_file$
+
+	execute_file$ = "C:\ACT_60\Tools\close_land_cut_excute_pcb.exe"
+	execute_file$ = execute_file$ + " "
+	execute_file$ = execute_file$ + "#" + model_name$
+	execute_file$ = execute_file$ + "#" + land_cut_execute_file_name$
+	auto_mode$ = auto_mode%
+	if auto_mode$ = "" then auto_mode$ = "0"
+	execute_file$ = execute_file$ + "#" + auto_mode$
+	if cut_size$ = ""  then cut_size$ = "0"
+	execute_file$ = execute_file$ + "#" + cut_size$
+	create_rounded_rect$ = create_rounded_rect%
+	if create_rounded_rect$ = "" then create_rounded_rect$ = "0"
+	execute_file$ = execute_file$ + "#" + create_rounded_rect$
+	if mask_to_mask_cut_size$ = ""  then mask_to_mask_cut_size$ = "0"
+	execute_file$ = execute_file$ + "#" + mask_to_mask_cut_size$
+	if mask_to_pattern_cut_size$ = ""  then mask_to_pattern_cut_size$ = "0"
+	execute_file$ = execute_file$ + "#" + mask_to_pattern_cut_size$
+	mask_cut$ = mask_cut%
+	if mask_cut$ = "" then mask_cut$ = "0"
+	execute_file$ = execute_file$  + "#" + mask_cut$
+	winexec execute_file$
+
+	openform #1,30,1, model_name$, character, ok
+		addform #1,1,0, "Macro suspended...", print
+	displayform #1
+	deleteform #1
+
+	setopenfile@ land_cut_execute_file_name$
+	setsaveasfile@ save$
+
+	file_exist_count% = 0
+	file_exist% = 0
+	if fileexists (land_cut_execute_file_name$) then
+		file_exist% = 1
+		do
+			if fileexists (land_cut_execute_file_name$) then
+				kill land_cut_execute_file_name$
+				file_exist_count% = file_exist_count% + 1
+				file_exist% = 1
+			else
+				file_exist% = 0
+			end if
+		loop until (file_exist_count% <> 11 and file_exist% = 1)
+	end if
+
+end if

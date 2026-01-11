@@ -1,0 +1,87 @@
+;;== Via plug layer edit
+display_hp% = 0
+for i% = 1 to 2
+  if plug%(i%) <> 1000 then
+    display_hp% = 1
+  end if
+next
+
+if display_hp% = 1 then
+  hp_or_hpl_1$ = "HP"
+  hp_or_hpl_2$ = "HPL"
+  openform #1,20,3, "HP or HPL", character, ok
+    addform #1,1,0, "동도금방법 ☞", choice, hp_or_hpl%, hp_or_hpl_1$, hp_or_hpl_2$
+  displayform #1
+  deleteform #1
+end if
+
+for i% = 1 to 2
+  if plug%(i%) <> 1000 then
+    i$ = i%
+    setlayer@ plug%(i%)
+    layer_alloff@ 1
+
+  ;;== Adding text
+    if i% = 1 then
+      txtr$ = model_name$ + "/COMP VIA/" + korean_date$ + "/" + operator$ + "/" + pcb_xarea$ + "X" + pcb_yarea$ + "/EUN-SUNG"
+    elseif i% = 2 then
+      txtr$ = model_name$ + "/SOLD VIA/" + korean_date$ + "/" + operator$ + "/" + pcb_xarea$ + "X" + pcb_yarea$ + "/EUN-SUNG"
+    end if
+
+    mirror_state% = plug_mirror_state%(i%)
+    text_font$ = "simple.efn"; text_height# = 3.5; text_fitting% = 0; text_mirror% = mirror_state%
+    !include "c:\act_60\scr(main)\text_setting.scr"
+
+    setdcode@ apptext_dcode%
+    update_dcodebar@
+    add_text@
+      addtext@ txt_pos_r_x#,txt_pos_r_y1#,txt_pos_r_x#,txt_pos_r_y2#,txtr$
+    back@
+
+    setdcode@ temp_dcode%
+    update_dcodebar@
+    add_rectangle@
+      axy@ panel_xstart#,panel_ystart#
+      axy@ panel_xend#,panel_yend#
+    back@
+
+    if hp_or_hpl% = 2 then
+      ;;== 가이드 삽입
+      setdcode@ x_ray_plug_dcode%
+      update_dcodebar@
+      add_flash@
+        if layer_max% > 3 then
+          axy@ x_ray_x1#,x_ray_y1#
+          axy@ x_ray_x1#,x_ray_y2#
+          axy@ x_ray_x2#,x_ray_y1#
+        else
+          axy@ x_ray_x1#-15,x_ray_y1#
+          axy@ x_ray_x1#-15,x_ray_y2#
+          axy@ x_ray_x2#-15,x_ray_y1#
+        end if
+      back@
+    elseif hp_or_hpl% = 1 then
+      setdcode@ punch_plug_dcode%
+      add_flash@
+        axy@ punchdu_x1#,punchdu_y1#
+        axy@ punchdu_x2#,punchdu_y1#
+        axy@ punchdu_x3#,punchdu_y1#
+        axy@ punchdu_x4#,punchdu_y1#
+        axy@ punchdu_xx1#,punchdu_y1#
+        axy@ punchdu_x55#,punchdu_y2#
+        axy@ punchdu_x66#,punchdu_y2#
+        axy@ punchdu_x77#,punchdu_y2#
+        axy@ punchdu_x88#,punchdu_y2#
+        axy@ punchdu_x5#,punchdu_y1#
+        axy@ punchdu_x6#,punchdu_y1#
+        axy@ punchdu_x7#,punchdu_y1#
+        axy@ punchdu_x8#,punchdu_y1#
+        axy@ punchdu_x1#,punchdu_y2#
+        axy@ punchdu_x2#,punchdu_y2#
+        axy@ punchdu_x3#,punchdu_y2#
+        axy@ punchdu_x4#,punchdu_y2#
+      back@
+    end if
+  end if
+next
+

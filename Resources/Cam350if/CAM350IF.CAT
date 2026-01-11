@@ -1,0 +1,652 @@
+INTEL_NT c      G   Fri Dec 05 14:45:48 1997
+
+   layoutkit.src       A
+   rdr_in.src       A
+   genops.src       A	   array.src       A   list.src       A
+   switch.src       A   dml.src       A   mio.src       A                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  Ë  èı"7‹  éı"‹  êı"²‹  BøD ¦  AøD w¦  @øD F¦  CøD Á¦  DøD Ş¦  EøD û¦  NøD U¨  OøD x¨  PøD š¨  QøD ¸¨  RøD æ¨  SøD ©  TøD $©  UøD H©  VøD ‡©  WøD Û©  XøD
+ª  YøD Vª  ZøD €ª                                                                                                                                                                                                                  `Vl a  aVl †  bVl Ã  cVl   dVl @  eVl e  fVl ‚  gVl Õ  hVl ö  iVl   jVl V  kVl ˜  lVl Ê  mVl   nVl B  oVl k  pVl    qVl Õ  rVl
+‘  sVl [‘  tVl —‘  uVl Ó‘  vVl ’  wVl J’                                                                                                                                                                                                                                  d   ê¥  e   ÷¥  f   ¦  g   ¦  h   ¦  i   $¦  j   4¦  k   A¦                                  j• Ò¥  i• ­¥  h• ‰¥  g• ]¥  f• 5¥  e• ¥  d• ç¤  c• À¤  b• ¦¤  a• ¤  `• r¤  _• 0¤  ^• ì£  ]• ´£  \• ‡£  [• n£  Z• A£  Y• %£  X• £  W• Ô¢  V• °¢  U• ¢  T• h¢  S• J¢  R• &¢  Q• 	¢  P• ù¡  O• Ë¡  N• ¡  M• p¡  L• D¡  K• ¡  J• õ   I• Í   H• ¦   G• ~   F• a   E• B   D• %   C• ÷Ÿ  B• šŸ  A• VŸ  @• ,Ÿ  ?• ú  >• Å  =• “  <• ]  ;• .  :•   9•   8• Â  dÇn   cÇn ìŒ  bÇn ºŒ  aÇn ™Œ  `Çn |Œ  2• ´œ  1• „œ  0• Vœ  /• 'œ  .• ë›  -• ¶›  ,• ƒ›  +• S›  *• #›  )• óš  (• Õš  '• »š  &• œš  %• xš  $• \š  #• )š  "• û™  !• È™   • š™  • j™  • Q™  • (™  • ü˜  • Ù˜  • Á˜  • ”˜  • W˜  • 0˜  • ö—  • Å—  • Ÿ—  • …—  • g—  • P—  • H—                                                                                  9è —  8è Ó–  `â%*  aâ%D*  bâ%b*  câ%~*  dâ%*  eâ%Ü*  fâ%ä*  gâ%+  hâ%!+  iâ%9+  jâ%S+  kâ%x+  lâ%§+  mâ%ì+  nâ%1,  oâ%r,  pâ%Ä,  &è ¤“  %è ~“  $è S“  #è “  "è ï’  !è Ï’   è Œ’                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          7•           6• |          5• F          4•           3• æœ                                                                                                                                                                                                                                                                                  “q{ KŒ  ’q{ +Œ  ‘q{
+Œ  q{ à‹                                                                                                                                                                                                                                                                                                                                                                                                                                                                          7è ˜–          6è b–          5è 0–          4è –          3è Ü•          2è º•          1è t•          0è G•          /è •          .è ã”          -è ½”          ,è ”          +è r”          *è N”          )è "”          (è ”          'è Î“                                                                                                                                                                                                                                                                                                                                                                                                                                  MøD 3¨  LøD ¨                                  KøD ï§          IøD Ÿ§                  JøD Ğ§  HøD p§          GøD U§  FøD $§  0ü"ú,  1ü"-  2ü"C-  3ü"X-  4ü"x-  5ü"-  6ü"Í-  7ü".  8ü"=.  9ü"Y.  :ü"q.  ;ü"°.  <ü"Ù.  =ü"/  >ü"Q/  ?ü"˜/  @ü"İ/  Aü"0  Bü"A0  Cü"p0  Dü" 0  Eü"Ğ0  Fü"1  Gü"'1  Hü"J1  Iü"r1  Jü"˜1  Kü"³1  Lü"â1  Mü"22  Nü"<2  Oü"n2  Pü"2  Qü"È2  Rü"3  Sü"I3  Tü"—3  Uü"ù3  Vü":4  Wü"d4  Xü"‹4  Yü"³4  Zü"Ö4  [ü"ş4  \ü"#5  ]ü"K5  ^ü"y5  _ü"¨5  `ü"İ5  aü"6  bü"M6  cü"€6  dü"¼6  eü"ğ6  fü"7  gü"e7  hü"§7  iü"ï7  jü"78  kü"€8  lü"Â8  mü"9  nü"N9  oü"œ9  pü"Ú9  qü":  rü"E:  sü"}:  tü"¾:  uü"÷:  vü"+;  wü"i;  xü"«;  yü"ğ;  zü"5<  {ü"…<  |ü"«<  }ü"×<  ~ü"=  ü"(=  €ü"\=  ü"–=  ‚ü"Ù=  ƒü"	>  „ü"_>  …ü" >  †ü"Ñ>  ‡ü"?  ˆü"P?  ‰ü"‚?  Šü"¤?  ‹ü"Ö?  Œü"@  ü"=@  ü"l@  ü"˜@  ü"É@  ‘ü"ú@  ’ü"DA  “ü"‹A  ”ü"ËA  •ü"B  –ü"BB  —ü"qB  ˜ü"ŸB  ™ü"ÎB  šü"ûB  ›ü"*C  œü"cC  ü"šC  ü"ÕC  Ÿü"D   ü"?D  ¡ü"kD  ¢ü"£D  £ü"ÑD  ¤ü"ÿD  ¥ü"9E  ¦ü"eE  §ü"’E  ¨ü"¾E  ©ü"öE  ªü"F  «ü"BF  ¬ü"rF  ­ü"£F  ®ü"ÇF  ¯ü"ïF  °ü"$G  ±ü"MG  ²ü"‰G  ³ü"ºG  ´ü"øG  µü"$H  ¶ü"cH  ·ü"§H  ¸ü"İH  ¹ü"I  ºü".I  »ü"jI  ¼ü"©I  ½ü"êI  ¾ü"J  ¿ü"bJ  Àü"•J  Áü"åJ  Âü"%K  Ãü"SK  Äü"K  Åü"»K  Æü"èK  Çü"L  Èü"CL  Éü"|L  Êü"¦L  Ëü"ÑL  Ìü"ûL  Íü"<M  Îü"uM  Ïü"¸M  Ğü"îM  Ñü"N  Òü"1N  Óü"RN  Ôü"ŠN  Õü"ºN  Öü"ôN  ×ü"!O  Øü"GO  Ùü"nO  Úü"”O  Ûü"¿O  Üü"ñO  İü"P  Şü"IP  ßü"P  àü"¯P  áü"ÜP  âü"Q  ãü"^Q  äü"~Q  åü"²Q  æü"ŞQ  çü"R  èü":R  éü"‡R  êü"ÁR  ëü"óR  ìü"!S  íü"NS  îü"{S  ïü"­S  ğü"ÛS  ñü"T  òü"QT  óü"T  ôü"¬T  õü"ÙT  öü"U  ÷ü"3U  øü"aU  ùü"™U  úü"ÏU  ûü"	V  üü"<V  ıü"oV  şü"®V  ÿü"áV   ı"W  ı"MW  ı"qW  ı"­W  ı"ÙW  ı"X  ı"+X  ı"[X  ı"ˆX  	ı"µX
+ı"êX  ı"Y  ı"IY
+ı"tY  ı"¢Y  ı"ĞY  ı" Z  ı".Z  ı"zZ  ı"¼Z  ı"	[  ı"P[  ı"Š[  ı"Ç[  ı"\  ı"R\  ı"„\  ı"µ\  ı"ş\  ı"E]  ı"x]  ı"¨]   ı"Ø]  !ı"'^  "ı"S^  #ı"†^  $ı"¶^  %ı"ş^  &ı"3_  'ı"m_  (ı"¬_  )ı"Û_  *ı"`  +ı"L`  ,ı"…`  -ı"Å`  .ı"ü`  /ı"6a  0ı"ra  1ı"¤a  2ı"Şa  3ı"
+b  4ı"6b  5ı"Yb  6ı"b  7ı"Èb  8ı"ğb  9ı"c  :ı"1c  ;ı"nc  <ı"˜c  =ı"Ãc  >ı"ïc  ?ı"d  @ı"Dd  Aı"jd  Bı"d  Cı"Üd  Dı"e  Eı"`e  Fı"›e  Gı"Åe  Hı"f  Iı"0f  Jı"Zf  Kı"‰f  Lı"¿f  Mı"ìf  Nı"g  Oı"Pg  Pı"†g  Qı"Èg  Rı"óg  Sı"0h  Tı"mh  Uı"h  Vı"áh  Wı"i  Xı"Ci  Yı"i  Zı"»i  [ı"æi  \ı"j  ]ı"Gj  ^ı"†j  _ı"Åj  `ı"üj  aı"'k  bı"dk  cı"¡k  dı"Ôk  eı"l  fı"'l  gı"_l  hı"—l  iı"Ìl  jı"ól  kı",m  lı"em  mı"”m  nı"Ãm  oı"ém  pı"n  qı"Gn  rı"n  sı"¦n  tı"Ín  uı"õn  vı"o  wı"Oo  xı"…o  yı"²o  zı"Ûo  {ı"p  |ı"Qp  }ı"‚p  ~ı"¨p  ı"àp  €ı"q  ı"Iq  ‚ı"Œq  ƒı"Ïq  „ı"r  …ı"5r  †ı"`r  ‡ı"r  ˆı"Úr  ‰ı"s  Šı"(s  ‹ı"_s  Œı"–s  ı"Ãs  ı"ñs  ı"1t  ı"ft  ‘ı"Št  ’ı"Àt  “ı"öt  ”ı"#u  •ı"Pu  –ı"yu  —ı"´u  ˜ı"ïu  ™ı"v  šı"Ov  ›ı"–v  œı"İv  ı"w  ı"`w  Ÿı"w   ı"Àw  ¡ı"öw  ¢ı".x  £ı"hx  ¤ı"Ÿx  ¥ı"Ñx  ¦ı"y  §ı"By  ¨ı"zy  ©ı"°y  ªı"ëy  «ı"*z  ¬ı"rz  ­ı"¹z  ®ı"ÿz  ¯ı"B{  °ı"…{  ±ı"È{  ²ı"
+|  ³ı"Q|  ´ı"“|  µı"Ø|  ¶ı"}  ·ı"a}  ¸ı"£}  ¹ı"ë}  ºı"/~  »ı"t~  ¼ı"¹~  ½ı"  ¾ı"L  ¿ı"š  Àı"ê  Áı"9€  Âı"}€  Ãı"Â€  Äı"  Åı"O  Æı"”  Çı"Ù  Èı"!‚  Éı"e‚  Êı"©‚  Ëı"î‚  Ìı"3ƒ  Íı"rƒ  Îı"Íƒ  Ïı"„  Ğı"a„  Ñı"¬„  Òı"ò„  Óı":…  Ôı"‚…  Õı"Ä…  Öı"†  ×ı"O†  Øı"–†  Ùı"Ş†  Úı"%‡  Ûı"s‡  Üı"À‡  İı"ˆ  Şı"Nˆ  ßı"’ˆ  àı"Øˆ  áı"+‰  âı"p‰  ãı"À‰  äı"Š  åı"^Š  æı"¢Š  çı"ñŠ  ,   	Failed to initialise authorization system
+    	Authorization state:
+%s
+    	No licenses available
+    	No authorization required
+ :   	CAD tool built in violation of build-time authorization
+    %s
+    	Unable to open file: %s
+    	Unable to close file: %s
+    	Unrecognised item
+    	No components found
+ !   	No header read from input file
+ +   	Maximum number of switches exceeded : %d
+ A   	Mnemonic value out of users range in call to LTKaddSwitch : %d
+ A   	Mnemonic value out of users range in call to LTKgetNumArgs: %d
+ =   	Mnemonic value out of users range in call to LTKgetArg: %d
+ N   	Argument requested for switch that does not appear on the command line : %d
+ 2   	Argument index %d is out of range for switch %d
+     Input data file not specified.
+ !   Output data file not specified.
+    No data loaded.
+    Some OIDs were not purged.
+ "   Some iterators were not quitted.
+ +   Unquitted iterator for object class '%d'.
+ 7   Internal cache for rdrComppinGetNet() is inoperative.
+ 1   No object types specified in object type array.
+    Typed owner not found.
+    No error occurred.
+ ;   The desired value does not exist on the specified object.
+ %   The desired value is not available.
+ <   Internal error occurred in the system implementing the PI.
+ 4   The Iterator ID refers to a non-existent iterator.
+ C   The Iterator ID refers to an iterator over the wrong object type.
+ A   The type of object specified cannot be handled by the function.
+ 2   The Object ID does not refer to a usable object.
+ *   The color category specified is invalid.
+ +   The specified conversion type is invalid.
+ ,   The specified conversion scale is invalid.
+ ,   The design item type specified is invalid.
+ -   The keepout area type specified is invalid.
+ "   The PI has not been initialised.
+    Function not implemented yet.
+ $   Package is not authorized for use.
+ "   An indeterminate error occurred.
+    Syntax error(s) found
+ +   Incompatible version and revision (%d %d)
+ L   Updating version %d.%d syntax to make it compatible with version %d.%d ...
+    Done
+ .   Bottom electrical LAYER: bad LAYER reference
+ +   Bottom surface LAYER: bad LAYER reference
+ '   Drill LAYER pair: bad LAYER reference
+ 8   Part element '%s': bad element reference (sub-element)
+ A   Part element '%s': bad sub-element reference (element terminal)
+ J   Part element '%s': bad sub-element terminal reference (element terminal)
+ ^   Part element '%s': negative swap group number converted to positive value (element terminal)
+ =   Part element '%s': bad swap group number (element terminal)
+ &   Font '%s': bad font symbol reference
+ #   Global LAYER: bad LAYER reference
+ $   LAYER '%s': bad material reference
+    LAYER '%s': invalid attribute
+ $   LAYER pair: equal LAYER references
+ !   LAYER pair: bad LAYER reference
+ $   Current LAYER: bad LAYER reference
+ *   First working LAYER: bad LAYER reference
+ +   Second working LAYER: bad LAYER reference
+ 1   Net class '%s': bad LAYER reference (via delay)
+ 8   Net terminator '%s': bad termination network reference
+ 0   Optimum spacing parameter: bad LAYER reference
+ /   Package alternate '%s': bad package reference
+ 8   Package alternate '%s': bad package terminal reference
+ 0   Package alternate '%s': bad pad code reference
+ )   Package alternate '%s': bad symbol data
+ D   Package alternate '%s': bad symbol data reference (clearance data)
+ >   Package alternate '%s': bad symbol data reference (DRA data)
+ D   Package alternate '%s': bad symbol data reference (placement data)
+ D   Package alternate '%s': bad symbol data reference (profiling data)
+ E   Package alternate '%s': bad symbol data reference (silkscreen data)
+ >   Package alternate '%s': bad symbol data reference (TRA data)
+ >   Package alternate '%s': bad symbol data reference (VRA data)
+ F   Package alternate '%s': bad symbol data reference (thermal box data)
+ J   Sub-circuit package alternate '%s': references a non-sub-circuit package
+ :   Package alternate '%s': references a sub-circuit package
+ *   Pad code '%s': bad pad drill information
+ 9   Pad code '%s': bad pad shape reference (pad assignment)
+ 4   Pad code '%s': bad pad shape reference (pad stack)
+ =   Pad code '%s': bad teardrop reference (teardrop assignment)
+ 5   Pad code '%s': bad LAYER reference (pad assignment)
+ 0   Pad code '%s': bad LAYER reference (pad stack)
+ :   Pad code '%s': bad LAYER reference (teardrop assignment)
+ >   User-defined pad '%s': bad pad symbol reference (normal pad)
+ A   User-defined pad '%s': bad pad symbol reference (connected pad)
+ A   User-defined pad '%s': bad pad symbol reference (isolation pad)
+ L   User-defined pad '%s': bad pad symbol reference (suppressed isolation pad)
+ "   Part '%s': bad package reference
+ (   Part '%s': bad part category reference
+ +   Part '%s': bad package terminal reference
+    Part '%s': invalid attribute
+ 0   Part '%s': bad element reference (sub-element)
+ 6   Part '%s': bad sub-element reference (part terminal)
+ ?   Part '%s': bad sub-element terminal reference (part terminal)
+ ,   Part '%s': name contains illegal character
+ R   Part '%s': inner net names allowed only within sub-circuit parts (part terminal)
+ =   Sub-circuit part '%s': references a non-sub-circuit package
+ -   Part '%s': references a sub-circuit package
+ C   Sub-circuit part '%s': inner net name not defined (part terminal)
+ 4   Resistor paste '%s': bad conductor paste reference
+ .   Spacing class parameter: bad LAYER reference
+    Symbol '%s': bad symbol data
+ .   Technology: bad drill drawing font reference
+ ?   Termination network '%s': bad termination component reference
+     Text style: bad font reference
+ +   Top electrical LAYER: bad LAYER reference
+ (   Top surface LAYER: bad LAYER reference
+ -   Tree spacing parameter: bad LAYER reference
+ -   Wildcarded net '%s': bad pad code reference
+ F   Wildcarded net '%s': bad pad code reference (via pad code exception)
+ C   Wildcarded net '%s': bad LAYER reference (via pad code exception)
+ <   Wildcarded net '%s': bad LAYER reference (width exception)
+ 9   Crossover dielectric LAYER pair: equal LAYER references
+ 6   Crossover dielectric LAYER pair: bad LAYER reference
+ +   Angular dimensioning: bad LAYER reference
+ *   Angular dimensioning: bad font reference
+ +   Angular dimensioning: bad start reference
+ )   Angular dimensioning: bad end reference
+ +   Angular dimensioning: bad group reference
+ 5   Angular dimensioning: inappropriate start reference
+ 3   Angular dimensioning: inappropriate end reference
+ 7   Angular dimensioning: bad sub-circuit group reference
+ :   Angular dimensioning: keyword 'quadpoint' out of context
+ (   Annotation figure: bad LAYER reference
+ (   Annotation figure: bad group reference
+ 4   Annotation figure: bad sub-circuit group reference
+ *   Annotation hatching: bad LAYER reference
+ *   Annotation hatching: bad group reference
+ 6   Annotation hatching: bad sub-circuit group reference
+ (   Annotation symbol: bad LAYER reference
+ )   Annotation symbol: bad symbol reference
+ (   Annotation symbol: bad group reference
+ 4   Annotation symbol: bad sub-circuit group reference
+     Area '%s': bad group reference
+ $   Area '%s': bad component reference
+ ,   Area '%s': bad sub-circuit group reference
+ -   Associatable error reference: bad reference
+     Bare board: bad area reference
+ $   Component '%s': bad part reference
+ 1   Component '%s': bad package alternate reference
+ %   Component '%s': bad group reference
+ 8   Component '%s': bad LAYER reference (component copper)
+ -   Component '%s': bad part terminal reference
+ :   Component '%s': bad package alternate terminal reference
+ (   Component '%s': bad pad code reference
+ ;   Component '%s': bad LAYER reference (component attribute)
+ @   Component '%s': bad text style reference (component attribute)
+ 2   Component '%s': bad LAYER reference (pin copper)
+ #   Component '%s': invalid attribute
+ &   Component '%s': bad signal reference
+ 8   Component '%s': bad pad list reference (component pin)
+ ;   Component '%s': bad LAYER reference (paste resistor size)
+ =   Sub-circuit component '%s': bad sub-circuit group reference
+ 1   Component '%s': bad sub-circuit group reference
+ ?   Sub-circuit component '%s': references a non-sub-circuit part
+ /   Component '%s': references a sub-circuit part
+ L   Sub-circuit component '%s': references a non-sub-circuit package alternate
+ <   Component '%s': references a sub-circuit package alternate
+ *   Construction figure: bad LAYER reference
+ *   Construction figure: bad group reference
+ 6   Construction figure: bad sub-circuit group reference
+ )   Construction point: bad LAYER reference
+ *   Construction point: bad symbol reference
+ )   Construction point: bad group reference
+ 5   Construction point: bad sub-circuit group reference
+ &   Copper hatching: bad LAYER reference
+ '   Copper hatching: bad signal reference
+ &   Copper hatching: bad group reference
+ =   Copper hatching: bad partial power plane template reference
+ 5   Copper hatching: bad crossover dielectric reference
+ ?   Copper hatching: inappropriate crossover dielectric reference
+ 2   Copper hatching: bad sub-circuit group reference
+    Copper: bad LAYER reference
+    Copper: bad signal reference
+    Copper: bad group reference
+ 4   Copper: bad partial power plane template reference
+ ,   Copper: bad crossover dielectric reference
+ 6   Copper: inappropriate crossover dielectric reference
+ )   Copper: bad sub-circuit group reference
+ "   Copper text: bad LAYER reference
+ #   Copper text: bad signal reference
+ "   Copper text: bad group reference
+ '   Copper text: bad text style reference
+ .   Copper text: bad sub-circuit group reference
+ (   Coverglaze figure: bad LAYER reference
+ (   Coverglaze figure: bad group reference
+ 4   Coverglaze figure: bad sub-circuit group reference
+ *   Checking error '%s': bad LAYER reference
+ )   Checking error '%s': unknown error code
+ ?   Checking error '%s': bad error code (must be a single letter)
+ ;   Checking error '%s': bad error code (must be two letters)
+    Group: bad group reference
+ 0   Group: bad group reference (references itself)
+ (   Group: bad sub-circuit group reference
+ *   Design keepout area: bad LAYER reference
+ *   Design keepout area: bad group reference
+ I   Design keepout area: parent keepout area found in non-subcircuit design
+ 6   Design keepout area: bad sub-circuit group reference
+ .   Design keepout area: bad component reference
+ *   Leader dimensioning: bad LAYER reference
+ )   Leader dimensioning: bad font reference
+ )   Leader dimensioning: bad unit reference
+ .   Leader dimensioning: bad dimension reference
+ *   Leader dimensioning: bad group reference
+ 8   Leader dimensioning: inappropriate dimension reference
+ 6   Leader dimensioning: bad sub-circuit group reference
+ *   Linear dimensioning: bad LAYER reference
+ )   Linear dimensioning: bad font reference
+ )   Linear dimensioning: bad unit reference
+ *   Linear dimensioning: bad start reference
+ (   Linear dimensioning: bad end reference
+ *   Linear dimensioning: bad group reference
+ 4   Linear dimensioning: inappropriate start reference
+ 2   Linear dimensioning: inappropriate end reference
+ 6   Linear dimensioning: bad sub-circuit group reference
+ /   Manual dielectric figure: bad LAYER reference
+ /   Manual dielectric figure: bad group reference
+ ;   Manual dielectric figure: bad sub-circuit group reference
+ /   Bottom placement matrix: bad matrix reference
+ ,   Top placement matrix: bad matrix reference
+ 8   Placement matrix '%s': bad sub-circuit group reference
+     Net '%s': bad signal reference
+ 8   Net '%s': bad component pin reference (net terminator)
+ (   Net '%s': bad pad code reference (via)
+ %   Net '%s': bad LAYER reference (via)
+ %   Net '%s': bad group reference (via)
+ ,   Net '%s': bad pad code reference (bondpad)
+ )   Net '%s': bad LAYER reference (bondpad)
+ )   Net '%s': bad group reference (bondpad)
+ 1   Net '%s': bad component pin reference (bondpad)
+ 0   Net '%s': bad group reference (junction point)
+ '   Net '%s': bad LAYER reference (route)
+ '   Net '%s': bad group reference (route)
+ *   Net '%s': bad LAYER reference (wirebond)
+ *   Net '%s': bad group reference (wirebond)
+ ,   Net '%s': bad group reference (connection)
+ *   Net '%s': bad LAYER reference (padtaper)
+ H   Net '%s': bad component pin reference (route/wirebond/conn terminator)
+ >   Net '%s': bad via reference (route/wirebond/conn terminator)
+ I   Net '%s': bad junction point reference (route/wirebond/conn terminator)
+ C   Net '%s': bad bond pad reference (route/wirebond/conn terminator)
+ 6   Net '%s': bad crossover dielectric reference (route)
+ 9   Net '%s': bad crossover dielectric reference (wirebond)
+ @   Net '%s': inappropriate crossover dielectric reference (route)
+ C   Net '%s': inappropriate crossover dielectric reference (wirebond)
+ .   Net '%s': wirebonds found in PCB description
+ -   Net '%s': bondpads found in PCB description
+ E   Net '%s': bad test point reference (route/wirebond/conn terminator)
+ C   Net '%s': terminator reference missing (wirebond/conn terminator)
+ /   Net '%s': bad pad code reference (test point)
+ ,   Net '%s': bad LAYER reference (test point)
+ ,   Net '%s': bad group reference (test point)
+ K   Net '%s': bad power/ground/signal plane reference (power plane isolation)
+ (   Net '%s': bad pad list reference (via)
+ /   Net '%s': bad pad list reference (test point)
+ ,   Net '%s': bad pad list reference (bondpad)
+ D   Net '%s': bad route-out reference (route/wirebond/conn terminator)
+ 1   Net '%s': bad group reference (route-out point)
+ 6   Net '%s': route-out reference not allowed (wirebond)
+ ;   Net '%s': route-out points found in non-subcircuit design
+ +   Net '%s': bad sub-circuit group reference
+ 1   Net '%s': bad sub-circuit group reference (via)
+ 8   Net '%s': bad sub-circuit group reference (test point)
+ 5   Net '%s': bad sub-circuit group reference (bondpad)
+ <   Net '%s': bad sub-circuit group reference (junction point)
+ 3   Net '%s': bad sub-circuit group reference (route)
+ 6   Net '%s': bad sub-circuit group reference (wirebond)
+ 8   Net '%s': bad sub-circuit group reference (connection)
+ .   Net '%s': bad LAYER reference (avoid LAYERs)
+ 6   Net '%s': bad terminator count (route/wirebond/conn)
+ (   Net '%s': both route ends unterminated
+ (   Pad list: bad pad definition reference
+    Pad list: bad LAYER reference
+ 3   Partial power plane template: bad LAYER reference
+ 4   Partial power plane template: bad signal reference
+ $   Placement area: bad area reference
+    Plane: bad LAYER reference
+    Plane: bad signal reference
+ 9   Power plane hatching parameters: bad pad code reference
+ &   Power plane pad: bad LAYER reference
+ '   Power plane pad: bad signal reference
+ (   Power plane route: bad LAYER reference
+ )   Power plane route: bad signal reference
+ $   Probe: bad component pin reference
+ "   Routing area: bad area reference
+     Signal '%s': invalid attribute
+ J   Signal '%s': signal marked as pre-defined found in non-subcircuit design
+ 4   Sub-circuit group: bad sub-circuit group reference
+ H   Sub-circuit group: bad sub-circuit group reference (references itself)
+ 7   Split power plane outline figure: bad LAYER reference
+ &   Template figure: bad group reference
+ =   Template figure: bad partial power plane template reference
+ &   Annotation text: bad LAYER reference
+ &   Annotation text: bad group reference
+ +   Annotation text: bad text style reference
+ 2   Annotation text: bad sub-circuit group reference
+ )   Current input units: bad unit reference
+ *   Current output units: bad unit reference
+ 2   Crossover dielectric figure: bad LAYER reference
+ 2   Crossover dielectric figure: bad group reference
+ >   Crossover dielectric figure: bad sub-circuit group reference
+ '   Annotation color: bad color reference
+ 9   Annotation color: bad color reference (color exception)
+ 9   Annotation color: bad LAYER reference (color exception)
+ -   Bottom attribute color: bad color reference
+ ?   Bottom attribute color: bad color reference (color exception)
+ 4   Bottom component figure color: bad color reference
+ &   Conductor color: bad color reference
+ 8   Conductor color: bad color reference (color exception)
+ 8   Conductor color: bad LAYER reference (color exception)
+ '   Connection color: bad color reference
+ 0   Connection color: coloring by size not allowed
+ )   Construction color: bad color reference
+ ;   Construction color: bad color reference (color exception)
+ ;   Construction color: bad LAYER reference (color exception)
+ 3   Contracted sub-circuit color: bad color reference
+ '   Coverglaze color: bad color reference
+ 9   Coverglaze color: bad color reference (color exception)
+ 9   Coverglaze color: bad LAYER reference (color exception)
+ /   Coverglaze color: coloring by net not allowed
+ )   Control area color: bad color reference
+ "   Error color: bad color reference
+ 4   Error color: bad color reference (color exception)
+ 4   Error color: bad LAYER reference (color exception)
+ 1   Expanded sub-circuit color: bad color reference
+ #   Figure color: bad color reference
+ 5   Figure color: bad color reference (color exception)
+ 5   Figure color: bad LAYER reference (color exception)
+ +   Figure color: coloring by net not allowed
+ +   Grid and paper color: bad color reference
+ "   Group color: bad color reference
+ "   Hatch color: bad color reference
+ 4   Hatch color: bad color reference (color exception)
+ 4   Hatch color: bad LAYER reference (color exception)
+ #   Locate color: bad color reference
+ #   Matrix color: bad color reference
+ $   Outline color: bad color reference
+     Pad color: bad color reference
+ 2   Pad color: bad color reference (color exception)
+ 2   Pad color: bad LAYER reference (color exception)
+ )   Pad color: coloring by size not allowed
+ %   Resistor color: bad color reference
+ 7   Resistor color: bad color reference (color exception)
+ 7   Resistor color: bad LAYER reference (color exception)
+ -   Resistor color: coloring by net not allowed
+ "   Route color: bad color reference
+ 4   Route color: bad color reference (color exception)
+ 4   Route color: bad LAYER reference (color exception)
+ -   Sheet dielectric color: bad color reference
+ ?   Sheet dielectric color: bad color reference (color exception)
+ ?   Sheet dielectric color: bad LAYER reference (color exception)
+ 5   Sheet dielectric color: coloring by net not allowed
+ )   Special tree color: bad color reference
+ '   Test point color: bad color reference
+ 9   Test point color: bad color reference (color exception)
+ 9   Test point color: bad LAYER reference (color exception)
+ %   Template color: bad color reference
+ !   Text color: bad color reference
+ 3   Text color: bad color reference (color exception)
+ 3   Text color: bad LAYER reference (color exception)
+ )   Text color: coloring by net not allowed
+ *   Top attribute color: bad color reference
+ <   Top attribute color: bad color reference (color exception)
+ 1   Top component figure color: bad color reference
+     Via color: bad color reference
+ 2   Via color: bad color reference (color exception)
+ 2   Via color: bad LAYER reference (color exception)
+ )   Via color: coloring by size not allowed
+ )   Wildcard net color: bad color reference
+ %   Wirebond color: bad color reference
+ 7   Wirebond color: bad color reference (color exception)
+ 7   Wirebond color: bad LAYER reference (color exception)
+ '   World view color: bad color reference
+ 1   Crossover dielectric color: bad color reference
+ C   Crossover dielectric color: bad color reference (color exception)
+ C   Crossover dielectric color: bad LAYER reference (color exception)
+ 9   Crossover dielectric color: coloring by net not allowed
+ B   Auto-generate crossover dielectric rule found in PCB description
+ +   Conductor pastes found in PCB description
+ -   Coverglaze figures found in PCB description
+ 2   Generated pad code (%s) found in PCB description
+ 4   Manual dielectric figures found in PCB description
+ 6   Paste resistor package (%s) found in PCB description
+ 3   Paste resistor part (%s) found in PCB description
+ .   Paste resistor (%s) found in PCB description
+ ?   Paste resistor generation parameters found in PCB description
+ *   Resistor pastes found in PCB description
+ 4   Wirebonded component (%s) found in PCB description
+ 2   Wirebonded package (%s) found in PCB description
+ 7   Crossover dielectric figures found in PCB description
+ ;   Crossover LAYER dielectric pairs found in PCB description
+ D   CADIF version 4.0 keyword 'xoverDielRef' is not legal in this file
+ C   CADIF version 4.0 keyword 'defCompPosn' is not legal in this file
+ B   CADIF version 4.0 keyword 'equipLevel' is not legal in this file
+ ?   CADIF version 4.0 keyword 'padDefn' is not legal in this file
+ ?   CADIF version 4.0 keyword 'padList' is not legal in this file
+ ?   CADIF version 4.0 keyword 'ppHatch' is not legal in this file
+ A   CADIF version 4.0 keyword 'xoverDiel' is not legal in this file
+ @   CADIF version 4.0 keyword 'pasteRes' is not legal in this file
+ >   CADIF version 4.0 keyword 'noTerm' is not legal in this file
+ A   CADIF version 4.0 keyword 'testPtRef' is not legal in this file
+ B   CADIF version 4.0 keyword 'padListRef' is not legal in this file
+ ?   CADIF version 4.0 keyword 'implied' is not legal in this file
+ >   CADIF version 4.0 keyword 'testPt' is not legal in this file
+ D   CADIF version 4.0 keyword 'notAssembled' is not legal in this file
+ @   CADIF version 4.0 keyword 'saveInfo' is not legal in this file
+ A   CADIF version 4.0 keyword 'ppIsolate' is not legal in this file
+ A   CADIF version 4.0 keyword 'testPtCol' is not legal in this file
+ K   Keyword 'signalRef' is not legal within 'compPin' until CADIF version 4.0
+ @   CADIF version 4.0 keyword 'testSide' is not legal in this file
+ J   CADIF version 4.0 symbolic constant 'PAD_EVAL' is not legal in this file
+ L   CADIF version 4.0 symbolic constant 'PIN_SIGNAL' is not legal in this file
+ K   CADIF version 4.0 symbolic constant 'ROUTE_ISO' is not legal in this file
+ @   CADIF version 4.0 keyword 'properly' is not legal in this file
+ A   CADIF version 4.0 keyword 'generated' is not legal in this file
+ A   CADIF version 4.0 keyword 'padOctgon' is not legal in this file
+ D   CADIF version 4.0 keyword 'autoGenXover' is not legal in this file
+ A   CADIF version 4.0 keyword 'compSpace' is not legal in this file
+ A   CADIF version 4.0 keyword 'condPaste' is not legal in this file
+ D   CADIF version 4.0 keyword 'packAltClass' is not legal in this file
+ @   CADIF version 4.0 keyword 'resistor' is not legal in this file
+ @   CADIF version 4.0 keyword 'resPaste' is not legal in this file
+ A   CADIF version 4.0 keyword 'stackSepn' is not legal in this file
+ A   CADIF version 4.0 keyword 'xoverPair' is not legal in this file
+ ;   CADIF version 4.0 keyword 'mbc' is not legal in this file
+ W   Keyword 'fontDesc' cannot appear more than once within 'font' until CADIF version 4.0
+ J   CADIF version 5.0 keyword 'subCircuitGroupRef' is not legal in this file
+ B   CADIF version 5.0 keyword 'designInfo' is not legal in this file
+ G   CADIF version 5.0 keyword 'subCircuitGroup' is not legal in this file
+ B   CADIF version 5.0 keyword 'subCircuit' is not legal in this file
+ D   CADIF version 5.0 keyword 'conSubCirCol' is not legal in this file
+ D   CADIF version 5.0 keyword 'expSubCirCol' is not legal in this file
+ >   CADIF version 5.0 keyword 'parent' is not legal in this file
+ @   CADIF version 5.0 keyword 'routeOut' is not legal in this file
+ C   CADIF version 5.0 keyword 'routeOutRef' is not legal in this file
+ C   CADIF version 5.0 keyword 'resistorCol' is not legal in this file
+ D   CADIF version 5.0 keyword 'xoverDielCol' is not legal in this file
+ C   CADIF version 5.0 keyword 'avoidLAYERs' is not legal in this file
+ J   Keyword 'compRef' cannot appear within 'keepOut' until CADIF version 5.0
+ I   CADIF version 5.0 symbolic constant 'PARTIAL' is not legal in this file
+ B   CADIF version 5.0 keyword 'forSubCirc' is not legal in this file
+ D   CADIF version 5.0 keyword 'innerNetName' is not legal in this file
+ @   CADIF version 5.0 keyword 'hideText' is not legal in this file
+ B   CADIF version 5.0 keyword 'preDefined' is not legal in this file
+ O   CADIF version 5.0 symbolic constant 'QUAD_BY_POINT' is not legal in this file
+ A   CADIF version 5.0 keyword 'quadPoint' is not legal in this file
+ L   Keyword 'catRef' is mandatory within 'partDesc' prior to CADIF version 5.0
+ K   Keyword 'colorRule' cannot appear within 'padCol' until CADIF version 6.0
+ K   Keyword 'colorRule' cannot appear within 'viaCol' until CADIF version 6.0
+ @   CADIF version 6.0 keyword 'displace' is not legal in this file
+ K   Keyword 'suppressed' cannot appear within 'error' until CADIF version 6.0
+ B   CADIF version 6.0 keyword 'assocError' is not legal in this file
+ F   CADIF version 6.0 keyword 'checkingErrors' is not legal in this file
+ -   %d warning(s) issued during semantics check
+ *   %d error(s) found during semantics check
+ )   Authorisation expires on %s, in %d days
+    Authorisation state : %s
+    Cannot create directory %s
+ -   This program does no authorisation checking
+    (ARR) Run out of memory
+    (ARR) Unknown data type: %d
+ .   (ARR) Array id  %d, is not in the array list
+ $   (ARR) Invalid element position: %d
+ I   (ARR) Removing elements from the end of the array, not allowed, ignored
+ !   (LST) Unrecognised list type %d
+ 9   (LST) Invalid data size given to list of type LST_FIXED
+ ?   (LST) No size function supplied for list of data type LST_VAR
+ 6   (LST) Illegal combination of list type and data type
+ !   (LST) Unrecognised data type %d
+    (LST) Run out of memory
+ O   (LST) Unreasonable contiguous list. Check data size, list size, and increment
+    (LST) Invalid list id (%d).
+    (LST) Invalid element id.
+ =   (LST) No default output function is available for data type
+ >   (LST) Failed to update size of contiguous list from %d to %d
+ .   (LST) Out of date contiguous list element id
+ 5   (LST) Null element id is illegal for this operation
+ ;   (LST) No default compare function available for data type
+ %   (LST) Cannot sort a contiguous list
+ 1   (LST) Incompatible list types, can't join lists
+ 1   (LST) Incompatible data types, can't join lists
+ 1   (LST) Incompatible data sizes, can't join lists
+ M   (LST) NULL function pointer given, no default apply functions are available
+ 8   (LST) List is not contiguous, cannot perform operation
+ 8   (LST) Not all lists removed before calling LSTfinish()
+ C   (LST) This function/macro will only work with doubly linked lists
+ ,   (LST) Ranges in lists cannot 'wrap around'
+ >   (LST) The list of lists is corrupted (from LSTlistReport() )
+ ?   Free arguments should not be of type SWT_NOARG or of number 0
+    %s: Switch name is invalid
+ #   %s: Switch defined more than once
+ 9   Type for switch '%s' is invalid for number of arguments
+ '   An argument is missing to switch '%s'
+ "   %s: Not defined for this program
+ &   Argument '%s' is not a valid integer
+ 4   Argument '%s' is not a valid floating point number
+    Pathname '%s' too long
+ (   Undefined environment variable in '%s'
+     Unrecognised user name in '%s'
+ '   Environment variable too long in '%s'
+    User name too long in '%s'
+ "   %s: Invalid switch argument type
+    Switch package not setup
+ B   Index '%d' out of range (not that many switches on command line)
+ )   Too many free arguments on command line
+ B   Index '%d' out of range (not that many arguments to switch '%s')
+    The file '%s' does not exist
+ #   The directory '%s' does not exist
+ )   The file '%s' exists but cannot be read
+ .   The directory '%s' exists but cannot be read
+ 2   The file '%s' exists but has no write permission
+ 7   The directory '%s' exists but has no write permission
+ 4   The file '%s' does not exist and cannot be created
+ 9   The directory '%s' does not exist and cannot be created
+    %s
+    %s - memory error
+    Poolform entity expected
+    Form entity expected
+ "   Bad REQUIRED entity at posn = %d
+ -   Identifier [%s] contains illegal characters
+ 6   Keyword (%s .. ) unknown in context of %s data model
+ #   Form has invalid keyword (%s .. )
+ 9   Form has incorrect keyword (%s .. ) - (%s .. ) expected
+ )   Valid Zom entity not found at posn = %d
+    Bad %s entity [%s]
+    Entity not found at posn = %d
+ (   REQUIRED entity not found at posn = %d
+ %   Attempt to detach a required entity
+    Entity not detached
+ ,   Error detected attempting to detach a form
+ *   Error detected attempting to copy a form
+ /   Error detected attempting to delete an entity
+ *   Error detected attempting to kill a form
+ /   Error detected attempting to insert an entity
+    Bad %s entity supplied
+     Supplied entity not insertable
+    Unable to create rootform
+    Cannot move rootform
+    Rootform entity supplied
+ ,   Error detected attempting to create a form
+ ,   Error detected attempting to create a word
+ ,   Error detected attempting to get an entity
+ /   Error detected attempting to get a named form
+ 1   Error detected attempting to get a keyed entity
+ 8   Error detected attempting to get a non-required entity
+ +   Error detected attempting to write a form
+ *   Error detected attempting to read a form
+ ,   Error detected attempting to set an entity
+ .   Error detected attempting to Delta two Forms
+ &   Cannot Delta forms of different type
+ 2   Error detected attempting to Report a Delta Form
+ 2   Error detected attempting to Report a Delta Form
+    Unable to delete NULL entity
+     Unable to exchange NULL entity
+ <   Error detected attempting initialise equal rules algorithm
+    Entity A == NULL
+    Entity B == NULL
+ +   Entity A has different Type from entity B
+ 2   Primitive Entities A and B have different values
+ .   Form Entities A and B have different lengths
+ 1   Ignore keyword at posn %d must be an identifier
+ .   Error detected attempting to Merge two Forms
+ &   Cannot Merge forms of different type
+ @   Cannot merge different data types. Entity A overrides Entity B
+ Y   Cannot merge primitives with same type but different value. Entity A overrides Entity B
+ *   Unable to match Entity with OR structure
+    Entity has invalid type
+    Invalid Symbolic Constant
+    Invalid String Constant
+ $   Condition (%f == %f) Not Satisfied
+ #   Condition (%f < %f) Not Satisfied
+ $   Condition (%f <= %f) Not Satisfied
+ #   Condition (%f > %f) Not Satisfied
+ $   Condition (%f >= %f) Not Satisfied
+ (   Condition (%f < %f < %f) Not Satisfied
+ )   Condition (%f < %f <= %f) Not Satisfied
+ *   Condition (%f <= %f < %f ) Not Satisfied
+ *   Condition (%f <= %f <= %f) Not Satisfied
+    Path - %s
+
+    Invalid Entity detected
+     Duplicate Once Entity detected
+    Incomplete Form detected
+ "   Invalid Required Entity detected
+    %d definitions of named form
+     FDS error <%d> detected - <%s>
+ )   %sGarbage %s token preceding first form
+     %sGarbage preceding first form
+    %sCannot find %s token
+ )   %sGarbage %s token following first form
+    %s%s token detected
+ )   %sUnterminated form starting on line %d
+ 4   %sForm Keyword %s does not Match filter keyword %s
+ @   %sPremature EOF encountered whilst searching for End of String
+ >   %sPremature EOF encountered whilst searching for End of Form
+    %sInvalid token type.
+    %sTruncated keyword
+    %sBad Float detected
+ #   %sBad Integer, Real or Identifier
+ #   %sBad Point X-coordinate detected
+ #   %sBad Point Y-coordinate detected
+ $   %sUnterminated point form detected
+ (   %sTruncated string starting on line %d
+     %sUnterminated string detected
+ !   %sTruncated identifier detected
+    %sInvalid %s token
+ 	   Fatal :  	   Error :     Warning :     Info :         Internal :  	   Error -      -   %s exiting - security authorisation failure
+    Run out of memory
+ /   Specified memory limit too low, %d bytes used
+    Cannot access file '%s'
+    Cannot create file '%s'
+ %   Cannot create file '%s' - disc full
+ -   Cannot create file '%s' - permission denied
+    Cannot open file '%s'
+ +   Cannot open file '%s' - permission denied
+ -   Cannot open file '%s' - too many files open
+    Cannot write to file '%s'
+ '   Cannot write to file '%s' - disc full
+    File '%s' not found
+    Cannot create directory '%s'
+    Directory '%s' already exists
+    File '%s' is not a directory
+    Directory '%s' not found
+ *   File or directory in path '%s' not found
+    Cannot find database "%s"
+    Cannot open database "%s"
+     Invalid reply, type 'y' or 'n'
+ ;   Bad pathname, exceeds the maximum length of %d characters
+ P   Bad pathname, environment variable exceeds the maximum length of %d characters
+ .   Bad pathname, undefined environment variable
+ E   Bad pathname, user name exceeds the maximum length of %d characters
+ &   Bad pathname, unrecognised user name
+    Bad pathname given
+

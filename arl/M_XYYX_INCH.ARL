@@ -1,0 +1,17 @@
+NAME  M_XYYX_INCH
+FILE_EXTENSION apt
+
+VERSION 1
+UNIT INCH
+IGNORE_CHAR ,
+# Shape definitions:
+S_THERMAL      true
+S_ROUND        circle
+S_RECTANGLE    rectangle
+
+# Line formats:
+FMT_SKIPUNTIL +0 Position $skipe
+FMT_THERMAL  $skip  $skip $skip $od  $skip   $skip   $skip   $shape  $dcode  $skipe
+FMT_ROUND      $skip  $shape $skip  $xsize   $skip  $skip  $skip   $skip  $dcode  $skipe
+FMT_RECTANGLE  $skip  $shape $skip  $ysize  $xsize  $skip  $skip   $skip  $dcode  $skipe
+FMT_SKIPEOF    Object Painting  $skipe

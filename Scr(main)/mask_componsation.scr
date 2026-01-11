@@ -1,0 +1,167 @@
+;;== Mask componsation
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\slave_or_master.scr"
+
+messege_1$ = "mask_componsation"
+messege_2$ = "mask_componsation start"
+!include "c:\act_60\scr(main)\write_process_text.scr"
+
+view_SuppressGrphcs@ 1
+!include "c:\act_60\scr(main)\dbname.scr"
+!include "c:\act_60\scr(main)\cam_info_load.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+!include "c:\act_60\scr(main)\board_attrib.scr"
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+!include "c:\act_60\scr(main)\cam_info_create.scr"
+!include "c:\act_60\scr(main)\gnd_info_load.scr"
+!include "c:\act_60\scr(main)\gnd_info_create.scr"
+
+spec_info_usage$ = "load"
+spec_info_file$ = db_dir$ + model_name$ + "_working_spec"
+if fileexists (spec_info_file$) then
+	!include "c:\act_60\scr(main)\specinfo_load_write.scr"
+end if
+
+if mask_componsaion_dim% = 0 then
+	dim mask_over%(1 to 2)
+	for i% = 1 to 2
+		mask_over%(i%) = 0
+	next
+	mask_componsaion_dim% = 1
+end if
+
+if outer_flash_over$ <> "" then
+	outer_flash_over# = val(outer_flash_over$)
+end if
+if outer_vector_over$ <> "" then
+	outer_vector_over# = val(outer_flash_over$)
+end if
+
+if auto_mode% <> 1 then
+	m_over# = outer_vector_over# + 0.1
+	m_over$ = m_over#
+	m_over$ = left$(m_over$, 5)
+	small_rect_m_over$ = "0.03"
+
+	;;== Mask Over size?
+	openform #1,30,4, "마스크 보정(UNIT : MM)#", character, ok
+		addform #1,1,1, "마스크    (Vector)#", print
+		addform #1,19,1, "☞", print
+		addform #1,22,1, "", input, m_over$, 5
+		addform #1,1,2, "작은사각형(Flash)#", print
+		addform #1,19,2, "☞", print
+		addform #1,22,2, "", input, small_rect_m_over$, 5
+	displayform #1
+	deleteform #1
+end if
+
+m_over# = val(m_over$)
+if m_over# = 0 then m_over# = 0.0001
+small_rect_m_over# = val(small_rect_m_over$)
+
+for layer% = 1 to 2
+	if mask%(layer%) <> 1000 then
+		mask_over%(layer%) = 1
+	end if
+next
+
+;;== Choice Mask Over Size
+if auto_mode% <> 1 then
+	j% = 0
+	openform #1,25,3, "레이어선택.", character, ok
+		addform #1, 0, 0,"레이어선택", print
+		if mask%(1) <> 1000 then
+			j% = j% + 1
+			addform #1, 0, j%, mask$(1), check, mask_over%(1)
+		end if
+		if mask%(2) <> 1000 then
+			j% = j% + 1
+			addform #1, 0, j%, mask$(2), check, mask_over%(2)
+		end if
+	displayform #1
+	deleteform #1
+end if
+
+;;== 원본마스크 생성
+for i% = 1 to 2
+	if org_mask%(i%) = 1000 then
+		setlayer@ mask%(i%)
+		layer_alloff@ 1
+
+		org_mask%(i%) = blanklayer!
+		edit_layer@ org_mask%(i%),0,0,4,1, org_mask$(i%)
+
+		edit_copy@
+			edit_selectall2@
+			setcoplayer@ org_mask%(i%),1
+		copy_to_layer@
+		back@
+	end if
+next
+
+;;== Over size perform
+for i% = 1 to 2
+	if mask_over%(i%) = 1 then
+		setlayer@ mask% (i%)
+		layer_alloff@ 1
+		overed_layer% = blanklayer!
+		edit_layer@ overed_layer%,15,15,4,1, "over"
+		util_over_under@
+			set_over_under@ mask%(i%), overed_layer%, m_over#, 0,0
+			setbydcode@ ""
+			setbytoolref@ ""
+			setbytabid@ ""
+			set_polyraster_filter@ 1
+			set_polyvector_filter@ 1
+			set_polyoutline_filter@ 1
+			seteditflash@ 0
+			seteditdraw@ 1
+			gen_selectall2@
+		back@
+
+		util_over_under@
+			set_over_under@ mask%(i%),overed_layer%,small_rect_m_over#,0,0
+			setbydcode@ ""
+			setbytoolref@ ""
+			setbytabid@ ""
+			set_polyraster_filter@ 0
+			set_polyvector_filter@ 0
+			set_polyoutline_filter@ 0
+			seteditflash@ 1
+			seteditdraw@ 0
+			gen_selectall2@
+		back@
+
+		setlayer@ mask%(i%)
+		layer_alloff@ 1
+		edit_delete@
+			edit_selectall2@
+			delete_edits@ 4,1
+		back@
+
+		setlayer@ overed_layer%
+		layer_alloff@ 1
+		edit_copy@
+			edit_selectall2@
+			setcoplayer@ mask%(i%),1
+			copy_to_layer@
+		back@
+
+		setlayer@ mask%(i%)
+		edit_removelyr@ overed_layer%
+		overed_layer% = 1000
+	end if
+next
+
+if auto_mode% = 0 then
+	spec_info_usage$ = "write"
+	spec_info_file$ = db_dir$ + model_name$ + "_working_spec"
+	kill working_spec_info_file$
+	!include "c:\act_60\scr(main)\specinfo_load_write.scr"
+end if
+
+view_SuppressGrphcs@ 0
+
+messege_2$ = "mask_componsation completed"
+!include "c:\act_60\scr(main)\write_process_text.scr"

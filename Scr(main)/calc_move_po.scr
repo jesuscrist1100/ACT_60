@@ -1,0 +1,47 @@
+;;== calc_move_po
+film_array_count% = film_array_count% + 1
+
+if film_array_count% = (total_film_array_max_ea%(major_film_size%) + 1) then
+	film_count% = film_count% + 1
+	array_x_count% = 0
+	array_y_count% = 1
+	extra_array_x_count% = 0
+	extra_array_y_count% = 1
+	film_array_count% = 1
+end if
+
+if (film_array_count% <= film_array_max_ea%(major_film_size%)) and (film_array_count% <= film_array_max_ea%(major_film_size%)) then
+	if (array_x_count% < film_array_x_ea%(major_film_size%)) and (array_y_count% <= film_array_y_ea%(major_film_size%)) then
+		array_x_count% = array_x_count% + 1
+		array_y_count% = array_y_count%
+	elseif (array_x_count% = film_array_x_ea%(major_film_size%)) and (array_y_count% < film_array_y_ea%(major_film_size%)) then
+		array_x_count% = 1
+		array_y_count% = array_y_count% + 1
+	end if
+
+	move_po_x# = film_movepoint_x#(major_film_size%, array_x_count%, array_y_count%)
+	move_po_y# = film_movepoint_y#(major_film_size%, array_x_count%, array_y_count%)
+
+elseif (film_array_count% <= total_film_array_max_ea%(major_film_size%)) and (film_array_count% > film_array_max_ea%(major_film_size%)) then
+	extra_temp_ry% = instr(1, total_film_array_max_ea$(major_film_size%), "Ry")
+	if extra_temp_ry% <> 0 then
+		if (extra_array_x_count% < extra_film_x_ea%(major_film_size%)) and (extra_array_y_count% <= extra_film_y_ea%(major_film_size%)) then
+			extra_array_x_count% = extra_array_x_count% + 1
+			extra_array_y_count% = extra_array_y_count%
+			elseif (extra_array_x_count% = extra_film_x_ea%(major_film_size%)) and (extra_array_y_count% < extra_film_y_ea%(major_film_size%)) then
+			extra_array_x_count% = 1
+			extra_array_y_count% = extra_array_y_count% + 1
+		end if
+
+		edit_rotate@
+			edit_selectall2@
+			setrot100angle@ 9000
+			axy@ 0,0
+		back@
+		back@
+
+		move_po_x# = extra_film_movepoint_x#(major_film_size%, extra_array_x_count%, extra_array_y_count%)
+		move_po_y# = extra_film_movepoint_y#(major_film_size%, extra_array_x_count%, extra_array_y_count%)
+	end if
+end if
+

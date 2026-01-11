@@ -1,0 +1,68 @@
+;;== Step & Repeat
+border_layer% = blanklayer!
+edit_layer@ border_layer%,8,8,6,0,border_layer$
+!include "c:\act_60\scr(main)\check_pcb_size.scr"
+
+if version! <> 6.000000 then
+	add_border@
+		axy@ 0,0
+		axy@ pcb_xsize#, 0
+		axy@ pcb_xsize#, pcb_ysize#
+		axy@ 0, pcb_ysize#
+		axy@ 0,0
+	back@
+	back@
+end if
+
+util_paneled@
+	setsnap@ 0
+	set_panel_dimensions@ panel_xsize#, panel_ysize#
+	set_panel_border_spacing@ 0,0,0,0
+	set_minimum_image_spacing@ x_gap#,y_gap#
+
+	view_all@
+	set_panel_dimensions@ panel_xsize#, panel_ysize#
+	set_panel_border_spacing@ 0,0,0,0
+	set_minimum_image_spacing@ x_gap#,y_gap#
+
+	set_panel_use_autocalc@ 1
+	set_panel_image_rotation@ 0
+	set_panel_compute_copies@ 3
+	set_panel_use_spacebetween@ 1
+
+	set_panel_image_spacing@ x_gap#,y_gap#
+	set_panel_image_copies@ pcb_xea%,pcb_yea%
+	set_panel_dimensions@ panel_xsize#, panel_ysize#
+	set_panel_border_spacing@ 0,0,0,0
+
+	del_all_panel_images@
+	do_panel_autocalc@
+	place_panel_symbols@
+	view_all@
+	explode_flattenpanel@
+util_camed@
+
+setlayer@ border_layer%
+layer_alloff@ 1
+edit_delete@
+	edit_selectall2@
+	delete_edits@ 4,1
+back@
+
+temp_dcode% = blankdcode!
+edit_aperture@ temp_dcode%,1,0.2,0.2,temp_dcode%,""
+setdcode@ temp_dcode%
+add_rectangle@
+	axy@ 0,0
+	axy@ panel_xsize#,panel_ysize#
+back@
+setlayer@ out_layer%
+layer_alloff@ 1
+edit_copy@
+	edit_selectall2@
+	setcoplayer@ border_layer%,1
+	setcopies@ 1
+copy_to_layer@
+back@
+
+;;== End of Step & Repeat

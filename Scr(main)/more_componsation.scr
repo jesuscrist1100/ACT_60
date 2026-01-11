@@ -1,0 +1,363 @@
+;;== more componsation
+layer_renumber@
+view_SuppressGrphcs@ 1
+
+to_extract_layer% = activelayer!
+layer_alloff@ 1
+!include "c:\act_60\scr(main)\pad_optimize.scr"
+if version! = 6.000000 then
+	aptable_remunused@
+	aptable_compress@
+end if
+
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\dbname.scr"
+!include "c:\act_60\scr(main)\cam_info_load.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+!include "c:\act_60\scr(main)\board_attrib.scr"
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+!include "c:\act_60\scr(main)\cam_info_create.scr"
+!include "c:\act_60\scr(main)\check_pcb_size.scr"
+!include "c:\act_60\scr(main)\gnd_info_load.scr"
+!include "c:\act_60\scr(main)\gnd_info_create.scr"
+
+;;== more componsation dim
+if more_componsation_dim% = 0 then
+	dim more_componsation_mask_coord_x# (100000)
+	dim more_componsation_mask_coord_Y# (100000)
+	more_componsation_dim% = 1
+end if
+
+pcb_area_xmin# = -5
+pcb_area_ymin# = -5
+pcb_area_xmax# = pcb_xsize# + 5
+pcb_area_ymax# = pcb_ysize# + 5
+
+coord_tolerance# = 0.003
+extract_size$ = "0.25"
+extract_under_03% = 1
+extract_bga_fiducial% = 1
+openform #1,35,5, "추가보정할대상", character, OK
+	addform #1,1,1, "Size이하 SMD and OVAL", check, extract_under_03%
+	addform #1,1,2, "크기", input, extract_size$, 6
+	addform #1,1,3, "BGA and 인식마크", check, extract_bga_fiducial%
+displayform #1
+deleteform #1
+
+extract_size# = val(extract_size$)
+roundpad_layer% = 1000
+source_layer% = 1000
+mask01_layer% = 1000
+drill02_layer% = 1000
+raster_border% = 1000
+back_to_extract_layer% = 1000
+
+;;== extract under extract_size# or extract_bga_fiducial
+;;== temp layer create
+if extract_under_03% = 1 then
+	samll03_layer% = blanklayer!
+	edit_layer@ samll03_layer%,15,15,4,1, "samll03"
+end if
+
+if extract_bga_fiducial% = 1 then
+	roundpad_layer% = blanklayer!
+	edit_layer@ roundpad_layer%,15,15,4,1, "roundpad"
+end if
+
+for i% = 10 to highestdcode!
+	setlayer@ to_extract_layer%
+	layer_alloff@ 1
+	setdcode@ i%
+	i$ = i%
+	dcode_shape% = Dcodeshape!
+	if version! = 6.000000 then
+		x_size# = dcodesizex!
+		y_size# = dcodesizey!
+	elseif version! <> 6.000000 then
+		x_size# = DcodeExtentsx!
+		y_size# = DcodeExtentsy!
+	end if
+
+	if (dcode_shape% = 2 or dcode_shape% = 3 or dcode_shape% = 9) and extract_under_03% = 1 then
+		if x_size# <= extract_size# or y_size# <= extract_size# then
+			edit_move@
+				setbydcode@ i$
+				seteditdraw@ 0
+				setbytoolref@ ""
+				setbytabid@ ""
+				set_polyraster_filter@ 0
+				set_polyvector_filter@ 0
+				set_polyoutline_filter@ 0
+				edit_selectall2@
+				movetolayer@ samll03_layer%
+			back@
+			back@
+		end if
+	elseif dcode_shape% = 1 and extract_bga_fiducial% = 1 then
+		if x_size# <= 2.0 then
+			edit_move@
+				setbydcode@ i$
+				seteditdraw@ 0
+				setbytoolref@ ""
+				setbytabid@ ""
+				set_polyraster_filter@ 0
+				set_polyvector_filter@ 0
+				set_polyoutline_filter@ 0
+				edit_selectall2@
+				movetolayer@ roundpad_layer%
+			back@
+			back@
+		end if
+	end if
+next
+
+if extract_bga_fiducial% = 1	then
+	setlayer@ roundpad_layer%
+	layer_alloff@ 1
+	!include "c:\act_60\scr(main)\pad_optimize.scr
+end if
+
+if extract_bga_fiducial% = 1 then
+
+;;== create mask01_layer
+	mask01_layer% = blanklayer!
+	edit_layer@ mask01_layer%,15,15,4,1, "mask01"
+	setlayer@ mask01_layer%
+	layer_alloff@ 1
+	mask_extract% = 0
+	if to_extract_layer% = outer%(1) and mask%(1) <> 1000 then
+		setlayer@ mask%(1)
+		layer_alloff@ 1
+		mask_extract% = 1
+	elseif to_extract_layer% = outer%(2) and mask%(2) <> 1000 then
+		setlayer@ mask%(2)
+		layer_alloff@ 1
+		mask_extract% = 1
+	end if
+	if mask_extract% = 1 then
+		edit_copy@
+			seteditdraw@ 0
+			seteditflash@ 1
+			set_polyraster_filter@ 0
+			set_polyvector_filter@ 0
+			set_polyoutline_filter@ 0
+			edit_selectall2@
+			setcoplayer@ mask01_layer%,1
+		copy_to_layer@
+		setlayer@ mask01_layer%
+		layer_alloff@ 1
+			mask01_dcode% = blankdcode!
+		edit_aperture@ mask01_dcode%,2,0.1,0.1,0,""
+		change_dcode@
+			edit_selectall2@
+			edit_chgdcode@ mask01_dcode%
+		back@
+	end if
+
+;;== mask01_layer 좌표 얻기
+	mask01_output_file$ = temp_export_dir$ + model_name$ + "_mask01"
+	!include "c:\act_60\scr(main)\setup.scr"
+	setup_fmtunit@ 0,1
+	setup_fmtdigits@ 0,3,3
+	setup_fmtzero@ 0,2
+	setup_fmtmode@ 0,0
+	exportgbrfile@ mask01_layer%,-1,mask01_output_file$
+
+	coordinate_count% = 0
+	open mask01_output_file$ for input as #1
+		print_msg "Analyze dcode & Coordinate"
+		check_out% = 0
+		do
+			line input #1, input_data$
+			if input_data$ = "%LPD*%" then
+				check_out% = 1
+			end if
+		loop until check_out% = 1
+
+		do
+			line input #1, input_data$
+			if right$(input_data$, 4) = "D03*" then
+				coordinate_count% = coordinate_count% + 1
+				x_coord_start% = instr(1,input_data$,"X") + 1
+				x_coord_end% = instr(1,input_data$,"Y") - 1
+				y_coord_start% = instr(1,input_data$,"Y") + 1
+				y_coord_end% = instr(1,input_data$,"D") - 1
+
+				x$ = mid$(input_data$,x_coord_start%,x_coord_end% - x_coord_start% + 1)
+				x# = val(x$)
+				x# = x# / 1000
+				more_componsation_mask_coord_x#(coordinate_count%) = x#
+				y$ = mid$(input_data$,y_coord_start%,y_coord_end% - y_coord_start% + 1)
+				y# = val(y$)
+				y# = y# / 1000
+				more_componsation_mask_coord_y#(coordinate_count%) = y#
+			end if
+		loop until input_data$ = "M02*"
+	close #1
+	close_msg
+
+;;== create drill02_layer
+	drill02_layer% = blanklayer!
+	edit_layer@ drill02_layer%,15,15,4,1, "drill02"
+	setlayer@ drill02_layer%
+	layer_alloff@ 1
+	drill_extract% = 0
+	if drill_layer% <> 1000 then
+		setlayer@ drill_layer%
+		layer_alloff@ 1
+		drill_extract% = 1
+	end if
+	if drill_extract% = 1 then
+		edit_copy@
+			seteditdraw@ 0
+			seteditflash@ 0
+			set_polyraster_filter@ 0
+			set_polyvector_filter@ 0
+			set_polyoutline_filter@ 0
+			edit_selectall2@
+			setcoplayer@ drill02_layer%,1
+		copy_to_layer@
+
+		setlayer@ drill02_layer%
+		layer_alloff@ 1
+		drill02_dcode% = blankdcode!
+		edit_aperture@ drill02_dcode%,2,0.2,0.2,0,""
+		change_dcode@
+			edit_selectall2@
+			edit_chgdcode@ drill02_dcode%
+		back@
+	end if
+
+;;== create back layer
+	raster_border% = blanklayer!
+	edit_layer@ raster_border%,15,15,4,1, "raster_border"
+	setlayer@ raster_border%
+	layer_alloff@ 1
+	polylayer@ -1
+	polyclearance@ 0.0000
+	polyfillpattern@ "SOLID"
+	polyfillmethod@ "RASTER"
+	polyaddtype@ "DRAWBORDER"
+	polydeleteislands@ "No"
+	add_poly_pouring@
+		axy@ pcb_area_xmin#,pcb_area_ymin#
+		axy@ pcb_area_xmax#,pcb_area_ymin#
+		axy@ pcb_area_xmax#,pcb_area_ymax#
+		axy@ pcb_area_xmin#,pcb_area_ymax#
+	back@
+
+;;== Rasterlize bga layer
+	source_layer% = blanklayer!
+	edit_layer@ source_layer%,15,15,4,1, "source"
+	reset_composite@ 0
+	edit_compo@ 0,-2,-2,-2,"source"
+	edit_compo_bkg@ 0,-1
+	edit_compo@ 0,0,raster_border%,1
+	edit_compo@ 0,1,drill02_layer%,-1
+	edit_compo@ 0,2,mask01_layer%,1
+	setcompo@ 0
+	if version! = 6.000000 then
+		composite2layer@ 0,source_layer%,0.025
+	elseif version! <> 6.000000 then
+		composite2layer@ 0,source_layer%,0.0000,1
+	end if
+
+;;== overide roundpad_layer
+	setlayer@ roundpad_layer%
+	layer_alloff@ 1
+	edit_copy@
+		edit_selectall2@
+		setcoplayer@ source_layer%,1
+		copy_to_layer@
+	back@
+	back@
+
+;;== move not BGA
+	setlayer@ source_layer%
+	layer_alloff@ 1
+	back_to_extract_layer% = highestlayer! + 1
+	util_remove_covered_data@
+	remove_covered_data_layer@ 0.002,1,0,1
+	edit_layer@ back_to_extract_layer%,15,15,4,1, "back_to_extract"
+
+	bga_fiducial_layer% = blanklayer!
+	edit_layer@ bga_fiducial_layer%,15,15,4,1, "bga_fiducial"
+
+	setlayer@ back_to_extract_layer%
+	layer_alloff@ 1
+	edit_move@
+		setsnap@ 0
+		seteditdrill@ 0
+		seteditdraw@ 0
+		seteditflash@ 1
+		edit_group@
+		for j% = 1 to coordinate_count%
+			box_coord_xmin# = more_componsation_mask_coord_x#(j%) - coord_tolerance#
+			box_coord_ymin# = more_componsation_mask_coord_y#(j%) - coord_tolerance#
+			box_coord_xmax# = more_componsation_mask_coord_x#(j%) + coord_tolerance#
+			box_coord_ymax# = more_componsation_mask_coord_y#(j%) + coord_tolerance#
+			axy@ box_coord_xmin#, box_coord_ymin#
+			axy@ box_coord_xmax#, box_coord_ymax#
+			edit_cross@
+			axy@ box_coord_xmin#, box_coord_ymin#
+			axy@ box_coord_xmax#, box_coord_ymax#
+		next
+		movetolayer@ bga_fiducial_layer%
+	back@
+
+	setlayer@ source_layer%
+	layer_alloff@ 1
+	setlayer@ back_to_extract_layer%
+	edit_delete@
+		setbydcode@ "-10:99999"
+		edit_selectall2@
+		delete_edits@ 4,1
+	back@
+	back@
+
+	edit_move@
+		edit_selectall2@
+		movetolayer@ to_extract_layer%
+	back@
+	back@
+end if
+
+setlayer@ to_extract_layer%
+if extract_under_03% = 1 then setlayer@ samll03_layer%
+if extract_bga_fiducial% = 1 then
+	setlayer@ bga_fiducial_layer%
+	if roundpad_layer% <> 1000 then
+		edit_removelyr@ roundpad_layer%
+		roundpad_layer% = 1000
+	end if
+	if source_layer% <> 1000 then
+		edit_removelyr@ source_layer%
+		source_layer% = 1000
+	end if
+	if mask01_layer% <> 1000 then
+		edit_removelyr@ mask01_layer%
+		mask01_layer% = 1000
+	end if
+	if drill02_layer% <> 1000 then
+		edit_removelyr@ drill02_layer%
+		drill02_layer% = 1000
+	end if
+	if raster_border% <> 1000 then
+		edit_removelyr@ raster_border%
+		raster_border% = 1000
+	end if
+	if back_to_extract_layer% <> 1000 then
+		edit_removelyr@ back_to_extract_layer%
+		back_to_extract_layer% = 1000
+	end if
+end if
+
+;;== reload setting
+
+layer_renumber@
+view_redraw@
+view_SuppressGrphcs@ 0
+print_msg "Extract More Componsation Done"
+delay (500)
+close_msg

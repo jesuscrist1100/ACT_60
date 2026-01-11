@@ -1,0 +1,9 @@
+;;== MAIN ½ÇÇà
+	play_file$ = "c:\act_60\scr(main)\work.scr"
+	kill play_file$
+
+	execute_file$ =	"C:\ACT_60\Tools\cam_work.exe"
+	settexteditor@ execute_file$
+;;== error
+	winexec execute_file$
+

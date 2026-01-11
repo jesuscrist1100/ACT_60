@@ -1,0 +1,116 @@
+;;== insert router calibration hole
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\drl_tag.scr"
+!include "c:\act_60\scr(main)\inithalize.scr"
+
+layer_renumber@
+digging_layer% = activelayer!
+layer_alloff@ 1
+
+temp_layer% = blanklayer!
+edit_layer@ temp_layer%,15,15,4,1, "temp"
+edit_copy@
+	edit_selectall2@
+	setcoplayer@ temp_layer%,1
+copy_to_layer@
+
+setlayer@ temp_layer%
+layer_alloff@ 1
+view_window@
+setsnap@ 0
+	axy@ visminx!, visminy!
+	axy@ vismaxx!, vismaxy!
+back@
+pcb_area_xmin# = visminx!
+pcb_area_ymin# = visminy!
+pcb_area_xmax# = vismaxx!
+pcb_area_ymax# = vismaxy!
+
+segments_to_arcs@
+	setsnap@ 1
+	setsnapdist@ 20
+	gen_selectall2@
+back@
+back@
+
+do
+	setlayer@ temp_layer%
+	layer_alloff@ 1
+
+	messege$ = "아크를 선택 하세요."
+	suspend messege$
+
+	getmousepos@
+	if button! = 1 then
+		line_or_arc% = 0
+		coord_x# = mouseposx!
+		coord_y# = mouseposy!
+		query_all@
+		setsnap@ 1
+		setsnapdist@ 20
+		axy@ coord_x#, coord_y#
+		query_string$ = querystring!
+		if query_string$ <> "" then
+			if instr(1, query_string$, "Arc") then
+				line_or_arc% = 1
+			else
+				print "아크가 선택되지 않았습니다."
+			end if
+		end if
+	end if
+
+	;; 아크와 아크가 선택 되었을때
+	;;Query All, Type:, Arc, Layer:, L12:temp, Layer Type:, Graphic, Dcode:, D243, Shape:, Round, Size:, 0.2000, Center:, 8.5001:21.5003, Radius:, 0.500126, Start:, 9.0003:21.5003, End:, 8.5001:22.0005, Arc Length:, 0.7856 mm
+	if line_or_arc% = 1 then
+		radius_start% = instr(1, query_string$, "Radius:, ")
+		radius_start% = radius_start% + 9
+		radius_end% = instr(radius_start%, query_string$, ",")
+		radius$ = mid$(query_string$, radius_start%, radius_end% - radius_start%)
+		radius# = val(radius$)
+		hole_pi# = radius# * 2
+
+		calc_bit# = hole_pi#
+		!include "c:\act_60\scr(main)\calc_bit.scr"
+		hole_pi# = calc_bit# + nth_tag_plus#
+
+		hole_dcode% = blankdcode!
+		edit_aperture@ hole_dcode%,1,hole_pi#,hole_pi#,hole_dcode%,""
+
+		center_start% = instr(1, query_string$, "Center:, ")
+		center_x_start% = center_start% + 9
+		center_x_end% = instr(center_x_start%, query_string$, ":")
+		center_x$ = mid$(query_string$, center_x_start%, center_x_end% - center_x_start%)
+		center_x# = val(center_x$)
+		center_y_start% = center_x_end% + 1
+		center_y_end% = instr(center_y_start%, query_string$, ",")
+		center_y$ = mid$(query_string$, center_y_start%, center_y_end% - center_y_start%)
+		center_y# = val(center_y$)
+
+		setdcode@ hole_dcode%
+		add_flash@
+			axy@ center_x#, center_y#
+		back@
+		back@
+
+	end if
+loop until(Button! = 2)
+
+setlayer@ temp_layer%
+layer_alloff@ 1
+
+if layerblank! = 0 then
+	edit_move@
+		seteditflash@ 1
+		seteditdraw@ 0
+		edit_selectall2@
+		movetolayer@ digging_layer%
+	back@
+	back@
+
+	setlayer@ digging_layer%
+	layer_alloff@ 1
+
+	edit_removelyr@ temp_layer%
+	temp_layer% = 1000
+	setsnapdist@ 20
+end if

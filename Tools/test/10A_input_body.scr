@@ -1,0 +1,10 @@
+;; Chain 0 Original Body Seg 0
+add_line@
+axy@ 30.676342, 28.309586
+axy@ 30.676342, 33.778489
+back@
+;; Chain 1 Original Body Seg 0
+add_line@
+axy@ 31.040070, 31.211536
+axy@ 31.040070, 33.650388
+back@

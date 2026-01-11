@@ -1,0 +1,19 @@
+NAME  GOLDSTAR3
+FILE_EXTENSION lst
+
+HEADER 30
+VERSION 1
+UNIT MM
+IGNORE_CHAR  |
+
+# Shape definitions
+S_ROUND        CIRCLE
+S_SQUARE       SQUARE
+
+# Line definitions
+# FMT_UNIT        Mm / inch      : $UNIT
+FMT_SKIPUNTIL +--------+--------+----------+----------+
+FMT_ROUND                $skip D$dcode   $shape    $xsize    $skipe
+FMT_SQUARE              $skip D$dcode   $shape    $xsize    $skipe
+
+FMT_SKIPEOF Total land count

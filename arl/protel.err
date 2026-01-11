@@ -1,0 +1,5 @@
+Cannot convert the following lines in file "C:\ACT_60\arl\protel.arl":
+Line 12: Type Not Recognized 
+D26   ROUNDED             3.937       3.937       0.000  LINE       0.000
+Line 13: Type Not Recognized 
+D27   RECTANGULAR        27.559      61.024       0.000 FLASH      90.000

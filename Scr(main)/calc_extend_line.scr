@@ -1,0 +1,16 @@
+;;== input : x1#, y1#, x2#, y2#, extend_distance#
+;;== output: extend_x1#, extend_y1#, extend_x2#, extend_y2#
+dx# = x2# - x1#
+dy# = y2# - y1#
+
+magnitude# = SQR(dx#^2 + dy#^2)
+
+unit_dx# = dx# / magnitude#
+unit_dy# = dy# / magnitude#
+extend_dx# = unit_dx# * extend_distance#
+extend_dy# = unit_dy# * extend_distance#
+
+extend_x1# = x1# - extend_dx#
+extend_y1# = y1# - extend_dy#
+extend_x2# = x2# + extend_dx#
+extend_y2# = y2# + extend_dy#

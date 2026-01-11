@@ -1,0 +1,92 @@
+;;== 2mm outline
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\drl_tag.scr"
+
+layer_renumber@
+offset_app_layer% = activelayer!
+layer_alloff@ 1
+
+if bit_change% = 1 then
+	outline_dcode% = blankdcode!
+	edit_aperture@ outline_dcode%,1,0.2,0.2,outline_dcode%,""
+else
+	outline_dcode% = blankdcode!
+	edit_aperture@ outline_dcode%,1,0.001,0.001,outline_dcode%,""
+end if
+
+view_window@
+setsnap@ 0
+	axy@ Visminx_tshape!, Visminy_tshape!
+	axy@ Vismaxx_tshape!, Vismaxy_tshape!
+back@
+pcb_xmin# = Visminx_tshape! - 10
+pcb_ymin# = Visminy_tshape! - 10
+pcb_xmax# = Vismaxx_tshape! + 10
+pcb_ymax# = Vismaxy_tshape! + 10
+
+if bit_outline_create% = 0 and digging_guide_bar% = 0 then
+	moved_dist$ = "2.0"
+	openform #1,30,2, "기본값 입력", character, ok
+		addform #1,1,0, "외형선과의 거리# ☞", print
+		addform #1,22,0, "", input, moved_dist$, 5
+		addform #1,1,1, "원본 변경☞", print
+		addform #1,13,1, "", check, change_original%
+	displayform #1
+	deleteform #1
+else
+	moved_dist$ = "0"
+end if
+
+moved_dist# = val(moved_dist$)
+
+rt_dcode% = blankdcode!
+rt_dcode_size# = moved_dist# * 2
+if rt_dcode_size# = 0 then rt_dcode_size# = 0.001
+edit_aperture@ rt_dcode%,1,rt_dcode_size#,rt_dcode_size#,0,""
+update_dcodebar@
+
+if change_original% = 1 then
+	change_dcode@
+		seteditdraw@ 1
+		seteditflash@ 0
+		edit_selectall2@
+		edit_chgdcode@ rt_dcode%
+	back@
+end if
+
+polylayer@ -1
+	polyfilldcode@ rt_dcode%
+	polyclearance@ 0.0000
+	polyfillpattern@ "SOLID"
+	polyfillmethod@ "OUTLINE"
+	polyaddtype@ "DRAWBORDER"
+	polycenterline@ "No"
+	polydeleteislands@ "No"
+	add_poly_pouring@
+	axy@ pcb_xmin#,pcb_ymin#
+	axy@ pcb_xmax#,pcb_ymin#
+	axy@ pcb_xmax#,pcb_ymax#
+	axy@ pcb_xmin#,pcb_ymax#
+	axy@ pcb_xmin#,pcb_ymin#
+back@
+back@
+
+explode_vector_polygon@
+setsnap@ 1
+	edit_selectall2@
+explode_FillCustPoly@ -1
+back@
+
+edit_delete@
+	setsnap@ 1
+	setsnapdist@ 20
+	axy@ pcb_xmin#+moved_dist#*2,pcb_ymin#+moved_dist#*2
+back@
+setsnap@ 0
+
+change_dcode@
+	seteditdraw@ 1
+	seteditflash@ 0
+	edit_selectall2@
+	edit_chgdcode@ outline_dcode%
+back@

@@ -1,0 +1,12 @@
+;;== progress_text_file
+progress_text_file$ = temp_export_dir$ + model_name$ + "_progress_text_file"
+if fileexists (progress_text_file$) then
+	kill progress_text_file$
+end if
+
+if fileexists (progress_text_file$) = 0 then
+	open progress_text_file$ for output as #1
+		_print #1, messege_1$
+		_print #1, messege_2$
+	close #1
+end if

@@ -1,0 +1,19 @@
+NAME  PROTEL_R
+FILE_EXTENSION apt
+
+VERSION 1
+UNIT MILS
+
+# Shape definitions:
+S_OBLONG       ROUNDED
+S_RECTANGLE    RECTANGULAR
+#  S_OCTAGON      OCTAGONAL
+S_THERMAL      RELIEF
+
+# Line formats:
+FMT_SKIPUNTIL +0 
+FMT_OBLONG     D$dcode  $shape  $xsize  $ysize  $skipe
+FMT_RECTANGLE  D$dcode  $shape  $xsize  $ysize  $skipe
+#  FMT_OCTAGON    D$dcode  $shape  $xsize  $ysize  $skipe
+FMT_SKIP       D$dcode  OCTAGONAL  $skipe
+FMT_THERMAL    D$dcode  $shape  $od     $skipe

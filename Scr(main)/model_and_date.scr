@@ -1,0 +1,190 @@
+;;== Write model and date
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\dbname.scr"
+!include "c:\act_60\scr(main)\cam_info_load.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+if caminfo_file_exist% = 0 then
+  !include "c:\act_60\scr(main)\board_attrib.scr"
+end if
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+if caminfo_file_exist% = 0 then
+  !include "c:\act_60\scr(main)\cam_info_create.scr"
+end if
+!include "c:\act_60\scr(main)\check_pcb_size.scr"
+!include "c:\act_60\scr(main)\day.scr"
+
+;;== Default
+guide_bar_loc1$ = "위아래"
+guide_bar_loc2$ = "왼쪽오른쪽"
+
+;;== From Open
+add_text$ = ""
+openform #1,25,4, "가이드바 위치", character, ok
+  addform #1,4,0, "가이드바위치", choice, guide_bar_loc%,guide_bar_loc1$,guide_bar_loc2$
+  addform #1,4,3, "", input, add_text$, 15
+displayform #1
+deleteform #1
+
+apptext_dcode% = blankdcode!
+edit_aperture@ apptext_dcode%,1,0.3,0.3,apptext_dcode%,""
+
+;;== Convert variables
+if guide_bar_loc% = 1 then
+  model_x1# = pcb_xsize# / 2
+  model_x2# = model_x1#
+  model_y1# = pcb_ysize# - 4
+  model_y2# = model_y1#
+  date_x1# = pcb_xsize# / 2
+  date_x2# = date_x1#
+  date_y1# = 4
+  date_y2# = date_y1#
+elseif guide_bar_loc% = 2 then
+  model_x1# = 4
+  model_x2# = model_x1#
+  model_y1# = pcb_ysize# / 2
+  model_y2# = pcb_ysize# / 2
+  date_x1# = pcb_xsize# - 4
+  date_x2# = date_x1#
+  date_y1# = pcb_ysize# / 2
+  date_y2# = date_y1#
+end if
+
+if add_text$ <> "" then
+  korean_date_text$ = korean_date$ + " " + add_text$
+else
+  korean_date_text$ = korean_date$
+end if
+
+model_name_text$ = model_name$
+if left$(model_name$, 3) = "MJ-" then
+  len_model% = len(model_name$) - 3
+  model_name_text$ = right$(model_name$, len_model%)
+end if
+
+;;== Silk layer edit
+if silk%(1) <> 1000 then
+  setlayer@ silk%(1)
+  layer_alloff@ 1
+  setdcode@ apptext_dcode%
+  update_dcodebar@
+  text_font$ = "simple.efn"; text_height# = 3.5; text_fitting% = 0; text_mirror% = 0
+  !include "c:\act_60\scr(main)\text_setting.scr"
+  textjust@ 4
+
+  if guide_bar_loc% = 2 then
+    textangle@ 9000
+  end if
+
+  temp_layer% = blanklayer!
+  edit_layer@ temp_layer%,2,2,4,1,"temp"
+  setlayer@ temp_layer%
+  layer_alloff@ 1
+
+  add_text@
+    addtext@ date_x1#,date_y1#,date_x2#,date_y2#,korean_date_text$
+    addtext@ model_x1#,model_y1#,model_x2#,model_y2#,model_name_text$
+  back@
+
+  edit_move@
+    setbydcode@ apptext_dcode%
+    setbytoolref@ ""
+    setbytabid@ ""
+    edit_selectall2@
+    movetolayer@ silk%(1)
+  back@
+
+  edit_removelyr@ temp_layer%
+  temp_layer% = 1000
+
+elseif (silk%(1) = 1000) and (silk%(2) <> 1000) then
+  setlayer@ silk%(2)
+  layer_alloff@ 1
+  setdcode@ apptext_dcode%
+  update_dcodebar@
+
+  text_font$ = "simple.efn"; text_height# = 3.5; text_fitting% = 0; text_mirror% = 1
+  !include "c:\act_60\scr(main)\text_setting.scr"
+  textjust@ 4
+  if guide_bar_loc% = 2 then
+    textangle@ 9000
+  end if
+
+  temp_layer% = blanklayer!
+  edit_layer@ temp_layer%,2,2,4,1,"temp"
+  setlayer@ temp_layer%
+  layer_alloff@ 1
+
+  add_text@
+    addtext@ date_x1#,date_y1#,date_x2#,date_y2#,korean_date_text$
+    addtext@ model_x1#,model_y1#,model_x2#,model_y2#,model_name_text$
+  back@
+
+  edit_move@
+    setbydcode@ apptext_dcode%
+    setbytoolref@ ""
+    setbytabid@ ""
+    edit_selectall2@
+    movetolayer@ silk%(1)
+  back@
+
+  edit_removelyr@ temp_layer%
+  temp_layer% = 1000
+
+elseif (silk%(1) = 1000) and (silk%(2) = 1000) and mask%(1) <> 1000 then
+  setlayer@ mask%(1)
+  layer_alloff@ 1
+  setdcode@ apptext_dcode%
+  update_dcodebar@
+
+  text_font$ = "simple.efn"; text_height# = 3.5; text_fitting% = 0; text_mirror% = 0
+  !include "c:\act_60\scr(main)\text_setting.scr"
+  textjust@ 4
+
+  if guide_bar_loc% = 2 then
+    textangle@ 9000
+  end if
+
+  add_text@
+    addtext@ date_x1#,date_y1#,date_x2#,date_y2#,korean_date_text$
+    addtext@ model_x1#,model_y1#,model_x2#,model_y2#,model_name_text$
+  back@
+
+elseif (silk%(1) = 1000) and (silk%(2) = 1000) and (mask%(1) = 1000 and mask%(2) <> 1000) then
+  setlayer@ mask%(2)
+  layer_alloff@ 1
+  setdcode@ apptext_dcode%
+  update_dcodebar@
+
+  text_font$ = "simple.efn"; text_height# = 3.5; text_fitting% = 0; text_mirror% = 1
+  !include "c:\act_60\scr(main)\text_setting.scr"
+  textjust@ 4
+  if guide_bar_loc% = 2 then
+    textangle@ 9000
+  end if
+
+  temp_layer% = blanklayer!
+  edit_layer@ temp_layer%,2,2,4,1,"temp"
+  setlayer@ temp_layer%
+  layer_alloff@ 1
+  add_text@
+    addtext@ date_x1#,date_y1#,date_x2#,date_y2#,korean_date_text$
+    addtext@ model_x1#,model_y1#,model_x2#,model_y2#,model_name_text$
+  back@
+
+  edit_move@
+    setbydcode@ apptext_dcode%
+    setbytoolref@ ""
+    setbytabid@ ""
+    edit_selectall2@
+    movetolayer@ silk%(1)
+  back@
+
+  edit_removelyr@ temp_layer%
+  temp_layer% = 1000
+
+end if
+
+print_msg "Model Name & Date Done"
+delay (500)
+close_msg

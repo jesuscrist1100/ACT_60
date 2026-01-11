@@ -1,0 +1,113 @@
+;;== Draw border
+layer_renumber@
+bracket_dcode% = blankdcode!
+edit_aperture@ bracket_dcode%,1,0.1,0.1,bracket_dcode%,""
+
+border_layer% = activelayer!
+edit_layer@ border_layer%,-2,-2,-2,-2,-2
+
+layer_alloff@ 1
+view_window@
+  setsnap@ 0
+  axy@ visminx!, visminy!
+  axy@ vismaxx!, vismaxy!
+back@
+
+change_origin@ visminx!,visminy!
+
+pcb_xsize# = vismaxx!
+pcb_ysize# = vismaxy!
+
+if (pcb_xsize# < 0) or (pcb_ysize# < 0) then
+  openform #1,38,1, "Go or Stop", character, OKCANCEL
+    addform #1,1,0, "X 혹은 Y의 크기가 0입니다.", PRINT
+  displayform #1
+  
+  if FORMCANCEL(1) = 1 then
+    exit macro
+  end if
+  deleteform #1
+end if
+
+pcb_xsize$ = pcb_xsize#
+pcb_xsize$ = left$ (pcb_xsize$, 5)
+
+pcb_ysize$ = pcb_ysize#
+pcb_ysize$ = left$ (pcb_ysize$, 5)
+
+add_size_text% = 0
+draw_border% = 1
+
+plus_or_minus# = 0
+drawing_method% = 1
+drawing_method_1$ = "전체그리기"
+drawing_method_2$ = "꺽쇠그리기"
+
+openform #1,38,9, "외각그리기", character, ok
+  addform #1,1,0, "외곽 X크기", Input, pcb_xsize#
+  addform #1,1,1, "외곽 Y크기", Input, pcb_ysize#
+  addform #1,1,3, "외각그리기", check, draw_border%
+  addform #1,1,4, "키우기,줄이기", Input, plus_or_minus#
+  addform #1,1,5, "텍스트추가", check, add_size_text%
+  addform #1,1,6, "그리기방법", choice, drawing_method%, drawing_method_1$, drawing_method_2$
+displayform #1
+deleteform #1
+
+pcb_xfrom# = -((pcb_xsize# - pcb_xsize#) / 2) - (plus_or_minus# / 2)
+pcb_yfrom# = -((pcb_ysize# - pcb_ysize#) / 2) - (plus_or_minus# / 2)
+
+pcb_xlast# = pcb_xsize# - pcb_xfrom#
+pcb_ylast# = pcb_ysize# - pcb_yfrom#
+
+bracket_length# = 1
+
+if draw_border% = 1 then
+  if drawing_method% = 1 then
+    setdcode@ bracket_dcode%
+    update_dcodebar@
+    add_rectangle@
+      axy@ pcb_xfrom#, pcb_yfrom#
+      axy@ pcb_xlast#, pcb_ylast#
+    back@
+    back@
+  elseif drawing_method% = 2 then
+    setdcode@ bracket_dcode%
+    update_dcodebar@
+    add_line@
+      axy@ pcb_xfrom#, pcb_yfrom# + bracket_length#
+      axy@ pcb_xfrom#, pcb_yfrom#
+      axy@ pcb_xfrom# + bracket_length#, pcb_yfrom#
+    back@
+      axy@ pcb_xlast# - bracket_length#, pcb_yfrom#
+      axy@ pcb_xlast#, pcb_yfrom#
+      axy@ pcb_xlast#, pcb_yfrom# + bracket_length#
+    back@
+      axy@ pcb_xlast#, pcb_ylast# - bracket_length#
+      axy@ pcb_xlast#, pcb_ylast#
+      axy@ pcb_xlast# - bracket_length#, pcb_ylast#
+    back@
+      axy@ pcb_xfrom# + bracket_length#, pcb_ylast#
+      axy@ pcb_xfrom#, pcb_ylast#
+      axy@ pcb_xfrom#, pcb_ylast# - bracket_length#
+    back@
+    back@
+  end if
+end if
+
+change_origin@ pcb_xfrom#, pcb_yfrom#
+
+if add_size_text% = 1 then
+  text_font$ = "roman.efn"; text_height# = 2.5; text_fitting% = 0; text_mirror% = 0
+  !include "c:\act_60\scr(main)\text_setting.scr"
+  textfont@ "simple.efn"
+  textfitting@ 0
+
+  size_text$ = pcb_xsize$ + " X " + pcb_ysize$
+  add_text@
+    addtext@ 0, -6.5, 20, -6.5, size_text$
+  back@
+end if
+
+print_msg "외각 그리기 완료"
+delay (500)
+close_msg

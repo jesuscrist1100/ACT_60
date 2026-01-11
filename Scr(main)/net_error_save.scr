@@ -1,0 +1,43 @@
+;;== net error save
+if version! = 6.000000 then
+	if auto_mode% <> 1 then
+		suspend "Explode NET??"
+	end if
+else
+	util_net_compare@
+	report_netcompare@
+	report_init_sorting@
+	
+	net_compare_var_result_file$ = temp_export_dir$ + "net_compare_var_result"
+
+	execute_file$ = "C:\ACT_60\Tools\open_net_compare_err_panel.exe"
+	execute_file$ = execute_file$ + " "
+	execute_file$ = execute_file$ + "#" + model_name$
+	winexec execute_file$
+
+	suspend "Stop!!!"
+
+	execute_file$ = "C:\ACT_60\Tools\close_netlist_compare_errors_panel.exe"
+	execute_file$ = execute_file$ + " "
+	execute_file$ = execute_file$ + "#" + model_name$
+	wincall execute_file$
+
+	open net_compare_var_result_file$ for input as #1
+		line input #1, input_data$
+	close # 1
+	if input_data$ = "1" then
+		net_err_file$ = temp_export_dir$ + model_name$ + "net_error.rep"
+
+		execute_file$ = "C:\ACT_60\Tools\sound_open_short.exe"
+		winexec execute_file$
+
+		if slave_mode% = 0 then
+			suspend "OPEN, SHORT가 있습니다. Info => Find => Net Compare Errors에서 에러 검사하세요."
+		elseif slave_mode% = 1 then
+			error_file$ = source_folder$ + error_name$ + "에러있음"
+			open error_file$ for output as #10
+				print #10, ""
+			close #10
+		end if
+	end if
+end if

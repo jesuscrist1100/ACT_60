@@ -1,0 +1,306 @@
+;;== reverse layer name
+;;== inithalize
+'view_SuppressGrphcs@ 1
+
+border_layer% = activelayer!
+layer_alloff@ 1
+view_window@
+setsnap@ 0
+	axy@ visminx!, visminy!
+	axy@ vismaxx!, vismaxy!
+back@
+change_origin@ visminx!,visminy!
+
+pcb_xsize# = vismaxx!
+pcb_ysize# = vismaxy!
+
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\drl_tag.scr"
+!include "c:\act_60\scr(main)\dbname.scr"
+!include "c:\act_60\scr(main)\cam_info_load.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+if caminfo_file_exist% = 0 then
+	!include "c:\act_60\scr(main)\board_attrib.scr"
+end if
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+if caminfo_file_exist% = 0 then
+	!include "c:\act_60\scr(main)\cam_info_create.scr"
+end if
+
+dire1$ = "좌우로뒤집기"
+dire2$ = "상하로뒤집기"
+openform #1,25,3, "미러 방향", character, ok
+	addform #1,1,0, "미러 방향", choice, dire%,dire1$,dire2$
+displayform #1
+deleteform #1
+
+layer_alloff@ 0
+edit_mirv@
+	edit_selectall2@
+	setmirroraxis@ dire%
+	axy@ pcb_xsize#,pcb_tsize#
+back@
+back@
+
+;;== dim reverse
+if reverse_layer_control_dim% = 0 then
+	dim reverse_layer_serial%(layer_min% to layer_max%)
+	dim reverse_layer_serial$(layer_min% to layer_max%)
+
+	dim reverse_outer_posi%(1 to 2)
+	dim reverse_outer_posi$(1 to 2)
+	dim reverse_outer%(1 to 2)
+	dim reverse_outer$(1 to 2)
+	dim reverse_outer_compo$(1 to 2, 1 to compo_max%)
+	dim reverse_outer_compo%(1 to 2, 1 to compo_max%)
+
+	dim reverse_bga%(1 to 2)
+	dim reverse_bga$(1 to 2)
+
+	dim reverse_mask%(1 to 2)
+	dim reverse_mask$(1 to 2)
+	dim reverse_mask_compo$(1 to 2, 1 to compo_max%)
+	dim reverse_mask_compo%(1 to 2, 1 to compo_max%)
+
+	dim reverse_cumask%(1 to 2)
+	dim reverse_cumask$(1 to 2)
+	dim reverse_cumask_compo$(1 to 2, 1 to compo_max%)
+	dim reverse_cumask_compo%(1 to 2, 1 to compo_max%)
+
+	dim reverse_etchback%(1 to 2)
+	dim reverse_etchback$(1 to 2)
+	dim reverse_etchback_compo$(1 to 2, 1 to compo_max%)
+	dim reverse_etchback_compo%(1 to 2, 1 to compo_max%)
+
+	dim reverse_silk%(1 to 2)
+	dim reverse_silk$(1 to 2)
+	dim reverse_silk_compo$(1 to 2, 1 to compo_max%)
+	dim reverse_silk_compo%(1 to 2, 1 to compo_max%)
+
+	dim reverse_psr%(1 to 2)
+	dim reverse_psr$(1 to 2)
+	dim reverse_psr_compo$(1 to 2, 1 to compo_max%)
+	dim reverse_psr_compo%(1 to 2, 1 to compo_max%)
+
+	dim reverse_plug%(1 to 2)
+	dim reverse_plug$(1 to 2)
+	dim reverse_plug_compo$(1 to 2, 1 to compo_max%)
+	dim reverse_plug_compo%(1 to 2, 1 to compo_max%)
+
+;;== inner layer & compo
+	if layer_max% > 3 then
+		dim reverse_inner_posi%(inn_layer_min% to inn_layer_max%)
+		dim reverse_inner_posi$(inn_layer_min% to inn_layer_max%)
+		dim reverse_inner%(inn_layer_min% to inn_layer_max%)
+		dim reverse_inner$(inn_layer_min% to inn_layer_max%)
+		dim reverse_inner_compo$(inn_layer_min% to inn_layer_max%, 1 to compo_max%)
+		dim reverse_inner_compo%(inn_layer_min% to inn_layer_max%, 1 to compo_max%)
+	end if
+
+	reverse_layer_control_dim% = 1
+end if
+
+;;== assign variable
+
+for layer% = layer_min% to layer_max%
+	reverse_layer_serial%(layer%) = 1000
+	layer_n% = layer_max% - layer% + 1
+	if layer% = layer_min% or layer% = layer_max% then
+		reverse_layer_serial$(layer%) = outer$(1)
+	elseif layer% = layer_max% then
+		reverse_layer_serial$(layer%) = outer$(2)
+	else
+		reverse_layer_serial$(layer%) = inner$(layer%)
+	end if
+next
+
+reverse_outer_posi$(2) = outer$(1) + ".posi"
+reverse_outer_posi$(1) = outer$(2) + ".posi"
+
+for i% = 1 to 2
+	if outer_posi%(i%) <> 1000 then
+		edit_layer@ outer_posi%(i%),-1,-1,-1,-1, reverse_outer_posi$(i%)
+	end if
+next
+
+reverse_outer$(2) = outer$(1); reverse_outer$(1) = outer$(2)
+for i% = 1 to 2
+	if outer%(i%) <> 1000 then
+		edit_layer@ outer%(i%),-1,-1,-1,-1, reverse_outer$(i%)
+	end if
+next
+
+reverse_bga$(2) = bga$(1); reverse_bga$(1) = bga$(2)
+for i% = 1 to 2
+	if bga%(i%) <> 1000 then
+		edit_layer@ bga%(i%),-1,-1,-1,-1, reverse_bga$(i%)
+	end if
+next
+
+reverse_mask$(2) = mask$(1); reverse_mask$(1) = mask$(2)
+for i% = 1 to 2
+	if mask%(i%) <> 1000 then
+		edit_layer@ mask%(i%),-1,-1,-1,-1, reverse_mask$(i%)
+	end if
+next
+
+reverse_cumask$(2) = cumask$(1); reverse_cumask$(1) = cumask$(2)
+for i% = 1 to 2
+	if cumask%(i%) <> 1000 then
+		edit_layer@ cumask%(i%),-1,-1,-1,-1, reverse_cumask$(i%)
+	end if
+next
+
+reverse_etchback$(2) = etchback$(1); reverse_etchback$(1) = etchback$(1)
+for i% = 1 to 2
+	if etchback%(i%) <> 1000 then
+		edit_layer@ etchback%(i%),-1,-1,-1,-1, reverse_etchback$(i%)
+	end if
+next
+
+reverse_silk$(2) = silk$(1); reverse_silk$(1) = silk$(2)
+for i% = 1 to 2
+	if silk%(i%) <> 1000 then
+		edit_layer@ silk%(i%),-1,-1,-1,-1, reverse_silk$(i%)
+	end if
+next
+
+reverse_psr$(2) = psr$(1); reverse_psr$(1) = psr$(2)
+for i% = 1 to 2
+	if psr%(i%) <> 1000 then
+		edit_layer@ psr%(i%),-1,-1,-1,-1, reverse_psr$(i%)
+	end if
+next
+
+reverse_plug$(2) = plug$(1); reverse_plug$(2) = plug$(1)
+for i% = 1 to 2
+	if plug%(i%) <> 1000 then
+		edit_layer@ plug%(i%),-1,-1,-1,-1, reverse_plug$(i%)
+	end if
+next
+
+for i% = 1 to 2
+	if i% = 1 then
+		temp% = 2
+	elseif i% =2 then
+		temp% = 1
+	end if
+
+	for j% = 1 to compo_max%
+		reverse_outer_compo$(i%, j%) = outer_compo$(temp%, j%)
+		reverse_mask_compo$(i%, j%) = mask_compo$(temp%, j%)
+		reverse_cumask_compo$(i%, j%) = cumask_compo$(temp%, j%)
+		reverse_etchback_compo$(i%, j%) = etchback_compo$(temp%, j%)
+		reverse_silk_compo$(i%, j%) = silk_compo$(temp%, j%)
+		reverse_psr_compo$(i%, j%) = psr_compo$(temp%, j%)
+		reverse_plug_compo$(i%, j%) = plug_compo$(temp%, j%)
+	next
+next
+
+for i% = 1 to 2
+	for j% = 1 to compo_max%
+		if outer_compo%(i%, j%) <> 1000 then
+			edit_layer@ outer_compo%(i%, j%),-1,-1,-1,-1, reverse_outer_compo$(i%, j%)
+		end if
+		if mask_compo%(i%, j%) <> 1000 then
+			edit_layer@ mask_compo%(i%, j%),-1,-1,-1,-1, reverse_mask_compo$(i%, j%)
+		end if
+		if cumask_compo%(i%, j%) <> 1000 then
+			edit_layer@ cumask_compo%(i%, j%),-1,-1,-1,-1, reverse_cumask_compo$(i%, j%)
+		end if
+		if etchback_compo%(i%, j%) <> 1000 then
+			edit_layer@ etchback_compo%(i%, j%),-1,-1,-1,-1, reverse_etchback_compo$(i%, j%)
+		end if
+		if silk_compo%(i%, j%) <> 1000 then
+			edit_layer@ silk_compo%(i%, j%),-1,-1,-1,-1, reverse_silk_compo$(i%, j%)
+		end if
+		if psr_compo%(i%, j%) <> 1000 then
+			edit_layer@ psr_compo%(i%, j%),-1,-1,-1,-1, reverse_psr_compo$(i%, j%)
+		end if
+		if plug_compo%(i%, j%) <> 1000 then
+			edit_layer@ plug_compo%(i%, j%),-1,-1,-1,-1, reverse_plug_compo$(i%, j%)
+		end if
+	next
+next
+
+;;== inner layer & compo
+if layer_max% > 3 then
+	for layer% = inn_layer_min% to inn_layer_max%
+		layer_n% = layer_max% - layer% + 1
+
+		reverse_inner_posi$(layer%) = inner_posi$(layer_n%)
+		reverse_inner$(layer%) = inner$(layer_n%)
+		for compo% = 1 to compo_max%
+			reverse_inner_compo$(layer%, compo%) = inner_compo$(layer_n%, compo%)
+		next
+	next
+end if
+
+if layer_max% > 3 then
+	for layer% = inn_layer_min% to inn_layer_max%
+		if inner%(layer%) <> 1000 then
+			edit_layer@ inner%(layer%),-1,-1,-1,-1, reverse_inner$(layer%)
+		end if
+		if inner_posi%(layer%) <> 1000 then
+			edit_layer@ inner_posi%(layer%),-1,-1,-1,-1, reverse_inner_posi$(layer%)
+		end if
+		for compo% = 1 to compo_max%
+			if inner_compo%(layer%, compo%) <> 1000 then
+				edit_layer@ inner_compo%(layer%, compo%),-1,-1,-1,-1, reverse_inner_compo$(layer%, compo%)
+			end if
+		next
+	next
+end if
+
+if build_up% = 1 then
+	dim reverse_bvh_drill%(1 to bvh_and_ivh_layer_max%)
+	dim reverse_bvh_drill$(1 to bvh_and_ivh_layer_max%)
+	dim reverse_bvh_ann%(1 to bvh_and_ivh_layer_max%)
+	dim reverse_bvh_ann$(1 to bvh_and_ivh_layer_max%)
+
+	counter% = 1
+	for i% = 1 to core_comp% - 1
+		i$ = i%
+		bvh_comp$ = i$
+		bvh_sold% = layer_max% - i% + 1
+		bvh_sold$ = bvh_sold%
+		for j% = i% + 1 to core_comp%
+			j$ = j%
+			bvh_sold2% = layer_max% - j% + 1
+			bvh_sold2$ = bvh_sold2%
+			reverse_bvh_drill$(counter%) = "drl" + bvh_sold2$ + "-" + bvh_sold$
+			reverse_bvh_ann$(counter%) = "ann" + bvh_sold2$ + "-" + bvh_sold$
+			if layer_name_ucase_or_lcase% = 1 then
+				reverse_bvh_drill$(counter%) = ucase$(reverse_bvh_drill$(counter%))
+				reverse_bvh_ann$(counter%) = ucase$(reverse_bvh_ann$(counter%))
+			end if
+			counter% = counter% + 1
+			reverse_bvh_drill$(counter%) = "drl" + i$ + "-" + j$
+			reverse_bvh_ann$(counter%) = "ann" + i$ + "-" + j$
+			if layer_name_ucase_or_lcase% = 1 then
+				reverse_bvh_drill$(counter%) = ucase$(reverse_bvh_drill$(counter%))
+				reverse_bvh_ann$(counter%) = ucase$(reverse_bvh_ann$(counter%))
+			end if
+			if counter% <= 50 then
+				counter% = counter% + 1
+			end if
+		next
+	next
+end if
+
+if build_up% = 1 then
+	for i% = 1 to bvh_and_ivh_layer_max%
+		if bvh_drill%(i%) <> 1000 then
+			edit_layer@ bvh_drill%(i%),-1,-1,-1,-1, reverse_bvh_drill$(i%)
+		end if
+		if bvh_ann%(i%) <> 1000 then
+			edit_layer@ bvh_ann%(i%),-1,-1,-1,-1, reverse_bvh_ann$(i%)
+		end if
+	next
+end if
+
+!include "c:\act_60\scr(main)\layer_reorder.scr"
+!include "c:\act_60\scr(main)\layer_color.scr"
+

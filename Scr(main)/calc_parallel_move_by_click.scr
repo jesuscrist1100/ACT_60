@@ -1,0 +1,36 @@
+;;== input : f_coord_x#, f_coord_y#, s_coord_y#, s_coord_y#, click_x#, click_y#, dist#
+;;== output : f_moved_x#, f_moved_y#, s_moved_x#, s_moved_y#
+
+;; 1. 선분의 벡터 구하기
+dx# = s_coord_x# - f_coord_x#
+dy# = s_coord_y# - f_coord_y#
+
+;; 2. 선분에 수직인 법선 벡터 구하기 (-(dy#), dx#)
+nx# = -dy#
+ny# = dx#
+
+;; 3. 법선 벡터의 길이 구하기
+length# = Sqr(nx#^2 + ny#^2)
+
+;; 4. 단위 법선 벡터 계산
+unit_nx# = nx# / length#
+unit_ny# = ny# / length#
+
+;; 5. 클릭한 좌표와 선분의 좌우 결정 (외적을 통해 결정)
+cross_product# = dx# * (click_y# - f_coord_y#) - dy# * (click_x# - f_coord_x#)
+
+;; 6. 평행 이동 방향 설정
+if cross_product# < 0 Then
+    ;; 좌측 클릭 (반대 방향으로 이동)
+    f_moved_x# = f_coord_x# - unit_nx# * dist#
+    f_moved_y# = f_coord_y# - unit_ny# * dist#
+    s_moved_x# = s_coord_x# - unit_nx# * dist#
+    s_moved_y# = s_coord_y# - unit_ny# * dist#
+else
+    ;; 우측 클릭 (같은 방향으로 이동)
+    f_moved_x# = f_coord_x# + unit_nx# * dist#
+    f_moved_y# = f_coord_y# + unit_ny# * dist#
+    s_moved_x# = s_coord_x# + unit_nx# * dist#
+    s_moved_y# = s_coord_y# + unit_ny# * dist#
+end if
+

@@ -1,0 +1,17 @@
+NAME  TANGOPRO_1
+FILE_EXTENSION apr
+
+HEADER 0
+VERSION 1
+DELIMITER ,
+IGNORE_CHAR "
+
+# Shape definitions
+S_ROUND        Ellipse
+S_RECTANGLE    Rectangle
+S_TARGET       Target
+
+# Line formats:
+FMT_ROUND      D$dcode  $shape  $xsize  $skipe
+FMT_RECTANGLE  D$dcode  $shape  $xsize  $ysize  $skipe
+FMT_TARGET     D$dcode  $shape  $xsize  $skipe

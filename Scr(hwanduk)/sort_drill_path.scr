@@ -1,0 +1,8 @@
+;;== Sort drill path
+if drill_layer% <> 1000 then
+	setlayer@ drill_layer%
+	layer_alloff@ 1
+	drill_firstlast@ 0
+	drill_sort_set@ 2,0,1.2700,drill_layer%
+	drill_sort@ 0,0,0,0
+end if

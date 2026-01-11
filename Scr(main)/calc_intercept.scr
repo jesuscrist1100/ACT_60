@@ -1,0 +1,8 @@
+;;== y 절편 계산
+;;== input : slope#, x#, y#
+;;== output : intercept#
+if slope# = slope_limit# then
+	intercept# = intercept_limit#
+else
+	intercept# = y# - slope# * x#
+end if

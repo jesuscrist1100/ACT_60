@@ -1,0 +1,37 @@
+layer_renumber@
+current_dcode% = activedcode!
+
+INPUT "shape ют╥б(o, s, re, ob, oc, d)", aperture_shape$
+INPUT "X size(mm)", aper_xsize#
+INPUT "Y size(mm)", aper_ysize#
+
+;;== Dcodeshape!
+;;== 1=Round, 2=Square, 3=Rectangle, 4=Target=custom, 5=Thermal=custom, 6=Custom, 7=Donut, 8=Octagon=custom, polygon, 9=Oblong
+
+aperture_shape$ = lcase$(aperture_shape$)
+
+if aperture_shape$ = "r" then
+	aperture_shape% = 1
+elseif aperture_shape$ = "s" then
+	aperture_shape% = 2
+elseif aperture_shape$ = "re" then
+	aperture_shape% = 3
+elseif aperture_shape$ = "ob" then
+	aperture_shape% = 9
+elseif aperture_shape$ = "oc" then
+	aperture_shape% = 8
+elseif aperture_shape$ = "d" then
+	aperture_shape% = 7
+end if
+
+change_dcode% = blankdcode!
+edit_aperture@ change_dcode%,aperture_shape%,aper_xsize#,aper_ysize#,change_dcode%,""
+setdcode@ change_dcode%
+
+change_dcode@ change_dcode%
+	seteditdraw@ 1
+	seteditflash@ 1
+	setbydcode@ current_dcode%
+	edit_selectall2@
+	edit_chgdcode@ change_dcode%
+back@

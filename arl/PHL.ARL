@@ -1,0 +1,13 @@
+NAME PHL
+FILE_EXTENSION txt
+
+UNIT MM
+
+# Shape definitions
+S_ROUND CI
+S_SQUARE SQ
+
+# Line formats:
+
+FMT_ROUND   D$dcode   $skip    $shape    $xsize  $skipe
+FMT_SQUARE   D$dcode   $skip    $shape    $xsize  $skipe

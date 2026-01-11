@@ -1,0 +1,26 @@
+;;== Information file load
+caminfo_file$ = temp_export_dir$ + model_name$ + "_cam.info"
+if fileexists (caminfo_file$) then
+	caminfo_file_exist% = 1
+else
+	caminfo_file_exist% = 0
+end if
+
+if caminfo_file_exist% = 1 then
+	open caminfo_file$	for input as #100
+		line input #100, ref$; input #100, layer_max%
+		line input #100, ref$; input #100, layer_min%
+		line input #100, ref$; input #100, inn_layer_min%
+		line input #100, ref$; input #100, inn_layer_max%
+		line input #100, ref$; input #100, build_up%
+		line input #100, ref$; input #100, out_core%
+		line input #100, ref$; input #100, core_exist%
+		line input #100, ref$; input #100, ivh_comp%
+		line input #100, ref$; input #100, ivh_sold%
+		line input #100, ref$; input #100, hot_press%
+		line input #100, ref$; input #100, via_type%
+		line input #100, ref$; input #100, large_window%
+		line input #100, ref$; input #100, core_comp%
+		line input #100, ref$; input #100, core_sold%
+	close #100
+end if

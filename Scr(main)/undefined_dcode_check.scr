@@ -1,0 +1,48 @@
+;;== Undefined_dcode_check
+aptable_compress@
+highest_dcode% = 0
+
+setdcode@ 70
+
+if Dcodeshape! = 0 then
+	edit_aperture@ 70,1,0.0001,0.0001,70,""
+end if
+setdcode@ 71
+
+if Dcodeshape! = 0 then
+	edit_aperture@ 71,1,0.0001,0.0001,71,""
+end if
+setdcode@ 72
+
+if Dcodeshape! = 0 then
+	edit_aperture@ 72,1,0.0001,0.0001,72,""
+end if
+setdcode@ 73
+
+if Dcodeshape! = 0 then
+	edit_aperture@ 73,1,0.0001,0.0001,73,""
+end if
+
+if highestdcode! = 70 or highestdcode! = 71 or highestdcode! = 72 or highestdcode! = 73 then
+	highest_dcode% = blankdcode! - 1
+else
+	highest_dcode% = highestdcode!
+end if
+
+for i% = 10 to highest_dcode%
+	i$ = i%
+	setdcode@ i%
+ 	if version! = 6.000000 then
+		size_x# = dcodesizex!; size_y# = dcodesizey!
+		size_x$ = size_x#; size_y$ = size_y#
+	else
+		size_x# = DcodeExtentsx!; size_y# = DcodeExtentsy!
+		size_x$ = size_x#; size_y$ = size_y#
+	end if
+	if size_x# = 0 or size_y# = 0 then
+		edit_aperture@ i%,1,0.0001,0.0001,i%,""
+		messege$ = "D" + i$ + "ÀÇ X Size : " + size_x$ + " Y Size : " + size_y$ + CR! + "Changed Round 0.0001 Conirm"
+		suspend messege$
+	end if
+next
+

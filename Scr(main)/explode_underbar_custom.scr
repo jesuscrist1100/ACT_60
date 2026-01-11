@@ -1,0 +1,46 @@
+;;== explode_underber_custom
+layer_alloff@ 0
+ex_cust_dcode% = blankdcode!
+edit_aperture@ ex_cust_dcode%,1,0.03,0.03,ex_cust_dcode%,""
+
+report_save_file$ = temp_export_dir$ + model_name$ + "_dcode.rep"
+kill report_save_file$
+report_dcode_save@ -1,1,0,report_save_file$
+if fileexists (report_save_file$) then
+	open report_save_file$ for input as #1
+		check_out% = 0
+		do
+			line input #1, input_data$
+			if input_data$ <> "" then
+				if instr(1, input_data$, "====") then
+					check_out% = 1
+				end if
+			end if
+		loop until check_out% = 1
+
+		check_out% = 0
+		do
+			print_msg "Analyze dcode"
+			line input #1, input_data$
+
+			if input_data$ <> "" then
+				if instr(1, input_data$, "====") then
+					check_out% = 1
+				elseif left$(input_data$, 1) = "_" then
+					temp$ = ltrim$(rtrim$(mid$(input_data$,41,10)))
+					dcode_sizex# = val(temp$)
+					dcode_number% = ltrim$(rtrim$(left$(input_data$,5)))
+
+					explode_custom@
+						setbydcode@ dcode_number%
+						setbytoolref@ ""
+						setbytabid@ ""
+						edit_selectall2@ 
+						explode_FillCustPoly@ ex_cust_dcode%
+					back@
+
+				end if
+			end if
+		loop until check_out%
+	close #1
+end if

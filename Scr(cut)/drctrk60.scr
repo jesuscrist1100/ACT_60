@@ -1,0 +1,32 @@
+;;==== DRC 60
+land_cut_execute_var_file$ = temp_export_dir$ + model_name$ + "_land_cut_execute_var"
+kill land_cut_execute_var_file$
+open land_cut_execute_var_file$ for output as # 1
+	model_nnn$ = lcase$(model_name$)
+	land_cut_nnn$ = lcase$(land_cut_execute_file_name$)
+	_print # 1, model_nnn$
+	_print # 1, land_cut_nnn$
+	_print # 1, auto_mode%
+	_print # 1, cut_size$
+	_print # 1, create_rounded_rect%
+	_print # 1, mask_to_mask_cut_size$
+	_print # 1, mask_to_pattern_cut_size$
+close # 1
+input_file2$ = temp_export_dir$ + model_name$ + "error2.drc"
+
+setup_fmtunit@ 0,1
+setup_fmtdigits@ 0,3,6
+setup_fmtzero@ 0,2
+setresolution@ 1000000
+
+util_drc@
+	drc_seterrorfile@ input_file$
+	drc_deletefile@
+	drc_deleteall@
+	axy@ pcb_xmin#,pcb_ymin#
+	axy@ pcb_xmax#,pcb_ymax#
+	drc_trktrk@ 0,app_layer%,cut_size#,""
+end@
+
+find_drc@
+find_drcmakelayer@ drc_error_layer$

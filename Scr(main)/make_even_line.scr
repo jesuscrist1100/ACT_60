@@ -1,0 +1,164 @@
+;;== Make even_line
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\dbname.scr"
+
+layer_renumber@
+app_layer% = activelayer!
+layer_alloff@ 1
+coord_tolerance# = 0.005
+
+search_line# = 0.01
+search_line_dcode% = blankdcode!
+edit_aperture@ search_line_dcode%,1,search_line#,search_line#,search_line_dcode%,""
+
+center_spread% = 1
+center_spread$ = "0.1"
+
+do
+  setlayer@ app_layer%
+  layer_alloff@ 1
+  view_redraw@
+
+;;== 좌표 Input 받기
+  suspend "영역을 선택 하시오."
+  view_redraw@
+  setsnap@ 0
+
+  getmousepos@
+  If Button! = 1 then
+    first_coord_x# = mouseposx!
+    first_coord_y# = mouseposy!
+  end if
+
+  if button! = 2 then
+    exit macro
+  end if
+
+  view_redraw@
+  getmousepos@
+  If Button! = 1 then
+    second_coord_x# = mouseposx!
+    second_coord_y# = mouseposy!
+  end if
+
+  if button! = 2 then
+    exit macro
+  end if
+
+  line_1_layer% = blanklayer!
+  edit_layer@ line_1_layer%,15,15,4,1, "line_1"
+
+  center_spread_1$ = "중앙고정"
+  center_spread_2$ = "외곽고정"
+  center_spread_3$ = "중앙합치기"
+
+  segment_type1$ = "선택회로만"
+  segment_type2$ = "연결전체회로"
+  segment_type% = 1
+
+  openform #1,23,9, "평등회로", character, ok
+    addform #1,1,0, "고정방법", choice, center_spread%,center_spread_1$,center_spread_2$,center_spread_3$
+    addform #1,1,4, "적용범위", choice, segment_type%,segment_type1$, segment_type2$
+    addform #1,1,7, "간격", input, center_spread$, 5
+  displayform #1
+  deleteform #1
+
+  center_spread# = val(center_spread$)
+
+  ;;== line_1으로 이동
+  setlayer@ app_layer%
+  layer_alloff@ 1
+  edit_move@
+    seteditflash@ 1
+    seteditdraw@ 1
+    setbytoolref@ ""
+    setbytabid@ ""
+    set_polyraster_filter@ 0
+    set_polyvector_filter@ 0
+    set_polyoutline_filter@ 0
+
+    edit_group@
+    edit_cross@
+      axy@ first_coord_x#,first_coord_y#
+      axy@ second_coord_x#,second_coord_y#
+    edit_cross@
+      axy@ first_coord_x#,first_coord_y#
+      axy@ second_coord_x#,second_coord_y#
+    movetolayer@ line_1_layer%,1
+  back@
+
+  setlayer@ line_1_layer%
+  layer_alloff@ 1
+
+  if layerblank! = 0 then
+    reference_layer% = line_1_layer%
+    setlayer@ reference_layer%
+    layer_alloff@ 1
+
+    ;;== 여기서 실행 코드 들어감.
+    if center_spread% = 1 then
+      mel_mode$ = "center_spread"
+    elseif center_spread% = 2 then
+      mel_mode$ = "edge_spread"
+    elseif center_spread% = 3 then
+      mel_mode$ = "combine_center"
+    end if
+
+    ;;== 외부실행
+    ;;== export reference_layer
+    reference_layer% = line_1_layer%
+    ref_file$ = temp_export_dir$ + model_name$ + "_ref.gerber"
+    if fileexists (ref_file$) then kill ref_file$
+    !include "c:\act_60\scr(main)\setup.scr"
+    setup_fmtunit@ 0,1
+    setup_fmtdigits@ 0,3,6
+    setup_fmtzero@ 0,2
+    setup_fmtmode@ 0,0
+    exportgbrfile@ reference_layer%,-1,ref_file$
+
+    target_file$ = temp_export_dir$ + model_name$ + "_tar.gerber"
+    if fileexists (target_file$) then kill target_file$
+
+    mel_spec_file$ = temp_export_dir$ + model_name$ + "_mel_spec.txt"
+    if fileexists(mel_spec_file$) then kill mel_spec_file$
+
+    open mel_spec_file$ for output as #44
+      print #44, mel_mode$
+      print #44, center_spread#
+      print #44, segment_type%
+      print #44, first_coord_x#
+      print #44, first_coord_y#
+      print #44, second_coord_x#
+      print #44, second_coord_y#
+    close #44
+
+    ;;== 실행
+    execute_file$ = "C:\ACT_60\Tools\make_even_line.exe"
+    execute_file$ = execute_file$ + " "
+    execute_file$ = execute_file$ + "#" + model_name$
+    wincall execute_file$
+
+    do
+      delay (100)
+    loop until (fileexists(target_file$))
+
+    edit_removelyr@ line_1_layer%
+    importgbrfile@ line_1_layer%,0.0000,0.0000,target_file$
+
+    ;;== move to app_layer%
+    setlayer@ line_1_layer%
+    layer_alloff@ 1
+
+    edit_move@
+      seteditdraw@ 1
+      edit_selectall2@
+      movetolayer@ app_layer%
+    back@
+    back@
+    setlayer@ app_layer%
+    layer_alloff@ 1
+    edit_removelyr@ line_1_layer%
+    line_1_layer% = 1000
+  end if
+  setsnapdist@ 20
+loop until 0

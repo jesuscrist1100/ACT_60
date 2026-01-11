@@ -1,0 +1,117 @@
+;;== acf_pitch
+layer_renumber@
+app_layer% = activelayer!
+layer_alloff@ 1
+
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\drl_tag.scr"
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\dbname.scr"
+!include "c:\act_60\scr(main)\cam_info_load.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+!include "c:\act_60\scr(main)\board_attrib.scr"
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+!include "c:\act_60\scr(main)\cam_info_create.scr"
+!include "c:\act_60\scr(main)\check_pcb_size.scr"
+
+setlayer@ out_layer%
+layer_alloff@ 1
+view_all@
+view_zoomout@
+  axy@ pcb_xcenter#, pcb_ycenter#
+end@
+
+setlayer@ app_layer%
+layer_alloff@ 1
+view_all@
+
+view_redraw@
+setsnap@ 0
+setsnapdist@ 20
+
+rectangle_teardrop_exec% = 1
+!include "C:\ACT_60\Scr(main)\extract_shape.scr"
+rectangle_layer% = shape_layer%
+setlayer@ rectangle_layer%
+layer_alloff@ 1
+
+min_x# = visminx!
+min_y# = visminy!
+max_x# = vismaxx!
+max_y# = vismaxy!
+
+dx# = max_x# - min_x#
+dy# = max_y# - min_y#
+
+current_pitch# = sqr(dx#^2 + dy#^2)
+current_pitch$ = current_pitch#
+
+target_pitch$ = current_pitch$
+openform #1,30,3, "최외곽 패드 피치 설정", character, ok
+  addform #1,1,0, "target_pitch#", print
+  addform #1,5,1, "(mm)", input, target_pitch$, 10
+displayform #1
+deleteform #1
+target_pitch# = val(target_pitch$)
+
+if current_pitch# = target_pitch# then
+  print "target_pitch# 값이 기존 거리와 같습니다."
+  setlayer@ rectangle_layer%
+  layer_alloff@
+  edit_move@
+    setsnap@ 0
+    edit_selectall2@
+    movetolayer@ app_layer%
+  back@
+  back@
+  setlayer@ app_layer%
+  layer_alloff@ 1
+  edit_removelyr@ rectangle_layer%
+  exit macro
+end if
+
+target_scale# = target_pitch# / current_pitch#
+
+if dx# = 0 then
+  target_scale_x# = 100
+  target_scale_y# = target_scale#
+elseif dy# = 0 then
+  target_scale_x# = target_scale#
+  target_scale_y# = 100
+else
+  target_scale_x# = target_scale#
+  target_scale_y# = target_scale#
+end if
+target_scale_x# = target_scale_x# * 100000000
+target_scale_y# = target_scale_y# * 100000000
+
+scale_center_x# = min_x# + abs(max_x# - min_x#) / 2
+scale_center_y# = min_y# + abs(max_y# - min_y#) / 2
+
+setlayer@ rectangle_layer%
+layer_alloff@ 1
+edit_move@
+  setsnap@ 0
+  edit_selectall2@
+  movetolayer@ app_layer%
+back@
+back@
+
+setlayer@ app_layer%
+layer_alloff@ 1
+edit_removelyr@ rectangle_layer%
+
+change_origin@ scale_center_x#,scale_center_y#
+setsnap@ 0
+
+scaled_layer% = blanklayer!
+edit_layer@ scaled_layer%,15,15,4,1, "scale"
+
+edit_scale@ app_layer%,scaled_layer%,target_scale_x#,target_scale_y#
+back@
+
+change_origin@ -scale_center_x#,-scale_center_y#
+setsnap@ 0

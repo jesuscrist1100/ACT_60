@@ -1,0 +1,110 @@
+;;== RBM pre guiding
+if rbm_play$ = "pre_gud" then
+	if layer_max% > 5 or (out_core% = 1 or mlb_out_core% = 1) then
+		setdcode@ rbm_guide_d%
+		update_dcodebar@
+		add_flash@
+			axy@ rbm_guide_lr_x1#,rbm_guide_lr_y1#
+			axy@ rbm_guide_lr_x2#,rbm_guide_lr_y11#
+			axy@ rbm_guide_lr_x1#,rbm_guide_lr_y2#
+			axy@ rbm_guide_lr_x2#,rbm_guide_lr_y2#
+			axy@ rbm_guide_lr_x1#,rbm_guide_lr_y3#
+			axy@ rbm_guide_lr_x2#,rbm_guide_lr_y3#
+			axy@ rbm_guide_lr_x1#,rbm_guide_lr_y4#
+			axy@ rbm_guide_lr_x2#,rbm_guide_lr_y4#
+			axy@ rbm_guide_lr_x1#,rbm_guide_lr_y5#
+			axy@ rbm_guide_lr_x2#,rbm_guide_lr_y55#
+			axy@ rbm_guide_du_x1#,rbm_guide_du_y1#
+			axy@ rbm_guide_du_x1#,rbm_guide_du_y2#
+
+			axy@ rbm_guide_duc_x1#,rbm_guide_duc_y1#
+			axy@ rbm_guide_duc_x1#,rbm_guide_duc_y2#
+		back@
+
+		setdcode@ rbm_d%
+		update_dcodebar@
+		add_flash@
+			axy@ rbm_pos_x1#,rbm_pos_y1#
+			axy@ rbm_pos_x2#,rbm_pos_y1#
+			axy@ rbm_pos_x1#,rbm_pos_y4#
+			axy@ rbm_pos_x2#,rbm_pos_y4#
+
+			if rbm_pos_y2# < pcb_area_ymax# - 5.5 then
+				axy@ rbm_pos_x1#,rbm_pos_y2#
+				axy@ rbm_pos_x2#,rbm_pos_y2#
+				axy@ rbm_pos_x1#,rbm_pos_y5#
+				axy@ rbm_pos_x2#,rbm_pos_y5#
+			end if
+			if rbm_pos_y3# < pcb_area_ymax# - 5.5 then
+				axy@ rbm_pos_x1#,rbm_pos_y3#
+				axy@ rbm_pos_x2#,rbm_pos_y3#
+				axy@ rbm_pos_x1#,rbm_pos_y6#
+				axy@ rbm_pos_x2#,rbm_pos_y6#
+			end if
+		back@
+		back@
+	end if
+end if
+
+if rbm_play$ = "adding_guide" then
+	if layer_max% > 5 or (out_core% = 1 or mlb_out_core% = 1) then
+    if rbm_play_layer_back% = 1 then
+  		setdcode@ rbm_guide1_n_dcode%
+  	else
+  		setdcode@ rbm_guide1_dcode%
+  	end if
+		update_dcodebar@
+		add_flash@
+			axy@ rbm_guide_lr_x1#,rbm_guide_lr_y1#
+			axy@ rbm_guide_lr_x2#,rbm_guide_lr_y11#
+			axy@ rbm_guide_lr_x1#,rbm_guide_lr_y2#
+			axy@ rbm_guide_lr_x2#,rbm_guide_lr_y2#
+			axy@ rbm_guide_lr_x1#,rbm_guide_lr_y3#
+			axy@ rbm_guide_lr_x2#,rbm_guide_lr_y3#
+			axy@ rbm_guide_lr_x1#,rbm_guide_lr_y4#
+			axy@ rbm_guide_lr_x2#,rbm_guide_lr_y4#
+			axy@ rbm_guide_lr_x1#,rbm_guide_lr_y5#
+			axy@ rbm_guide_lr_x2#,rbm_guide_lr_y55#
+			axy@ rbm_guide_du_x1#,rbm_guide_du_y1#
+			axy@ rbm_guide_du_x1#,rbm_guide_du_y2#
+		back@
+
+    if rbm_play_layer_back% = 1 then
+  		setdcode@ rbm_guide2_n_dcode%
+    else
+  		setdcode@ rbm_guide2_dcode%
+  	end if
+		update_dcodebar@
+		add_flash@
+			axy@ rbm_guide_duc_x1#,rbm_guide_duc_y1#
+			axy@ rbm_guide_duc_x1#,rbm_guide_duc_y2#
+		back@
+
+    if rbm_play_layer_back% = 1 then
+  		setdcode@ rbm_n_dcode%
+  		update_dcodebar@
+  		add_flash@
+  			axy@ rbm_pos_x1#,rbm_pos_y1#
+  			axy@ rbm_pos_x2#,rbm_pos_y1#
+  			axy@ rbm_pos_x1#,rbm_pos_y4#
+  			axy@ rbm_pos_x2#,rbm_pos_y4#
+  			if rbm_pos_y2# < pcb_area_ymax# - 5.5 then
+  				axy@ rbm_pos_x1#,rbm_pos_y2#
+  				axy@ rbm_pos_x2#,rbm_pos_y2#
+  				axy@ rbm_pos_x1#,rbm_pos_y5#
+  				axy@ rbm_pos_x2#,rbm_pos_y5#
+  			end if
+  			if rbm_pos_y3# < pcb_area_ymax# - 5.5 then
+  				axy@ rbm_pos_x1#,rbm_pos_y3#
+  				axy@ rbm_pos_x2#,rbm_pos_y3#
+  				axy@ rbm_pos_x1#,rbm_pos_y6#
+  				axy@ rbm_pos_x2#,rbm_pos_y6#
+  			end if
+  		back@
+  		back@
+
+      rbm_play_layer_back% = 0
+
+    end if
+	end if
+end if

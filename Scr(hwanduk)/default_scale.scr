@@ -1,0 +1,167 @@
+;;== default scale
+stretch_outx# = 100.000
+stretch_outy# = 100.000
+stretch_outx$ = "100.000"
+stretch_outy$ = "100.000"
+
+stretch_cumaskx# = 100.000
+stretch_cumasky# = 100.000
+stretch_cumaskx$ = "100.000"
+stretch_cumasky$ = "100.000"
+
+stretch_maskx# = 100.000
+stretch_masky# = 100.000
+stretch_maskx$ = "100.000"
+stretch_masky$ = "100.000"
+
+if silk_exposure% = 1 then
+	stretch_silkx# = 100.00
+	stretch_silky# = 100.00
+	stretch_silkx$ = "100.00"
+	stretch_silky$ = "100.00"
+else
+	stretch_silkx# = 99.99
+	stretch_silky# = 99.99
+	stretch_silkx$ = "99.99"
+	stretch_silky$ = "99.99"
+end if
+
+stretch_plugx# = 99.99
+stretch_plugy# = 99.99
+stretch_plugx$ = "99.99"
+stretch_plugy$ = "99.99"
+
+stretch_drillx# = 100
+stretch_drilly# = 100
+stretch_drillx$ = "100.000"
+stretch_drilly$ = "100.000"
+
+stretch_header_drillx# = 100
+stretch_header_drilly# = 100
+stretch_header_drillx$ = "100.000"
+stretch_header_drilly$ = "100.000"
+
+stretch_hpl_drillx# = 100
+stretch_hpl_drilly# = 100
+stretch_hpl_drillx$ = "100.000"
+stretch_hpl_drilly$ = "100.000"
+
+stretch_sdrillx# = 100
+stretch_sdrilly# = 100
+stretch_sdrillx$ = "100.000"
+stretch_sdrilly$ = "100.000"
+
+stretch_corex# = 100.000
+stretch_corey# = 100.000
+stretch_corex$ = "100.000"
+stretch_corey$ = "100.000"
+
+if build_up% = 1 and build_up_scale_dim% = 0 then
+	dim stretch_bvhx#(1 to bvh_and_ivh_layer_max%)
+	dim stretch_bvhy#(1 to bvh_and_ivh_layer_max%)
+	dim stretch_bvhx$(1 to bvh_and_ivh_layer_max%)
+	dim stretch_bvhy$(1 to bvh_and_ivh_layer_max%)
+	dim scale_bvhxfactor#(1 to bvh_and_ivh_layer_max%)
+	dim scale_bvhyfactor#(1 to bvh_and_ivh_layer_max%)
+	dim bvh_scale_ex%(1 to bvh_and_ivh_layer_max%)
+	for i% = 1 to bvh_and_ivh_layer_max%
+		stretch_bvhx#(i%) = 100
+		stretch_bvhy#(i%) = 100
+		stretch_bvhx$(i%) = "100.000"
+		stretch_bvhy$(i%) = "100.000"
+		scale_bvhxfactor#(i%) = 100000000
+		scale_bvhyfactor#(i%) = 100000000
+		bvh_scale_ex%(i%) = 0
+	next
+
+	dim stretch_windowx#(1 to bvh_and_ivh_layer_max%)
+	dim stretch_windowy#(1 to bvh_and_ivh_layer_max%)
+	dim stretch_windowx$(1 to bvh_and_ivh_layer_max%)
+	dim stretch_windowy$(1 to bvh_and_ivh_layer_max%)
+	dim scale_windowxfactor#(1 to bvh_and_ivh_layer_max%)
+	dim scale_windowyfactor#(1 to bvh_and_ivh_layer_max%)
+	dim window_scale_ex%(1 to bvh_and_ivh_layer_max%)
+	for i% = 1 to bvh_and_ivh_layer_max%
+		stretch_windowx#(i%) = 100.000
+		stretch_windowy#(i%) = 100.000
+		stretch_windowx$(i%) = "100.000"
+		stretch_windowy$(i%) = "100.000"
+		scale_windowxfactor#(i%) = 100000000
+		scale_windowyfactor#(i%) = 100000000
+		window_scale_ex%(i%) = 0
+	next
+	if ivh_comp% <> 0 then
+		dim stretch_ivhx#(inn_layer_min% to ivh_comp%)
+		dim stretch_ivhy#(inn_layer_min% to ivh_comp%)
+		dim stretch_ivhx$(inn_layer_min% to ivh_comp%)
+		dim stretch_ivhy$(inn_layer_min% to ivh_comp%)
+		dim scale_ivhxfactor#(inn_layer_min% to ivh_comp%)
+		dim scale_ivhyfactor#(inn_layer_min% to ivh_comp%)
+		dim ivh_scale_ex%(inn_layer_min% to ivh_comp%)
+		for i% = inn_layer_min% to ivh_comp%
+			stretch_ivhx#(i%) = 100
+			stretch_ivhy#(i%) = 100
+			stretch_ivhx$(i%) = "100.000"
+			stretch_ivhy$(i%) = "100.000"
+			scale_ivhxfactor#(i%) = 100000000
+			scale_ivhyfactor#(i%) = 100000000
+			ivh_scale_ex%(i%) = 0
+		next
+
+		dim stretch_ivh_plugx#(inn_layer_min% to ivh_comp%)
+		dim stretch_ivh_plugy#(inn_layer_min% to ivh_comp%)
+		dim stretch_ivh_plugx$(inn_layer_min% to ivh_comp%)
+		dim stretch_ivh_plugy$(inn_layer_min% to ivh_comp%)
+		dim scale_ivh_plugxfactor#(inn_layer_min% to ivh_comp%)
+		dim scale_ivh_plugyfactor#(inn_layer_min% to ivh_comp%)
+		dim ivh_plug_scale_ex%(inn_layer_min% to ivh_comp%)
+		for i% = inn_layer_min% to ivh_comp%
+			stretch_ivh_plugx#(i%) = 100
+			stretch_ivh_plugy#(i%) = 100
+			stretch_ivh_plugx$(i%) = "100.000"
+			stretch_ivh_plugy$(i%) = "100.000"
+			scale_ivh_plugxfactor#(i%) = 100000000
+			scale_ivh_plugyfactor#(i%) = 100000000
+			ivh_plug_scale_ex%(i%) = 0
+		next
+		dim stretch_oapx#(inn_layer_min% to ivh_comp%)
+		dim stretch_oapy#(inn_layer_min% to ivh_comp%)
+		dim stretch_oapx$(inn_layer_min% to ivh_comp%)
+		dim stretch_oapy$(inn_layer_min% to ivh_comp%)
+		dim scale_oapxfactor#(inn_layer_min% to ivh_comp%)
+		dim scale_oapyfactor#(inn_layer_min% to ivh_comp%)
+		dim oap_scale_ex%(inn_layer_min% to ivh_comp%)
+		for i% = inn_layer_min% to ivh_comp%
+			stretch_oapx#(i%) = 100.000
+			stretch_oapy#(i%) = 100.000
+			stretch_oapx$(i%) = "100.000"
+			stretch_oapy$(i%) = "100.000"
+			scale_oapxfactor#(i%) = 100000000
+			scale_oapyfactor#(i%) = 100000000
+			oap_scale_ex%(i%) = 0
+		next
+	end if
+
+  build_up_scale_dim% = 1
+end if
+
+if out_core% = 1 and out_core_scale_dim% = 0 then
+	dim stretch_ocx#(1 to oc_max%)
+	dim stretch_ocy#(1 to oc_max%)
+	dim stretch_ocx$(1 to oc_max%)
+	dim stretch_ocy$(1 to oc_max%)
+	dim scale_ocxfactor#(1 to oc_max%)
+	dim scale_ocyfactor#(1 to oc_max%)
+	dim oc_scale_ex%(1 to oc_max%)
+	for i% = 1 to oc_max%
+		stretch_ocx#(i%) = 100
+		stretch_ocy#(i%) = 100
+		stretch_ocx$(i%) = "100.000"
+		stretch_ocy$(i%) = "100.000"
+		scale_ocxfactor#(i%) = 100000000
+		scale_ocyfactor#(i%) = 100000000
+		oc_scale_ex%(i%) = 0
+	next
+  out_core_scale_dim% = 1
+end if
+

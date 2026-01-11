@@ -1,0 +1,406 @@
+;;== Confirm layer max
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\cam_info_load.scr"
+!include "c:\act_60\scr(main)\drl_tag.scr"
+
+;;== Confirm layer_max dim
+compo_max% = 20
+drill_tool_max% = 100
+bvh_and_ivh_layer_max% = 50
+bvh_and_ivh_tool_max% = 20
+
+if layer_max_dim% = 0 then
+	dim layer_name$(0 to 1000)
+	for layer% = 0 to highestlayer!
+		layer_name$(layer%) = "1000"
+	next
+	layer_max_dim% = 1
+end if
+
+layer_renumber@
+layer_max% = 0
+layer_max$ = "0"
+check_drill% = 0
+
+;;== dmt
+exist_1% = 0
+exist_2% = 0
+
+;;== gaon
+co_exist% = 0
+so_exist% = 0
+
+;;== eunsung
+comp_exist% = 0
+sold_exist% = 0
+
+;;== hwanduk
+top_exist% = 0
+bot_exist% = 0
+
+;;== mjt
+cs_exist% = 0
+ss_exist% = 0
+
+for layer% = 0 to highestlayer!
+	setlayer@ layer%
+	layer_name$(layer%) = layername!
+
+	;;== dmt
+	if layer_name$(layer%) = "1" then
+		exist_1% = 1
+		layer_name_type% = 0
+	end if
+	if layer_name$(layer%) = "2" then
+		exist_2% = 1
+		layer_name_type% = 0
+	end if
+
+	;;== gaon
+	if layer_name$(layer%) = "CO" or layer_name$(layer%) = "co" then
+		co_exist% = 1
+		layer_name_type% = 1
+	end if
+	if layer_name$(layer%) = "SO" or layer_name$(layer%) = "so" then
+		so_exist% = 1
+		layer_name_type% = 1
+	end if
+
+	;;== hwanduk
+	if layer_name$(layer%) = "TOP" or layer_name$(layer%) = "top" then
+		top_exist% = 1
+		layer_name_type% = 2
+	end if
+	if layer_name$(layer%) = "BOT" or layer_name$(layer%) = "bot" then
+		bot_exist% = 1
+		layer_name_type% = 2
+	end if
+
+	;;== eunsung
+	if layer_name$(layer%) = "COMP" or layer_name$(layer%) = "comp" then
+		comp_exist% = 1
+		layer_name_type% = 3
+	end if
+	if layer_name$(layer%) = "SOLD" or layer_name$(layer%) = "sold" then
+		sold_exist% = 1
+		layer_name_type% = 3
+	end if
+
+	;;== mjt
+	if layer_name$(layer%) = "CS" or layer_name$(layer%) = "cs" then
+		cs_exist% = 1
+		layer_name_type% = 4
+	end if
+	if layer_name$(layer%) = "SS" or layer_name$(layer%) = "ss" then
+		ss_exist% = 1
+		layer_name_type% = 4
+	end if
+next
+
+if layer_name_ucase_or_lcase% = 0 then
+	for layer% = 0 to highestlayer!
+		layer_name$(layer%) = lcase$(layer_name$(layer%))
+		edit_layer@ layer%,-2,-2,-2,-2,layer_name$(layer%)
+	next
+elseif layer_name_ucase_or_lcase% = 1 then
+	for layer% = 0 to highestlayer!
+		layer_name$(layer%) = ucase$(layer_name$(layer%))
+		edit_layer@ layer%,-2,-2,-2,-2,layer_name$(layer%)
+	next
+end if
+
+if layer_name_type% = 0 then
+	for layer% = 0 to highestlayer!
+		for i% = 1 to 100
+			i$ = i%
+			if (i$ = layer_name$(layer%)) and (i% > layer_max%) then
+				layer_max% = i%
+				layer_max$ = layer_max%
+			end if
+		next
+		if left$(layer_name$(layer%), 3) = "drl" or layer_name$(layer%) = "drill" then
+ 			check_drill% = check_drill% + 1
+		end if
+		if layer_name$(layer%) = "out" or layer_name$(layer%) = "OUT" then
+			out_layer% = layer%
+		end if
+	next
+
+	layer_min% = 1
+	layer_min$ = layer_min%
+	layer_max$ = layer_max%
+end if
+
+;;== 가온
+if layer_name_type% = 1 then
+	for layer% = 0 to highestlayer!
+		left_1$ = left$(layer_name$(layer%), 1)
+		if left_1$ = "L" then
+			minus_point% = instr(1, layer_name$(layer%), "-")
+			if minus_point% = 0 then
+				if layer_max% < val(right$(layer_name$(layer%), len(layer_name$(layer%)) - 1)) then
+					layer_max% = val(right$(layer_name$(layer%), len(layer_name$(layer%)) - 1))
+				end if
+			elseif minus_point% <> 0 then
+				if layer_max% < val(mid$(layer_name$(layer%), 2, minus_point% - 2)) then
+					layer_max% = val(mid$(layer_name$(layer%), 2, minus_point% - 2))
+				end if
+			end if
+		end if
+
+		if left$(layer_name$(layer%), 3) = "DRL" or layer_name$(layer%) = "DRILL" then
+ 			check_drill% = check_drill% + 1
+		end if
+		if layer_name$(layer%) = "OUT" then
+			out_layer% = layer%
+		end if
+	next
+
+	if layer_max% <> 0 then
+		layer_max% = layer_max% + 1
+		layer_max$ = layer_max%
+	elseif layer_max% = 0 then
+		if co_exist% = 1 and so_exist% = 0 then
+			layer_min% = 1
+			layer_min$ = layer_min%
+			layer_max% = 1
+			layer_max$ = layer_max%
+		elseif so_exist% = 1 then
+			layer_min% = 1
+			layer_min$ = layer_min%
+			layer_max% = 2
+			layer_max$ = layer_max%
+		end if
+	end if
+end if
+
+;;== hwanduk
+if layer_name_type% = 2 then
+	for layer% = 0 to highestlayer!
+		left_1$ = left$(layer_name$(layer%), 1)
+		if left_1$ = "L" then
+			minus_point% = instr(1, layer_name$(layer%), "-")
+			if minus_point% = 0 then
+				if layer_max% < val(right$(layer_name$(layer%), len(layer_name$(layer%)) - 1)) then
+					layer_max% = val(right$(layer_name$(layer%), len(layer_name$(layer%)) - 1))
+				end if
+			elseif minus_point% <> 0 then
+				if layer_max% < val(mid$(layer_name$(layer%), 2, minus_point% - 2)) then
+					layer_max% = val(mid$(layer_name$(layer%), 2, minus_point% - 2))
+				end if
+			end if
+		end if
+
+		if left$(layer_name$(layer%), 3) = "DRL" or layer_name$(layer%) = "DRILL" then
+ 			check_drill% = check_drill% + 1
+		end if
+		if layer_name$(layer%) = "OUT" then
+			out_layer% = layer%
+		end if
+	next
+
+	if layer_max% <> 0 then
+		layer_max% = layer_max% + 1
+		layer_max$ = layer_max%
+	elseif layer_max% = 0 then
+		if top_exist% = 1 and bot_exist% = 0 then
+			layer_min% = 1
+			layer_min$ = layer_min%
+			layer_max% = 1
+			layer_max$ = layer_max%
+		elseif bot_exist% = 1 then
+			layer_min% = 1
+			layer_min$ = layer_min%
+			layer_max% = 2
+			layer_max$ = layer_max%
+		end if
+	end if
+end if
+
+;;== 은성
+if layer_name_type% = 3 then
+	for layer% = 0 to highestlayer!
+		left_1$ = left$(layer_name$(layer%), 1)
+		if left_1$ = "l" then
+			minus_point% = instr(1, layer_name$(layer%), "-")
+			if minus_point% = 0 then
+				if layer_max% < val(right$(layer_name$(layer%), len(layer_name$(layer%)) - 1)) then
+					layer_max% = val(right$(layer_name$(layer%), len(layer_name$(layer%)) - 1))
+				end if
+			elseif minus_point% <> 0 then
+				if layer_max% < val(mid$(layer_name$(layer%), 2, minus_point% - 2)) then
+					layer_max% = val(mid$(layer_name$(layer%), 2, minus_point% - 2))
+				end if
+			end if
+		end if
+
+		if layer_name$(layer%) = "drill" or left$(layer_name$(layer%), 3) = "drl" then
+ 			check_drill% = check_drill% + 1
+		end if
+		if layer_name$(layer%) = "out" then
+			out_layer% = layer%
+		end if
+	next
+
+	if layer_max% <> 0 then
+		layer_max% = layer_max% + 1
+		layer_max$ = layer_max%
+	elseif layer_max% = 0 then
+		if comp_exist% = 1 and sold_exist% = 0 then
+			layer_min% = 1
+			layer_min$ = layer_min%
+			layer_max% = 1
+			layer_max$ = layer_max%
+		elseif sold_exist% = 1 then
+			layer_min% = 1
+			layer_min$ = layer_min%
+			layer_max% = 2
+			layer_max$ = layer_max%
+		end if
+	end if
+end if
+
+;;== mjt
+if layer_name_type% = 4 then
+	for layer% = 0 to highestlayer!
+		left_1$ = left$(layer_name$(layer%), 1)
+		if left_1$ = "L" then
+			minus_point% = instr(1, layer_name$(layer%), "-")
+			if minus_point% = 0 then
+				if layer_max% < val(right$(layer_name$(layer%), len(layer_name$(layer%)) - 1)) then
+					layer_max% = val(right$(layer_name$(layer%), len(layer_name$(layer%)) - 1))
+				end if
+			elseif minus_point% <> 0 then
+				if layer_max% < val(mid$(layer_name$(layer%), 2, minus_point% - 2)) then
+					layer_max% = val(mid$(layer_name$(layer%), 2, minus_point% - 2))
+				end if
+			end if
+		end if
+
+		if left$(layer_name$(layer%), 3) = "DRL" or layer_name$(layer%) = "DRILL" then
+ 			check_drill% = check_drill% + 1
+		end if
+		if layer_name$(layer%) = "OUT" then
+			out_layer% = layer%
+		end if
+	next
+
+	if layer_max% <> 0 then
+		layer_max% = layer_max% + 1
+		layer_max$ = layer_max%
+	elseif layer_max% = 0 then
+		if cs_exist% = 1 and ss_exist% = 0 then
+			layer_min% = 1
+			layer_min$ = layer_min%
+			layer_max% = 1
+			layer_max$ = layer_max%
+		elseif ss_exist% = 1 then
+			layer_min% = 1
+			layer_min$ = layer_min%
+			layer_max% = 2
+			layer_max$ = layer_max%
+		end if
+	end if
+end if
+
+if layer_max% > 3 then
+	layer_min% = 1
+	layer_min$ = layer_min%
+	inn_layer_min% = 2
+	inn_layer_min$ = inn_layer_min%
+	inn_layer_max% = layer_max% - 1
+	inn_layer_max$ = inn_layer_max%
+end if
+
+if check_drill% = 1 then
+	build_up% = 0
+	ivh_comp% = 0
+	ivh_sold% = 0
+  out_core% = 0
+elseif check_drill% > 1 then
+	caminfo_file$ = temp_export_dir$ + model_name$ + "_cam.info"
+	if fileexists (caminfo_file$) then
+		caminfo_file_exist% = 1
+	else
+		caminfo_file_exist% = 0
+	end if
+
+	if caminfo_file_exist% = 0 then
+		  buildup_or_out_core1$ = "Build_Up"
+		  buildup_or_out_core2$ = "Out_Core"
+		  buildup_or_out_core3$ = "알반"
+		  openform #1,20,4, "제품군", character, ok
+		  	addform #1,1,0, "Build_Up", choice, buildup_or_out_core%, buildup_or_out_core1$, buildup_or_out_core2$, buildup_or_out_core3$
+		  displayform #1
+		  deleteform #1
+
+		  if buildup_or_out_core% = 1 then
+		    build_up% = 1
+		    out_core% = 0
+		  elseif buildup_or_out_core% = 2 then
+		    build_up% = 0
+		    out_core% = 1
+		  elseif buildup_or_out_core% = 3 then
+				build_up% = 0
+				ivh_comp% = 0
+				ivh_sold% = 0
+			  out_core% = 0
+		  end if
+	end if
+
+ 	ivh_comp% = 0
+ 	ivh_sold% = 0
+  if build_up% = 1 then
+  	for layer% = 0 to highestlayer!
+  		if left$(layer_name$(layer%),3) = "drl" or left$(layer_name$(layer%),3) = "DRL" then
+  			cut% = instr(1,layer_name$(layer%),"-")
+  			temp1$ = mid$(layer_name$(layer%), 4, cut% - 4)
+  			temp2$ = mid$(layer_name$(layer%), cut% + 1, 2)
+
+        ;;== ivh 일때
+  			if val(temp1$) = layer_max% - val(temp2$) + 1 then
+  				if ivh_comp% < val(temp1$) then
+  					ivh_comp% = val(temp1$)
+  					ivh_comp$ = ivh_comp%
+  					ivh_sold% = val(temp2$)
+  					ivh_sold$ = ivh_sold%
+  				end if
+
+        ;;== bvh 일때
+  			else
+  				if (val(temp1$) <> layer_min%) and (val(temp2$) <> layer_max%) then
+  					if (val(temp1$) < (layer_max% / 2)) and (ivh_comp% < val(temp1$)) then
+  						ivh_comp% = val(temp1$)
+  						ivh_comp$ = ivh_comp%
+  						ivh_sold% = layer_max% - val(temp1$) + 1
+  						ivh_sold$ = ivh_sold%
+  					elseif (val(temp2$) > layer_max% / 2) and (ivh_sold% < layer_max% - val(temp1$) + 1) then
+  						ivh_comp% = layer_max% - val(temp1$) + 1
+  						ivh_comp$ = ivh_comp%
+  						ivh_sold% = layer_max% - ivh_comp% + 1
+  						ivh_sold$ = ivh_sold%
+  					end if
+  				end if
+  			end if
+
+  		end if
+  	next
+  end if
+end if
+
+if layer_max% > 3 then
+	if build_up% <> 1 then
+		core_exist% = 1
+	elseif build_up% = 1 then
+		if ivh_comp% + 1 <> ivh_sold% then
+			core_exist% = 1
+		end if
+	end if
+end if
+
+if ((layer_max% mod 2) = 1) and layer_max% > 3 then
+	print "홀수 층입니다. 확인 바랍니다."
+end if
+
+setlayer@ out_layer%
+layer_alloff@ 1

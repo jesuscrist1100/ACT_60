@@ -1,0 +1,49 @@
+;; === Chain 0 Prev Marching Steps ===
+;; Target Line (Red)
+;; Target line
+add_line@
+axy@ 30.998206, 31.211536
+axy@ 30.998206, 33.650388
+back@
+;; Marching Steps (Green) - max_steps=75, step_angle=0.083832
+;; Step 0
+add_line@
+axy@ 31.040070, 31.211536
+axy@ 30.995095, 31.256211
+back@
+;; INTERSECTION FOUND at step 0 (Yellow)
+add_flash@
+axy@ 30.998206, 31.253121
+back@
+;; === Chain 0 Next Marching Steps ===
+;; Target Line (Red)
+;; Target line
+add_line@
+axy@ 30.998206, 31.253121
+axy@ 30.998206, 33.650388
+back@
+;; Marching Steps (Green) - max_steps=73, step_angle=0.087154
+;; Step 0
+add_line@
+axy@ 31.040070, 33.650388
+axy@ 31.037170, 33.585145
+back@
+;; Step 1
+add_line@
+axy@ 31.037170, 33.585145
+axy@ 31.028584, 33.520403
+back@
+;; Step 2
+add_line@
+axy@ 31.028584, 33.520403
+axy@ 31.014396, 33.456654
+back@
+;; Step 3
+add_line@
+axy@ 31.014396, 33.456654
+axy@ 30.994713, 33.394382
+back@
+;; INTERSECTION FOUND at step 3 (Yellow)
+add_flash@
+axy@ 30.998206, 33.405434
+back@

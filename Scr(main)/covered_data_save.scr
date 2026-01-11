@@ -1,0 +1,65 @@
+;;== 60 covered_data save
+!include "c:\act_60\scr(main)\inithalize.scr"
+
+messege_1$ = "covered_data_save"
+messege_2$ = "covered_data_save start"
+!include "c:\act_60\scr(main)\write_process_text.scr"
+
+;;== drc 에러가 있을때 지우고 시작함
+!include "C:\ACT_60\Scr(main)\delete_drc_violation.scr"
+
+covered_data_execute_file_name$ = db_dir$ + lcase$(model_name$) + "covered_data_execute.pcb"
+export_60_database@ covered_data_execute_file_name$
+
+execute_file$ = "C:\ACT_60\Tools\covered_data_execute.exe"
+execute_file$ = execute_file$ + " "
+execute_file$ = execute_file$ + "#" + model_name$
+execute_file$ = execute_file$ + "#" + covered_data_execute_file_name$
+wincall execute_file$
+
+execute_file$ = "C:\ACT_60\Tools\close_covered_data_execute_pcb.exe"
+execute_file$ = execute_file$ + " "
+execute_file$ = execute_file$ + "#" + model_name$
+execute_file$ = execute_file$ + "#" + covered_data_execute_file_name$
+winexec execute_file$
+
+openform #1,30,1, model_name$, character, ok
+	addform #1,1,0, "Macro suspended...", print
+displayform #1
+deleteform #1
+
+setopenfile@ land_cut_execute_file_name$
+setsaveasfile@ save$
+
+file_exist_count% = 0
+file_exist% = 0
+if fileexists (land_cut_execute_file_name$) then
+	file_exist% = 1
+	do
+		if fileexists (land_cut_execute_file_name$) then
+			kill land_cut_execute_file_name$
+			file_exist_count% = file_exist_count% + 1
+			file_exist% = 1
+		else
+			file_exist% = 0
+		end if
+	loop until (file_exist_count% <> 11 and file_exist% = 1)
+end if
+
+setopenfile@ covered_data_execute_file_name$
+setsaveasfile@ save$
+
+file_exist_count% = 0
+file_exist% = 0
+if fileexists (covered_data_execute_file_name$) then
+	file_exist% = 1
+	do
+		if fileexists (covered_data_execute_file_name$) then
+			kill covered_data_execute_file_name$
+			file_exist_count% = file_exist_count% + 1
+			file_exist% = 1
+		else
+			file_exist% = 0
+		end if
+	loop until (file_exist_count% <> 11 and file_exist% = 1)
+end if

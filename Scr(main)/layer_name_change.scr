@@ -1,0 +1,247 @@
+layer_renumber@
+
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\dbname.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+
+meterial_1$ = "FR-4"
+meterial_2$ = "CEM-1"
+meterial_3$ = "FR-1"
+
+layer_max$ = "2"
+mask_count$ = "2"
+silk_count$ = "2"
+
+layer_merge_count$ = "0"
+mask_merge_count$ = "0"
+silk_merge_count$ = "0"
+
+openform #1,50,8, "레이어 이름#", character, ok
+  addform #1,1,0, "층수        ", input, layer_max$, 5
+  addform #1,1,1, "마스크갯수  ", input, mask_count$, 5
+  addform #1,1,2, "실크갯수    ", input, silk_count$, 5
+  addform #1,24,0, "회로머지갯수  ", input, layer_merge_count$, 5
+  addform #1,24,1, "마스머지크갯수", input, mask_merge_count$, 5
+  addform #1,24,2, "실크머지갯수  ", input, silk_merge_count$, 5
+  addform #1,1,4, "재질      ", choice, meterial%, meterial_1$, meterial_2$, meterial_3$
+displayform #1
+deleteform #1
+
+layer_max% = val(layer_max$)
+mask_count% = val(mask_count$)
+silk_count% = val(silk_count$)
+layer_merge_count% = layer_merge_count$
+mask_merge_count% = mask_merge_count$
+silk_merge_count% = silk_merge_count$
+
+layer_alloff@ 0
+ul_x# = visminx! - 20
+ul_y# = visminy! - 20
+
+if layer_max% > 3 then
+  inn_layer_min% = 2
+  inn_layer_max% = layer_max% - 1
+end if
+
+!include "c:\act_60\scr(main)\layer_control_dim.scr"
+
+layer_count% = 0
+setlayer@ layer_count%
+cur_layer_name$ = layername!
+cur_layer_name$ = lcase$(cur_layer_name$)
+if instr(cur_layer_name$, "ss") <> 0 or instr(cur_layer_name$, "bot") <> 0 then
+  print "레이어 다시 한번 확인"
+end if
+edit_layer@ layer_count%,-1,-1,-1,1, outer$(1)
+outer%(1) = layer_count%
+layer_count% = layer_count% + 1
+
+if layer_merge_count% <> 0 then
+  for j% = 1 to layer_merge_count%
+    edit_layer@ layer_count%,-1,-1,-1,1, outer_compo$(1, j%)
+    layer_count% = layer_count% + 1
+  next
+end if
+
+if layer_max% > 3 then
+  for i% = inn_layer_min% to inn_layer_max%
+    edit_layer@ layer_count%,-1,-1,-1,1, inner$(i%)
+    inner%(i%) = layer_count%
+    layer_count% = layer_count% + 1
+
+    if layer_merge_count% <> 0 then
+      for j% = 1 to layer_merge_count%
+        edit_layer@ layer_count%,-1,-1,-1,1, inner_compo$(i%, j%)
+        layer_count% = layer_count% + 1
+      next
+    end if
+  next
+end if
+
+if layer_max% > 1 then
+  setlayer@ layer_count%
+  cur_layer_name$ = layername!
+  cur_layer_name$ = lcase$(cur_layer_name$)
+  if instr(cur_layer_name$, "cs") <> 0 or instr(cur_layer_name$, "top") <> 0 then
+    print "레이어 다시 한번"
+  end if
+  edit_layer@ layer_count%,-1,-1,-1,1, outer$(2)
+  outer%(2) = layer_count%
+  layer_count% = layer_count% + 1
+  if layer_merge_count% <> 0 then
+    for j% = 1 to layer_merge_count%
+      edit_layer@ layer_count%,-1,-1,-1,1, outer_compo$(2, j%)
+      layer_count% = layer_count% + 1
+    next
+  end if
+end if
+
+if mask_count% <> 0 then
+  for i% = 1 to mask_count%
+    setlayer@ layer_count%
+    if i% = 1 then
+      cur_layer_name$ = layername!
+      cur_layer_name$ = lcase$(cur_layer_name$)
+      if instr(cur_layer_name$, "ss") <> 0 or instr(cur_layer_name$, "bot") <> 0 then
+        print "레이어 다시 한번 확인"
+      end if
+    elseif i% = 2 then
+      cur_layer_name$ = layername!
+      cur_layer_name$ = lcase$(cur_layer_name$)
+      if instr(cur_layer_name$, "cs") <> 0 or instr(cur_layer_name$, "top") <> 0 then
+        print "레이어 다시 한번 확인"
+      end if
+    end if
+
+    edit_layer@ layer_count%,-1,-1,-1,1, mask$(i%)
+    mask%(i%) = layer_count%
+    layer_count% = layer_count% + 1
+    if mask_merge_count% <> 0 then
+      for j% = 1 to mask_merge_count%
+        edit_layer@ layer_count%,-1,-1,-1,1, mask_compo$(i%, j%)
+        layer_count% = layer_count% + 1
+      next
+    end if
+  next
+end if
+
+if silk_count% <> 0 then
+  for i% = 1 to silk_count%
+    setlayer@ layer_count%
+    if i% = 1 then
+      cur_layer_name$ = layername!
+      cur_layer_name$ = lcase$(cur_layer_name$)
+      if instr(cur_layer_name$, "ss") <> 0 or instr(cur_layer_name$, "bot") <> 0 then
+        print "레이어 다시 한번 확인"
+      end if
+    elseif i% = 2 then
+      cur_layer_name$ = layername!
+      cur_layer_name$ = lcase$(cur_layer_name$)
+      if instr(cur_layer_name$, "cs") <> 0 or instr(cur_layer_name$, "top") <> 0 then
+        print "레이어 다시 한번 확인"
+      end if
+    end if
+
+    edit_layer@ layer_count%,-1,-1,-1,1, silk$(i%)
+    silk%(i%) = layer_count%
+    layer_count% = layer_count% + 1
+    if silk_merge_count% <> 0 then
+      for j% = 1 to silk_merge_count%
+        edit_layer@ layer_count%,-1,-1,-1,1, silk_compo$(i%, j%)
+        layer_count% = layer_count% + 1
+      next
+    end if
+  next
+end if
+
+edit_layer@ layer_count%,-1,-1,-1,1, out_layer$
+out_layer% = layer_count%
+layer_count% = layer_count% + 1
+
+edit_layer@ layer_count%,-1,-1,-1,1, drill_layer$
+drill_layer% = layer_count%
+layer_count% = layer_count% + 1
+
+;;== UL 삽입
+lib_name$ = "c:\act_60\clb\ul_" + company_name$ + ".clb"
+lib_setextlib@ 1,1,1,lib_name$
+set_caplib@ 1
+
+if meterial% = 1 then
+  if layer_max% < 3 then
+    symbol_name$ = "ul_ds"
+  elseif layer_max% > 3 then
+    symbol_name$ = "ul_mlb"
+  end if
+elseif meterial% = 2 then
+  symbol_name$ = "ul_cem_1"
+elseif meterial% = 2 then
+  symbol_name$ = "ul_fr1"
+end if
+
+openlibitem@ 1,symbol_name$
+symbol_dcode% = blankdcode!
+edit_aperture@ symbol_dcode%,6,1.65,1.65,0,symbol_name$
+if version! <> 6.000000 then
+  cust_name$ = "Custom nm:" + symbol_name$ + " a:0.000000"
+  set_aperture@ symbol_dcode%, cust_name$
+end if
+
+setdcode@ symbol_dcode%
+
+mir_state% = 0
+if silk%(1) <> 1000 then
+  setlayer@ silk%(1)
+  layer_alloff@ 1
+elseif silk%(2) <> 1000 then
+  setlayer@ silk%(1)
+  layer_alloff@ 1
+  mir_state% = 1
+elseif mask%(1) <> 1000 then
+  setlayer@ mask%(1)
+  layer_alloff@ 1
+elseif mask%(2) <> 1000 then
+  setlayer@ mask%(2)
+  layer_alloff@ 1
+  mir_state% = 1
+end if
+
+setdcode@ symbol_dcode%
+add_flash@
+  axy@ ul_x#, ul_y#
+back@
+
+if mir_state% = 1 then
+  edit_mirv@
+    axy@ ul_x#, ul_y#
+    axy@ ul_x#, ul_y#
+  back@
+end if
+
+;;== 모델명 변경, 주기 변경
+weekofyear_file$ = temp_export_dir$ + "weekofyear"
+kill weekofyear_file$
+execute_file$ = "C:\ACT_60\Tools\weekofyear.exe"
+wincall execute_file$
+
+open weekofyear_file$ for input as #1
+  line input #1, weekofyear$
+close #1
+
+weekofyear_dcode% = blankdcode!
+edit_aperture@ weekofyear_dcode%,1,0.1,0.1,weekofyear_dcode%,""
+if mir_state% = 0 then
+  text_font$ = "simple.efn"; text_height# = 1.5; text_fitting% = 0; text_mirror% = 0
+elseif mir_state% = 1 then
+  text_font$ = "simple.efn"; text_height# = 1.5; text_fitting% = 0; text_mirror% = 1
+end if
+!include "c:\act_60\scr(main)\text_setting.scr"
+textjust@ 4
+
+setdcode@ weekofyear_dcode%
+add_text@
+  addtext@ ul_x# + 7, ul_y#,ul_x# + 15, ul_y#, weekofyear$
+back@
+
+view_all@

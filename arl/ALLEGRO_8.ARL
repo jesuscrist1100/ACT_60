@@ -1,0 +1,21 @@
+NAME ALLEGRO_8
+FILE_EXTENSION txt
+
+VERSION 1
+UNIT MILS
+DELIMITER	G
+
+# Shape definitions:
+S_ROUND        CIRCLE
+S_ROUND        LINE
+S_SQUARE       SQUARE
+S_RECTANGLE    RECTAN
+S_OBLONG       OBLON
+
+# Line formats:
+FMT_SKIPUNTIL +1 WHEEL 1 $skipe
+FMT_ROUND      $shape    $xsize    D$dcode
+FMT_SQUARE     $shape    $xsize    $angle     D$dcode
+FMT_RECTANGLE  $shape    $skip     $xsize    $ysize    $angle     D$dcode
+FMT_OBLONG     $shape    $xsize    $ysize    $angle     D$dcode
+FMT_SKIP	$skip  DW  $skipe

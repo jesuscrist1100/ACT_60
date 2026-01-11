@@ -1,0 +1,187 @@
+;;== Database name of panel
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\drl_tag.scr"
+
+save$ = dbname!
+len% = len (dbname!)
+
+if pnl_dbname_type% = 1 then
+	ok% = 1
+	for i% = 1 to len%
+		j$ = mid$(dbname!,i%,1)
+		if j$ = "\" then
+			dir_end% = i%
+			to_start% = i% + 1
+		elseif j$ = "." then
+			comma% = i%
+			to_end% = comma% - to_start%
+		end if
+	next
+	db_dir$ = left$(dbname!, dir_end%)
+
+	i% = to_start%
+	k% = to_start% + to_end%
+	ok% = 1
+
+	do
+		j$ = mid$(dbname!, i%, 1)
+		if j$ = "-" then
+			ok% = 0
+			tool_start% = to_start%
+			tool_end% = i% - tool_start%
+			model_start% = i% + 1
+			model_end% = to_start% + to_end% - model_start%
+		end if
+		i% = i% + 1
+	loop while (ok% <> 0) and (i% < k%)
+
+	tool$ = mid$(dbname!, tool_start%, tool_end%)
+	tool_no$ = ucase$(tool$)
+	model$ = mid$(dbname!, model_start%, model_end%)
+	model_name$ = ucase$(model$)
+
+	if tool_no$ = "" or model_name$ = "" then
+		print "파일명을 확인하세요"
+		exit macro
+	end if
+
+elseif pnl_dbname_type% = 2 then
+	ok% = 1
+	comma% = 0
+	for i% = 1 to len%
+		j$ = mid$(dbname!,i%,1)
+		if j$ = "\" then
+			dir_end% = i%
+		elseif j$ = "." then
+			comma% = i%
+		end if
+	next
+	if comma% = 0 then
+		print "Comma(.)가 발견되지 않았습니다."
+		exit macro
+	end if
+
+	l_max$ = right$(dbname!,7)
+	l_max$ = left$(l_max$,2)
+	l_max% = val(l_max$)
+	if l_max% < 0 then
+		l_max% = l_max% * -1
+	end if
+
+	layer_max% = l_max%
+
+	db_dir$ = left$(dbname!, dir_end%)
+	if layer_max% < 9 then
+		tool_start% = comma% - 2
+		tool_end% = 2
+		model_start% = dir_end% + 1
+		model_end% = comma% - dir_end% - 4
+	else
+		tool_start% = comma% - 3
+		tool_end% = 3
+		model_start% = dir_end% + 1
+		model_end% = comma% - dir_end% - 5
+	end if
+
+	tool$ = mid$(dbname!, tool_start%, tool_end%)
+	tool_no$ = ucase$(tool$)
+	model$ = mid$(dbname!, model_start%, model_end%)
+	model_name$ = ucase$(model$)
+
+	if tool_no$ = "" or model_name$ = "" then
+		print "tool_no$ or model_name$이 공백입니다. 파일명을 확인하세요."
+		exit macro
+	end if
+
+elseif pnl_dbname_type% = 3 then
+	ok% = 1
+	comma% = 0
+	for i% = 1 to len%
+		j$ = mid$(dbname!,i%,1)
+		if j$ = "\" then
+			dir_end% = i%
+		elseif j$ = "." then
+			comma% = i%
+		end if
+	next
+	if comma% = 0 then
+		print "Comma(.)가 발견되지 않았습니다."
+		exit macro
+	end if
+
+	db_dir$ = left$(dbname!, dir_end%)
+	model_start% = dir_end% + 1
+	model_end% = comma% - dir_end% - 1
+
+	if layer_max% = 1 then
+		tool$ = "1L"
+	elseif layer_max% = 2 and outer%(1) = 1000 then
+		tool$ = "1L"
+	elseif layer_max% = 2 and outer%(1) <> 1000 then
+		tool$ = "2L"
+	elseif layer_max% > 3 then
+		tool$ = layer_max$ + "L"
+	end if
+	tool_no$ = ucase$(tool$)
+
+	model$ = mid$(dbname!, model_start%, model_end%)
+	model_name$ = ucase$(model$)
+
+	if model_name$ = "" then
+		print "tool_no$ or model_name$이 공백입니다. 파일명을 확인하세요."
+		exit macro
+	end if
+
+elseif pnl_dbname_type% = 4 then
+	ok% = 1
+	comma% = 0
+	for i% = 1 to len%
+		j$ = mid$(dbname!,i%,1)
+		if j$ = "\" then
+			dir_end% = i%
+		elseif j$ = "." then
+			comma% = i%
+		end if
+	next
+	if comma% = 0 then
+		print "Comma(.)가 발견되지 않았습니다."
+		exit macro
+	end if
+
+	db_dir$ = left$(dbname!, dir_end%)
+
+	customer_start% = dir_end% + 1
+	customer_start% = instr(customer_start%, dbname!, "[") + 1
+	customer_end% = instr(customer_start%, dbname!, "]")
+	customer_number$ = mid$(dbname!, customer_start%, customer_end% - customer_start%)
+	customer_number$ = ucase$(customer_number$)
+
+	tool_start% = instr(customer_end%, dbname!, "[") + 1
+	tool_end% = instr(tool_start%, dbname!, "]")
+	tool_no$ = mid$(dbname!, tool_start%, tool_end% - tool_start%)
+	tool_no$ = ucase$(tool_no$)
+
+	model_start% = tool_end% + 1
+	model_end% = comma% - model_start%
+	model$ = mid$(dbname!, model_start%, model_end%)
+	model_name$ = ucase$(model$)
+
+	if tool_no$ = "" or model_name$ = "" then
+		print "tool_no$ or model_name$이 공백입니다. 파일명을 확인하세요."
+		exit macro
+	end if
+
+end if
+
+model_name_text$ = ""
+model_len% = len(model_name$)
+for i% = 1 to model_len%
+	j$ = mid$ (model_name$, i%, 1)
+	if j$ = "_" then
+		model_name_text$ = model_name_text$ + "-"
+	else
+		model_name_text$ = model_name_text$ + j$
+	end if
+next
+
+pcb_name$ = right$(save$,3)

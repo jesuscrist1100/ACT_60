@@ -1,0 +1,144 @@
+press_file$ = temp_export_dir$ + model_name$ + "_press"
+
+if file_work$ = "write" then
+	if fileexists (press_file$) then
+		open press_file$ for input as #1
+			line input #1, input_data$
+			line input #1, input_data$
+			line input #1, input_data$
+			line input #1, input_data$
+			line input #1, input_data$
+			line input #1, input_data$
+			if delivery$ = "" then
+				delivery$ = input_data$
+			end if
+			line input #1, input_data$
+			if working_pnl_ea$ = "" then
+				working_pnl_ea$ = input_data$
+			end if
+			working_pnl_ea% = working_pnl_ea$
+			line input #1, input_data$
+			if thickness$ = "" then
+				thickness$ = input_data$
+			end if
+			line input #1, input_data$
+			if surface_treat$ = "" then
+				surface_treat$ = input_data$
+			end if
+			line input #1, input_data$
+			if psr_color$ = "" then
+				psr_color$ = input_data$
+			end if
+			line input #1, input_data$
+			if silk_color$ = "" then
+				silk_color$ = input_data$
+			end if
+			line input #1, input_data$
+			if customer$ = "" then
+				customer$ = input_data$
+			end if
+			line input #1, input_data$
+			if delivery_ea$ = "" then
+				delivery_ea$ = input_data$
+			end if
+			line input #1, input_data$
+			if adding_text$ = "" then
+				adding_text$ = input_data$
+			end if
+			line input #1, input_data$
+			if outer_copper_1$ = "" then
+				outer_copper_1$ = input_data$
+			end if
+			line input #1, input_data$
+			if inner_copper_1$ = "" then
+				inner_copper_1$ = input_data$
+			end if
+			line input #1, input_data$
+			if inner_copper_1$ = "" then
+				append_spec_2$ = input_data$
+			end if
+		close #1
+		kill press_file$
+	end if
+
+	open press_file$ for output as #1
+		print #1, pcb_xarea$
+		print #1, pcb_yarea$
+		if dummy_rotation% <> 2 then
+		  if layer_max% < 3 then
+				ex_panel_xsize# = pcb_xarea# + 15
+				ex_panel_ysize# = pcb_yarea# + 20
+				if less_than_04% = 1 then
+					ex_panel_xsize# = pcb_xarea# + 20
+					ex_panel_ysize# = pcb_yarea# + 30
+				end if
+			elseif layer_max% = 4 then
+				ex_panel_xsize# = pcb_xarea# + 25
+				ex_panel_ysize# = pcb_yarea# + 30
+			elseif layer_max% > 5 then
+				ex_panel_xsize# = pcb_xarea# + 35
+				ex_panel_ysize# = pcb_yarea# + 40
+		  end if	
+		elseif dummy_rotation% = 2 then
+		  if layer_max% < 3 then
+				ex_panel_xsize# = pcb_xarea# + 20
+				ex_panel_ysize# = pcb_yarea# + 15
+				if less_than_04% = 1 then
+					ex_panel_xsize# = pcb_xarea# + 30
+					ex_panel_ysize# = pcb_yarea# + 20
+				end if
+			elseif layer_max% = 4 then
+				ex_panel_xsize# = pcb_xarea# + 30
+				ex_panel_ysize# = pcb_yarea# + 20
+			elseif layer_max% > 5 then
+				ex_panel_xsize# = pcb_xarea# + 40
+				ex_panel_ysize# = pcb_yarea# + 35
+		  end if	
+		end if
+
+		ex_panel_xs$ = ex_panel_xsize#
+		ex_panel_xsize$ = left$ (ex_panel_xs$, 5)
+		ex_panel_ys$ = ex_panel_ysize#
+		ex_panel_ysize$ = left$ (ex_panel_ys$, 5)
+	
+		print #1, ex_panel_xsize$
+		print #1, ex_panel_ysize$
+		print #1, stack_dist_y$
+		print #1, delivery$
+		print #1, working_pnl_ea$
+		print #1, thickness$
+		print #1, surface_treat$
+		print #1, psr_color$
+		print #1, silk_color$
+		print #1, customer$
+		print #1, delivery_ea$
+		print #1, adding_text$
+		print #1, outer_copper_1$
+		print #1, inner_copper_1$
+		print #1, append_spec_2$
+	close #1
+	
+elseif file_work$ = "read" then
+	if fileexists (press_file$) then
+		open press_file$ for input as #1
+			line input #1, pcb_xarea$
+			line input #1, pcb_yarea$
+			line input #1, ex_panel_xsize$
+			line input #1, ex_panel_ysize$
+			line input #1, stack_dist_y$
+			line input #1, delivery$
+			line input #1, working_pnl_ea$
+			working_pnl_ea% = working_pnl_ea$
+			line input #1, thickness$
+			line input #1, surface_treat$
+			line input #1, psr_color$
+			line input #1, silk_color$
+			line input #1, customer$
+			line input #1, delivery_ea$
+			line input #1, adding_text$
+			line input #1, outer_copper_1$
+			line input #1, inner_copper_1$
+			line input #1, append_spec_2$
+		close #1
+	end if
+end if

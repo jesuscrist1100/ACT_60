@@ -1,0 +1,95 @@
+;;== move nth_mask
+''== export nth
+if exclude_nth% = 1 and nth_layer% <> 1000 then
+	setlayer@ nth_layer%
+	layer_alloff@ 1
+	nth_output_file$ = temp_export_dir$ + model_name$ + "_nth"
+	!include "c:\act_60\scr(main)\setup.scr"
+	setup_fmtunit@ 0,1
+	setup_fmtdigits@ 0,3,3
+	setup_fmtmode@ 0,0
+	setup_fmtzero@ 0,2
+	exportgbrfile@ nth_layer%,-1,nth_output_file$
+
+	;;== NTH의 좌표 얻기
+	open nth_output_file$ for input as #1
+		check_out% = 0
+		;;== 시작점 잡기
+		do
+			line input #1, input_data$
+			if input_data$ = "%LPD*%" then
+				check_out% = 1
+			end if
+		loop until check_out% = 1
+
+		;;== 좌표데이터
+		nth_count% = 0
+		do
+			print_msg "Analyze dcode & Coordinate"
+			first_coordnate$ = ""
+			do
+				line input #1, input_data$
+				l4$ = left$ (input_data$, 4)
+				r4$ = right$ (input_data$, 4)
+				length% = len (input_data$)
+				if r4$ <> "M02*" then
+					if r4$ = "D03*" then
+						cut% = length% - 4
+						first_coord$ = left$ (input_data$, cut%)
+					end if
+					if first_coord$ <> "" then
+						f_coord_length% = len (first_coord$)
+						p1_x_start% = instr(1, first_coord$, "X") + 1
+						p1_x_end% = instr(p1_x_start%, first_coord$, "Y") - 1
+						p1_x_length% = p1_x_end% - p1_x_start% + 1
+						p1_x$ = mid$ (first_coord$, p1_x_start%,p1_x_length%)
+						p1_x# = val(p1_x$)
+						p1_x# = p1_x# / 1000
+
+						p1_y_start% = p1_x_end% + 2
+						p1_y_length% = f_coord_length% - p1_y_start% + 1
+						p1_y$ = mid$ (first_coord$, p1_y_start%,p1_y_length%)
+						p1_y# = val(p1_y$)
+						p1_y# = p1_y# / 1000
+
+						nth_count% = nth_count% + 1
+						nth_coord_x# (nth_count%) = p1_x#
+						nth_coord_y# (nth_count%) = p1_y#
+
+						first_coord$ = ""
+					end if
+				end if
+			loop until ((left$(input_data$, 3) = "G54") or r4$ = "M02*")
+		loop until input_data$ = "M02*"
+	close #1
+
+;;== execute move
+	setlayer@ out_layer%
+	layer_alloff@ 1
+	for layer% = 1 to 2
+		if mask%(layer%) <> 1000 then
+			if nth_mask%(layer%) = 1000 then
+				nth_mask%(layer%) = blanklayer!
+				edit_layer@ nth_mask%(layer%),10,10,4,0,nth_mask$(layer%)
+			end if
+			setlayer@ mask%(layer%)
+			layer_alloff@ 1
+
+			edit_move@
+				setsnap@ 0
+				seteditdraw@ 0
+				seteditdrill@ 0
+				edit_group@
+				for j% = 1 to nth_count%
+					box_coord_xmin# = nth_coord_x#(j%) - coord_tolerance#
+					box_coord_ymin# = nth_coord_y#(j%) - coord_tolerance#
+					box_coord_xmax# = nth_coord_x#(j%) + coord_tolerance#
+					box_coord_ymax# = nth_coord_y#(j%) + coord_tolerance#
+					axy@ box_coord_xmin#, box_coord_ymin#
+					axy@ box_coord_xmax#, box_coord_ymax#
+				next
+				movetolayer@ nth_mask%(layer%)
+			back@
+		end if
+	next
+end if

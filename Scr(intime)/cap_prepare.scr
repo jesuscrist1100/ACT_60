@@ -1,0 +1,399 @@
+;;== Job data loading
+lib_setextlib@ 1,1,0,"c:\act_60\clb\intime_job.clb"
+set_caplib@ 1
+openlibitem@ 1,"x_ray_new"
+openlibitem@ 1,"x_ray_s1"
+openlibitem@ 1,"arrow"
+openlibitem@ 1,"arrow_l"
+openlibitem@ 1,"auto"
+openlibitem@ 1,"auto_n"
+openlibitem@ 1,"masslam_auto"
+openlibitem@ 1,"masslam_auto_2"
+openlibitem@ 1,"masslam_auto_2n"
+openlibitem@ 1,"masslam_auto_n"
+openlibitem@ 1,"masslam_auto_3"
+openlibitem@ 1,"hanauto"
+openlibitem@ 1,"hanauto_n"
+openlibitem@ 1,"co2"
+openlibitem@ 1,"co2_n"
+openlibitem@ 1,"eyelet_top"
+openlibitem@ 1,"eyelet_bot"
+openlibitem@ 1,"eyelet_top_1"
+openlibitem@ 1,"eyelet_bot_1"
+openlibitem@ 1,"p_area"
+openlibitem@ 1,"p_area_n"
+openlibitem@ 1,"print"
+openlibitem@ 1,"print_n"
+openlibitem@ 1,"auto_westsea"
+openlibitem@ 1,"auto_westsea_n"
+openlibitem@ 1,"rbm"
+openlibitem@ 1,"rbm_new"
+openlibitem@ 1,"ar_check"
+openlibitem@ 1,"ar_check_p"
+openlibitem@ 1,"ar_check_p_n"
+openlibitem@ 1,"ar_check_m"
+openlibitem@ 1,"ar_check_s"
+openlibitem@ 1,"ar_check_win"
+openlibitem@ 1,"ar_check_win_n"
+openlibitem@ 1,"center_mark"
+openlibitem@ 1,"center_mark_n"
+openlibitem@ 1,"bonding2"
+openlibitem@ 1,"etch_test"
+openlibitem@ 1,"punch"
+openlibitem@ 1,"punch_n"
+
+dim regist_cu$(1 to layer_max%)
+dim regist_cu_n$(1 to layer_max%)
+dim layer_cou$(1 to layer_max%)
+for i% = 1 to layer_max%
+	i$ = i%
+	layer_cou$(i%) = "layer_cou" + i$
+	openlibitem@ 1,layer_cou$(i%)
+	regist_cu$(i%) = "regist_cu_" + i$
+	openlibitem@ 1,regist_cu$(i%)
+	regist_cu_n$(i%) = "regist_cu_n" + i$
+	openlibitem@ 1,regist_cu_n$(i%)
+next
+
+if build_up% = 1 and hot_press% > 1 then
+	dim ivh_x_ray_s$(2 to ivh_comp%)
+	for count% = 2 to ivh_comp%
+		count$ = count%
+		ivh_x_ray_s$(count%) = "x_ray_s" + count$
+		openlibitem@ 1,ivh_x_ray_s$(count%)
+	next
+end if
+
+;;== Guide loading
+x_ray_dddcode% = blankdcode!
+edit_aperture@ x_ray_dddcode%,1,3.175,3.175,0,""
+
+x_ray_dcode% = blankdcode!
+edit_aperture@ x_ray_dcode%,6,7.2,7.2,0,"x_ray_new"
+if version! <> 6.000000 then set_aperture@ x_ray_dcode%,"Custom nm:x_ray_new a:0.000000"
+
+x_ray_s_dcode% = blankdcode!
+edit_aperture@ x_ray_s_dcode%,6,3.5,3.5,0,"x_ray_s1"
+if version! <> 6.000000 then set_aperture@ x_ray_s_dcode%,"Custom nm:x_ray_s1 a:0.000000"
+
+if build_up% = 1 and hot_press% > 1 then
+	dim ivh_x_ray_s_dcode%(2 to ivh_comp%)
+	for count% = 2 to ivh_comp%
+		ivh_x_ray_s_dcode%(count%) = blankdcode!
+		edit_aperture@ ivh_x_ray_s_dcode%(count%),6,3.5,3.5,0,ivh_x_ray_s$(count%)
+		if version! <> 6.000000 then
+			cust_name$ = "Custom nm:" + ivh_x_ray_s$(count%) + " a:0.000000"
+			set_aperture@ ivh_x_ray_s_dcode%(count%),cust_name$
+		end if
+	next
+end if
+
+bonding2_dcode% = blankdcode!
+edit_aperture@ bonding2_dcode%,6,6.0,6.0,0,"bonding2"
+if version! <> 6.000000 then set_aperture@ bonding2_dcode%,"Custom nm:bonding2 a:0.000000"
+
+arrow_dcode% = blankdcode!
+edit_aperture@ arrow_dcode%,6,2.4,3.9,0,"arrow"
+if version! <> 6.000000 then set_aperture@ arrow_dcode%,"Custom nm:arrow a:0.000000"
+
+arrow_l_dcode% = blankdcode!
+edit_aperture@ arrow_l_dcode%,6,2.4,3.9,0,"arrow_l"
+if version! <> 6.000000 then set_aperture@ arrow_l_dcode%,"Custom nm:arrow_l a:0.000000"
+
+auto_westsea_dcode% = blankdcode!
+edit_aperture@ auto_westsea_dcode%,6,6,6,0,"auto_westsea"
+if version! <> 6.000000 then set_aperture@ auto_westsea_dcode%,"Custom nm:auto_westsea a:0.000000"
+
+auto_westsea_n_dcode% = blankdcode!
+edit_aperture@ auto_westsea_n_dcode%,6,8,8,0,"auto_westsea_n"
+if version! <> 6.000000 then set_aperture@ auto_westsea_n_dcode%,"Custom nm:auto_westsea_n a:0.000000"
+
+auto_dcode% = blankdcode!
+edit_aperture@ auto_dcode%,6,8,8,0,"auto"
+if version! <> 6.000000 then set_aperture@ auto_dcode%,"Custom nm:auto a:0.000000"
+
+auto_n_dcode% = blankdcode!
+edit_aperture@ auto_n_dcode%,6,8,8,0,"auto_n"
+if version! <> 6.000000 then set_aperture@ auto_n_dcode%,"Custom nm:auto_n a:0.000000"
+
+masslam_auto_dcode% = blankdcode!
+edit_aperture@ masslam_auto_dcode%,6,4.5,4.5,0,"masslam_auto"
+if version! <> 6.000000 then set_aperture@ masslam_auto_dcode%,"Custom nm:masslam_auto a:0.000000"
+
+masslam_auto_n_dcode% = blankdcode!
+edit_aperture@ masslam_auto_n_dcode%,6,4.5,4.5,0,"masslam_auto_n"
+if version! <> 6.000000 then set_aperture@ masslam_auto_n_dcode%,"Custom nm:masslam_auto_n a:0.000000"
+
+masslam_auto_2_dcode% = blankdcode!
+edit_aperture@ masslam_auto_2_dcode%,6,10.5,10.5,0,"masslam_auto_2"
+if version! <> 6.000000 then set_aperture@ masslam_auto_2_dcode%,"Custom nm:masslam_auto_2 a:0.000000"
+
+masslam_auto_3_dcode% = blankdcode!
+edit_aperture@ masslam_auto_3_dcode%,6,10.5,10.5,0,"masslam_auto_3"
+if version! <> 6.000000 then set_aperture@ masslam_auto_3_dcode%,"Custom nm:masslam_auto_3 a:0.000000"
+
+masslam_auto_2n_dcode% = blankdcode!
+edit_aperture@ masslam_auto_2n_dcode%,6,10.5,10.5,0,"masslam_auto_2n"
+if version! <> 6.000000 then set_aperture@ masslam_auto_2n_dcode%,"Custom nm:masslam_auto_2n a:0.000000"
+
+hanauto_dcode% = blankdcode!
+edit_aperture@ hanauto_dcode%,6,5,5,0,"hanauto"
+if version! <> 6.000000 then set_aperture@ hanauto_dcode%,"Custom nm:hanauto a:0.000000"
+
+hanauto_n_dcode% = blankdcode!
+edit_aperture@ hanauto_n_dcode%,6,5,5,0,"hanauto_n"
+if version! <> 6.000000 then set_aperture@ hanauto_n_dcode%,"Custom nm:hanauto_n a:0.000000"
+
+co2_dcode% = blankdcode!
+edit_aperture@ co2_dcode%,6,1.1,1.1,co2_dcode%,"co2"
+if version! <> 6.000000 then set_aperture@ co2_dcode%,"Custom nm:co2 a:0.000000"
+
+co2_n_dcode% = blankdcode!
+edit_aperture@ co2_n_dcode%,6,1.1,1.1,co2_n_dcode%,"co2_n"
+if version! <> 6.000000 then set_aperture@ co2_n_dcode%,"Custom nm:co2_n a:0.000000"
+
+eyelet_top_dcode% = blankdcode!
+edit_aperture@ eyelet_top_dcode%,6,3.4,3.4,eyelet_top_dcode%,"eyelet_top"
+if version! <> 6.000000 then set_aperture@ eyelet_top_dcode%,"Custom nm:eyelet_top a:0.000000"
+
+eyelet_bot_dcode% = blankdcode!
+edit_aperture@ eyelet_bot_dcode%,6,3.4,3.4,eyelet_bot_dcode%,"eyelet_bot"
+if version! <> 6.000000 then set_aperture@ eyelet_bot_dcode%,"Custom nm:eyelet_bot a:0.000000"
+
+eyelet_top_1_dcode% = blankdcode!
+edit_aperture@ eyelet_top_1_dcode%,6,9,9,eyelet_top_1_dcode%,"eyelet_top_1"
+if version! <> 6.000000 then set_aperture@ eyelet_top_1_dcode%,"Custom nm:eyelet_top_1 a:0.000000"
+
+eyelet_bot_1_dcode% = blankdcode!
+edit_aperture@ eyelet_bot_1_dcode%,6,9,9,eyelet_bot_1_dcode%,"eyelet_bot_1"
+if version! <> 6.000000 then set_aperture@ eyelet_bot_1_dcode%,"Custom nm:eyelet_bot_1 a:0.000000"
+
+p_area_dcode% = blankdcode!
+edit_aperture@ p_area_dcode%,6,5.5,5.5,p_area_dcode%,"p_area"
+if version! <> 6.000000 then set_aperture@ p_area_dcode%,"Custom nm:p_area a:0.000000"
+
+p_area_n_dcode% = blankdcode!
+edit_aperture@ p_area_n_dcode%,6,5.5,5.5,p_area_n_dcode%,"p_area_n"
+if version! <> 6.000000 then set_aperture@ p_area_n_dcode%,"Custom nm:p_area_n a:0.000000"
+
+print_dcode% = blankdcode!
+edit_aperture@ print_dcode%,6,8,8,print_dcode%,"print"
+if version! <> 6.000000 then set_aperture@ print_dcode%,"Custom nm:print a:0.000000"
+
+print_n_dcode% = blankdcode!
+edit_aperture@ print_n_dcode%,6,5.7,5.7,print_n_dcode%,"print_n"
+if version! <> 6.000000 then set_aperture@ print_n_dcode%,"Custom nm:print_n a:0.000000"
+
+auto_westsea_dcode% = blankdcode!
+edit_aperture@ auto_westsea_dcode%,6,8,8,auto_westsea_dcode%,"auto_westsea"
+if version! <> 6.000000 then set_aperture@ auto_westsea_dcode%,"Custom nm:auto_westsea a:0.000000"
+
+auto_westsea_n_dcode% = blankdcode!
+edit_aperture@ auto_westsea_n_dcode%,6,8,8,auto_westsea_n_dcode%,"auto_westsea_n"
+if version! <> 6.000000 then set_aperture@ auto_westsea_n_dcode%,"Custom nm:auto_westsea_n a:0.000000"
+
+print_silk_dcode% = blankdcode!
+edit_aperture@ print_silk_dcode%,6,5.7,5.7,print_silk_dcode%,"print_silk"
+if version! <> 6.000000 then set_aperture@ print_silk_dcode%,"Custom nm:print_silk a:0.000000"
+
+punch_dcode% = blankdcode!
+edit_aperture@ punch_dcode%,6,5,5,punch_dcode%,"punch"
+if version! <> 6.000000 then set_aperture@ punch_dcode%,"Custom nm:punch a:0.000000"
+
+punch_n_dcode% = blankdcode!
+edit_aperture@ punch_n_dcode%,6,5,5,punch_n_dcode%,"punch_n"
+if version! <> 6.000000 then set_aperture@ punch_n_dcode%,"Custom nm:punch_n a:0.000000"
+
+rbm_dcode% = blankdcode!
+edit_aperture@ rbm_dcode%,6,12,12,rbm_dcode%,"rbm"
+if version! <> 6.000000 then set_aperture@ rbm_dcode%,"Custom nm:rbm a:0.000000"
+
+rbm_new_dcode% = blankdcode!
+edit_aperture@ rbm_new_dcode%,6,20,50,rbm_new_dcode%,"rbm_new"
+if version! <> 6.000000 then set_aperture@ rbm_new_dcode%,"Custom nm:rbm_new a:0.000000"
+
+ar_check_dcode% = blankdcode!
+edit_aperture@ ar_check_dcode%,6,5,5,ar_check_dcode%,"ar_check"
+if version! <> 6.000000 then set_aperture@ ar_check_dcode%,"Custom nm:ar_check a:0.000000"
+
+ar_check_p_dcode% = blankdcode!
+edit_aperture@ ar_check_p_dcode%,6,3,3,ar_check_p_dcode%,"ar_check_p"
+if version! <> 6.000000 then set_aperture@ ar_check_p_dcode%,"Custom nm:ar_check_p a:0.000000"
+
+ar_check_p_n_dcode% = blankdcode!
+edit_aperture@ ar_check_p_n_dcode%,6,5,5,ar_check_p_n_dcode%,"ar_check_p_n"
+if version! <> 6.000000 then set_aperture@ ar_check_p_n_dcode%,"Custom nm:ar_check_p_n a:0.000000"
+
+ar_check_m_dcode% = blankdcode!
+edit_aperture@ ar_check_m_dcode%,6,3.2,3.2,ar_check_m_dcode%,"ar_check_m"
+if version! <> 6.000000 then set_aperture@ ar_check_m_dcode%,"Custom nm:ar_check_m a:0.000000"
+
+ar_check_s_dcode% = blankdcode!
+edit_aperture@ ar_check_s_dcode%,6,3.7,3.7,ar_check_s_dcode%,"ar_check_s"
+if version! <> 6.000000 then set_aperture@ ar_check_s_dcode%,"Custom nm:ar_check_s a:0.000000"
+
+ar_check_win_dcode% = blankdcode!
+edit_aperture@ ar_check_win_dcode%,6,1.3,1.3,ar_check_win_dcode%,"ar_check_win"
+if version! <> 6.000000 then set_aperture@ ar_check_win_dcode%,"Custom nm:ar_check_win a:0.000000"
+
+ar_check_win_n_dcode% = blankdcode!
+edit_aperture@ ar_check_win_n_dcode%,6,5,5,ar_check_win_n_dcode%,"ar_check_win_n"
+if version! <> 6.000000 then set_aperture@ ar_check_win_n_dcode%,"Custom nm:ar_check_win_n a:0.000000"
+
+center_mark_dcode% = blankdcode!
+edit_aperture@ center_mark_dcode%,6,11,2,center_mark_dcode%,"center_mark"
+if version! <> 6.000000 then set_aperture@ center_mark_dcode%,"Custom nm:center_mark a:0.000000"
+
+center_mark_n_dcode% = blankdcode!
+edit_aperture@ center_mark_n_dcode%,6,11,2, center_mark_n_dcode%,"center_mark_n"
+if version! <> 6.000000 then set_aperture@	center_mark_n_dcode%,"Custom nm:center_mark_n a:0.000000"
+
+center_mark90_dcode% = blankdcode!
+edit_aperture@ center_mark90_dcode%,6,2,11,center_mark90_dcode%,"center_mark90"
+if version! <> 6.000000 then set_aperture@	center_mark90_dcode%,"Custom nm:center_mark90 a:0.000000"
+
+center_mark90_n_dcode% = blankdcode!
+edit_aperture@ center_mark90_n_dcode%,6,2,11,center_mark90_n_dcode%,"center_mark90_n"
+if version! <> 6.000000 then set_aperture@	center_mark90_n_dcode%,"Custom nm:center_mark90_n a:0.000000"
+
+etch_test_dcode% = blankdcode!
+edit_aperture@ etch_test_dcode%,6,20,4,etch_test_dcode%,"etch_test"
+if version! <> 6.000000 then set_aperture@	etch_test_dcode%,"Custom nm:etch_test a:0.000000"
+
+dim regist_cu%(1 to layer_max%)
+dim regist_cu_n%(1 to layer_max%)
+dim layer_cou%(1 to layer_max%)
+for i% = 1 to layer_max%
+	cu_size# = 0.25 + ((i% - 1) * 0.9)
+	regist_cu%(i%) = blankdcode!
+	edit_aperture@ regist_cu%(i%),6,cu_size#,cu_size#,regist_cu%(i%),regist_cu$(i%)
+	if version! <> 6.000000 then
+		cust_name$ = "Custom nm:" + regist_cu$(i%) + " a:0.000000"
+		set_aperture@ regist_cu%(i%),cust_name$
+	end if
+
+	cu_size# = 0.25 + ((i% - 1) * 0.9) + 0.5
+	regist_cu_n%(i%) = blankdcode!
+	edit_aperture@ regist_cu_n%(i%),6,cu_size#,cu_size#,regist_cu_n%(i%),regist_cu_n$(i%)
+	if version! <> 6.000000 then
+		cust_name$ = "Custom nm:" + regist_cu_n$(i%) + " a:0.000000"
+		set_aperture@ regist_cu_n%(i%), cust_name$
+	end if
+	layer_cou%(i%) = blankdcode!
+	edit_aperture@ layer_cou%(i%),6,4,4,layer_cou%(i%),layer_cou$(i%)
+	if version! <> 6.000000 then
+		cust_name$ = "Custom nm:" +layer_cou$(i%) + " a:0.000000"
+		set_aperture@ layer_cou%(i%),cust_name$
+	end if
+next
+
+inner_auto_fiducial_even_dcode% = blankdcode!
+edit_aperture@ inner_auto_fiducial_even_dcode%,7,5,1,inner_auto_fiducial_even_dcode%,""
+
+inner_auto_fiducial_odd_dcode% = blankdcode!
+edit_aperture@ inner_auto_fiducial_odd_dcode%,1,3,3,inner_auto_fiducial_odd_dcode%,""
+
+;;== Pre guide loading
+x_ray_d% = blankdcode!
+edit_aperture@ x_ray_d%,2,10,10,x_ray_d%,""
+x_ray_s_d% = blankdcode!
+edit_aperture@ x_ray_s_d%,2,10,10,x_ray_s_d%,""
+bonding2_d% = blankdcode!
+edit_aperture@ bonding2_d%,2,12,12,bonding2_d%,""
+arrow_d% = blankdcode!
+edit_aperture@ arrow_d%,2,4,4,arrow_d%,""
+auto_d% = blankdcode!
+edit_aperture@ auto_d%,2,8,8,auto_d%,""
+masslam_auto_d% = blankdcode!
+edit_aperture@ masslam_auto_d%,2,4.5,4.5,0,""
+masslam_auto_n_d% = blankdcode!
+edit_aperture@ masslam_auto_n_d%,2,4.5,4.5,0,""
+masslam_auto_2_d% = blankdcode!
+edit_aperture@ masslam_auto_2_d%,2,10.5,10.5,0,""
+masslam_auto_3_d% = blankdcode!
+edit_aperture@ masslam_auto_3_d%,2,10.5,10.5,0,""
+masslam_auto_2n_d% = blankdcode!
+edit_aperture@ masslam_auto_2n_d%,2,10.5,10.5,0,""
+hanauto_d% = blankdcode!
+edit_aperture@ hanauto_d%,2,4,4,hanauto_d%,""
+co2_d% = blankdcode!
+edit_aperture@ co2_d%,2,1.1,1.1,co2_d%,""
+eyelet_top_d% = blankdcode!
+edit_aperture@ eyelet_top_d%,2,9,9,eyelet_top_d%,""
+p_area_d% = blankdcode!
+edit_aperture@ p_area_d%,2,5.5,5.5,p_area_d%,""
+print_d% = blankdcode!
+edit_aperture@ print_d%,2,8,8,print_d%,""
+print_m_d% = blankdcode!
+edit_aperture@ print_m_d%,2,5.1,5.1,print_m_d%,""
+punch_d% = blankdcode!
+edit_aperture@ punch_d%,2,7,7,punch_d%,""
+punch_innd% = blankdcode!
+edit_aperture@ punch_innd%,2,7,7,punch_innd%,""
+punch_m_d% = blankdcode!
+edit_aperture@ punch_m_d%,2,7,7,punch_m_d%,""
+rbm_d% = blankdcode!
+edit_aperture@ rbm_d%,2,7.5,7.5,rbm_d%,""
+rbm_ds_d% = blankdcode!
+edit_aperture@ rbm_ds_d%,3,15,17,rbm_ds_d%,""
+rbm_new_d% = blankdcode!
+edit_aperture@ rbm_new_d%,3,15,49.5,rbm_new_d%,""
+ar_check_d% = blankdcode!
+edit_aperture@ ar_check_d%,2,4.5,4.5,ar_check_d%,""
+ar_check_p_d% = blankdcode!
+edit_aperture@ ar_check_p_d%,2,4.5,4.5,ar_check_p_d%,""
+ar_check_m_d% = blankdcode!
+edit_aperture@ ar_check_m_d%,2,5,5,ar_check_m_d%,""
+center_mark_d% = blankdcode!
+edit_aperture@ center_mark_d%,3,10.5,1.5,center_mark_d%,""
+center_mark90_d% = blankdcode!
+edit_aperture@ center_mark90_d%,3,1.5,10.5,center_mark90_d%,""
+print_ddcode% = blankdcode!
+edit_aperture@ print_ddcode%,1,3.2,3.2,print_ddcode%,""
+
+etch_test_d% = blankdcode!
+edit_aperture@ etch_test_d%,3,20,4,etch_test_d%,""
+
+txt_dlcode% = blankdcode!
+edit_aperture@ txt_dlcode%,2,5.7,5.7,txt_dlcode%,""
+
+;; 전해 도금선
+elec_line% = blankdcode!
+edit_aperture@ elec_line%,1,1,1,elec_line%,""
+elec_xpad_size# = panel_xdummy# - 1
+
+elec_xpad% = blankdcode!
+edit_aperture@ elec_xpad%,2,elec_xpad_size#,elec_xpad_size#,elec_xpad%,""
+elec_ypad_size# = panel_ydummy# - 1
+elec_ypad% = blankdcode!
+edit_aperture@ elec_ypad%,2,elec_ypad_size#,elec_ypad_size#,elec_ypad%,""
+
+if panel_xdummy# <= 10 then
+	elec_mask_size# = panel_xdummy# - 1
+elseif panel_xdummy# > 10 then
+	elec_mask_size# = 9
+end if
+elec_mask% = blankdcode!
+edit_aperture@ elec_mask%,2,elec_mask_size#,elec_mask_size#,elec_mask%,""
+
+layer_cou_d% = blankdcode!
+edit_aperture@ layer_cou_d%,2,4,4,layer_cou_d%,""
+check_hole_d% = blankdcode!
+edit_aperture@ check_hole_d%,2,6.35,6.35,check_hole_d%,""
+regist_cu_d% = blankdcode!
+cu_size# = 0.65 + ((layer_max% - 1) * 0.9) + 0.4
+edit_aperture@ regist_cu_d%,2,cu_size#,cu_size#,regist_cu_d%,""
+layer_cou_d% = blankdcode!
+edit_aperture@ layer_cou_d%,2,4,4,layer_cou_d%,""
+
+apptext_dcode% = blankdcode!
+edit_aperture@ apptext_dcode%,1,0.3,0.3,apptext_dcode%,""
+txt_dlcode% = blankdcode!
+edit_aperture@ txt_dlcode%,2,5.7,5.7,txt_dlcode%,""
+temp_dcode% = blankdcode!
+edit_aperture@ temp_dcode%,1,0.2,0.2,temp_dcode%,""
+temp1_dcode% = blankdcode!
+edit_aperture@ temp1_dcode%,1,0.6,0.6,temp1_dcode%,""
+
+
+;;== End of job data loading

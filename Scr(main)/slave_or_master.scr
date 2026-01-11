@@ -1,0 +1,11 @@
+;;== slave or master
+slave_mode_file$ = "C:\ACT_60\Tools\slave"
+;;== slave mode 인지 확인 하고, 슬레이브가 아닐때는 직접실행으로 간주
+slave_mode% = 0
+if fileexists(slave_mode_file$) = 1 then
+	open slave_mode_file$ for input as #255
+		line input #255, input_data$
+	close #255
+	slave_mode% = input_data$
+end if
+slave_mode$ = slave_mode%

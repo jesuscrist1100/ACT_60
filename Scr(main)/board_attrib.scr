@@ -1,0 +1,29 @@
+;;== Board attribute
+if caminfo_file_exist% = 0 then
+	hot_press% = 1
+	via_type% = 1
+	large_window% = 0
+
+	if build_up% = 1 then
+		hot_press1$ = "1È¸"; hot_press2$ = "2È¸"; hot_press3$ = "3È¸"; hot_press4$ = "ÀÌ»ó?"
+		via_type1$ = "Normal Via"; via_type2$ = "O-Ring Via"; via_type3$ = "Stack Via"
+		openform #1,40,7, "ºôµå¾÷ Á¤º¸", character, ok
+			addform #1,1,1, "ÀûÃþÈ½¼ö¼±ÅÃ", print, 30
+			addform #1,2,2, "", choice, hot_press%,hot_press1$,hot_press2$,hot_press3$,hot_press4$
+			addform #1,20,1, "ºôµå¾÷Å¸ÀÔ", print, 30
+			addform #1,20,2, "", choice, via_type%,via_type1$,via_type2$,via_type3$
+		displayform #1
+		deleteform #1
+
+		if hot_press% = 4 then
+			openform #1,40,3, "ÀûÃþÈ½¼öÀÔ·Â", character, ok
+			addform #1, 1, 1, "ÀûÃþÈ½¼ö : ", Input, hot_press%, 1 to 10
+			displayform #1
+			deleteform #1
+		end if
+	end if
+	if (hot_press% > 1) and (ivh_comp% = 0) then
+		ivh_comp% = hot_press%; ivh_sold% = layer_max% - ivh_comp% + 1
+	end if
+end if
+

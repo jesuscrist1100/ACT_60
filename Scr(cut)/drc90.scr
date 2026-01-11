@@ -1,0 +1,60 @@
+;;==== DRC 90
+input_file2$ = temp_export_dir$ + model_name$ + "error2.drc"
+
+setup_fmtunit@ 0,1
+setup_fmtdigits@ 0,3,6
+setup_fmtzero@ 0,2
+setresolution@ 100000
+
+util_drc@
+	drc_seterrorfile@ input_file$
+	drc_deletefile@ input_file$
+
+	drc_Set_Trk2Trk_Test@ 0,0
+	drc_Set_Trk2Pad_Test@ 0,1
+
+	if mask_to_pattern_cut% = 0 then
+		drc_Set_Pad2Pad_Test@ 0,1
+	end if
+
+	for i% = 0 to highestlayer!
+		drc_Delete_Drc_Lyr@ 0,i%,-1,0
+	next
+	drc_Add_Drc_Lyr_To_Pass@ 0,app_layer%,-1,0
+
+	drc_Set_Trk2Trk_Val@ 0,cut_size#
+	drc_Set_Trk2Pad_Val@ 0,cut_size#
+	if mask_to_pattern_cut% = 0 then
+		drc_Set_Pad2Pad_Val@ 0,cut_size#
+	end if
+
+	axy@ pcb_xmin#,pcb_ymin#
+	axy@ pcb_xmax#,pcb_ymax#
+
+	drc_deleteall@
+	drc_NetlistExtract@
+	drc_Run_Pass@ 0
+end@
+
+current_make_error_layer_file$ = temp_export_dir$ + "current_make_error_layer_file"
+if fileexists (progress_text_file$) then
+	kill current_make_error_layer_file$
+end if
+open current_make_error_layer_file$ for output as #1
+	_print #1, model_name$
+close #1
+;;==
+
+execute_file$ = "C:\ACT_60\Tools\create_drc_error_layer.exe"
+winexec execute_file$
+
+suspend "Stop!!!"
+
+find_drcmakelayer@ drc_error_layer$
+
+report_init_sorting@
+report_drc_save@ 0,0,0,input_file2$
+
+execute_file$ = "C:\ACT_60\Tools\close_drc_panel.exe"
+wincall execute_file$
+

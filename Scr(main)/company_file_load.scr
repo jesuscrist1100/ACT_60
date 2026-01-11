@@ -1,0 +1,60 @@
+;;== Information file load
+company_file$ = "C:\ACT_60\Tools\company.info"
+if fileexists (company_file$) then
+	company_file_exist% = 1
+else
+	company_file_exist% = 0
+end if
+if company_file_exist% = 1 then
+	open company_file$ for input as #100
+		input #100, company_name$
+	close #100
+end if
+
+db_name$ = dbname!
+company_name$ = lcase$(company_name$)
+
+if db_name$ <> "" then
+	if company_list_dim% = 0 then
+		company_list_max% = 8
+		dim company_list$(1 to company_list_max%)
+		company_list$(1) = "dmt"
+		company_list$(2) = "gaon"
+		company_list$(3) = "hwanduk"
+		company_list$(4) = "intime"
+		company_list$(5) = "mjt"
+		company_list$(6) = "eunsung"
+		company_list$(7) = "hado"
+		company_list$(8) = "plustech"
+		company_list_dim% = 1
+	end if
+	current_folder$ = "c:\act_60\scr(main)\scrtemp\current_folder"
+	open current_folder$ for output as #1
+		print #1, dbname!
+	close #1
+	
+	db_name$ = dbname!
+	
+	db_name$ = lcase$(db_name$)
+
+	ok% = 1
+	for temp% = 1 to len%
+		j$ = mid$ (dbname!, temp%, 1)
+		if j$ = "\" then
+			dir_end% = temp%
+			to_start% = temp% + 1
+		elseif j$ = "." then
+			comma% = temp%
+			to_end% = comma% - to_start%
+		end if
+	next
+	db_dir_temp$ = left$ (dbname!, dir_end%)
+
+	if db_dir_temp$ <> "" then
+		for company_count% = 1 to company_list_max%
+			if instr(1, db_dir_temp$, company_list$(company_count%)) <> 0 then
+				company_name$ = company_list$(company_count%)
+			end if
+		next
+	end if
+end if

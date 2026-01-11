@@ -1,0 +1,23 @@
+;;== hwanduk panel
+openform #1,40,7, "HWANDUK SCRIPT", character, ok
+	addform #1, 2, 0, "PANEL", PRINT
+	addform #1, 2, 1, "PANEL", check, panel_play_1%
+	addform #1, 2, 2, "AOI export (Already Exported)", check, panel_play_2%
+	addform #1, 2, 3, "SCALE export", check, panel_play_3%
+	addform #1, 2, 4, "FILM export", check, panel_play_4%
+	addform #1, 2, 5, "METAL export (Already Exported)", check, panel_play_5%
+displayform #1
+deleteform #1
+
+if panel_play_1% = 1 then
+	macro_play "C:\ACT_60\Scr(hwanduk)\panelize.scr"
+elseif panel_play_2% = 1 then
+	macro_play "C:\ACT_60\Scr(hwanduk)\export_aoi.scr"
+elseif panel_play_3% = 1 then
+	macro_play "C:\ACT_60\Scr(hwanduk)\scale_export.scr"
+elseif panel_play_4% = 1 then
+	macro_play "C:\ACT_60\Scr(hwanduk)\film_export.scr"
+elseif panel_play_5% = 1 then
+	metal_export% = 1
+	!include "C:\ACT_60\Scr(hwanduk)\export_bbt.scr"
+end if

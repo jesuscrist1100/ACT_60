@@ -1,0 +1,6 @@
+;;== dim border coord
+if border_coord_dim% = 0 then
+	dim border_coord_dim_x# (200000)
+	dim border_coord_dim_y# (200000)
+	border_coord_dim% = 1
+end if

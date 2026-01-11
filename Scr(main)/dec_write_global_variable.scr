@@ -1,0 +1,16 @@
+;;== Write global_variable
+open g_var_output_file$ for output as #1
+	print_msg "Write Global Variable."
+	_print # 1, app_dcode$
+	_print # 1, etch_componsation$
+	_print # 1, segment_size$
+	_print # 1, etch_step$
+	_print # 1, min_space$
+	_print # 1, min_width$
+	_print # 1, etch_size$
+	_print # 1, app_dcode_size$
+	_print # 1, etch_dcode$
+	_print # 1, etch_dist$
+	_print # 1, method$
+close # 1
+

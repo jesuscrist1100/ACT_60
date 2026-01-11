@@ -1,0 +1,77 @@
+;;== touch select
+;;== input :  select_layer%, reference_layer%
+;;== output : touch_line to reference_layer%
+;;== 영역에 폴리곤 채우기
+setlayer@ reference_layer%
+layer_alloff@ 1
+
+polylayer@ -1
+polyfilldcode@ 10
+polyclearance@ 0.0000
+polyfillpattern@ "SOLID"
+polyfillmethod@ "RASTER"
+polyaddtype@ "DRAWBORDER"
+polycenterline@ "No"
+polydeleteislands@ "No"
+add_poly_pouring@
+	axy@ pcb_xstart#-5,pcb_ystart#-5
+	axy@ pcb_xend#+5,pcb_ystart#-5
+	axy@ pcb_xend#+5,pcb_yend#+5
+	axy@ pcb_xstart#-5,pcb_yend#+5
+back@
+back@
+
+;;== 폴리곤 제외 지우기
+edit_delete@
+	setbydcode@ ""
+	setbytoolref@ ""
+	setbytabid@ ""
+	set_polyraster_filter@ 0
+	set_polyvector_filter@ 0
+	set_polyoutline_filter@ 0
+	edit_selectall2@
+delete_edits@ 4,1
+back@
+
+setlayer@ select_layer%
+layer_alloff@ 1
+edit_copy@
+	edit_selectall2@
+	setcoplayer@ reference_layer%,1
+	copy_to_layer@
+back@
+
+;;== covered_data로 필요 없는 라인 지움
+setlayer@ reference_layer%
+layer_alloff@ 1
+
+if trimming_ground% = 0 then
+	util_remove_covered_data@
+		remove_covered_data_layer@ 0.0020,0,0,0
+	back@
+
+elseif trimming_ground% = 1 then
+	util_remove_covered_data@
+	remove_covered_data_layer@ 0.0020,0,0,1
+	back@
+
+	untouch_layer% = highestlayer!
+	setlayer@ untouch_layer%
+	layer_alloff@ 1
+	edit_layer@ untouch_layer%,0,0,4,1, "untouch"
+
+	setlayer@ reference_layer%
+	layer_alloff@ 1
+end if
+
+;;== 폴리곤 제외 지우기
+edit_delete@
+	setbydcode@ "-10:99999"
+	setbytoolref@ ""
+	setbytabid@ ""
+	set_polyraster_filter@ 1
+	set_polyvector_filter@ 1
+	set_polyoutline_filter@ 1
+	edit_selectall2@
+delete_edits@ 4,1
+back@

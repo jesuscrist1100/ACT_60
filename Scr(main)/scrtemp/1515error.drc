@@ -1,0 +1,74 @@
+>>>>>>>>>>>> DRC report file <<<<<<<<<<<<
+Design         : c:\1\1515land_cut_execute.pcb
+Time/Date      : Wed Jan 07 16:58:10 2026
+Units          : Millimeters
+==========  DRC Rules for RUN  ==========
+Track To Pad   : min. Clearance: 0.15 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Wed Jan 07 16:58:10 2026
+
+-----------------------------------------
+-----------------------------------------
+Track To Pad   : min. Clearance: 0.15 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 0
+=============  END DRC Run  =============
+
+==========  DRC Rules for RUN  ==========
+Pad To Pad     : min. Clearance: 0.15 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Wed Jan 07 16:58:11 2026
+
+-----------------------------------------
+Pad To Pad Distance:<0.09969> @
+  (83.589638:15.27175) Net:"$Net429" - (83.190:15.400) Net:"$Net0"
+Pad To Pad Distance:<0.100514> @
+  (82.789538:15.27175) Net:"$Net430" - (83.190:15.400) Net:"$Net0"
+-----------------------------------------
+Pad To Pad     : min. Clearance: 0.15 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:01
+Number of violations : 2
+=============  END DRC Run  =============
+
+
+Design         : c:\1\1515land_cut_execute.pcb
+Start Time/Date: Wed Jan 07 16:58:10 2026
+End   Time/Date: Wed Jan 07 16:58:12 2026
+Total Time -  0:02
+>>>>>>>>>>>> END report file <<<<<<<<<<<<
+>
+>
+>   END OF PREVIOUS FILE
+>
+>
+>>>>>>>>>>>> DRC report file <<<<<<<<<<<<
+Design         : c:\1\1515land_cut_execute.pcb
+Time/Date      : Wed Jan 07 16:58:10 2026
+Units          : Millimeters
+==========  DRC Rules for RUN  ==========
+Track To Track : min. Clearance: 0.15 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Start Time     : Wed Jan 07 16:58:10 2026
+
+-----------------------------------------
+-----------------------------------------
+Track To Track : min. Clearance: 0.15 mm.
+Pass           : UNKNOWN PASS
+Layer          : L1:TOP
+Time to check -  0:00
+Number of violations : 0
+=============  END DRC Run  =============
+
+
+Design         : c:\1\1515land_cut_execute.pcb
+Start Time/Date: Wed Jan 07 16:58:10 2026
+End   Time/Date: Wed Jan 07 16:58:10 2026
+Total Time -  0:00
+>>>>>>>>>>>> END report file <<<<<<<<<<<<

@@ -1,0 +1,102 @@
+;;== Border Layer Edit
+if copy_fiducial_to_border% = 1 and fiducial_layer% <> 1000 then
+  setlayer@ fiducial_layer%
+  layer_alloff@ 1
+  edit_copy@
+    edit_selectall2@
+    setcoplayer@ border_layer%,1
+  copy_to_layer@
+  back@
+  setlayer@ border_layer%
+  layer_alloff@ 1
+
+  edit_removelyr@ fiducial_layer%
+end if
+
+setlayer@ border_layer%
+layer_alloff@ 1
+
+;;== Adding text
+txtr$ = model_name$ + "/INFO/" + korean_date$ + "/" + operator$ + "/" + pcb_xarea$ + "X" + pcb_yarea$ + "/[MJT]"
+
+text_font$ = "roman.efn"; text_height# = 3.5; text_fitting% = 0; text_mirror% = 0
+!include "c:\act_60\scr(main)\text_setting.scr"
+
+setdcode@ apptext_dcode%
+update_dcodebar@
+add_text@
+  addtext@ txt_pos_r_x#,txt_pos_r_y1#,txt_pos_r_x#,txt_pos_r_y2#,txtr$
+back@
+
+;;== °¡ÀÌµå »ðÀÔ
+if layer_max% > 3 then
+  setdcode@ x_ray_dcode%
+  update_dcodebar@
+  add_flash@
+    axy@ x_ray_x1#,x_ray_y1#
+    axy@ x_ray_x1#,x_ray_y2#
+    axy@ x_ray_x2#,x_ray_y1#
+  back@
+end if
+
+setdcode@ punch_dcode%
+if punch_direction% = 1 then
+  add_flash@
+    axy@ punchdu_x1#,punchdu_y1#
+    axy@ punchdu_x2#,punchdu_y1#
+    axy@ punchdu_x4#,punchdu_y1#
+    axy@ punchdu_x5#,punchdu_y1#
+
+    axy@ punchdu_x6#,punchdu_y1#
+    axy@ punchdu_x8#,punchdu_y1#
+    axy@ punchdu_x9#,punchdu_y1#
+
+    axy@ punchdu_x1#,punchdu_y2#
+    axy@ punchdu_x3#,punchdu_y2#
+    axy@ punchdu_x4#,punchdu_y2#
+
+    axy@ punchdu_x7#,punchdu_y2#
+    axy@ punchdu_x9#,punchdu_y2#
+    axy@ punchdu_x10#,punchdu_y2#
+  back@
+elseif punch_direction% = 2 then
+  add_flash@
+    axy@ punchlr_x1#,punchlr_y1#
+    axy@ punchlr_x1#,punchlr_y2#
+    axy@ punchlr_x1#,punchlr_y4#
+    axy@ punchlr_x1#,punchlr_y5#
+
+    axy@ punchlr_x1#,punchlr_y6#
+    axy@ punchlr_x1#,punchlr_y8#
+    axy@ punchlr_x1#,punchlr_y9#
+
+    axy@ punchlr_x2#,punchlr_y1#
+    axy@ punchlr_x2#,punchlr_y3#
+    axy@ punchlr_x2#,punchlr_y4#
+
+    axy@ punchlr_x2#,punchlr_y7#
+    axy@ punchlr_x2#,punchlr_y9#
+    axy@ punchlr_x2#,punchlr_y10#
+  back@
+end if
+
+if register_spec% = 1 then
+  setdcode@ mjt_auto_n_dcode%
+else
+  setdcode@ mjt_auto_dcode%
+end if
+if punch_direction% = 1 then
+  add_flash@
+    axy@ punchdu_x3#,punchdu_y1#
+    axy@ punchdu_x7#,punchdu_y1#
+    axy@ punchdu_x2#,punchdu_y2#
+    axy@ punchdu_x8#,punchdu_y2#
+  back@
+elseif punch_direction% = 2 then
+  add_flash@
+    axy@ punchlr_x1#,punchlr_y3#
+    axy@ punchlr_x1#,punchlr_y7#
+    axy@ punchlr_x2#,punchlr_y2#
+    axy@ punchlr_x2#,punchlr_y8#
+  back@
+end if

@@ -1,0 +1,160 @@
+;;== Film Scale Text Change
+setdcode@ temp_dcode%
+update_dcodebar@
+txtlu4$ = "[GAON] " + date$
+
+;;== Inner Layer
+if layer_max% > 3 then
+  for i% = inn_layer_min% to inn_layer_max%
+    i$ = i%
+    setlayer@ inner%(i%)
+    layer_alloff@ 1
+
+    txtlu1$ = "X<" + stretch_corex$ + ">"
+    txtlu2$ = "Y<" + stretch_corey$ + ">"
+
+    ;;== Change Scale Text
+    mirror_state% = inn_mirror_state%(i%)
+    text_font$ = "simple.efn"; text_height# = 3.5; text_fitting% = 0; text_mirror% = mirror_state%
+    !include "c:\act_60\scr(main)\text_setting.scr"
+
+    if core_scale_ex% = 1 then
+      !include "C:\act_60\scr(gaon)\change_text.scr"
+    end if
+  next
+end if
+
+;;== Outer Layer
+if outer_scale_ex% = 1 then
+  for i% = 1 to 2
+    i$ = i%
+    if outer%(i%) <> 1000 then
+      setlayer@ outer%(i%)
+      layer_alloff@ 1
+
+      mirror_state% = outer_mirror_state%(i%)
+      text_font$ = "simple.efn"; text_height# = 3.5; text_fitting% = 0; text_mirror% = mirror_state%
+      !include "c:\act_60\scr(main)\text_setting.scr"
+
+      txtlu1$ = "X<" + stretch_outx$ + ">"
+      txtlu2$ = "Y<" + stretch_outy$ + ">"
+      !include "C:\act_60\scr(gaon)\change_text.scr"
+    end if
+  next
+end if
+
+;;== Mask Layer
+if mask_scale_ex% = 1 then
+  for i% = 1 to 2
+    i$ = i%
+    if mask%(i%) <> 1000 then
+      setlayer@ mask%(i%)
+      layer_alloff@ 1
+
+      mirror_state% = mask_mirror_state%(i%)
+      text_font$ = "simple.efn"; text_height# = 3.5; text_fitting% = 0; text_mirror% = mirror_state%
+      !include "c:\act_60\scr(main)\text_setting.scr"
+
+      end if
+      txtlu1$ = "X<" + stretch_maskx$ + ">"
+      txtlu2$ = "Y<" + stretch_masky$ + ">"
+      !include "C:\act_60\scr(gaon)\change_text.scr"
+    end if
+  next
+end if
+
+;;== Cumask Layer
+if cumask_scale_ex% = 1 then
+  for i% = 1 to 2
+    i$ = i%
+    if cumask%(i%) <> 1000 then
+      setlayer@ cumask%(i%)
+      layer_alloff@ 1
+
+      mirror_state% = cumask_mirror_state%(i%)
+      text_font$ = "simple.efn"; text_height# = 3.5; text_fitting% = 0; text_mirror% = mirror_state%
+      !include "c:\act_60\scr(main)\text_setting.scr"
+
+      txtlu1$ = "X<" + stretch_cumaskx$ + ">"
+      txtlu2$ = "Y<" + stretch_cumasky$ + ">"
+      !include "C:\act_60\scr(gaon)\change_text.scr"
+    end if
+  next
+end if
+
+;;== Etchback Layer
+if etchback_scale_ex% = 1 then
+  for i% = 1 to 2
+    i$ = i%
+    if etchback%(i%) <> 1000 then
+      setlayer@ etchback%(i%)
+      layer_alloff@ 1
+
+      mirror_state% = etchback_mirror_state%(i%)
+      text_font$ = "simple.efn"; text_height# = 3.5; text_fitting% = 0; text_mirror% = mirror_state%
+      !include "c:\act_60\scr(main)\text_setting.scr"
+
+      txtlu1$ = "X<" + stretch_etchbackx$ + ">"
+      txtlu2$ = "Y<" + stretch_etchbacky$ + ">"
+      !include "C:\act_60\scr(gaon)\change_text.scr"
+    end if
+  next
+end if
+
+;;== Silk Layer
+if silk_scale_ex% = 1 then
+  for i% = 1 to 2
+    i$ = i%
+    if silk%(i%) <> 1000 then
+      setlayer@ silk%(i%)
+      layer_alloff@ 1
+
+      mirror_state% = silk_mirror_state%(i%)
+      text_font$ = "simple.efn"; text_height# = 3.5; text_fitting% = 0; text_mirror% = mirror_state%
+      !include "c:\act_60\scr(main)\text_setting.scr"
+      
+      txtlu1$ = "X<" + stretch_silkx$ + ">"
+      txtlu2$ = "Y<" + stretch_silky$ + ">"
+      !include "C:\act_60\scr(gaon)\change_text.scr"
+    end if
+  next
+end if
+
+;;== Psr Layer
+if psr_scale_ex% = 1 then
+  for i% = 1 to 2
+    i$ = i%
+    if psr%(i%) <> 1000 then
+      setlayer@ psr%(i%)
+      layer_alloff@ 1
+
+      mirror_state% = psr_mirror_state%(i%)
+      text_font$ = "simple.efn"; text_height# = 3.5; text_fitting% = 0; text_mirror% = mirror_state%
+      !include "c:\act_60\scr(main)\text_setting.scr"
+
+      txtlu1$ = "X<" + stretch_psrx$ + ">"
+      txtlu2$ = "Y<" + stretch_psry$ + ">"
+
+      !include "C:\act_60\scr(gaon)\change_text.scr"
+    end if
+  next
+end if
+
+;;== Plug Layer
+if plug_scale_ex% = 1 then
+  for i% = 1 to 2
+    i$ = i%
+    if plug%(i%) <> 1000 then
+      setlayer@ plug%(i%)
+      layer_alloff@ 1
+
+      mirror_state% = plug_mirror_state%(i%)
+      text_font$ = "simple.efn"; text_height# = 3.5; text_fitting% = 0; text_mirror% = mirror_state%
+      !include "c:\act_60\scr(main)\text_setting.scr"
+
+      txtlu1$ = "X<" + stretch_plugx$ + ">"
+      txtlu2$ = "Y<" + stretch_plugy$ + ">"
+      !include "C:\act_60\scr(gaon)\change_text.scr"
+    end if
+  next
+end if

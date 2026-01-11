@@ -1,0 +1,193 @@
+
+model_name. 1741-ID-MAPPING-SUB-BD-A251222 open_net_compare_err_panel
+Model. 1741-ID-MAPPING-SUB-BD-A251222 open_net_compare_err_panel
+model_name. EEE delete_drc_error
+model_name. EEE delete_drc_error
+Model. EEE land_cut
+Title1. CAM350 PRO V 6.0 - (Untitled)
+Title2. CAM350 PRO V 6.0 - (Untitled)
+Title2. CAM350 PRO V 6.0 - c:\1\eeeland_cut_execute.pcb
+model_name. EEE delete_drc_error
+model_name. EEE delete_drc_error
+Model. EEE land_cut
+Title1. CAM350 PRO V 6.0 - (Untitled)
+Title2. CAM350 PRO V 6.0 - (Untitled)
+model_name. 111 delete_drc_error
+model_name. 111 delete_drc_error
+Model. 111 land_cut
+Title1. CAM350 PRO V 6.0 - (Untitled)
+Title2. CAM350 PRO V 6.0 - (Untitled)
+Title2. CAM350 PRO V 6.0 - c:\1\111land_cut_execute.pcb
+model_name. 111 delete_drc_error
+model_name. 111 delete_drc_error
+Model. 111 land_cut
+Title1. CAM350 PRO V 6.0 - (Untitled)
+Title2. CAM350 PRO V 6.0 - (Untitled)
+model_name. 111 delete_drc_error
+model_name. 111 delete_drc_error
+Model. 111 land_cut
+Title1. CAM350 PRO V 6.0 - (Untitled)
+Title2. CAM350 PRO V 6.0 - c:\1\111land_cut_execute.pcb
+model_name. 111 delete_drc_error
+model_name. 111 delete_drc_error
+Model. 111 land_cut
+Title1. CAM350 PRO V 6.0 - (Untitled)
+Title2. CAM350 PRO V 6.0 - c:\1\111land_cut_execute.pcb
+model_name. 222 delete_drc_error
+model_name. 222 delete_drc_error
+Model. 222 land_cut
+Title1. CAM350 PRO V 6.0 - (Untitled)
+Title2. CAM350 PRO V 6.0 - c:\1\222land_cut_execute.pcb
+model_name. 111 delete_drc_error
+model_name. 111 delete_drc_error
+Model. 111 land_cut
+Title1. CAM350 PRO V 6.0 - (Untitled)
+Title2. CAM350 PRO V 6.0 - (Untitled)
+model_name. 111 delete_drc_error
+model_name. 111 delete_drc_error
+Model. 111 land_cut
+Title1. CAM350 PRO V 6.0 - (Untitled)
+Title2. CAM350 PRO V 6.0 - c:\1\111land_cut_execute.pcb
+model_name. 111 delete_drc_error
+model_name. 111 delete_drc_error
+Model. 111 land_cut
+Title1. CAM350 PRO V 6.0 - (Untitled)
+Title2. CAM350 PRO V 6.0 - c:\1\111land_cut_execute.pcb
+model_name. 111 delete_drc_error
+model_name. 111 delete_drc_error
+Model. 111 land_cut
+Title1. CAM350 PRO V 6.0 - (Untitled)
+Title2. CAM350 PRO V 6.0 - (Untitled)
+model_name. 111 delete_drc_error
+model_name. 111 delete_drc_error
+Model. 111 land_cut
+Title1. CAM350 PRO V 6.0 - (Untitled)
+Title2. CAM350 PRO V 6.0 - c:\1\111land_cut_execute.pcb
+model_name. 111 delete_drc_error
+model_name. 111 delete_drc_error
+Model. 111 land_cut
+Title1. CAM350 PRO V 6.0 - (Untitled)
+Title2. CAM350 PRO V 6.0 - c:\1\111land_cut_execute.pcb
+model_name. 111 delete_drc_error
+model_name. 111 delete_drc_error
+Model. 111 land_cut
+Title1. CAM350 PRO V 6.0 - (Untitled)
+Title2. CAM350 PRO V 6.0 - (Untitled)
+model_name. 111 delete_drc_error
+model_name. 111 delete_drc_error
+Model. 111 land_cut
+Title1. CAM350 PRO V 6.0 - (Untitled)
+Title2. CAM350 PRO V 6.0 - (Untitled)
+model_name. 111 delete_drc_error
+model_name. 111 delete_drc_error
+Model. 111 land_cut
+Title1. CAM350 PRO V 6.0 - (Untitled)
+Title2. CAM350 PRO (100%) V 6.0 - (Untitled)
+model_name. 111 delete_drc_error
+model_name. 111 delete_drc_error
+Model. 111 land_cut
+Title1. CAM350 PRO V 6.0 - (Untitled)
+Title2. CAM350 PRO V 6.0 - c:\1\111land_cut_execute.pcb
+model_name. 111 delete_drc_error
+model_name. 111 delete_drc_error
+Model. 111 land_cut
+Title1. CAM350 PRO V 6.0 - (Untitled)
+Title2. CAM350 PRO V 6.0 - c:\1\111land_cut_execute.pcb
+model_name. 111 delete_drc_error
+model_name. 111 delete_drc_error
+Model. 111 land_cut
+Title1. CAM350 PRO V 6.0 - (Untitled)
+Title2. CAM350 PRO V 6.0 - (Untitled)
+model_name. 111 delete_drc_error
+model_name. 111 delete_drc_error
+Model. 111 land_cut
+Title1. CAM350 PRO V 6.0 - (Untitled)
+Title2. CAM350 PRO V 6.0 - (Untitled)
+model_name. 111 delete_drc_error
+model_name. 111 delete_drc_error
+Model. 111 land_cut
+Title1. CAM350 PRO V 6.0 - (Untitled)
+Title2. CAM350 PRO V 6.0 - c:\1\111land_cut_execute.pcb
+model_name. 111 delete_drc_error
+model_name. 111 delete_drc_error
+Model. 111 land_cut
+Title1. CAM350 PRO V 6.0 - (Untitled)
+Title2. CAM350 PRO V 6.0 - c:\1\111land_cut_execute.pcb
+model_name. 111 delete_drc_error
+model_name. 111 delete_drc_error
+Model. 111 land_cut
+Title1. CAM350 PRO V 6.0 - (Untitled)
+Title2. CAM350 PRO V 6.0 - c:\1\111land_cut_execute.pcb
+model_name. 111 delete_drc_error
+model_name. 111 delete_drc_error
+Model. 111 land_cut
+Title1. CAM350 PRO V 6.0 - (Untitled)
+Title2. CAM350 PRO V 6.0 - (Untitled)
+model_name. 111 delete_drc_error
+model_name. 111 delete_drc_error
+Model. 111 land_cut
+Title1. CAM350 PRO V 6.0 - (Untitled)
+Title2. CAM350 PRO V 6.0 - (Untitled)
+Title2. CAM350 PRO (100%) V 6.0 - (Untitled)
+model_name. 111 delete_drc_error
+model_name. 111 delete_drc_error
+Model. 111 land_cut
+Title1. CAM350 PRO V 6.0 - (Untitled)
+Title2. CAM350 PRO V 6.0 - (Untitled)
+Title2. CAM350 PRO V 6.0 - c:\1\111land_cut_execute.pcb
+model_name. 111 delete_drc_error
+model_name. 111 delete_drc_error
+Model. 111 land_cut
+Title1. CAM350 PRO V 6.0 - (Untitled)
+Title2. CAM350 PRO V 6.0 - (Untitled)
+Title2. CAM350 PRO V 6.0 - c:\1\111land_cut_execute.pcb
+model_name. 111 delete_drc_error
+model_name. 111 delete_drc_error
+Model. 111 land_cut
+Title1. CAM350 PRO V 6.0 - (Untitled)
+Title2. CAM350 PRO V 6.0 - (Untitled)
+model_name. BCT-R601A open_net_compare_err_panel
+Model. BCT-R601A open_net_compare_err_panel
+model_name. BCT-R601A open_net_compare_err_panel
+Model. BCT-R601A open_net_compare_err_panel
+model_name. DDD delete_drc_error
+model_name. DDD delete_drc_error
+Model. DDD land_cut
+Title1. CAM350 PRO V 6.0 - (Untitled)
+Title2. CAM350 PRO V 6.0 - (Untitled)
+model_name. DDD delete_drc_error
+model_name. DDD delete_drc_error
+Model. DDD land_cut
+Title1. CAM350 PRO V 6.0 - (Untitled)
+Title2. CAM350 PRO V 6.0 - (Untitled)
+model_name. DDD delete_drc_error
+model_name. DDD delete_drc_error
+Model. DDD land_cut
+Title1. CAM350 PRO V 6.0 - (Untitled)
+Title2. CAM350 PRO V 6.0 - (Untitled)
+model_name. DDD delete_drc_error
+model_name. DDD delete_drc_error
+Model. DDD land_cut
+Title1. CAM350 PRO V 6.0 - (Untitled)
+Title2. CAM350 PRO V 6.0 - (Untitled)
+model_name. DDD delete_drc_error
+model_name. DDD delete_drc_error
+Model. DDD land_cut
+Title1. CAM350 PRO V 6.0 - (Untitled)
+Title2. CAM350 PRO V 6.0 - (Untitled)
+model_name. DDD delete_drc_error
+model_name. DDD delete_drc_error
+Model. DDD land_cut
+Title1. CAM350 PRO V 6.0 - (Untitled)
+Title2. CAM350 PRO ( 99%) V 6.0 - (Untitled)
+Title2. CAM350 PRO V 6.0 - c:\1\dddland_cut_execute.pcb
+model_name. DDD delete_drc_error
+model_name. DDD delete_drc_error
+Model. DDD land_cut
+Title1. CAM350 PRO V 6.0 - (Untitled)
+Title2. CAM350 PRO V 6.0 - (Untitled)
+model_name. 1515 delete_drc_error
+model_name. 1515 delete_drc_error
+Model. 1515 land_cut
+Title1. CAM350 PRO V 6.0 - (Untitled)
+Title2. CAM350 PRO V 6.0 - (Untitled)

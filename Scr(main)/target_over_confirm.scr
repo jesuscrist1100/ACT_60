@@ -1,0 +1,8 @@
+;;== target over confirm
+if am_mode$ = "cam" and gnd_mask_exec% = 0 then
+  target_over# = auto_mask_over#
+elseif am_mode$ = "cam" and gnd_mask_exec% = 1 then
+  target_over# = small_rect_m_over#
+elseif am_mode$ = "same" then
+  target_over# = 0
+end if

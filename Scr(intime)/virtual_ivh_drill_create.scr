@@ -1,0 +1,128 @@
+;;== Virtual_ivh_drill_creating
+	if build_up% = 1 and ivh_comp% <> 0 then
+		for id% = inn_layer_min% to ivh_comp%
+			if ivh_drill$(id%) <> "1000" and ivh_drill%(id%) = 1000 then
+				pre_ivh_drill% = blanklayer!
+				edit_layer@ pre_ivh_drill%,8,8,4,0,"pre_ivh_drill"
+				setlayer@ pre_ivh_drill%
+				layer_alloff@ 1
+				flash_1% = blankdcode!
+				edit_aperture@ flash_1%,1,3.175,3.175,flash_1%,""
+				setdcode@ flash_1%
+				update_dcodebar@
+				add_flash@
+					axy@ 0,0
+				back@
+				flash_2% = blankdcode!
+				edit_aperture@ flash_2%,1,1.2,1.2,flash_2%,""
+				setdcode@ flash_2%
+				update_dcodebar@
+				add_flash@
+					axy@ 3,0
+				back@
+				flash_3% = blankdcode!
+				edit_aperture@ flash_3%,1,3.2,3.2,flash_3%,""
+				setdcode@ flash_3%
+				update_dcodebar@
+				add_flash@
+					axy@ 6,0
+				back@
+				flash_4% = blankdcode!
+				edit_aperture@ flash_4%,1,2.5,2.5,flash_4%,""
+				setdcode@ flash_4%
+				update_dcodebar@
+				add_flash@
+					axy@ 9,0
+				back@
+				flash_5% = blankdcode!
+				edit_aperture@ flash_5%,1,3,3,flash_5%,""
+				setdcode@ flash_5%
+				update_dcodebar@
+				add_flash@
+					axy@ 12,0
+				back@
+				util_nced@
+				setsnap@ 0
+				nc_gerber_to_drill@ pre_ivh_drill%,-1,0,1,0,""
+				ivh_drill%(id%) = highestlayer!
+				setlayer@ ivh_drill%(id%)
+				edit_layer@ ivh_drill%(id%),-1,-1,-1,-1,ivh_drill$(id%)
+				edit_removelyr@ pre_ivh_drill%
+				ivh_drill_table% = tooltable!
+				set_nc_table@ ivh_drill_table%
+				edit_delete@
+					seteditcmp@ 1
+					seteditvia@ 1
+				edit_selectall2@
+				delete_edits@ 4,1
+				back@
+
+;;== Adding tool id
+				x_ray_ref% = 1
+				x_ray_id% = 1
+				x_ray_pi# = 3.175
+				ar_check_ref% = x_ray_ref% + 1
+				ar_check_id% = x_ray_id% + 1
+				ar_check_pi# = 1.2
+				punch_ref% = ar_check_ref% + 1
+				punch_id% = x_ray_ref% + 1
+				punch_pi# = 3.2
+				auto_ref% = punch_ref% + 1
+				auto_id% = punch_id% + 1
+				auto_pi# = 3.2
+				hanauto_ref% = auto_ref% + 1
+				hanauto_id% = auto_id% + 1
+				hanauto_pi# = 3.0
+
+;;== Adding drill hit
+				set_current_toolref@ x_ray_ref%
+				nc_add_drill_hit@
+					axy@ ivh_x_ray_x1#(id%),x_ray_y1#
+					axy@ ivh_x_ray_x1#(id%),x_ray_y2#
+					axy@ ivh_x_ray_x2#(id%),x_ray_y1#
+				back@
+				set_current_toolref@ ar_check_ref%
+				nc_add_drill_hit@
+					axy@ ar_check_x1#,ivh_ar_check_y1#(id%)
+					axy@ ar_check_x1#,ivh_ar_check_yy1#(id%)
+					axy@ ar_check_x2#,ivh_ar_check_yy1#(id%)
+					axy@ ar_check_x1#,ivh_ar_check_y2#(id%)
+					axy@ ar_check_x1#,ivh_ar_check_yy2#(id%)
+					axy@ ar_check_x2#,ivh_ar_check_yy2#(id%)
+				back@
+				set_current_toolref@ punch_ref%
+				nc_add_drill_hit@
+					axy@ punchlr_x1#,ivh_punchlr_y1#(id%)
+					axy@ punchlr_x1#,ivh_punchlr_y2#(id%)
+					axy@ punchlr_x1#,ivh_punchlr_y3#(id%)
+					axy@ punchlr_x1#,ivh_punchlr_y4#(id%)
+					axy@ punchlr_x2#,ivh_punchlr_y1#(id%)
+					axy@ punchlr_x2#,ivh_punchlr_y2#(id%)
+					axy@ punchlr_x2#,ivh_punchlr_y5#(id%)
+					axy@ punchlr_x2#,ivh_punchlr_y6#(id%)
+					axy@ punchdu_x1#,punchdu_y1#
+					axy@ punchdu_x2#,punchdu_y1#
+					axy@ punchdu_x3#,punchdu_y1#
+					axy@ punchdu_x4#,punchdu_y1#
+					axy@ punchdu_x1#,punchdu_y2#
+					axy@ punchdu_x2#,punchdu_y2#
+					axy@ punchdu_x5#,punchdu_y2#
+					axy@ punchdu_x6#,punchdu_y2#
+				back@
+				set_current_toolref@ auto_ref%
+				nc_add_drill_hit@
+					axy@ ivh_auto_x1#(id%),auto_y1#
+					axy@ ivh_auto_x1#(id%),auto_y2#
+					axy@ ivh_auto_x2#(id%),auto_y1#
+					axy@ ivh_auto_x3#(id%),auto_y2#
+				back@
+				set_current_toolref@ hanauto_ref%
+				nc_add_drill_hit@
+					axy@ hanauto_x1#,hanauto_y1#
+					axy@ hanauto_x2#,hanauto_y2#
+				back@
+			end if
+		next
+	end if
+
+;;== End of Virtual_ivh_drill_creating

@@ -1,0 +1,393 @@
+;;== Read Drill information
+util_nced@
+
+!include "C:\ACT_60\Scr(main)\drill_dim.scr"
+;;== Table Reading
+if drill_layer% <> 1000 then
+	setlayer@ drill_layer%
+	layer_alloff@ 1
+	drill_table% = tooltable!
+	drill_ref_max% = highesttoolref!
+	nc_exp_tool_order_by_toolnum@ drill_table%
+end if
+
+if header_drill_layer% <> 1000 then
+	setlayer@ header_drill_layer%
+	layer_alloff@ 1
+	header_drill_table% = tooltable!
+	header_drill_ref_max% = highesttoolref!
+	nc_exp_tool_order_by_toolnum@ header_drill_table%
+end if
+
+if hpl_drill_layer% <> 1000 then
+	setlayer@ hpl_drill_layer%
+	layer_alloff@ 1
+	hpl_drill_table% = tooltable!
+	hpl_drill_ref_max% = highesttoolref!
+	nc_exp_tool_order_by_toolnum@ hpl_drill_table%
+end if
+
+if sdrill_layer% <> 1000 then
+	setlayer@ sdrill_layer%
+	layer_alloff@ 1
+	sdrill_table% = tooltable!
+	sdrill_ref_max% = highesttoolref!
+	nc_exp_tool_order_by_toolnum@ sdrill_table%
+end if
+
+if build_up% = 1 then
+	for i% = 1 to bvh_and_ivh_layer_max%
+		if bvh_drill%(i%) <> 1000 then
+			setlayer@ bvh_drill%(i%)
+			layer_alloff@ 1
+			bvh_table%(i%) = tooltable!
+			nc_exp_tool_order_by_toolnum@ bvh_table%(i%)
+			bvh_ref_max%(i%) = highesttoolref!
+		else
+			bvh_ref_max%(i%) = 1000
+			bvh_table%(i%) = 1000
+		end if
+	next
+	if ivh_comp% <> 0 then
+		for i% = inn_layer_min% to ivh_comp%
+			if ivh_drill%(i%) <> 1000 then
+				setlayer@ ivh_drill%(i%)
+				layer_alloff@ 1
+				ivh_table%(i%) = tooltable!
+				nc_exp_tool_order_by_toolnum@ ivh_table%(i%)
+				ivh_ref_max%(i%) = highesttoolref!
+			end if
+		next
+	end if
+end if
+
+if out_core% = 1 then
+	for i% = 1 to oc_max%
+		if oc_drill%(i%) <> 1000 then
+			setlayer@ oc_drill%(i%)
+			layer_alloff@ 1
+			oc_table%(i%) = tooltable!
+			nc_exp_tool_order_by_toolnum@ oc_table%(i%)
+			oc_ref_max%(i%) = highesttoolref!
+		end if
+	next
+end if
+
+;;== Drill reading
+;;== Through Drill
+if drill_layer% <> 1000 then
+	setlayer@ drill_layer%
+	layer_alloff@ 1
+  set_drill_tool@ drill_ref_max% - 5
+end if
+
+for i% = 1 to drill_ref_max%
+	set_drill_tool@ i%
+	j% = toolnum!
+	drill_tcount%(j%) = lyrdrillcount!
+	drill_tcount$(j%) = drill_tcount%(j%)
+	drill_tsize#(j%) = toolsize!
+	drill_tt$ = drill_tsize#(j%)
+	drill_tt$ = left$(drill_tt$, 6)
+	drill_tsize$(j%) = mid$(drill_tt$,1,6)
+	drill_th$ = mid$(drill_tt$,5,2)
+	drill_sep$(j%) = drill_th$
+	drill_ref%(j%) = i%
+
+	temp_tag$ = drill_th$
+	!include "c:\act_60\scr(main)\read_drl_tag.scr"
+	drill_pth$(j%) = drl_tag$
+
+	if drill_pth$(j%) = "SY(G85)" then
+		drill_tt$ = left$(drill_tt$, len(drill_tt$) - 2) + "20"
+		nc_set_tool_size@ drill_table%,i%,drill_tt$
+		drill_tsize#(j%) = toolsize!
+		drill_tsize$(j%) = mid$(drill_tt$,1,6)
+		drill_th$ = mid$(drill_tt$,5,2)
+		drill_sep$(j%) = drill_th$
+	end if
+
+	if drill_pth$(j%) = "SN(G85)" then
+		drill_tt$ = left$(drill_tt$, len(drill_tt$) - 2) + "30"
+		nc_set_tool_size@ drill_table%,i%,drill_tt$
+		drill_tsize#(j%) = toolsize!
+		drill_tsize$(j%) = mid$(drill_tt$,1,6)
+		drill_th$ = mid$(drill_tt$,5,2)
+		drill_sep$(j%) = drill_th$
+	end if
+
+	if drill_pth$(j%) = "1000" then
+		messege$ = j% + " tool 확인!!!"
+		print messege$
+	end if
+
+	if layer_max% > 3 then
+		if j% = 1 then
+			drill_pth$(j%) = "XRAY"
+		elseif j% = 2 then
+			drill_pth$(j%) = "PUNCH"
+		elseif j% = 3 then
+			drill_pth$(j%) = "LDI"
+		end if
+	elseif layer_max% < 3 then
+		if j% = 1 then
+			drill_pth$(j%) = "PUNCH"
+		elseif j% = 2 then
+			drill_pth$(j%) = "LDI"
+		end if
+	end if
+next
+
+;;== header Drill
+if header_drill_layer% <> 1000 then
+	setlayer@ header_drill_layer%
+	layer_alloff@ 1
+  set_drill_tool@ header_drill_ref_max% - 5
+end if
+
+for i% = 1 to header_drill_ref_max%
+	set_drill_tool@ i%
+	j% = toolnum!
+
+	header_drill_tcount%(j%) = lyrdrillcount!
+	header_drill_tcount$(j%) = header_drill_tcount%(j%)
+	header_drill_tsize#(j%) = toolsize!
+	header_drill_tt$ = header_drill_tsize#(j%)
+	header_drill_tsize$(j%) = mid$(header_drill_tt$,1,6)
+	header_drill_th$ = mid$(header_drill_tt$,5,2)
+	header_drill_sep$(j%) = header_drill_th$
+	header_drill_ref%(j%) = i%
+
+	temp_tag$ = header_drill_th$
+	!include "c:\act_60\scr(main)\read_drl_tag.scr"
+	header_drill_pth$(j%) = drl_tag$
+
+	if header_drill_pth$(j%) = "1000" then
+		messege$ = j% + " tool 확인!!!"
+		print messege$
+	end if
+
+	if layer_max% > 3 then
+		if j% = 1 then
+			header_drill_pth$(j%) = "XRAY"
+		elseif j% = 2 then
+			header_drill_pth$(j%) = "PUNCH"
+		elseif j% = 3 then
+			header_drill_pth$(j%) = "LDI"
+		end if
+	elseif layer_max% < 3 then
+		if j% = 1 then
+			header_drill_pth$(j%) = "PUNCH"
+		elseif j% = 2 then
+			header_drill_pth$(j%) = "LDI"
+		end if
+	end if
+next
+
+;;== hpl Drill
+if hpl_drill_layer% <> 1000 then
+	setlayer@ hpl_drill_layer%
+	layer_alloff@ 1
+  set_drill_tool@ hpl_drill_ref_max% - 5
+end if
+
+for i% = 1 to hpl_drill_ref_max%
+	set_drill_tool@ i%
+	j% = toolnum!
+
+	hpl_drill_tcount%(j%) = lyrdrillcount!
+	hpl_drill_tcount$(j%) = hpl_drill_tcount%(j%)
+	hpl_drill_tsize#(j%) = toolsize!
+	hpl_drill_tt$ = hpl_drill_tsize#(j%)
+	hpl_drill_tsize$(j%) = mid$(hpl_drill_tt$,1,6)
+	hpl_drill_th$ = mid$(hpl_drill_tt$,5,2)
+	hpl_drill_sep$(j%) = hpl_drill_th$
+	hpl_drill_ref%(j%) = i%
+
+	temp_tag$ = hpl_drill_th$
+	!include "c:\act_60\scr(main)\read_drl_tag.scr"
+	hpl_drill_pth$(j%) = drl_tag$
+
+	if hpl_drill_pth$(j%) = "1000" then
+		messege$ = j% + " tool 확인!!!"
+		print messege$
+	end if
+
+	if j% = 1 then
+		hpl_drill_pth$(j%) = "PUNCH"
+	elseif j% = 2 then
+		hpl_drill_pth$(j%) = "LDI"
+	end if
+next
+
+;;== sdrill Drill
+if sdrill_layer% <> 1000 then
+	setlayer@ sdrill_layer%
+	layer_alloff@ 1
+  set_drill_tool@ sdrill_ref_max% - 5
+end if
+
+for i% = 1 to sdrill_ref_max%
+	set_drill_tool@ i%
+	j% = toolnum!
+
+	sdrill_tcount%(j%) = lyrdrillcount!
+	sdrill_tcount$(j%) = sdrill_tcount%(j%)
+	sdrill_tsize#(j%) = toolsize!
+	sdrill_tt$ = sdrill_tsize#(j%)
+	sdrill_tsize$(j%) = mid$(sdrill_tt$,1,6)
+	sdrill_th$ = mid$(sdrill_tt$,5,2)
+	sdrill_sep$(j%) = sdrill_th$
+	sdrill_ref%(j%) = i%
+
+	temp_tag$ = sdrill_th$
+	!include "c:\act_60\scr(main)\read_drl_tag.scr"
+	sdrill_pth$(j%) = drl_tag$
+
+	if sdrill_pth$(j%) = "1000" then
+		messege$ = j% + " tool 확인!!!"
+		print messege$
+	end if
+
+	if j% = 1 then
+		sdrill_pth$(j%) = "PUNCH"
+	elseif j% = 2 then
+		sdrill_pth$(j%) = "LDI"
+	end if
+next
+
+if build_up% = 1 then
+;;== Bvh Drill
+	for bd% = 1 to bvh_and_ivh_layer_max%
+		if bvh_drill%(bd%) <> 1000 then
+			setlayer@ bvh_drill%(bd%)
+			layer_alloff@ 1
+			for i% = 1 to bvh_ref_max%(bd%)
+				set_drill_tool@ i%
+				j% = toolnum!
+				bvh_tcount%(bd%, j%) = lyrdrillcount!
+				bvh_tcount$(bd%, j%) = bvh_tcount%(bd%, j%)
+				bvh_tsize#(bd%, j%) = toolsize!
+				bvh_tt$ = bvh_tsize#(bd%, j%)
+				bvh_tsize$(bd%, j%) = mid$(bvh_tt$,1,4)
+				bvh_th$ = mid$(bvh_tt$,5,2)
+
+				temp_tag$ = bvh_th$
+				!include "c:\act_60\scr(main)\read_drl_tag.scr"
+				bvh_pth$(bd%, j%) = drl_tag$
+
+				if bvh_pth$(bd%, j%) = "1000" then
+					messege$ = j% + " tool 확인!!!"
+					print messege$
+				end if
+
+      	if layer_max% > 3 then
+      		if j% = 1 then
+      			bvh_pth$(bd%, j%) = "XRAY"
+      		elseif j% = 2 then
+      			bvh_pth$(bd%, j%) = "PUNCH"
+      		end if
+      	elseif layer_max% < 3 then
+      		if j% = 1 then
+      			bvh_pth$(bd%, j%) = "PUNCH"
+      		end if
+      	end if
+			next
+		end if
+	next
+end if
+
+;;== Ivh Drill
+if build_up% = 1 then
+	if ivh_comp% <> 0 then
+		for id% = inn_layer_min% to ivh_comp%
+			if ivh_drill%(id%) <> 1000 then
+				setlayer@ ivh_drill%(id%)
+				layer_alloff@ 1
+				for i% = 1 to ivh_ref_max%(id%)
+					set_drill_tool@ i%
+					j% = toolnum!
+					ivh_tcount%(id%, j%) = lyrdrillcount!
+					ivh_tcount$(id%, j%) = ivh_tcount%(id%, j%)
+					ivh_tsize#(id%, j%) = toolsize!
+					ivh_tt$ = ivh_tsize#(id%, j%)
+					ivh_tsize$(id%, j%) = mid$ (ivh_tt$,1,4)
+					ivh_th$ = mid$ (ivh_tt$,5,2)
+
+					temp_tag$ = ivh_th$
+					!include "c:\act_60\scr(main)\read_drl_tag.scr"
+					ivh_pth$(id%, j%) = drl_tag$
+
+					if ivh_pth$(id%, j%) = "1000" then
+						messege$ = j% + " tool 확인!!!"
+						print messege$
+					end if
+
+        	if layer_max% > 3 then
+        		if j% = 1 then
+        			ivh_pth$(id%, j%) = "XRAY"
+        		elseif j% = 2 then
+        			ivh_pth$(id%, j%) = "PUNCH"
+        		elseif j% = 3 then
+        			ivh_pth$(id%, j%) = "LDI"
+        		end if
+        	elseif layer_max% < 3 then
+        		if j% = 1 then
+        			ivh_pth$(id%, j%) = "PUNCH"
+        		elseif j% = 2 then
+        			ivh_pth$(id%, j%) = "LDI"
+        		end if
+        	end if
+
+				next
+			end if
+		next
+	end if
+end if
+
+;;== OC Drill
+if out_core% = 1 then
+	for layer% = 1 to oc_max%
+		if oc_drill%(layer%) <> 1000 then
+			setlayer@ oc_drill%(layer%)
+			layer_alloff@ 1
+			for i% = 1 to oc_ref_max%(layer%)
+				set_drill_tool@ i%
+				j% = toolnum!
+				oc_tcount%(layer%, j%) = lyrdrillcount!
+				oc_tcount$(layer%, j%) = oc_tcount%(layer%, j%)
+				oc_tsize#(layer%, j%) = toolsize!
+				oc_tt$ = oc_tsize#(layer%, j%)
+				oc_tsize$(layer%, j%) = mid$(oc_tt$,1,4)
+				oc_th$ = mid$(oc_tt$,5,2)
+
+				temp_tag$ = oc_th$
+				!include "c:\act_60\scr(main)\read_drl_tag.scr"
+				oc_pth$(layer%, j%) = drl_tag$
+
+				if oc_pth$(layer%, j%) = "1000" then
+					messege$ = j% + " tool 확인!!!"
+					print messege$
+				end if
+
+      	if layer_max% > 3 then
+      		if j% = 1 then
+      			oc_pth$(layer%, j%) = "XRAY"
+      		elseif j% = 2 then
+      			oc_pth$(layer%, j%) = "PUNCH"
+      		elseif j% = 3 then
+      			oc_pth$(layer%, j%) = "LDI"
+      		end if
+      	elseif layer_max% < 3 then
+      		if j% = 1 then
+      			oc_pth$(layer%, j%) = "PUNCH"
+      		elseif j% = 2 then
+      			oc_pth$(layer%, j%) = "LDI"
+      		end if
+      	end if
+			next
+		end if
+	next
+end if
+
+util_camed@

@@ -1,0 +1,15 @@
+;;== restore nth_mask
+if exclude_nth% = 1 and nth_layer% <> 1000 then
+	for nth_mask_layer% = 1 to 2
+		if nth_mask%(nth_mask_layer%) <> 1000 then
+			setlayer@ nth_mask%(nth_mask_layer%)
+			layer_alloff@ 1
+			edit_move@
+				edit_selectall2@
+				movetolayer@ mask%(nth_mask_layer%)
+			back@
+			edit_removelyr@ nth_mask%(nth_mask_layer%)
+			nth_mask%(nth_mask_layer%) = 1000
+		end if
+	next
+end if

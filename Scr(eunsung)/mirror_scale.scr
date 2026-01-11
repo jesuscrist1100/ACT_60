@@ -1,0 +1,588 @@
+;;== Mirror and Scale
+;;== Inner Layer
+if layer_max% > 3 then
+	for i% = inn_layer_min% to inn_layer_max%
+		i$ = i%
+		setlayer@ inner%(i%)
+		layer_alloff@ 1
+		scale_x# = scale_corexfactor#
+		scale_y# = scale_coreyfactor#
+		scale_execute% = 0
+		if core_scale_ex% = 1 then
+			scale_execute% = 1
+		end if
+
+		;;== Scale
+		if scale_execute% = 1 then
+			if (scale_x# <> 100000000) or (scale_y# <> 100000000) then
+				;;== inner_posi
+				setlayer@ inner_posi%(i%)
+				layer_alloff@ 1
+				temp_layer% = blanklayer!
+				edit_layer@ temp_layer%,1,5,6,1,"temp"
+				edit_scale@ inner_posi%(i%),temp_layer%,scale_x#,scale_y#
+				layer_alloff@ 1
+				edit_delete@
+					seteditcmp@ 1
+					seteditvia@ 1
+					edit_selectall2@
+				delete_edits@ 4,1
+				setlayer@ temp_layer%
+				layer_alloff@ 1
+				edit_copy@
+					edit_selectall2@
+					setcopies@ 1
+					setcoplayer@ inner_posi%(i%),1
+				copy_to_layer@
+				back@
+				back@
+				setlayer@ inner_posi%(i%)
+				edit_removelyr@ temp_layer%
+
+				;;== inner%(i%)
+				setlayer@ inner%(i%)
+				layer_alloff@ 1
+				temp_layer% = blanklayer!
+				edit_layer@ temp_layer%,1,5,6,1,"temp"
+				edit_scale@ inner%(i%),temp_layer%,scale_x#,scale_y#
+				layer_alloff@ 1
+				edit_delete@
+					seteditcmp@ 1
+					seteditvia@ 1
+					edit_selectall2@
+				delete_edits@ 4,1
+				setlayer@ temp_layer%
+				layer_alloff@ 1
+				edit_copy@
+					edit_selectall2@
+					setcopies@ 1
+					setcoplayer@ inner%(i%),1
+				copy_to_layer@
+				back@
+				back@
+				setlayer@ inner%(i%)
+				edit_removelyr@ temp_layer%
+
+				for j% = 1 to 20
+					if inner_compo%(i%,j%) <> 1000 then
+						setlayer@ inner_compo%(i%, j%)
+						layer_alloff@ 1
+						temp_layer% = blanklayer!
+						edit_layer@ temp_layer%,1,5,6,1,"temp"
+						edit_scale@ inner_compo%(i%, j%),temp_layer%,scale_x#,scale_y#
+						layer_alloff@ 1
+						edit_delete@
+							seteditcmp@ 1
+							seteditvia@ 1
+							edit_selectall2@
+						delete_edits@ 4,1
+						setlayer@ temp_layer%
+						layer_alloff@ 1
+						edit_copy@
+							edit_selectall2@
+							setcopies@ 1
+							setcoplayer@ inner_compo%(i%,j%),1
+						copy_to_layer@
+						back@
+						setlayer@ inner_compo%(i%, j%)
+						edit_removelyr@ temp_layer%
+					end if
+				next
+			end if
+
+			;;== Mirror
+			setlayer@ inner_posi%(i%)
+			layer_alloff@ 1
+			setlayer@ inner%(i%)
+			if exp_inn_mirror_state%(i%) = 1 then
+				for j% = 1 to 20
+					if inner_compo%(i%,j%) <> 1000 then
+						setlayer@ inner_compo%(i%, j%)
+					end if
+				next
+				query_all@
+					axy@ visminx!, visminy!
+				back@
+
+				edit_mirv@
+					edit_selectall2@
+					axy@ 0,0
+				back@
+				back@
+			end if
+		end if
+	next
+end if
+
+;;== Outer Layer
+;;== Mirror
+for i% = 1 to 2
+	if (outer_scale_ex% = 1) and (outer%(i%) <> 1000) then
+		if exp_outer_mirror_state%(i%) = 1 then
+
+			if outer_posi%(i%) <> 1000 then
+				setlayer@ outer_posi%(i%)
+				layer_alloff@ 1
+				setlayer@ outer%(i%)
+			else
+				setlayer@ outer%(i%)
+				layer_alloff@ 1
+			end if
+
+			for j% = 1 to 20
+				if outer_compo%(i%,j%) <> 1000 then
+					setlayer@ outer_compo%(i%, j%)
+				end if
+			next
+			query_all@
+				axy@ visminx!, visminy!
+			back@
+
+			edit_mirv@
+				edit_selectall2@
+				axy@ 0,0
+			back@
+			back@
+		end if
+	end if
+next
+
+;;== Scale
+for i% = 1 to 2
+	if (outer_scale_ex% = 1) and (outer%(i%) <> 1000) then
+		if (scale_outxfactor# <> 100000000) or (scale_outyfactor# <> 100000000) then
+			;;== outer_posi%(i%)
+			if outer_posi%(i%) <> 1000 then
+				setlayer@ outer_posi%(i%)
+				layer_alloff@ 1
+				temp_layer% = blanklayer!
+				edit_layer@ temp_layer%,1,5,6,1,"temp"
+				edit_scale@ outer_posi%(i%),temp_layer%,scale_outxfactor#,scale_outyfactor#
+				layer_alloff@ 1
+				edit_delete@
+					seteditcmp@ 1
+					seteditvia@ 1
+					edit_selectall2@
+				delete_edits@ 4,1
+				setlayer@ temp_layer%
+				layer_alloff@ 1
+				edit_copy@
+					edit_selectall2@
+					setcopies@ 1
+					setcoplayer@ outer_posi%(i%),1
+				copy_to_layer@
+				back@
+				back@
+				setlayer@ outer_posi%(i%)
+				edit_removelyr@ temp_layer%
+			end if
+
+			;;== outer%(i%)
+			setlayer@ outer%(i%)
+			layer_alloff@ 1
+			temp_layer% = blanklayer!
+			edit_layer@ temp_layer%,1,5,6,1,"temp"
+			edit_scale@ outer%(i%),temp_layer%,scale_outxfactor#,scale_outyfactor#
+			layer_alloff@ 1
+			edit_delete@
+				seteditcmp@ 1
+				seteditvia@ 1
+				edit_selectall2@
+			delete_edits@ 4,1
+			setlayer@ temp_layer%
+			layer_alloff@ 1
+			edit_copy@
+				edit_selectall2@
+				setcopies@ 1
+				setcoplayer@ outer%(i%),1
+			copy_to_layer@
+			back@
+			back@
+			setlayer@ outer%(i%)
+			edit_removelyr@ temp_layer%
+
+			for j% = 1 to 20
+				if outer_compo%(i%,j%) <> 1000 then
+					setlayer@ outer_compo%(i%, j%)
+					layer_alloff@ 1
+					temp_layer% = blanklayer!
+					edit_layer@ temp_layer%,1,5,6,1,"temp"
+					edit_scale@ outer_compo%(i%,j%),temp_layer%,scale_outxfactor#,scale_outyfactor#
+					layer_alloff@ 1
+					edit_delete@
+						seteditcmp@ 1
+						seteditvia@ 1
+						edit_selectall2@
+					delete_edits@ 4,1
+					setlayer@ temp_layer%
+					layer_alloff@ 1
+					edit_copy@
+						edit_selectall2@
+						setcopies@ 1
+						setcoplayer@ outer_compo%(i%,j%),1
+					copy_to_layer@
+					back@
+					back@
+
+					setlayer@ outer_compo%(i%, j%)
+					edit_removelyr@ temp_layer%
+				end if
+			next
+		end if
+	end if
+next
+
+;;== Mask Layer
+;;== Mirror
+for i% = 1 to 2
+	if (mask_scale_ex% = 1) and (mask%(i%) <> 1000) then
+		if exp_mask_mirror_state%(i%) = 1 then
+			setlayer@ mask%(i%)
+			layer_alloff@ 1
+			for j% = 1 to 20
+				if mask_compo%(i%,j%) <> 1000 then
+					setlayer@ mask_compo%(i%, j%)
+				end if
+			next
+			query_all@
+				axy@ visminx!, visminy!
+			back@
+
+			edit_mirv@
+				edit_selectall2@
+				axy@ 0,0
+			back@
+			back@
+		end if
+	end if
+next
+
+;;== Scale
+for i% = 1 to 2
+	if (mask_scale_ex% = 1) and (mask%(i%) <> 1000) then
+		if (scale_maskxfactor# <> 100000000) or (scale_maskyfactor# <> 100000000) then
+			setlayer@ mask%(i%)
+			layer_alloff@ 1
+			temp_layer% = blanklayer!
+			edit_layer@ temp_layer%,1,5,6,1,"temp"
+			edit_scale@ mask%(i%),temp_layer%,scale_maskxfactor#,scale_maskyfactor#
+			layer_alloff@ 1
+			edit_delete@
+				seteditcmp@ 1
+				seteditvia@ 1
+				edit_selectall2@
+			delete_edits@ 4,1
+			setlayer@ temp_layer%
+			layer_alloff@ 1
+			edit_copy@
+				edit_selectall2@
+				setcopies@ 1
+				setcoplayer@ mask%(i%),1
+			copy_to_layer@
+			back@
+			back@
+			setlayer@ mask%(i%)
+			edit_removelyr@ temp_layer%
+			for j% = 1 to 20
+				if mask_compo%(i%,j%) <> 1000 then
+					setlayer@ mask_compo%(i%, j%)
+					layer_alloff@ 1
+					temp_layer% = blanklayer!
+					edit_layer@ temp_layer%,1,5,6,1,"temp"
+					edit_scale@ mask_compo%(i%,j%),temp_layer%,scale_maskxfactor#,scale_maskyfactor#
+					layer_alloff@ 1
+					edit_delete@
+						seteditcmp@ 1
+						seteditvia@ 1
+						edit_selectall2@
+					delete_edits@ 4,1
+					setlayer@ temp_layer%
+					layer_alloff@ 1
+					edit_copy@
+						edit_selectall2@
+						setcopies@ 1
+						setcoplayer@ mask_compo%(i%,j%),1
+					copy_to_layer@
+					back@
+					back@
+					setlayer@ mask_compo%(i%,j%)
+					edit_removelyr@ temp_layer%
+				end if
+			next
+		end if
+	end if
+next
+
+;;== cumask Layer
+;;== Mirror
+for i% = 1 to 2
+	if (cumask_scale_ex% = 1) and (cumask%(i%) <> 1000) then
+		if exp_cumask_mirror_state%(i%) = 1 then
+			setlayer@ cumask%(i%)
+			layer_alloff@ 1
+			for j% = 1 to 20
+				if cumask_compo%(i%,j%) <> 1000 then
+					setlayer@ cumask_compo%(i%, j%)
+				end if
+			next
+			query_all@
+				axy@ visminx!, visminy!
+			back@
+
+			edit_mirv@
+				edit_selectall2@
+				axy@ 0,0
+			back@
+			back@
+		end if
+	end if
+next
+
+;;== Scale
+for i% = 1 to 2
+	if (cumask_scale_ex% = 1) and (cumask%(i%) <> 1000) then
+		if (scale_cumaskxfactor# <> 100000000) or (scale_cumaskyfactor# <> 100000000) then
+			setlayer@ cumask%(i%)
+			layer_alloff@ 1
+			temp_layer% = blanklayer!
+			edit_layer@ temp_layer%,1,5,6,1,"temp"
+			edit_scale@ cumask%(i%),temp_layer%,scale_cumaskxfactor#,scale_cumaskyfactor#
+			layer_alloff@ 1
+			edit_delete@
+				seteditcmp@ 1
+				seteditvia@ 1
+				edit_selectall2@
+			delete_edits@ 4,1
+			setlayer@ temp_layer%
+			layer_alloff@ 1
+			edit_copy@
+				edit_selectall2@
+				setcopies@ 1
+				setcoplayer@ cumask%(i%),1
+			copy_to_layer@
+			back@
+			back@
+			setlayer@ cumask%(i%)
+			edit_removelyr@ temp_layer%
+			for j% = 1 to 20
+				if cumask_compo%(i%,j%) <> 1000 then
+					setlayer@ cumask_compo%(i%, j%)
+					layer_alloff@ 1
+					temp_layer% = blanklayer!
+					edit_layer@ temp_layer%,1,5,6,1,"temp"
+					edit_scale@ cumask_compo%(i%,j%),temp_layer%,scale_cumaskxfactor#,scale_cumaskyfactor#
+					layer_alloff@ 1
+					edit_delete@
+						seteditcmp@ 1
+						seteditvia@ 1
+						edit_selectall2@
+					delete_edits@ 4,1
+					setlayer@ temp_layer%
+					layer_alloff@ 1
+					edit_copy@
+						edit_selectall2@
+						setcopies@ 1
+						setcoplayer@ cumask_compo%(i%,j%),1
+					copy_to_layer@
+					back@
+					back@
+					setlayer@ cumask_compo%(i%,j%)
+					edit_removelyr@ temp_layer%
+				end if
+			next
+		end if
+	end if
+next
+
+;;== Silk layer
+;;== Mirror
+for i% = 1 to 2
+	if (silk_scale_ex% = 1) and (silk%(i%) <> 1000) then
+		if exp_silk_mirror_state%(i%) = 1 then
+			setlayer@ silk%(i%)
+			layer_alloff@ 1
+			for j% = 1 to 20
+				if silk_compo%(i%,j%) <> 1000 then
+					setlayer@ silk_compo%(i%, j%)
+				end if
+			next
+
+			query_all@
+				axy@ visminx!, visminy!
+			back@
+
+			edit_mirv@
+				edit_selectall2@
+				axy@ 0,0
+			back@
+			back@
+		end if
+	end if
+next
+
+;;== Scale
+for i% = 1 to 2
+	if (silk_scale_ex% = 1) and (silk%(i%) <> 1000) then
+		if (scale_silkxfactor# <> 100000000) or (scale_silkyfactor# <> 100000000) then
+			;;== silk_posi%(i%)
+			if silk_posi%(i%) <> 1000 then
+				setlayer@ silk_posi%(i%)
+				layer_alloff@ 1
+				temp_layer% = blanklayer!
+				edit_layer@ temp_layer%,1,5,6,1,"temp"
+				edit_scale@ silk_posi%(i%),temp_layer%,scale_silkxfactor#,scale_silkyfactor#
+				layer_alloff@ 1
+				edit_delete@
+					seteditcmp@ 1
+					seteditvia@ 1
+					edit_selectall2@
+				delete_edits@ 4,1
+				setlayer@ temp_layer%
+				layer_alloff@ 1
+				edit_copy@
+					edit_selectall2@
+					setcopies@ 1
+					setcoplayer@ silk_posi%(i%),1
+				copy_to_layer@
+				back@
+				back@
+				setlayer@ silk_posi%(i%)
+				edit_removelyr@ temp_layer%
+			end if
+
+			;;== silk%(i%)
+			setlayer@ silk%(i%)
+			layer_alloff@ 1
+			temp_layer% = blanklayer!
+			edit_layer@ temp_layer%,1,5,6,1,"temp"
+			edit_scale@ silk%(i%),temp_layer%,scale_silkxfactor#,scale_silkyfactor#
+			layer_alloff@ 1
+			edit_delete@
+				seteditcmp@ 1
+				seteditvia@ 1
+				edit_selectall2@
+			delete_edits@ 4,1
+			setlayer@ temp_layer%
+			layer_alloff@ 1
+			edit_copy@
+				edit_selectall2@
+				setcopies@ 1
+				setcoplayer@ silk%(i%),1
+			copy_to_layer@
+			back@
+			back@
+			setlayer@ silk%(i%)
+			edit_removelyr@ temp_layer%
+			for j% = 1 to 20
+				if silk_compo%(i%,j%) <> 1000 then
+					setlayer@ silk_compo%(i%, j%)
+					layer_alloff@ 1
+					temp_layer% = blanklayer!
+					edit_layer@ temp_layer%,1,5,6,1,"temp"
+					edit_scale@ silk_compo%(i%,j%),temp_layer%,scale_silkxfactor#,scale_silkyfactor#
+					layer_alloff@ 1
+					edit_delete@
+						seteditcmp@ 1
+						seteditvia@ 1
+						edit_selectall2@
+					delete_edits@ 4,1
+					setlayer@ temp_layer%
+					layer_alloff@ 1
+					edit_copy@
+						edit_selectall2@
+						setcopies@ 1
+						setcoplayer@ silk_compo%(i%,j%),1
+					copy_to_layer@
+					back@
+					back@
+					setlayer@ silk_compo%(i%,j%)
+					edit_removelyr@ temp_layer%
+				end if
+			next
+		end if
+	end if
+next
+
+;;== Plug Layer
+;;== Mirror
+for i% = 1 to 2
+	if (plug_scale_ex% = 1) and (plug%(i%) <> 1000) then
+		if exp_plug_mirror_state%(i%) = 1 then
+			setlayer@ plug%(i%)
+			layer_alloff@ 1
+			for j% = 1 to 20
+				if plug_compo%(i%,j%) <> 1000 then
+					setlayer@ plug_compo%(i%, j%)
+				end if
+			next
+
+			query_all@
+				axy@ visminx!, visminy!
+			back@
+
+			edit_mirv@
+				edit_selectall2@
+				axy@ 0,0
+			back@
+			back@
+		end if
+	end if
+next
+
+;;== Scale
+for i% = 1 to 2
+	if (plug_scale_ex% = 1) and (plug%(i%) <> 1000) then
+		if (scale_plugxfactor# <> 100000000) or (scale_plugyfactor# <> 100000000) then
+			setlayer@ plug%(i%)
+			layer_alloff@ 1
+			temp_layer% = blanklayer!
+			edit_layer@ temp_layer%,1,5,6,1,"temp"
+			edit_scale@ plug%(i%),temp_layer%,scale_plugxfactor#,scale_plugyfactor#
+			layer_alloff@ 1
+			edit_delete@
+				seteditcmp@ 1
+				seteditvia@ 1
+				edit_selectall2@
+			delete_edits@ 4,1
+			setlayer@ temp_layer%
+			layer_alloff@ 1
+			edit_copy@
+				edit_selectall2@
+				setcopies@ 1
+				setcoplayer@ plug%(i%),1
+			copy_to_layer@
+			back@
+			back@
+			setlayer@ plug%(i%)
+			edit_removelyr@ temp_layer%
+			for j% = 1 to 20
+				if plug_compo%(i%,j%) <> 1000 then
+					setlayer@ plug_compo%(i%, j%)
+					layer_alloff@ 1
+					temp_layer% = blanklayer!
+					edit_layer@ temp_layer%,1,5,6,1,"temp"
+					edit_scale@ plug_compo%(i%,j%),temp_layer%,scale_plugxfactor#,scale_plugyfactor#
+					layer_alloff@ 1
+					edit_delete@
+						seteditcmp@ 1
+						seteditvia@ 1
+						edit_selectall2@
+					delete_edits@ 4,1
+					setlayer@ temp_layer%
+					layer_alloff@ 1
+					edit_copy@
+						edit_selectall2@
+						setcopies@ 1
+						setcoplayer@ plug_compo%(i%,j%),1
+					copy_to_layer@
+					back@
+					back@
+					setlayer@ plug_compo%(i%,j%)
+					edit_removelyr@ temp_layer%
+				end if
+			next
+		end if
+	end if
+next
+
+;;== end of scale mirror

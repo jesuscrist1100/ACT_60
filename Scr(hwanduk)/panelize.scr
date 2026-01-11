@@ -1,0 +1,213 @@
+;;== hwanduk PANEL
+panel_work% = 1
+view_SuppressGrphcs@ 1
+
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\inithal_file_load.scr"
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\dbname.scr"
+!include "c:\act_60\scr(main)\day.scr"
+!include "c:\act_60\scr(main)\cam_info_load.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+!include "c:\act_60\scr(main)\board_attrib.scr"
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+!include "c:\act_60\scr(main)\cam_info_create.scr"
+
+!include "c:\act_60\scr(main)\check_pcb_size.scr"
+!include "c:\act_60\scr(main)\gnd_info_create.scr"
+!include "c:\act_60\scr(main)\gnd_info_load.scr"
+
+;;== 실크는 있으나, 컴퍼지트가 없을때, 에러를 출력 하도록 변경
+for i% = 1 to 2
+	if silk%(i%) <> 1000 then
+		if silk_compo%(i%, 1) = 1000 then
+			print silk$(i%) "의 실크는 있으나 컴퍼지트가 없습니다."
+		end if
+	end if
+next
+
+;;== Export bbt data
+export_bbt% = 1000
+metal_export% = 1
+
+execute_file$ = "C:\ACT_60\Tools\return_metal_ea.exe"
+execute_file$ = execute_file$ + " "
+execute_file$ = execute_file$ + quote! + dbname! + quote!
+wincall execute_file$
+
+metal_ea_file$ = temp_export_dir$ + model_name$ + "_metal_ea"
+if fileexists(metal_ea_file$) then
+	open metal_ea_file$ for input as #1
+		line input #1, input_data$
+	close #1
+	metal_ea% = val(input_data$)
+end if
+
+if metal_ea% > 0 then
+	openform #1,30,2, "메탈 출력", character, YESNO
+		addform #1,1,0, "메탈폴더가 비어있지 않습니다. 출력할까요?", print
+	displayform #1
+	if FORMYES(1) then
+		!include "C:\act_60\scr(hwanduk)\export_bbt.scr"
+	end if
+
+	deleteform #1
+
+elseif metal_ea% = 0 then
+	!include "C:\act_60\scr(hwanduk)\export_bbt.scr"
+end if
+
+;;== Save pcb
+!include "C:\act_60\scr(hwanduk)\save_orgpcb.scr"
+
+!include "c:\act_60\scr(main)\check_pcb_size.scr"
+
+;;== Input panel infomation
+!include "C:\act_60\scr(hwanduk)\input_panelinfo.scr"
+
+;;== Drill recharge
+!include "C:\act_60\scr(hwanduk)\drill_recharge.scr"
+
+;;== Input_drl_info
+!include "C:\ACT_60\Scr(main)\drl_info.scr"
+
+;;== if out_core% = 1 then
+if out_core% = 1 then
+	!include "c:\act_60\scr(main)\layup_dim.scr"
+	!include "c:\act_60\scr(main)\layer_control.scr"
+end if
+
+;;== mirror_state confirm
+!include "c:\act_60\scr(main)\mirror_state_dim.scr"
+
+;;== default scale
+!include "C:\act_60\scr(hwanduk)\default_scale.scr"
+
+;;== Panel create
+!include "C:\act_60\scr(hwanduk)\step_and_repeat.scr"
+
+;;== Sort drill path
+!include "C:\act_60\scr(hwanduk)\sort_drill_path.scr"
+
+;;== Guide position
+!include "C:\act_60\scr(hwanduk)\guide_position.scr"
+
+;;== Dummy edge
+!include "C:\act_60\scr(hwanduk)\dummy_edge.scr"
+
+;;== Cap prepare
+!include "C:\act_60\scr(hwanduk)\cap_prepare.scr"
+
+;;== Adding pre guide
+!include "C:\act_60\scr(hwanduk)\adding_preguide.scr"
+
+;;== Prepare thieving layer
+!include "C:\act_60\scr(hwanduk)\thievlayer.scr"
+
+;;== Positive layer creating
+!include "C:\act_60\scr(hwanduk)\make_posi.scr"
+
+;;== Inner layer editing
+!include "C:\act_60\scr(hwanduk)\inner_layer_edit.scr"
+
+;;== Outer layer editing
+!include "C:\act_60\scr(hwanduk)\outer_layer_edit.scr"
+
+;;== Mask layer editing
+!include "C:\act_60\scr(hwanduk)\mask_layer_edit.scr"
+
+;;== CUMask layer editing
+!include "C:\act_60\scr(hwanduk)\cumask_layer_edit.scr"
+
+;;== Silk layer editing
+!include "C:\act_60\scr(hwanduk)\silk_layer_edit.scr"
+
+;;== Plug layer editing
+!include "C:\act_60\scr(hwanduk)\plug_layer_edit.scr"
+
+;;== HPL layer editing
+!include "C:\act_60\scr(hwanduk)\hpl_layer_edit.scr"
+
+;;== Border_layer editing
+!include "C:\act_60\scr(hwanduk)\border_layer_edit.scr"
+
+;;== Drill layer editing
+!include "C:\act_60\scr(hwanduk)\drill_layer_edit.scr"
+
+;;== header_Drill layer editing
+!include "C:\act_60\scr(hwanduk)\header_drill_layer_edit.scr"
+
+;;== hpl_Drill layer editing
+!include "C:\act_60\scr(hwanduk)\hpl_drill_layer_edit.scr"
+
+;;== sdrill layer editing
+!include "C:\act_60\scr(hwanduk)\sdrill_layer_edit.scr"
+
+;;== bvh Drill layer editing
+!include "C:\act_60\scr(hwanduk)\bvh_drill_layer_edit.scr"
+
+;;== oc comp, sold Drill layer editing
+!include "C:\act_60\scr(hwanduk)\out_core_drill_layer_edit.scr"
+
+;;== Copy drill to border_layer
+!include "C:\act_60\scr(hwanduk)\copy_drill_to_border.scr"
+
+;;== Reading drill information
+!include "C:\act_60\scr(hwanduk)\drl_info_pnl.scr"
+
+;;== Resume setting
+!include "c:\act_60\scr(main)\setup.scr"
+layer_alloff@ 0
+
+change_origin@ pcb_area_xmin#, pcb_area_ymin#
+
+!include "C:\ACT_60\Scr(main)\layer_reorder.scr"
+
+;;== Save Panel Data
+!include "C:\act_60\scr(hwanduk)\save_pcb.scr"
+
+;;== Panel DB
+!include "c:\act_60\scr(main)\pnl_dbname.scr"
+
+;;== Aoi export
+!include "C:\act_60\scr(hwanduk)\export_aoi.scr"
+
+view_SuppressGrphcs@ 0
+
+;;== Drill, Router export
+!include "C:\act_60\scr(hwanduk)\scale_export.scr"
+view_SuppressGrphcs@ 0
+
+if layer_max% > 5 then
+	film_xx$ = db_dir$ + "note_1.6층부터는필름출력안함"
+	open film_xx$ for output as #1
+		print #1, film_xx$
+	close #1
+end if
+
+if silk_color$ <> "" then
+	silk_print% = 0
+	if instr(1, silk_color$, "검정") <> 0 then
+		silk_print% = 1
+	end if
+	if instr(1, silk_color$, "흑색") <> 0 then
+		silk_print% = 1
+	end if
+	if lcase$(silk_color$) = "black" then
+		silk_print% = 1
+	end if
+
+	if silk_print% = 1 then
+		film_xx$ = db_dir$ + "note_2.검정실크는노광용필름출력"
+		if lcase$(silk_color$) = "black" then
+			film_xx$ = db_dir$ + "note_3.black => 검정"
+		end if
+		open film_xx$ for output as #1
+			print #1, film_xx$
+		close #1
+	end if
+end if
+
+messege$ = "판넬을 만들었습니다." + cr! + "$ ARRY SIZE  : " + pcb_xarea$ + " X " + pcb_yarea$
+print messege$

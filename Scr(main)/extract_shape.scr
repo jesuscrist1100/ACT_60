@@ -1,0 +1,203 @@
+;;== Create extract_shape
+'view_SuppressGrphcs@ 0
+extract_shape_layer% = activelayer!
+if version! = 6.000000 then
+	aptable_remunused@
+	aptable_compress@
+end if
+!include "c:\act_60\scr(main)\inithalize.scr"
+
+;;== extract_shape_dim
+if extract_shape_dim% = 0 then
+	dim shape_dcode%(1 to 1000)
+	dim shape_dcode$(1 to 1000)
+	dim shape_x_size#(1 to 1000)
+	dim shape_y_size#(1 to 1000)
+	dim shape_coord_count%(1 to 1000)
+	dim shape_coord_x#(1 to 1000,1 to 10000)
+	dim shape_coord_y#(1 to 1000,1 to 10000)
+	dim extract_shape%(1 to 9)
+	dim extract_shape$(1 to 9)
+	extract_shape_dim% = 1
+end if
+
+all_shape% = 0
+extract_shape$(1) = "Round"
+extract_shape$(2) = "Square"
+extract_shape$(3) = "Rectangle"
+extract_shape$(4) = "Target"
+extract_shape$(5) = "Thermal"
+extract_shape$(6) = "Custom"
+extract_shape$(7) = "Donut"
+extract_shape$(8) = "Octagon"
+extract_shape$(9) = "Oblong"
+for i% = 1 to 9
+	extract_shape%(i%) = 0
+next
+
+view_option% = 1
+
+if (mask_sliver_exec% = 1) or (auto_mask_exec% = 1) or (semi_mask_sliver% = 1) then
+	extract_flash% = 1
+	extract_draw% = 1
+	extract_shape%(1) = 0
+	extract_shape%(2) = 1
+	extract_shape%(3) = 1
+	extract_shape%(4) = 0
+	extract_shape%(5) = 0
+	extract_shape%(6) = 1
+	extract_shape%(7) = 0
+	extract_shape%(8) = 0
+	extract_shape%(9) = 1
+	view_option% = 0
+
+elseif ground_mask_not_over_exec% = 1 then
+	extract_flash% = 1
+	extract_draw% = 0
+	extract_shape%(1) = 0
+	extract_shape%(2) = 0
+	extract_shape%(3) = 0
+	extract_shape%(4) = 0
+	extract_shape%(5) = 0
+	extract_shape%(6) = 1
+	extract_shape%(7) = 0
+	extract_shape%(8) = 0
+	extract_shape%(9) = 0
+	view_option% = 0
+
+elseif hatch_mask_exec% = 1 then
+	extract_flash% = 0
+	extract_draw% = 1
+	extract_shape%(1) = 1
+	extract_shape%(2) = 0
+	extract_shape%(3) = 0
+	extract_shape%(4) = 0
+	extract_shape%(5) = 0
+	extract_shape%(6) = 0
+	extract_shape%(7) = 0
+	extract_shape%(8) = 0
+	extract_shape%(9) = 0
+	view_option% = 0
+
+elseif rectangle_teardrop_exec% = 1 then
+	extract_flash% = 1
+	extract_draw% = 0
+	extract_shape%(1) = 0
+	extract_shape%(2) = 1
+	extract_shape%(3) = 1
+	extract_shape%(4) = 0
+	extract_shape%(5) = 0
+	extract_shape%(6) = 0
+	extract_shape%(7) = 0
+	extract_shape%(8) = 0
+	extract_shape%(9) = 0
+	view_option% = 0
+else
+	extract_draw% = 1
+end if
+
+extract_polygon% = 0
+
+size_filter% = 0
+extract_min_size$ = "0.0000"
+extract_max_size$ = "0.0000"
+
+if view_option% = 1 then
+	openform #1,33,14, "Extract Shape", character, ok
+		addform #1, 1, 0, "타입========", print
+		addform #1, 1, 1, "Flash", check, extract_flash%
+		addform #1, 1, 2, "draw", check, extract_draw%
+		addform #1, 1, 3, "polygon", check, extract_polygon%
+
+		addform #1, 20, 0, "모양========", print
+		addform #1, 20, 1, "전체 모양", check, all_shape%
+		for i% = 1 to 9
+			addform #1, 20, i% + 1, extract_shape$(i%), check, extract_shape%(i%)
+		next
+
+		addform #1, 1, 11, "크기 필터 ==================", check, size_filter%
+		addform #1, 1, 12, "", input, extract_min_size$, 7
+		addform #1, 11, 12, "≤ Select ≤", print
+		addform #1, 24, 12, "", input, extract_max_size$, 7
+		addform #1, 24, 13, "if 0 = ∞", print
+	displayform #1
+	deleteform #1
+end if
+
+extract_min_size# = val(extract_min_size$)
+extract_max_size# = val(extract_max_size$)
+
+if all_shape% = 1 then
+	for i% = 1 to 9
+		extract_shape%(i%) = 1
+	next
+end if
+
+;;== shape layer create
+if mask_sliver_exec% = 0 then
+	shape_layer% = blanklayer!
+	edit_layer@ shape_layer%,15,0,4,1, "shape_layer"
+else
+	shape_layer% = blanklayer!
+	edit_layer@ shape_layer%,15,0,4,1, "shape_layer"
+end if
+
+setlayer@ extract_shape_layer%
+layer_alloff@ 1
+
+highestdcode% = highestdcode!
+highestdcode$ = highestdcode%
+for i% = 10 to highestdcode!
+	setdcode@ i%
+	i$ = i%
+	messege$ = "Extract Shape " + i$ + "/" + highestdcode$
+	print_msg messege$
+
+	dcode_shape% = Dcodeshape!
+	dcode_size_x# = dcodesizex!
+	extract_act% = 0
+	for j% = 1 to 9
+		if extract_shape%(j%) = 1 and j% = dcode_shape% then
+			if size_filter% = 1 then
+				if extract_max_size# = 0 then
+					if dcode_size_x# >= extract_min_size# then
+						 extract_act% = 1
+					end if
+				elseif extract_max_size# <> 0 then
+					if (dcode_size_x# >= extract_min_size#) and (dcode_size_x# <= extract_max_size#) then
+						 extract_act% = 1
+					end if
+				end if
+			else
+				 extract_act% = 1
+			end if
+		end if
+	next
+	if extract_act% = 1 then
+		edit_move@
+			setbydcode@ i$
+			seteditflash@ extract_flash%
+			seteditdraw@ extract_draw%
+			setbytoolref@ ""
+			setbytabid@ ""
+			set_polyraster_filter@ extract_polygon%
+			set_polyvector_filter@ extract_polygon%
+			set_polyoutline_filter@ extract_polygon%
+			edit_selectall2@
+			movetolayer@ shape_layer%
+		back@
+		back@
+	end if
+next
+
+ground_mask_not_over_exec% = 0
+hatch_mask_exec% = 0
+
+setlayer@ shape_layer%
+layer_alloff@ 1
+setlayer@ extract_shape_layer%
+
+'view_SuppressGrphcs@ 0
+print_msg "Extract Shape Done"
+close_msg
+

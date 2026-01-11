@@ -1,0 +1,10 @@
+NAME ZUKEN
+FILE_EXTENSION rep
+IGNORE_CHAR |
+# Shape definitions:
+S_ROUND      Circle
+S_SQUARE     Square
+
+# Line formats:
+FMT_ROUND   D$dcode   $shape $xsize
+FMT_SQUARE  D$dcode   $shape $xsize $skipe

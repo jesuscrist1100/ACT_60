@@ -1,0 +1,459 @@
+;;== Inner Layer Editing
+  if layer_max% > 3 then
+    for i% = inn_layer_min% to inn_layer_max%
+      i$ = i%
+      setlayer@ inner%(i%)
+      layer_alloff@ 1
+
+;;== If Build_up = 1 then
+      if build_up% = 1 then
+        oap_bool% = 0
+
+        if ivh_comp% <> 0 then
+          for id% = inn_layer_min% to ivh_comp%
+            if oap$(id%,1) = i$ or oap$(id%,2) = i$ then
+              oap_bool% = id%
+            end if
+          next
+        end if
+        if oap_bool% <> 0 then
+          if i% mod 2 = 0 then
+            setlayer@ oap_even%
+          elseif i% mod 2 = 1 then
+            setlayer@ oap_odd%
+          end if
+          layer_alloff@ 1
+          edit_copy@
+            edit_selectall2@
+            setcoplayer@ inner%(i%),1
+          copy_to_layer@
+          back@
+          setlayer@ inner%(i%)
+          layer_alloff@ 1
+          txtlu1$ = "X<" + stretch_oapx$(oap_bool%) + ">"
+          txtlu2$ = "Y<" + stretch_oapy$(oap_bool%) + ">"
+          if (oap_bool% - 1 = layer_min%) then
+            setdcode@ x_ray_dcode%
+            update_dcodebar@
+            add_flash@
+              axy@ x_ray_x1#,x_ray_y1#
+              axy@ x_ray_x1#,x_ray_y2#
+              axy@ x_ray_x2#,x_ray_y1#
+            back@
+
+            if hot_press% > 1 then
+              setdcode@ ivh_x_ray_s_dcode%(ivh_comp%)
+              update_dcodebar@
+              add_flash@
+                axy@ x_ray_sx1#,x_ray_sy1#
+                axy@ x_ray_sx1#,x_ray_sy2#
+                axy@ x_ray_sx2#,x_ray_sy1#
+              back@
+            end if
+
+            setdcode@ arrow_dcode%
+            update_dcodebar@
+            add_flash@
+              axy@ arrow_x1#,arrow_y1#
+            back@
+          else
+            setdcode@ x_ray_dcode%
+            update_dcodebar@
+            add_flash@
+              axy@ ivh_x_ray_x1#(oap_bool% - 1),x_ray_y1#
+              axy@ ivh_x_ray_x1#(oap_bool% - 1),x_ray_y2#
+              axy@ ivh_x_ray_x2#(oap_bool% - 1),x_ray_y1#
+            back@
+
+            ;;setdcode@ ivh_x_ray_s_dcode%((layer_max% / 2) - oap_bool% + 1)
+            setdcode@ ivh_x_ray_s_dcode%(oap_bool% - 1)
+            update_dcodebar@
+            add_flash@
+              axy@ ivh_x_ray_sx1#(oap_bool% - 1),x_ray_sy1#
+              axy@ ivh_x_ray_sx1#(oap_bool% - 1),x_ray_sy2#
+              axy@ ivh_x_ray_sx2#(oap_bool% - 1),x_ray_sy1#
+            back@
+
+            setdcode@ arrow_dcode%
+            update_dcodebar@
+            add_flash@
+              axy@ ivh_arrow_x1#(oap_bool% - 1),arrow_y1#
+            back@
+          end if
+          setdcode@ auto_westsea_n_dcode%
+          update_dcodebar@
+          add_flash@
+            axy@ ivh_auto_x1#(oap_bool%),auto_y1#
+            axy@ ivh_auto_x2#(oap_bool%),auto_y1#
+            axy@ ivh_auto_x1#(oap_bool%),auto_y2#
+            axy@ ivh_auto_x3#(oap_bool%),auto_y2#
+          back@
+
+          setdcode@ punch_magic_n_dcode%
+          update_dcodebar@
+          add_flash@
+            axy@ punchlr_x1#,ivh_punchlr_y1#(oap_bool%)
+            axy@ punchlr_x1#,ivh_punchlr_y2#(oap_bool%)
+            axy@ punchlr_x1#,ivh_punchlr_y3#(oap_bool%)
+            axy@ punchlr_x1#,ivh_punchlr_y4#(oap_bool%)
+            axy@ punchlr_x2#,ivh_punchlr_y1#(oap_bool%)
+            axy@ punchlr_x2#,ivh_punchlr_y2#(oap_bool%)
+            axy@ punchlr_x2#,ivh_punchlr_y5#(oap_bool%)
+            axy@ punchlr_x2#,ivh_punchlr_y6#(oap_bool%)
+            axy@ punchdu_x1#,punchdu_y1#
+            axy@ punchdu_x2#,punchdu_y1#
+            axy@ punchdu_x3#,punchdu_y1#
+            axy@ punchdu_x4#,punchdu_y1#
+            axy@ punchdu_x1#,punchdu_y2#
+            axy@ punchdu_x2#,punchdu_y2#
+            axy@ punchdu_x5#,punchdu_y2#
+            axy@ punchdu_x6#,punchdu_y2#
+            axy@ punchdu_x7#,punchdu_y2#
+          back@
+          setdcode@ ar_check_p_n_dcode%
+          update_dcodebar@
+          add_flash@
+          if oap_bool% = 2 then
+            axy@ ar_check_x1#,ar_check_y1#
+            axy@ ar_check_x1#,ar_check_yy1#
+            axy@ ar_check_x2#,ar_check_yy1#
+            axy@ ar_check_x1#,ar_check_y2#
+            axy@ ar_check_x1#,ar_check_yy2#
+            axy@ ar_check_x2#,ar_check_yy2#
+          elseif oap_bool% > 2 then
+            axy@ ar_check_x1#,ivh_ar_check_y1#(oap_bool% - 1)
+            axy@ ar_check_x1#,ivh_ar_check_yy1#(oap_bool% - 1)
+            axy@ ar_check_x2#,ivh_ar_check_yy1#(oap_bool% - 1)
+            axy@ ar_check_x1#,ivh_ar_check_y2#(oap_bool% - 1)
+            axy@ ar_check_x1#,ivh_ar_check_yy2#(oap_bool% - 1)
+            axy@ ar_check_x2#,ivh_ar_check_yy2#(oap_bool% - 1)
+          end if
+          back@
+        elseif oap_bool% = 0 then
+          if i% mod 2 = 0 then
+            setlayer@ inn_even%
+          elseif i% mod 2 = 1 then
+            setlayer@ inn_odd%
+          end if
+          layer_alloff@ 1
+          edit_copy@
+            edit_selectall2@
+            setcoplayer@ inner%(i%),1
+          copy_to_layer@
+          back@
+          setlayer@ inner%(i%)
+          layer_alloff@ 1
+          rbm_play$ = "adding_guide"
+          !include "C:\act_60\scr(dmt)\rbm.scr"
+          txtlu1$ = "X<" + stretch_corex$ + ">"
+          txtlu2$ = "Y<" + stretch_corey$ + ">"
+          if ivh_comp% = 0 then
+            setdcode@ x_ray_dcode%
+            update_dcodebar@
+            add_flash@
+              axy@ x_ray_x1#,x_ray_y1#
+              axy@ x_ray_x1#,x_ray_y2#
+              axy@ x_ray_x2#,x_ray_y1#
+            back@
+
+            setdcode@ x_ray_s_dcode%
+            update_dcodebar@
+            add_flash@
+              axy@ x_ray_sx1#,x_ray_sy1#
+              axy@ x_ray_sx1#,x_ray_sy2#
+              axy@ x_ray_sx2#,x_ray_sy1#
+            back@
+
+            setdcode@ arrow_dcode%
+            update_dcodebar@
+            add_flash@
+              axy@ arrow_x1#,arrow_y1#
+            back@
+
+            setdcode@ ar_check_p_n_dcode%
+            update_dcodebar@
+            add_flash@
+              axy@ ar_check_x1#,ar_check_y1#
+              axy@ ar_check_x1#,ar_check_yy1#
+              axy@ ar_check_x2#,ar_check_yy1#
+              axy@ ar_check_x1#,ar_check_y2#
+              axy@ ar_check_x1#,ar_check_yy2#
+              axy@ ar_check_x2#,ar_check_yy2#
+            back@
+            back@
+          elseif ivh_comp% <> 0 then
+            if (i% - 1) = layer_min% then
+              setdcode@ x_ray_dcode%
+              update_dcodebar@
+              add_flash@
+                axy@ x_ray_x1#,x_ray_y1#
+                axy@ x_ray_x1#,x_ray_y2#
+                axy@ x_ray_x2#,x_ray_y1#
+              back@
+
+              setdcode@ x_ray_s_dcode%
+              update_dcodebar@
+              add_flash@
+                axy@ x_ray_sx1#,x_ray_sy1#
+                axy@ x_ray_sx1#,x_ray_sy2#
+                axy@ x_ray_sx2#,x_ray_sy1#
+              back@
+
+              setdcode@ arrow_dcode%
+              update_dcodebar@
+              add_flash@
+                axy@ arrow_x1#,arrow_y1#
+              back@
+            elseif (i% - 1) <> layer_min% then
+              setdcode@ x_ray_dcode%
+              update_dcodebar@
+              add_flash@
+                axy@ ivh_x_ray_x1#(ivh_comp%),x_ray_y1#
+                axy@ ivh_x_ray_x1#(ivh_comp%),x_ray_y2#
+                axy@ ivh_x_ray_x2#(ivh_comp%),x_ray_y1#
+              back@
+
+              setdcode@ x_ray_s_dcode%
+              update_dcodebar@
+              add_flash@
+                axy@ ivh_x_ray_sx1#(ivh_comp%),x_ray_sy1#
+                axy@ ivh_x_ray_sx1#(ivh_comp%),x_ray_sy2#
+                axy@ ivh_x_ray_sx2#(ivh_comp%),x_ray_sy1#
+              back@
+
+              setdcode@ arrow_dcode%
+              update_dcodebar@
+              add_flash@
+                axy@ ivh_arrow_x1#(ivh_comp%),arrow_y1#
+              back@
+              setdcode@ ar_check_p_n_dcode%
+              update_dcodebar@
+              add_flash@
+                axy@ ar_check_x1#,ivh_ar_check_y1#(ivh_comp%)
+                axy@ ar_check_x1#,ivh_ar_check_yy1#(ivh_comp%)
+                axy@ ar_check_x2#,ivh_ar_check_yy1#(ivh_comp%)
+                axy@ ar_check_x1#,ivh_ar_check_y2#(ivh_comp%)
+                axy@ ar_check_x1#,ivh_ar_check_yy2#(ivh_comp%)
+                axy@ ar_check_x2#,ivh_ar_check_yy2#(ivh_comp%)
+              back@
+            end if
+
+            setdcode@ auto_westsea_n_dcode%
+            update_dcodebar@
+            add_flash@
+              axy@ ivh_auto_x1#(ivh_comp%),auto_y1#
+              axy@ ivh_auto_x2#(ivh_comp%),auto_y1#
+              axy@ ivh_auto_x1#(ivh_comp%),auto_y2#
+              axy@ ivh_auto_x3#(ivh_comp%),auto_y2#
+            back@
+            setdcode@ punch_magic_n_dcode%
+            update_dcodebar@
+            add_flash@
+              axy@ punchlr_x1#,punchlr_y1#
+              axy@ punchlr_x1#,punchlr_y2#
+              axy@ punchlr_x1#,punchlr_y3#
+              axy@ punchlr_x1#,punchlr_y4#
+              axy@ punchlr_x2#,punchlr_y1#
+              axy@ punchlr_x2#,punchlr_y2#
+              axy@ punchlr_x2#,punchlr_y5#
+              axy@ punchlr_x2#,punchlr_y6#
+            back@
+          end if
+
+          if inn_mirror_state%(i%) = 0 then
+            setdcode@ punch_inner_dcode%
+          elseif inn_mirror_state%(i%) = 1 then
+            setdcode@ punch_inner_dcode%
+          end if
+          update_dcodebar@
+          add_flash@
+            axy@ eye_let_x1#,eye_let_y1#
+            axy@ eye_let_x1#,eye_let_y2#
+            axy@ eye_let_x2#,eye_let_y1#
+            axy@ eye_let_x2#,eye_let_y3#
+          back@
+          back@
+
+          setdcode@ temp1_dcode%
+          update_dcodebar@
+          add_rectangle@
+            axy@ ade_x1#,ade_y1#
+            axy@ ade_x2#,ade_y2#
+          back@
+
+          if inner_compo%(i%, 1) = 1000 then
+            inner_compo%(i%, 1) = blanklayer!
+            edit_layer@ inner_compo%(i%, 1),15,15,6,1,inner_compo$(i%,1)
+          end if
+          setlayer@ inner_compo%(i%, 1)
+          layer_alloff@ 1
+          setdcode@ temp_dcode%
+          update_dcodebar@
+          add_rectangle@
+            axy@ ade_x1#,ade_y1#
+            axy@ ade_x2#,ade_y2#
+          back@
+          setlayer@ inner%(i%)
+
+        end if
+      end if
+
+;;== If Build_up% = 0 then
+      if build_up% = 0 then
+        if i% mod 2 = 0 then
+          setlayer@ inn_even%
+        elseif i% mod 2 = 1 then
+          setlayer@ inn_odd%
+        end if
+        layer_alloff@ 1
+        edit_copy@
+          edit_selectall2@
+          setcoplayer@ inner%(i%),1
+        copy_to_layer@
+        back@
+        setlayer@ inner%(i%)
+        layer_alloff@ 1
+        rbm_play$ = "adding_guide"
+        !include "C:\act_60\scr(dmt)\rbm.scr"
+        txtlu1$ = "X<" + stretch_corex$ + ">"
+        txtlu2$ = "Y<" + stretch_corey$ + ">"
+        setdcode@ x_ray_dcode%
+        update_dcodebar@
+        add_flash@
+          axy@ x_ray_x1#,x_ray_y1#
+          axy@ x_ray_x1#,x_ray_y2#
+          axy@ x_ray_x2#,x_ray_y1#
+        back@
+
+        setdcode@ x_ray_s_dcode%
+        update_dcodebar@
+        add_flash@
+          axy@ x_ray_sx1#,x_ray_sy1#
+          axy@ x_ray_sx1#,x_ray_sy2#
+          axy@ x_ray_sx2#,x_ray_sy1#
+        back@
+
+        setdcode@ arrow_dcode%
+        update_dcodebar@
+        add_flash@
+          axy@ arrow_x1#,arrow_y1#
+        back@
+
+        if inn_mirror_state%(i%) = 0 then
+          setdcode@ eyelet_top_1_dcode%
+;;----- ³»Ãþ ÆÝÄª½Ã »ç¿ë setdcode@ punch_magic_n_dcode%
+        elseif inn_mirror_state%(i%) = 1 then
+          setdcode@ eyelet_bot_1_dcode%
+;;----- ³»Ãþ ÆÝÄª½Ã »ç¿ë setdcode@ punch_magic_n_dcode%
+        end if
+        update_dcodebar@
+        add_flash@
+          axy@ eye_let_x1#,eye_let_y1#
+          axy@ eye_let_x1#,eye_let_y2#
+          axy@ eye_let_x2#,eye_let_y1#
+          axy@ eye_let_x2#,eye_let_y3#
+        back@
+
+        setdcode@ ar_check_p_n_dcode%
+        update_dcodebar@
+        add_flash@
+          axy@ ar_check_x1#,ar_check_y1#
+          axy@ ar_check_x1#,ar_check_yy1#
+          axy@ ar_check_x2#,ar_check_yy1#
+          axy@ ar_check_x1#,ar_check_y2#
+          axy@ ar_check_x1#,ar_check_yy2#
+          axy@ ar_check_x2#,ar_check_yy2#
+        back@
+
+        setdcode@ temp1_dcode%
+        update_dcodebar@
+        add_rectangle@
+          axy@ ade_x1#,ade_y1#
+          axy@ ade_x2#,ade_y2#
+        back@
+
+        if inner_compo%(i%, 1) = 1000 then
+          inner_compo%(i%, 1) = blanklayer!
+          edit_layer@ inner_compo%(i%, 1),15,15,6,1,inner_compo$(i%,1)
+        end if
+        setlayer@ inner_compo%(i%, 1)
+        layer_alloff@ 1
+        setdcode@ temp_dcode%
+        update_dcodebar@
+        add_rectangle@
+          axy@ ade_x1#,ade_y1#
+          axy@ ade_x2#,ade_y2#
+        back@
+        setlayer@ inner%(i%)
+
+      end if
+
+;;== °øÅë Àû¿ë
+      setdcode@ temp_dcode%
+      update_dcodebar@
+      txtld1$ = tool_no$ + "," + layer_max$ + "-" + i$ + "(INNER)/<SIZE : " + pcb_xarea$ + "X" + pcb_yarea$ + ">"
+      txtld2$ = model_name$
+      txtlu3$ = "<" + panel_xsize$ + "X" + panel_ysize$ + ">"
+      txtlu4$ = "[ROOTCAM] " + date$
+
+      mirror_state% = inn_mirror_state%(i%)
+      text_font$ = "roman.efn"; text_height# = 2.5; text_fitting% = 0; text_mirror% = mirror_state%
+      !include "c:\act_60\scr(main)\text_setting.scr"
+
+      setdcode@ apptext_dcode%
+      update_dcodebar@
+      add_text@
+        addtext@ txtpos_xl1#,txtpos_yld1#,txtpos_xl1#,txtpos_yld2#,txtld1$
+        addtext@ txtpos_xl2#,txtpos_yld1#,txtpos_xl2#,txtpos_yld2#,txtld2$
+        addtext@ txtpos_xl1#,txtpos_ylu1#,txtpos_xl1#,txtpos_ylu2#,txtlu1$
+        addtext@ txtpos_xl2#,txtpos_ylu1#,txtpos_xl2#,txtpos_ylu2#,txtlu2$
+        addtext@ txtpos_xl1#,txtpos_ylu3#,txtpos_xl1#,txtpos_ylu4#,stack_dist2$
+        addtext@ txtpos_xl2#,txtpos_ylu3#,txtpos_xl2#,txtpos_ylu4#,txtlu4$
+      back@
+
+      setdcode@ temp_dcode%
+      update_dcodebar@
+      add_line@
+        axy@ panel_xstart#,panel_ystart#
+        axy@ panel_xstart#,panel_yend#
+      back@
+      back@
+
+      if build_up% = 1 then
+        setdcode@ bonding2_dcode%
+        update_dcodebar@
+        add_flash@
+          axy@ scale_x1#,scale_y1#
+          axy@ scale_x1#,scale_y2#
+          axy@ scale_x2#,scale_y2#
+        back@
+        back@
+      end if
+      setdcode@ p_area_dcode%
+      update_dcodebar@
+      add_flash@
+        axy@ 0,0
+        axy@ 0,panel_ysize#
+        axy@ panel_xsize#,panel_ysize#
+        axy@ panel_xsize#,0
+      back@
+      setdcode@ regist_cu%(i%)
+      update_dcodebar@
+      add_flash@
+        axy@ regist_cu_x1#,regist_cu_y1#
+        axy@ regist_cu_x2#,regist_cu_y2#
+      back@
+      setdcode@ layer_cou%(i%)
+      add_flash@
+        axy@ layercoupon_x#,layercoupon_y#(i%)
+      back@
+    next
+    edit_removelyr@ inn_odd%
+    edit_removelyr@ inn_even%
+    if build_up% = 1 and ivh_comp% <> 0 then
+      edit_removelyr@ oap_odd%
+      edit_removelyr@ oap_even%
+    end if
+  end if
+
+;;== End of Inner Layer Edit

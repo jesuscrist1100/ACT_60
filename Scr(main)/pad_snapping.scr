@@ -1,0 +1,68 @@
+;;== pad snapping
+view_SuppressGrphcs@ 1
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\slave_or_master.scr"
+messege_1$ = "pad_snapping"
+messege_2$ = "pad_snapping start"
+!include "c:\act_60\scr(main)\write_process_text.scr"
+
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\dbname.scr"
+!include "c:\act_60\scr(main)\cam_info_load.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+!include "c:\act_60\scr(main)\board_attrib.scr"
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+!include "c:\act_60\scr(main)\cam_info_create.scr"
+!include "c:\act_60\scr(main)\check_pcb_size.scr"
+!include "c:\act_60\scr(main)\gnd_info_create.scr"
+!include "c:\act_60\scr(main)\gnd_info_load.scr"
+
+if drill_layer% <> 1000 then
+	;;== optimize pad
+	if outer%(1) <> 1000 then
+		setlayer@ outer%(1)
+		layer_alloff@ 1
+		!include "c:\act_60\scr(main)\pad_optimize.scr"
+	elseif outer%(2) <> 1000 then
+		setlayer@ outer%(2)
+		layer_alloff@ 1
+		!include "c:\act_60\scr(main)\pad_optimize.scr"
+	end if
+
+	;;== drill to outer
+	if outer%(1) <> 1000 then
+		edit_padsnap@ outer%(1),drill_layer%,0.0200
+		back@
+	elseif outer%(2) <> 1000 then
+		edit_padsnap@ outer%(2),drill_layer%,0.0200
+		back@
+	end if
+
+	;;== ann layer
+	if drill_layer% <> 1000 and ann_layer% <> 1000 then
+		edit_padsnap@ drill_layer%,ann_layer%,0.0200
+		back@
+	end if
+	;;== pth layer
+	if drill_layer% <> 1000 and ann_layer% <> 1000 then
+		edit_padsnap@ drill_layer%,ann_layer%,0.0200
+		back@
+	end if
+	;;== pth layer
+	if drill_layer% <> 1000 and pth_layer% <> 1000 then
+		edit_padsnap@ drill_layer%,pth_layer%,0.0200
+		back@
+	end if
+	;;== nth layer
+	if drill_layer% <> 1000 and nth_layer% <> 1000 then
+		edit_padsnap@ drill_layer%,nth_layer%,0.0200
+		back@
+	end if
+end if
+
+view_SuppressGrphcs@ 0
+
+messege_1$ = "pad_snapping"
+messege_2$ = "pad_snapping completed"
+!include "c:\act_60\scr(main)\write_process_text.scr"

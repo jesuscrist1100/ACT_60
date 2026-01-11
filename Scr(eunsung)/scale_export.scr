@@ -1,0 +1,69 @@
+;;== Single Layer Scaling
+;;== Inithalize
+scale_export% = 1
+view_SuppressGrphcs@ 1
+
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\inithal_file_load.scr"
+company_name$ = "eunsung"
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\day.scr"
+!include "c:\act_60\scr(main)\cam_info_load.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+!include "c:\act_60\scr(main)\board_attrib.scr"
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+!include "c:\act_60\scr(main)\pnl_dbname.scr"
+!include "c:\act_60\scr(main)\cam_info_create.scr"
+!include "c:\act_60\scr(main)\gnd_info_load.scr"
+!include "c:\act_60\scr(main)\gnd_info_create.scr"
+
+drill_export_dir$ = db_dir$ + model_name$ + "(DRILL_ROUTER)\"
+mkdir drill_export_dir$
+
+!include "C:\act_60\scr(eunsung)\explode_panel.scr"
+!include "C:\act_60\scr(eunsung)\ip_mdtlop.scr"
+!include "c:\act_60\scr(main)\mirror_state_dim.scr"
+!include "C:\act_60\scr(eunsung)\guide_sensing.scr"
+!include "C:\act_60\scr(eunsung)\layer_to_scale.scr"
+!include "C:\act_60\scr(eunsung)\drl_info_pnl.scr"
+!include "C:\act_60\scr(eunsung)\guide_position.scr"
+if drill_scale_ex% = 1 then
+	!include "C:\act_60\scr(eunsung)\header.scr"
+end if
+
+;;== Drill Data Export
+!include "C:\act_60\scr(eunsung)\drill_export.scr"
+
+;;== Insert Check Hole
+if drill_scale_ex% = 1 then
+	!include "C:\act_60\scr(eunsung)\insert_check_hole.scr"
+end if
+
+;;== Exporting Data
+!include "c:\act_60\scr(main)\setup.scr"
+setup_fmtunit@ 0,1
+setup_fmtdigits@ 0,3,5
+setup_fmtmode@ 0,0
+setup_fmtzero@ 0,0
+
+;;== Router Layer
+if router_scale_ex% = 1 then
+	change_origin@ pcb_area_xmin#, pcb_area_ymin#
+ 	router_export_dir$ = db_dir$ + model_name$ + "(DRILL_ROUTER)\"
+	mkdir router_export_dir$
+
+ 	router_export_name$ = router_export_dir$ + model_name$ + ".ROU"
+ 	exportgbrfile@ border_layer%,-1,router_export_name$
+	change_origin@ -pcb_area_xmin#, -pcb_area_ymin#
+end if
+
+;;== Open PCB
+!include "C:\act_60\scr(eunsung)\open_pcb.scr"
+view_SuppressGrphcs@ 1
+
+;;== Resume Setting
+!include "c:\act_60\scr(main)\setup.scr"
+update_buttonbars@
+update_dcodebar@
+view_SuppressGrphcs@ 0

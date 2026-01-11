@@ -1,0 +1,267 @@
+;;== Starbrush
+	resin_dcode% = blankdcode!
+	edit_aperture@ resin_dcode%,1,4,4,resin_dcode%,""
+	setdcode@ resin_dcode%
+	update_dcodebar@
+
+;;== Left resin flow
+	star_xstart# = pcb_area_xmin# - 1
+	star_xend# = ppanel_xstart#
+	x_swap# = ppanel_xsize# / 200
+	y_swap# = ppanel_ysize# / 250
+	if pre_gud% = 1 then
+		star_ys# = panel_ycenter# - 7.5
+		star_ye# = panel_ycenter# - 7.5
+	elseif pre_gud% = 2 then
+		star_ys# = panel_ycenter# + 7.5
+		star_ye# = panel_ycenter# + 7.5
+	end if
+	step_first_dist% = 30
+	i% = 0
+	out% = 1
+	do
+		i% = i% + 1
+		step_second_dist% = (step_first_dist% + y_swap#) * i%
+		star_yfirst# = star_ys# - (step_first_dist% * i%)
+		star_ysecond# = star_ye# - step_second_dist%
+		if star_yfirst# > pcb_area_ymin# and star_ysecond# > ppanel_ystart# then
+			star_y0start# = star_yfirst#
+			star_y0end# = star_ysecond#
+		elseif star_yfirst# <= pcb_area_ymin# or star_ysecond# <= ppanel_ystart# then
+			star_y0start# = star_yfirst#
+			star_y0end# = star_ysecond#
+			out% = 0
+		end if
+	loop while out%
+
+;;== Add Brush
+	i% = 0
+	out% = 1
+	do
+		i% = i% + 1
+		step_second_dist% = (step_first_dist% + y_swap#) * i%
+		star_yfirst# = star_y0start# + (step_first_dist% * i%)
+		star_ysecond# = star_y0end# + step_second_dist%
+		if star_yfirst# < pcb_area_ymax# and star_ysecond# < ppanel_yend# then
+			star_ystart# = star_yfirst#
+			star_yend# = star_ysecond#
+		elseif star_yfirst# >= pcb_area_ymax# or star_yend# >= ppanel_yend# then
+			out% = 0
+		end if
+		add_line@
+			axy@ star_xstart#,star_ystart#
+			axy@ star_xend#,star_yend#
+		back@
+	loop while out%
+
+;;== Right resin flow
+	star_xstart# = pcb_area_xmax# + 1
+	star_xend# = ppanel_xend#
+	if pre_gud% = 1 then
+		star_ys# = panel_ycenter# + 7.5
+		star_ye# = panel_ycenter# + 7.5
+	elseif pre_gud% = 2 then
+		star_ys# = panel_ycenter# - 7.5
+		star_ye# = panel_ycenter# - 7.5
+	end if
+	step_first_dist% = 30
+	i% = 0
+	out% = 1
+	do
+		i% = i% + 1
+		step_second_dist% = (step_first_dist% + y_swap#) * i%
+		star_yfirst# = star_ys# - (step_first_dist% * i%)
+		star_ysecond# = star_ye# - step_second_dist%
+		if star_yfirst# > pcb_area_ymin# and star_ysecond# > ppanel_ystart# then
+			star_y0start# = star_yfirst#
+			star_y0end# = star_ysecond#
+		elseif star_yfirst# <= pcb_area_ymin# or star_ysecond# <= ppanel_ystart# then
+			star_y0start# = star_yfirst#
+			star_y0end# = star_ysecond#
+			out% = 0
+		end if
+	loop while out%
+
+;;== Add Brush
+	i% = 0
+	out% = 1
+	do
+		i% = i% + 1
+		step_second_dist% = (step_first_dist% + y_swap#) * i%
+		star_yfirst# = star_y0start# + (step_first_dist% * i%)
+		star_ysecond# = star_y0end# + step_second_dist%
+		if star_yfirst# < pcb_area_ymax# and star_ysecond# < ppanel_yend# then
+			star_ystart# = star_yfirst#
+			star_yend# = star_ysecond#
+			add_line@
+				axy@ star_xstart#,star_ystart#
+				axy@ star_xend#,star_yend#
+			back@
+		elseif star_yfirst# >= pcb_area_ymax# or star_ysecond# >= ppanel_yend# then
+			out% = 0
+		end if
+	loop while out%
+
+;;== Down resin flow
+	star_ystart# = pcb_area_ymin# - 1
+	star_yend# = ppanel_ystart#
+	if pre_gud% = 1 then
+		star_xs# = panel_xcenter# - 7.5
+		star_xe# = panel_xcenter# - 7.5
+	elseif pre_gud% = 2 then
+		star_xs# = panel_xcenter# + 7.5
+		star_xe# = panel_xcenter# + 7.5
+	end if
+	step_first_dist% = 30
+	i% = 0
+	out% = 1
+	do
+		i% = i% + 1
+		step_second_dist% = (step_first_dist% + x_swap#) * i%
+		star_xfirst# = star_xs# - (step_first_dist% * i%)
+		star_xsecond# = star_xe# - step_second_dist%
+		if star_xfirst# > pcb_area_xmin# and star_xsecond# > ppanel_xstart# then
+			star_x0start# = star_xfirst#
+			star_x0end# = star_xsecond#
+		elseif star_xfirst# <= pcb_area_xmin# or star_xsecond# <= ppanel_xstart# then
+			star_x0start# = star_xfirst#
+			star_x0end# = star_xsecond#
+			out% = 0
+		end if
+	loop while out%
+
+;;== Add Brush
+	i% = 0
+	out% = 1
+	do
+		i% = i% + 1
+		step_second_dist% = (step_first_dist% + x_swap#) * i%
+		star_xfirst# = star_x0start# + (step_first_dist% * i%)
+		star_xsecond# = star_x0end# + step_second_dist%
+		if star_xfirst# < pcb_area_xmax# and star_xsecond# < ppanel_xend# then
+			star_xstart# = star_xfirst#
+			star_xend# = star_xsecond#
+		elseif star_xfirst# >= pcb_area_xmax# or star_xsecond# >= ppanel_xend# then
+			out% = 0
+		end if
+		add_line@
+			axy@ star_xstart#,star_ystart#
+			axy@ star_xend#,star_yend#
+		back@
+	loop while out%
+
+;;== Up resin flow
+	star_ystart# = pcb_area_ymax# + 1
+	star_yend# = ppanel_yend#
+	if pre_gud% = 1 then
+		star_xs# = panel_xcenter# + 7.5
+		star_xe# = panel_xcenter# + 7.5
+	elseif pre_gud% = 2 then
+		star_xs# = panel_xcenter# - 7.5
+		star_xe# = panel_xcenter# - 7.5
+	end if
+	step_first_dist% = 30
+	i% = 0
+	out% = 1
+	do
+		i% = i% + 1
+		step_second_dist% = (step_first_dist% + x_swap#) * i%
+		star_xfirst# = star_xs# - (step_first_dist% * i%)
+		star_xsecond# = star_xe# - step_second_dist%
+		if star_xfirst# > pcb_area_xmin# and star_xsecond# > ppanel_xstart# then
+			star_x0start# = star_xfirst#
+			star_x0end# = star_xsecond#
+		elseif star_xfirst# <= pcb_area_xmin# or star_xsecond# <= ppanel_xend# then
+			star_x0start# = star_xfirst#
+			star_x0end# = star_xsecond#
+			out% = 0
+		end if
+	loop while out%
+
+;;== Add Brush
+	i% = 0
+	out% = 1
+	do
+		i% = i% + 1
+		step_second_dist% = (step_first_dist% + x_swap#) * i%
+		star_xfirst# = star_x0start# + (step_first_dist% * i%)
+		star_xsecond# = star_x0end# + step_second_dist%
+		if star_xfirst# < pcb_area_xmax# and star_xsecond# < ppanel_xend# then
+			star_xstart# = star_xfirst#
+			star_xend# = star_xsecond#
+		elseif star_xfirst# >= pcb_area_xmax# or star_second# >= ppanel_xend# then
+			out% = 0
+		end if
+		add_line@
+			axy@ star_xstart#,star_ystart#
+			axy@ star_xend#,star_yend#
+		back@
+	loop while out%
+
+;;== Add Edge Brush
+	star_x0s# = pcb_area_xmin# - 1
+	star_y0s# = pcb_area_ymin# + 1
+	star_x0e# = ppanel_xstart#
+	star_y0e# = ppanel_ystart#
+	add_line@
+		axy@ star_x0s#,star_y0s#
+		axy@ star_x0e#,star_y0e#
+	back@
+	star_x0s# = pcb_area_xmin# - 1
+	star_y0s# = pcb_area_ymax# - 1
+	star_x0e# = ppanel_xstart#
+	star_y0e# = ppanel_yend#
+	add_line@
+		axy@ star_x0s#,star_y0s#
+		axy@ star_x0e#,star_y0e#
+	back@
+	star_x0s# = pcb_area_xmax# + 1
+	star_y0s# = pcb_area_ymin# + 1
+	star_x0e# = ppanel_xend#
+	star_y0e# = ppanel_ystart#
+	add_line@
+		axy@ star_x0s#,star_y0s#
+		axy@ star_x0e#,star_y0e#
+	back@
+	star_x0s# = pcb_area_xmax# + 1
+	star_y0s# = pcb_area_ymax# - 1
+	star_x0e# = ppanel_xend#
+	star_y0e# = ppanel_yend#
+	add_line@
+		axy@ star_x0s#,star_y0s#
+		axy@ star_x0e#,star_y0e#
+	back@
+	star_x0s# = pcb_area_xmin# + 1
+	star_y0s# = pcb_area_ymin# - 1
+	star_x0e# = ppanel_xstart#
+	star_y0e# = ppanel_ystart#
+	add_line@
+		axy@ star_x0s#,star_y0s#
+		axy@ star_x0e#,star_y0e#
+	back@
+	star_x0s# = pcb_area_xmax# - 1
+	star_y0s# = pcb_area_ymin# - 1
+	star_x0e# = ppanel_xend#
+	star_y0e# = ppanel_ystart#
+	add_line@
+		axy@ star_x0s#,star_y0s#
+		axy@ star_x0e#,star_y0e#
+	back@
+	star_x0s# = pcb_area_xmin# + 1
+	star_y0s# = pcb_area_ymax# + 1
+	star_x0e# = ppanel_xstart#
+	star_y0e# = ppanel_yend#
+	add_line@
+		axy@ star_x0s#,star_y0s#
+		axy@ star_x0e#,star_y0e#
+	back@
+	star_x0s# = pcb_area_xmax# - 1
+	star_y0s# = pcb_area_ymax# + 1
+	star_x0e# = ppanel_xend#
+	star_y0e# = ppanel_yend#
+	add_line@
+		axy@ star_x0s#,star_y0s#
+		axy@ star_x0e#,star_y0e#
+	back@
+
+;;== End of Starbrush

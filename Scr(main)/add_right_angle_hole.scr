@@ -1,0 +1,110 @@
+;;== Add a Right angle hole
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\drl_tag.scr"
+
+out_layer% = activelayer!
+layer_alloff@ 1
+
+overed_sizex$ = 0.13
+overed_sizey$ = 0.13
+angle_hole_size$ = "0.60"
+moved_dist$ = "0.30"
+openform #1,30,2, "직각홀(UNIT : MM)", character, ok
+	addform #1,1,0, "홀크기#", print
+	addform #1,13,0, "☞", print
+	addform #1,22,0, "", input, angle_hole_size$, 5
+	addform #1,1,1, "거리#", print
+	addform #1,13,1, "☞", print
+	addform #1,22,1, "", input, moved_dist$, 5
+displayform #1
+deleteform #1
+
+angle_hole_size# = val(angle_hole_size$)
+angle_hole_bit# = angle_hole_size# + nth_tag_plus#
+angle_hole_bit$ = angle_hole_bit#
+
+angle_hole_dcode% = blankdcode!
+edit_aperture@ angle_hole_dcode%,1,angle_hole_bit#,angle_hole_bit#,angle_hole_dcode%,""
+
+moved_dist# = val(moved_dist$)
+
+do
+	;;== 좌표 Input 받기
+	view_redraw@
+	setsnap@ 1
+	setsnapdist@ 20
+	getmousepos@ "직각홀 기준 포인트를 클릭하시오."
+	react% = 0
+
+	if button! = 0 then
+		react% = 1
+	end if
+
+	if react% = 0 then
+		if button! = 1 then
+			first_coord_x# = Coordx!
+			first_coord_y# = Coordy!
+			Addmarker@ 1,first_coord_x#,first_coord_y#,5
+			query_all@
+				axy@ first_coord_x#,first_coord_y#
+				query_found% = queryfound!
+			back@
+		end if
+
+		view_redraw@
+		setsnap@ 0
+		getmousepos@ "방향클릭"
+		If Button! = 1 then
+			second_coord_x# = mouseposx!
+			second_coord_y# = mouseposy!
+		end if
+
+		react% = 0
+		if button! = 2 then
+			react% = 1
+		end if
+
+		if first_coord_x# = second_coord_x# or first_coord_y# = second_coord_y# or query_found% = 0 or react% = 1 then
+			if first_coord_x# = second_coord_x# or first_coord_y# = second_coord_y# then
+				print "잘못된 선택입니다."
+			elseif query_found% = 0 then
+				print "선택되지 않았습니다."
+			elseif react% = 1 then
+				print "오른버튼이 눌렸습니다."
+			end if
+			setsnap@ 1
+			setsnapdist@ 20
+			clearmarkers@
+			view_redraw@
+			exit macro
+		end if
+
+		if (second_coord_x# > first_coord_x#) and (second_coord_y# > first_coord_y#) then
+			angle_hole_x# = first_coord_x# + moved_dist#
+			angle_hole_y# = first_coord_y# + moved_dist#
+		elseif (second_coord_x# < first_coord_x#) and (second_coord_y# > first_coord_y#) then
+			angle_hole_x# = first_coord_x# - moved_dist#
+			angle_hole_y# = first_coord_y# + moved_dist#
+		elseif (second_coord_x# < first_coord_x#) and (second_coord_y# < first_coord_y#) then
+			angle_hole_x# = first_coord_x# - moved_dist#
+			angle_hole_y# = first_coord_y# - moved_dist#
+		elseif (second_coord_x# > first_coord_x#) and (second_coord_y# < first_coord_y#) then
+			angle_hole_x# = first_coord_x# + moved_dist#
+			angle_hole_y# = first_coord_y# - moved_dist#
+		end if
+
+		setdcode@ angle_hole_dcode%
+		add_flash@
+			axy@ angle_hole_x#, angle_hole_y#
+		back@
+
+		;;== resume setting
+		setsnap@ 1
+		setsnapdist@ 20
+		clearmarkers@
+		view_redraw@
+
+		suspend "직각홀을 계속 삽입 하시겠습니까?"
+	end if
+loop until 0

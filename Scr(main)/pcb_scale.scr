@@ -1,0 +1,120 @@
+;;== Scale PCB
+	ScaleX# = 100
+	ScaleY# = 100
+	OpenForm #1, 46, 2, "피씨비스케일", character, ok
+		AddForm #1, 0, 0, "X 스케일 %:", Input, ScaleX#
+		AddForm #1, 0, 1, "Y 스케일 %:", Input, ScaleY#
+	DisplayForm #1
+	DeleteForm #1
+
+	If (ScaleX# < 1) or (ScaleX# > 1000) then
+		Print "X 스케일이 적당하지 않음"
+		exit macro
+	end if
+	If (ScaleY# < 1) or (ScaleY# > 1000) then
+		Print "Y 스케일이 적당하지 않음"
+		exit macro
+	end if
+
+	AperX#=ScaleX# / 100
+	AperY#=ScaleY# / 100
+	ScaleXI=ScaleX# * 1000000
+	ScaleYI=ScaleY# * 1000000
+
+;;== exploding data
+300
+	Print_msg "Exploding"
+	edit_explode@
+	edit_group@
+		axy@ DbminX! - 100,DbminY! - 100
+		axy@ DbmaxX! + 100,DbmaxY! + 100
+	back@
+	explode@
+	end@
+
+;;== Explode again to catch customs in padstacks
+	edit_explode@
+		edit_group@
+		axy@ DbminX! - 100,DbminY! - 100
+		axy@ DbmaxX! + 100,DbmaxY! + 100
+		back@
+		explode@
+	end@
+
+;;== Compress the aperture table
+	Print_msg "Removing unused dcodes"
+	if version! = 6.000000 then
+		aptable_remunused@
+		aptable_compress@
+	end if
+	end@
+	Print_msg "Compressing the aperture table"
+	aptable_compress@
+	end@
+
+;;== Scale the apertures
+	Print_msg "Scaling the apertures"
+	For I = 10 to Highestdcode!
+		Setdcode@ I
+	 	Shape=Dcodeshape!
+		If ScaleX#=ScaleY# then Goto 400
+		Gosub 800
+400
+		if version! = 6.000000 then
+			Newx#=Dcodesizex! * AperX#
+			Newy#=Dcodesizey! * Apery#
+		else
+			Newx#=DcodeExtentsx! * AperX#
+			Newy#=DcodeExtentsy! * Apery#
+		end if
+		edit_aperture@ I,Shape,Newx#,Newy#,0,""
+	Next
+
+;;== Scale the data
+	Print_msg "Scaling the layers"
+	Maxlayer=Highestlayer!
+	Startmax=Highestlayer!
+	For L=0 to Startmax
+ 	Setlayer@ L
+	layer_name$ = layername!
+	Maxlayer = Maxlayer + 1
+ 	edit_scale@ L,Maxlayer,ScaleXI,ScaleYI
+	edit_layer@ Maxlayer,-2,-1,4,1,layer_name$
+	Next
+	For L=0 to Startmax
+	 	edit_removelyr@ L
+	Next
+	view_window@
+	setsnap@ 0
+		axy@ visminx!, visminy!
+		axy@ vismaxx!, vismaxy!
+	back@
+
+600
+;;== Reorder the layer numbering
+	Lay% = firstlayer!
+
+;;== Reorder layers, starting at first one
+	setlayer@ Lay%
+	layer_renumber@
+	edit_layerreorder@ 0
+	goto 900
+
+800
+	Newshape=Shape
+	If Shape=1 then Goto 820
+	If Shape=2 then Newshape=3
+810
+	Shape=Newshape
+	Return
+820
+	If Numdraws! > 0 then Goto 810
+	Newshape=9
+	Goto 810
+	end
+
+900
+	Print "Macro Exits"
+	end
+910
+

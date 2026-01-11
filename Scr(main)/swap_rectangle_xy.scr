@@ -1,0 +1,28 @@
+;;== Swap rectangle xy
+'view_SuppressGrphcs@ 0
+extract_shape_layer% = activelayer!
+if version! = 6.000000 then
+	aptable_remunused@
+	aptable_compress@
+end if
+!include "c:\act_60\scr(main)\inithalize.scr"
+
+;;== inithalize
+for i% = 10 to highestdcode!
+	setdcode@ i%
+	i$ = i%
+	dcode_shape% = Dcodeshape!
+	if version! = 6.000000 then
+		dcode_size_x# = dcodesizex!
+		dcode_size_y# = dcodesizey!
+	else
+		dcode_size_x# = DcodeExtentsx!
+		dcode_size_y# = DcodeExtentsy!
+	end if
+	if dcode_shape% = 3 then
+		edit_aperture@ i%,dcode_shape%,dcode_size_y#,dcode_size_x#,i%,""
+	end if
+next
+
+'view_SuppressGrphcs@ 0
+print_msg "Swap Rectangle Axis Done"

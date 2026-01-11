@@ -1,0 +1,33 @@
+;;== Merge layer create
+;;== input : merging_inn_or_out$, merge_layer$
+
+merge_layer% = blanklayer!
+edit_layer@ merge_layer%,2,2,4,1, merge_layer$
+
+setlayer@ out_layer%
+layer_alloff@ 1
+
+util_over_under@
+if company_name$ = "mjt" then
+  if merging_inn_or_out$ = "outer" then
+  	set_over_under@ out_layer%, merge_layer%, signal_out_merge_plus#, 0, 0
+  else
+  	set_over_under@ out_layer%, merge_layer%, 0, 0, 0
+  end if
+else
+ 	set_over_under@ out_layer%, merge_layer%, signal_out_merge_plus#, 0, 0
+end if
+gen_selectall2@
+back@
+
+if nth_layer% <> 1000 then
+	util_over_under@
+	setlayer@ nth_layer%
+	layer_alloff@ 1
+	util_over_under@
+		set_over_under@ nth_layer%, merge_layer%, signal_nth_merge_plus#, 0, 0
+		gen_selectall2@
+	back@
+end if
+
+setlayer@ merge_layer%

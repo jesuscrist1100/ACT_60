@@ -1,0 +1,81 @@
+;;== make_epm_auto
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\pnl_dbname.scr"
+!include "c:\act_60\scr(main)\day.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+!include "c:\act_60\scr(main)\board_attrib.scr"
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+!include "C:\act_60\scr(hwanduk)\oringviamaster.scr"
+!include "C:\act_60\scr(hwanduk)\ip_mdtlop.scr"
+!include "C:\act_60\scr(hwanduk)\guide_sensing.scr"
+!include "C:\act_60\scr(hwanduk)\guide_position.scr"
+!include "c:\act_60\scr(main)\setup.scr"
+
+frame_xsize# = 604.6
+frame_ysize# = 757
+
+poly_xstart# = panel_xcenter# - (frame_xsize# / 2)
+poly_ystart# = panel_ycenter# - (frame_ysize# / 2)
+poly_xend# = panel_xcenter# + (frame_xsize# / 2)
+poly_yend# = panel_ycenter# + (frame_ysize# / 2)
+
+;;	view_all@
+if poly_layer% <> 1000 then
+	setlayer@ poly_layer%
+	layer_alloff@ 1
+
+	edit_delete@
+		seteditcmp@ 1
+		seteditvia@ 1
+		edit_selectall2@
+	delete_edits@ 4,1
+
+	polylayer@ -1
+	poly_dcode% = blankdcode!
+	edit_aperture@ poly_dcode%,1,0.2,0.2,poly_dcode%,""
+	polyfilldcode@ poly_dcode%
+	polyclearance@ 0
+	polyfillpattern@ "SOLID"
+	polyfillmethod@ "RASTER"
+	polyaddtype@ "DRAWBORDER"
+	polydeleteislands@ "No"
+	setlayer@ poly_layer%
+	layer_alloff@ 1
+	add_poly_pouring@
+		axy@ poly_xstart#,poly_ystart#
+		axy@ poly_xend#,poly_ystart#
+		axy@ poly_xend#,poly_yend#
+		axy@ poly_xstart#,poly_yend#
+	back@
+end if
+
+for i% = 1 to 2
+	if outer%(i%) <> 1000 then
+		setlayer@ outer%(i%)
+		layer_alloff@ 1
+
+		setdcode@ temp_dcode%
+		add_line@
+			axy@ panel_xcenter#,panel_yend#
+			axy@ panel_xcenter#,poly_yend#
+		back@
+			axy@ panel_xcenter#,panel_ystart#
+			axy@ panel_xcenter#,poly_ystart#
+		back@
+			axy@ panel_xstart#,panel_ycenter#
+			axy@ poly_xstart#,panel_ycenter#
+		back@
+			axy@ panel_xend#,panel_ycenter#
+			axy@ poly_xend#,panel_ycenter#
+		back@
+		back@
+
+		setdcode@ temp_dcode%
+		add_rectangle@
+			axy@ poly_xstart#, poly_ystart#
+			axy@ poly_xend#, poly_yend#
+		back@
+		back@
+	end if
+next

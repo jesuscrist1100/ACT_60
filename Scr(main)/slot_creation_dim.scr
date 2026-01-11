@@ -1,0 +1,40 @@
+;;== Slot Creation
+if slot_creation_dim% = 0 then
+	!include "c:\act_60\scr(main)\company_file_load.scr"
+	!include "c:\act_60\scr(main)\drl_tag.scr"
+	dim slot_aper%(1 to 500)
+	dim slot_bit#(1 to 500)
+	dim slot_assist_aper%(1 to 500)
+	dim slot_assist_bit#(1 to 500)
+
+	dim slot_assist_2_aper%(1 to 500)
+	dim slot_assist_2_bit#(1 to 500)
+
+	dim slot_rotation#(1 to 500)
+	for i% = 1 to 500
+		slot_aper%(i%) = 1000
+		slot_bit#(i%) = 1000
+		slot_assist_aper%(i%) = 1000
+		slot_assist_bit#(i%) = 1000
+		slot_assist_2_aper%(i%) = 1000
+		slot_assist_2_bit#(i%) = 1000
+		slot_rotation#(i%) = 0
+	next
+	!include "c:\act_60\scr(main)\coordinate_xy_dim.scr"
+
+	dim done_tool_no% (1 to 500)
+	dim done_tool_size# (1 to 500)
+	dim store_coordinate$ (1 to 500)
+
+	for i% = 1 to 500
+		done_tool_no% (i%) = 1000
+	next
+	dim predone_tool_no% (1 to 500)
+	dim predone_tool_size# (1 to 500)
+	for i% = 1 to 500
+		predone_tool_no% (i%) = 1000
+		predone_tool_size# (i%) = 1000
+		store_coordinate$ (i%) = "1000"
+	next
+	slot_creation_dim% = 1
+end if

@@ -1,0 +1,327 @@
+;;== Erase nth and outline
+!include "c:\act_60\scr(main)\inithal_file_load.scr"
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\slave_or_master.scr"
+messege_1$ = "erase_nth_outline"
+messege_2$ = "erase_nth_outline start"
+!include "c:\act_60\scr(main)\write_process_text.scr"
+
+view_SuppressGrphcs@ 1
+!include "c:\act_60\scr(main)\dbname.scr"
+!include "c:\act_60\scr(main)\cam_info_load.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+!include "c:\act_60\scr(main)\board_attrib.scr"
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+!include "c:\act_60\scr(main)\cam_info_create.scr"
+!include "c:\act_60\scr(main)\gnd_info_load.scr"
+!include "c:\act_60\scr(main)\gnd_info_create.scr"
+
+!include "c:\act_60\scr(main)\erase_nth_outline_dim.scr"
+
+;;== Global variables
+move_dist$ = "400"
+coord_tolerance# = 0.003
+
+;;== Which erase
+erase_outline% = 1
+erase_nth% = 1
+if (outer%(1) <> 1000 and outer%(2) = 1000) or (outer%(1) = 1000 and outer%(2) <> 1000) then
+  erase_nth% = 0
+end if
+
+if auto_mode% = 0 then
+  openform #1,45,6, "삭제 선택", character, ok
+    addform #1, 1, 0, "외형선?", check, erase_outline%
+    addform #1, 1, 1, "넌쓰루홀?", check, erase_nth%
+    addform #1, 1, 3, "이동거리?", input, move_dist$, 5
+    addform #1, 1, 5, "주의 : pad > bit + 0.1 이동되지 않습니다.", print
+  displayform #1
+  deleteform #1
+end if
+move_dist# = val(move_dist$)
+
+;;== Check work area
+setlayer@ out_layer%
+layer_alloff@ 0
+
+pcb_xmin# = visminx! - 10
+pcb_ymin# = visminy! - 10
+pcb_xmax# = vismaxx! + 10
+pcb_ymax# = vismaxy! + 10
+
+change_sector@
+edit_group@
+  axy@ pcb_xmin#,pcb_ymin#
+  axy@ pcb_xmax#,pcb_ymax#
+  back@
+  setsectorize@ 1,500
+edit_sectorize@
+back@
+
+var_interger% = 3
+var_decimal% = 6
+
+''== export out
+if erase_outline% = 1 and out_layer% <> 1000 then
+  setlayer@ out_layer%
+  layer_alloff@ 1
+  border_output_file$ = temp_export_dir$ + model_name$ + "_out"
+  !include "c:\act_60\scr(main)\setup.scr"
+
+  setup_fmtunit@ 0,1
+  setup_fmtdigits@ 0,var_interger%,var_decimal%
+  setup_fmtmode@ 0,0
+  setup_fmtzero@ 0,2
+  exportgbrfile@ out_layer%,-1,border_output_file$
+
+  !include "c:\act_60\scr(main)\input_border_coord.scr"
+end if
+
+''== export nth
+if erase_nth% = 1 and nth_layer% <> 1000 then
+  setlayer@ nth_layer%
+  layer_alloff@ 1
+
+  type_is_21% = 0
+  if layertype! = 21 then
+    type_is_21% = 1
+    temp_layer% = blanklayer!
+    edit_layer@ temp_layer%,15,15,4,1, "NTH"
+
+    edit_copy@
+      edit_selectall2@
+      setcoplayer@ temp_layer%,1
+    copy_to_layer@
+    back@  
+    
+    nth_layer% = temp_layer%
+  end if
+
+  if nth_slot_layer% <> 1000 then
+    setlayer@ nth_slot_layer%
+    layer_alloff@ 1
+    edit_copy@
+      edit_selectall2@
+      setcoplayer@ nth_layer%,1
+    copy_to_layer@
+    back@      
+  end if
+
+  nth_output_file$ = temp_export_dir$ + model_name$ + "_non"
+  !include "c:\act_60\scr(main)\setup.scr"
+
+  setup_fmtunit@ 0,1
+  setup_fmtdigits@ 0, var_interger%,var_decimal%
+  setup_fmtzero@ 0,2
+  setup_fmtmode@ 0,0
+  exportgbrfile@ nth_layer%,-1,nth_output_file$
+
+  !include "c:\act_60\scr(main)\input_nth_coordinate.scr"
+
+  if type_is_21% = 1 then
+    setlayer@ out_layer%
+    layer_alloff@ 1
+    edit_removelyr@ temp_layer% 
+  end if
+end if
+
+;;== Outline 지우기
+if erase_outline% = 1 then
+  if drill_layer% <> 1000 then
+    setlayer@ drill_layer%
+    layer_alloff@ 1
+  end if
+
+  for i% = 1 to 2
+    if outer% (i%) <> 1000 then
+      setlayer@ outer% (i%)
+    end if
+  next
+  if layer_max% > 3 then
+    for i% = inn_layer_min% to inn_layer_max%
+      if inner% (i%) <> 1000 and inner_gndpwr%(i%) = 0 then
+        setlayer@ inner% (i%)
+      end if
+    next
+  end if
+  for i% = 1 to 2
+    if mask% (i%) <> 1000 then
+      setlayer@ mask% (i%)
+    end if
+  next
+  for i% = 1 to 2
+    if silk% (i%) <> 1000 then
+      setlayer@ silk% (i%)
+    end if
+  next
+
+  edit_move@
+    setsnap@ 0
+    seteditdrill@ 0
+    seteditflash@ 0
+    set_polyraster_filter@ 0
+    set_polyvector_filter@ 0
+    set_polyoutline_filter@ 0
+    edit_group@
+
+    for j% = 1 to border_count%
+      box_coord_xmin# = border_coord_dim_x#(j%) - coord_tolerance#
+      box_coord_ymin# = border_coord_dim_y#(j%) - coord_tolerance#
+      box_coord_xmax# = border_coord_dim_x#(j%) + coord_tolerance#
+      box_coord_ymax# = border_coord_dim_y#(j%) + coord_tolerance#
+
+      edit_cross@
+      axy@ box_coord_xmin#, box_coord_ymin#
+      axy@ box_coord_xmax#, box_coord_ymax#
+      edit_cross@
+      axy@ box_coord_xmin#, box_coord_ymin#
+      axy@ box_coord_xmax#, box_coord_ymax#
+    next
+    back@
+
+    axy@ 0,0
+      axy@ 0,move_dist#
+    back@
+  back@
+end if
+
+;;== Npth 지우기
+if erase_nth% = 1 then
+  if drill_layer% <> 1000 then
+    setlayer@ drill_layer%
+    layer_alloff@ 1
+  end if
+  for i% = 1 to 2
+    if outer% (i%) <> 1000 then
+      setlayer@ outer% (i%)
+      layer_alloff@ 1
+
+      for j% = 1 to nth_count%
+        n_size_x# = 0
+        for k% = 1 to 3
+          query_all@
+            setsnap@ 1
+            setsnapdist@ 5
+            for kk% = 1 to k%
+              axy@ nth_coord_x#(j%),nth_coord_y#(j%)
+            next
+            query_found% = queryfound!
+            if version! = 6.000000 then
+              if dcodesizex! > n_size_x# then
+                n_size_x# = dcodesizex!
+              end if
+            else
+              if DcodeExtentsx! > n_size_x# then
+                n_size_x# = DcodeExtentsx!
+              end if
+            end if
+          back@
+        next
+
+        if n_size_x# <= current_nth_size#(j%) + 0.1 then
+          edit_move@
+            setsnap@ 0
+            seteditdraw@ 0
+            seteditdrill@ 0
+            edit_group@
+              box_coord_xmin# = nth_coord_x#(j%) - coord_tolerance#
+              box_coord_ymin# = nth_coord_y#(j%) - coord_tolerance#
+              box_coord_xmax# = nth_coord_x#(j%) + coord_tolerance#
+              box_coord_ymax# = nth_coord_y#(j%) + coord_tolerance#
+              axy@ box_coord_xmin#, box_coord_ymin#
+              axy@ box_coord_xmax#, box_coord_ymax#
+            back@
+              axy@ 0,0
+              axy@ 0,move_dist#
+            back@
+          back@
+        elseif n_size_x# > current_nth_size#(j%) + 0.1 then
+          do_not_move_nth%(i%, j%) = 1
+        end if
+      next
+    end if
+  next
+
+  ;;==== 마스크 레이어 지우기
+  if operator$ = "AUTO2" or operator$ = "Q1" then
+    if drill_layer% <> 1000 then
+      setlayer@ drill_layer%
+      layer_alloff@ 1
+    end if
+    for i% = 1 to 2
+      if mask% (i%) <> 1000 then
+        setlayer@ mask% (i%)
+        layer_alloff@ 1
+  
+        for j% = 1 to nth_count%
+          if do_not_move_nth%(i%, j%) = 0 then
+            edit_move@
+              setsnap@ 0
+              seteditdraw@ 0
+              seteditdrill@ 0
+              edit_group@
+                box_coord_xmin# = nth_coord_x#(j%) - coord_tolerance#
+                box_coord_ymin# = nth_coord_y#(j%) - coord_tolerance#
+                box_coord_xmax# = nth_coord_x#(j%) + coord_tolerance#
+                box_coord_ymax# = nth_coord_y#(j%) + coord_tolerance#
+                axy@ box_coord_xmin#, box_coord_ymin#
+                axy@ box_coord_xmax#, box_coord_ymax#
+              back@
+                axy@ 0,0
+                axy@ 0,move_dist#
+              back@
+            back@
+          end if
+        next
+      end if
+    next
+  end if
+
+  if drill_layer% <> 1000 then
+    setlayer@ drill_layer%
+    layer_alloff@ 1
+  end if
+
+  if layer_max% > 3 then
+    for i% = inn_layer_min% to inn_layer_max%
+      if inner% (i%) <> 1000 and inner_gndpwr%(i%) = 0 then
+        setlayer@ inner% (i%)
+      end if
+    next
+    edit_move@
+      setsnap@ 0
+      seteditdraw@ 0
+      seteditdrill@ 0
+      edit_group@
+      for j% = 1 to nth_count%
+        box_coord_xmin# = nth_coord_x#(j%) - coord_tolerance#
+        box_coord_ymin# = nth_coord_y#(j%) - coord_tolerance#
+        box_coord_xmax# = nth_coord_x#(j%) + coord_tolerance#
+        box_coord_ymax# = nth_coord_y#(j%) + coord_tolerance#
+        axy@ box_coord_xmin#, box_coord_ymin#
+        axy@ box_coord_xmax#, box_coord_ymax#
+      next
+      back@
+        axy@ 0,0
+        axy@ 0,move_dist#
+      back@
+    back@
+  end if
+end if
+
+view_SuppressGrphcs@ 0
+layer_alloff@ 0
+view_window@
+setsnap@ 0
+  axy@ visminx!, visminy!
+  axy@ vismaxx!, vismaxy!
+back@
+setsnapdist@ 20
+
+if auto_mode% = 1 then
+  suspend "외형 넌쓰루 홀을 삭제하고 resume!!"
+end if
+
+messege_2$ = "erase_nth_outline completed"
+!include "c:\act_60\scr(main)\write_process_text.scr"

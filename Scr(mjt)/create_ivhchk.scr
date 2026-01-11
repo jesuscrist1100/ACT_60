@@ -1,0 +1,18 @@
+;;== Create ivh check layer
+	if build_up% = 1 and ivh_comp% <> 0 then
+		for i% = 2 to ivh_comp%
+			if ivh_drill%(i%) <> 1000 then
+				ivh_chk%(i%) = blanklayer!
+				edit_layer@ ivh_chk%(i%),8,8,4,0,ivh_chk$(i%)
+				setlayer@ ivh_drill%(i%)
+				layer_alloff@ 1
+				edit_copy@
+				edit_selectall2@
+				setcoplayer@ ivh_chk%(i%),1
+				copy_to_layer@
+				back@
+			end if
+		next
+	end if
+
+;;== End of create ivh check layer

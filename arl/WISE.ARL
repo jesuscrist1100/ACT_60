@@ -1,0 +1,31 @@
+NAME WISE
+HEADER 1
+
+FILE_EXTENSION map
+
+VERSION 1
+IGNORE_CHAR ,
+U_INCH IMPERIAL
+U_MM METRIC
+
+# SHAPE DEF
+S_ROUND		Round
+S_SQUARE	Square
+S_RECTANGLE	Rect
+S_OBLONG	Oblong
+S_OCTAGON	Octagon
+S_THERMAL	Thermal
+S_DONUT		Donut
+S_TARGET	Target
+
+# LINE FORMAT
+FMT_UNIT	%$unit	$skipe
+FMT_SKIP	#	$skipe
+FMT_ROUND	D$dcode	$shape	$xsize	$skipe
+FMT_SQUARE	D$dcode	$shape	$xsize	$skipe
+FMT_RECTANGLE	D$dcode	$shape	$xsize	$ysize	$skipe
+FMT_OBLONG	D$dcode	$shape	$xsize	$ysize	$skipe
+FMT_OCTAGON	D$dcode	$shape	$xsize	$skipe
+FMT_THERMAL	D$dcode	$shape	$od	$id	$skipe
+FMT_DONUT	D$dcode	$shape	$od	$id	$skipe
+FMT_TARGET	D$dcode $shape	$xsize	$skipe

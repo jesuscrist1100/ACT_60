@@ -1,0 +1,714 @@
+;;== Impedance coupon_insert
+if version! = 6.000000 then
+  aptable_remunused@
+  aptable_compress@
+end if
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\slave_or_master.scr"
+!include "c:\act_60\scr(main)\dbname.scr"
+!include "c:\act_60\scr(main)\cam_info_load.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+if caminfo_file_exist% = 0 then
+  !include "c:\act_60\scr(main)\board_attrib.scr"
+end if
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+if caminfo_file_exist% = 0 then
+  !include "c:\act_60\scr(main)\cam_info_create.scr"
+end if
+!include "c:\act_60\scr(main)\check_pcb_size.scr"
+
+coupon_pitch_1$ = "5.08"
+coupon_pitch_2$ = "2.54"
+coupon_pitch% = 2
+
+coupon_type1$ = "Single or DIFF One Chennel"
+coupon_type2$ = "Single or DIFF Two Chennel"
+coupon_type3$ = "Single or DIFF Three Chennel"
+coupon_type4$ = "Single"
+openform #1,40,8, "임피던스쿠폰타입", character, ok
+  addform #1,1,0, "Pitch", choice, coupon_pitch%,coupon_pitch_1$,coupon_pitch_2$
+  addform #1,1,3, "Type", choice, coupon_type%,coupon_type1$,coupon_type2$,coupon_type3$,coupon_type4$
+displayform #1
+deleteform #1
+
+if coupon_type% = 4 then coupon_type% = 0
+
+!include "c:\act_60\scr(main)\impedance_coupon_insert_dim.scr"
+
+setlayer@ out_layer%
+layer_alloff@ 1
+change_origin@ visminx!, visminy!
+pcb_xstart# = visminx!
+pcb_ystart# = visminy!
+pcb_xend# = vismaxx!
+pcb_yend# = vismaxy!
+
+;;== negative layer select
+gndinfo_file_exist% = 0
+gndinfo_file$ = temp_export_dir$ + model_name$ + "_gnd.info"
+gndinfo_file_exist% = fileexists (gndinfo_file$)
+
+if gndinfo_file_exist% = 0 then
+  !include "c:\act_60\scr(main)\gnd_pwr_select.scr"
+  !include "c:\act_60\scr(main)\gnd_info_create.scr"
+else
+  !include "c:\act_60\scr(main)\gnd_info_load.scr"
+end if
+
+if layer_max% > 3 then
+  for layer% = inn_layer_min% to inn_layer_max%
+    if inner_gndpwr%(layer%) = 1 then
+      posi_plane%(layer%) = 1
+    end if
+  next
+end if
+
+dist_to_ground# = 0.2
+;;== choice gnd layer
+j% = 0
+win_xextent% = layer_max% * 5 + 10
+if win_xextent% < 40 then
+  win_xextent% = 40
+end if
+openform #1,win_xextent%,12, "POSI PLANE Choice...", character, ok
+  addform #1, 1, 0, "POSI PLANE Choice...", print
+  for layer% = layer_min% to layer_max%
+    if layer_serial%(layer%) <> 1000 then
+      j% = j% mod 11
+      if j% = 0 then
+        k% = k% + 10
+      end if
+      if layer% < 11 then
+        k% = 1
+      end if
+      j% = j% + 1
+      addform #1, k%, j%, layer_serial$(layer%), check, posi_plane%(layer%)
+    end if
+  next
+displayform #1
+deleteform #1
+
+for layer% = layer_min% to layer_max%
+  single_impedance_layer%(layer%) = 0
+  diff1_impedance_layer%(layer%) = 0
+  diff2_impedance_layer%(layer%) = 0
+  diff3_impedance_layer%(layer%) = 0
+next
+
+;;== choice inpendance layer
+j% = 0
+k% = 0
+win_xextent% = layer_max% / 20 * 90 + 90
+
+if win_xextent% < 120 then
+  win_xextent% = 120
+end if
+
+openform #1,win_xextent%,22, "Impedance Layer & Width", character, ok
+  for layer% = layer_min% to layer_max%
+    j% = j% mod 21
+    if j% = 0 then
+      k% = k% + 120
+    end if
+
+    if layer% = layer_min% then
+      addform #1, 0, 0, "Layer", print
+      addform #1, 6, 0, "(S)width", print
+      addform #1, 15, 0, "Ω", print
+      addform #1, 24, 0, "Layer", print
+      addform #1, 29, 0, "(D1)width", print
+      addform #1, 38, 0, "(D1)space", print
+      addform #1, 47, 0, "Ω", print
+      addform #1, 56, 0, "Layer", print
+      addform #1, 61, 0, "(D2)width", print
+      addform #1, 70, 0, "(D2)space", print
+      addform #1, 79, 0, "Ω", print
+      addform #1, 87, 0, "Layer", print
+      addform #1, 92, 0, "(D3)width", print
+      addform #1, 101, 0, "(D3)space", print
+      addform #1, 110, 0, "Ω", print
+    elseif j% = 0 then
+      addform #1, k%, 0, "Layer  (S)width Layer (D1)width (D1)space Layer (D2)width (D2)space Layer (D3)width (D3)space", print
+    end if
+
+    if layer% < 20 then
+      k% = 0
+    end if
+    j% = j% + 1
+
+    if posi_plane%(layer%) <> 1 then
+      addform #1, k%, j%, layer_serial$(layer%), check, single_impedance_layer%(layer%)
+      addform #1, k% + 6, j%, "", input, single_impedance_width$(layer%), 6
+      addform #1, k% + 15, j%, "", input, single_impedance_ohm$(layer%), 6
+
+      if coupon_type% > 0 then
+        addform #1, k% + 24, j%, layer_serial$(layer%), check, diff1_impedance_layer%(layer%)
+        addform #1, k% + 29, j%, "", input, diff1_impedance_width$(layer%), 6
+        addform #1, k% + 38, j%, "", input, diff1_impedance_space$(layer%), 6
+        addform #1, k% + 47, j%, "", input, diff1_impedance_ohm$(layer%), 6
+      end if
+
+      if coupon_type% > 1 then
+        addform #1, k% + 56, j%, layer_serial$(layer%), check, diff2_impedance_layer%(layer%)
+        addform #1, k% + 61, j%, "", input, diff2_impedance_width$(layer%), 6
+        addform #1, k% + 70, j%, "", input, diff2_impedance_space$(layer%), 6
+        addform #1, k% + 79, j%, "", input, diff2_impedance_ohm$(layer%), 6
+      end if
+      if coupon_type% > 2 then
+        addform #1, k% + 87, j%, layer_serial$(layer%), check, diff3_impedance_layer%(layer%)
+        addform #1, k% + 92, j%, "", input, diff3_impedance_width$(layer%), 6
+        addform #1, k% + 101, j%, "", input, diff3_impedance_space$(layer%), 6
+        addform #1, k% + 110, j%, "", input, diff3_impedance_ohm$(layer%), 6
+      end if
+    elseif posi_plane%(layer%) = 1 then
+      addform #1, k%, j%, "===   POSI PLANE ===", print
+    end if
+  next
+  addform #1,1,21, "그라운드와 거리", input, dist_to_ground#
+displayform #1
+deleteform #1
+
+if layer_max% > 3 then
+  for layer% = inn_layer_min% to layer% = layer_max%
+    if inner_gndpwr%(layer%) = 1 then
+      posi_plane%(layer%) = 1
+    end if
+  next
+end if
+
+for layer% = layer_min% to layer_max%
+  if single_impedance_layer%(layer%) = 1 then
+    single_impedance_width#(layer%) = val(single_impedance_width$(layer%))
+    single_impedance_width$(layer%) = single_impedance_width#(layer%)
+    single_impedance_width$(layer%) = left$(single_impedance_width$(layer%),5)
+  end if
+  if diff1_impedance_layer%(layer%) = 1 then
+    diff1_impedance_width#(layer%) = val(diff1_impedance_width$(layer%))
+    diff1_impedance_width$(layer%) = diff1_impedance_width#(layer%)
+    diff1_impedance_width$(layer%) = left$(diff1_impedance_width$(layer%),5)
+    diff1_impedance_space#(layer%) = val(diff1_impedance_space$(layer%))
+    diff1_impedance_space$(layer%) = diff1_impedance_space#(layer%)
+    diff1_impedance_space$(layer%) = left$(diff1_impedance_space$(layer%),5)
+  end if
+  if coupon_type% > 1 then
+    if diff2_impedance_layer%(layer%) = 1 then
+      diff2_impedance_width#(layer%) = val(diff2_impedance_width$(layer%))
+      diff2_impedance_width$(layer%) = diff2_impedance_width#(layer%)
+      diff2_impedance_width$(layer%) = left$(diff2_impedance_width$(layer%),5)
+      diff2_impedance_space#(layer%) = val(diff2_impedance_space$(layer%))
+      diff2_impedance_space$(layer%) = diff2_impedance_space#(layer%)
+      diff2_impedance_space$(layer%) = left$(diff2_impedance_space$(layer%),5)
+    end if
+  end if
+  if coupon_type% > 2 then
+    if diff3_impedance_layer%(layer%) = 1 then
+      diff3_impedance_width#(layer%) = val(diff3_impedance_width$(layer%))
+      diff3_impedance_width$(layer%) = diff3_impedance_width#(layer%)
+      diff3_impedance_width$(layer%) = left$(diff3_impedance_width$(layer%),5)
+      diff3_impedance_space#(layer%) = val(diff3_impedance_space$(layer%))
+      diff3_impedance_space$(layer%) = diff3_impedance_space#(layer%)
+      diff3_impedance_space$(layer%) = left$(diff3_impedance_space$(layer%),5)
+    end if
+  end if
+next
+
+single_imp_text$ = ""
+for layer% = layer_min% to layer_max%
+  layer$ = layer%
+  if single_impedance_layer%(layer%) = 1 then
+    if single_imp_text$ = "" then
+      single_imp_text$ = "L" + layer$ + "-" + single_impedance_width$(layer%) + "(mm)-" + single_impedance_ohm$(layer%) + "(Ohm)"
+    elseif single_imp_text$ <> "" then
+      single_imp_text$ = single_imp_text$ + ", " + "L" + layer$ + "-" + single_impedance_width$(layer%) + "(mm)-" + single_impedance_ohm$(layer%) + "(Ohm)"
+    end if
+  end if
+next
+
+diff1_imp_text$ = ""
+for layer% = layer_min% to layer_max%
+  layer$ = layer%
+  if diff1_impedance_layer%(layer%) = 1 then
+    if diff1_imp_text$ = "" then
+      diff1_imp_text$ = "L" + layer$ + "-" + diff1_impedance_width$(layer%) + "/" + diff1_impedance_space$(layer%) + "(mm)-" + diff1_impedance_ohm$(layer%) + "(Ohm)"
+    elseif diff1_imp_text$ <> "" then
+      diff1_imp_text$ = diff1_imp_text$ + ", " + "L" + layer$ + "-" + diff1_impedance_width$(layer%) + "/" + diff1_impedance_space$(layer%) + "(mm)-" + diff1_impedance_ohm$(layer%) + "(Ohm)"
+    end if
+  end if
+next
+
+if coupon_type% > 1 then
+  diff2_imp_text$ = ""
+  for layer% = layer_min% to layer_max%
+    layer$ = layer%
+    if diff2_impedance_layer%(layer%) = 1 then
+      if diff2_imp_text$ = "" then
+        diff2_imp_text$ = "L" + layer$ + "-" + diff2_impedance_width$(layer%) + "/" + diff2_impedance_space$(layer%) + "(mm)-" + diff2_impedance_ohm$(layer%) + "(Ohm)"
+      elseif diff2_imp_text$ <> "" then
+        diff2_imp_text$ = diff2_imp_text$ + ", " + "L" + layer$ + "-" + diff2_impedance_width$(layer%) + "/" + diff2_impedance_space$(layer%) + "(mm)-" + diff2_impedance_ohm$(layer%) + "(Ohm)"
+      end if
+    end if
+  next
+end if
+
+if coupon_type% > 2 then
+  diff3_imp_text$ = ""
+  for layer% = layer_min% to layer_max%
+    layer$ = layer%
+    if diff3_impedance_layer%(layer%) = 1 then
+      if diff3_imp_text$ = "" then
+        diff3_imp_text$ = "L" + layer$ + "-" + diff3_impedance_width$(layer%) + "/" + diff3_impedance_space$(layer%) + "(mm)-" + diff3_impedance_ohm$(layer%) + "(Ohm)"
+      elseif diff3_imp_text$ <> "" then
+        diff3_imp_text$ = diff3_imp_text$ + ", " + "L" + layer$ + "-" + diff3_impedance_width$(layer%) + "/" + diff3_impedance_space$(layer%) + "(mm)-" + diff3_impedance_ohm$(layer%) + "(Ohm)"
+      end if
+    end if
+  next
+end if
+
+setsaveasfile@ dbname!
+save$ = dbname!
+
+;;== Open Impedance pcb
+if coupon_pitch% = 1 then
+  if coupon_type% = 0 then
+    impedance_pcb$ = "c:\act_60\tools\e_single.pcb"
+  elseif coupon_type% = 1 then
+    impedance_pcb$ = "c:\act_60\tools\e_DIFF_1_CHANNEL.pcb"
+  elseif coupon_type% = 2 then
+    impedance_pcb$ = "c:\act_60\tools\e_DIFF_2_CHANNEL.pcb"
+  elseif coupon_type% = 3 then
+    impedance_pcb$ = "c:\act_60\tools\e_DIFF_3_CHANNEL.pcb"
+  end if
+elseif coupon_pitch% = 2 then
+  if coupon_type% = 0 then
+    impedance_pcb$ = "c:\act_60\tools\e254_single.pcb"
+  elseif coupon_type% = 1 then
+    impedance_pcb$ = "c:\act_60\tools\e254_DIFF_1_CHANNEL.pcb"
+  elseif coupon_type% = 2 then
+    impedance_pcb$ = "c:\act_60\tools\e254_DIFF_2_CHANNEL.pcb"
+  elseif coupon_type% = 3 then
+    impedance_pcb$ = "c:\act_60\tools\e254_DIFF_3_CHANNEL.pcb"
+  end if
+end if
+
+setopenfile@ impedance_pcb$
+'view_SuppressGrphcs@ 1
+
+apptext_dcode% = blankdcode!
+edit_aperture@ apptext_dcode%,1,0.1,0.1,apptext_dcode%,""
+
+;;== create impdance_pcb
+;;== coord confirm
+;;== single
+if coupon_pitch% = 1 then
+  pitch# = 2.54
+  start_x# = 2
+  start_y# = 7.5413
+  cross_x# = 3.27
+  cross_y# = 8.8113
+  end_x# = 3.27
+  end_y# = 155
+
+elseif coupon_pitch% = 2 then
+  pitch# = 2.54
+  start_x# = 2
+  start_y# = 7.5413
+  cross_x# = 3.27
+  cross_y# = 8.8113
+  end_x# = 3.27
+  end_y# = 155
+end if
+
+for layer% = layer_min% to layer_max%
+  if single_impedance_layer%(layer%) = 1 then
+    single_wire_xcoord#(layer%, 1) = start_x#
+    single_wire_xcoord#(layer%, 2) = cross_x#
+    single_wire_xcoord#(layer%, 3) = end_x#
+    single_wire_ycoord#(layer%, 1) = start_y# + ((layer% - 1) * (pitch# * 2))
+    single_wire_ycoord#(layer%, 2) = cross_y# + ((layer% - 1) * (pitch# * 2))
+    single_wire_ycoord#(layer%, 3) = end_y#
+  end if
+next
+
+;;== diff1
+if coupon_pitch% = 1 then
+  start_x1# = start_x# + pitch#
+  start_y1# = start_y#
+  
+  start_x2# = start_x1# + (pitch# * 2)
+  start_y2# = start_y#
+  cross_y_start# = start_y1# + pitch#
+  end_y# = 155
+elseif coupon_pitch% = 2 then
+  start_x1# = start_x# + pitch#
+  start_y1# = start_y#
+  
+  start_x2# = start_x1# + pitch#
+  start_y2# = start_y#
+  cross_y_start# = start_y1# + pitch# / 2 
+  end_y# = 155
+end if
+
+if coupon_type% > 0 then
+  for layer% = layer_min% to layer_max%
+    if diff1_impedance_layer%(layer%) = 1 then
+      diff1_wire_xcoord#(layer%, 1, 1) = start_x1#
+      diff1_wire_xcoord#(layer%, 2, 1) = start_x1# + ((start_x2# - start_x1#) / 2) - ((diff1_impedance_space#(layer%) / 2) + (diff1_impedance_width#(layer%) / 2))
+      diff1_wire_xcoord#(layer%, 3, 1) = diff1_wire_xcoord#(layer%, 2, 1)
+      diff1_wire_xcoord#(layer%, 1, 2) = start_x2#
+      diff1_wire_xcoord#(layer%, 2, 2) = start_x1# + ((start_x2# - start_x1#) / 2) + ((diff1_impedance_space#(layer%) / 2) + (diff1_impedance_width#(layer%) / 2))
+      diff1_wire_xcoord#(layer%, 3, 2) = diff1_wire_xcoord#(layer%, 2, 2)
+
+      diff1_wire_ycoord#(layer%, 1, 1) = start_y1# + ((layer% - 1) * (pitch# * 2))
+      diff1_wire_ycoord#(layer%, 2, 1) = cross_y_start# + ((layer% - 1) * (pitch# * 2))
+      diff1_wire_ycoord#(layer%, 3, 1) = end_y#
+      diff1_wire_ycoord#(layer%, 1, 2) = diff1_wire_ycoord#(layer%, 1, 1)
+      diff1_wire_ycoord#(layer%, 2, 2) = diff1_wire_ycoord#(layer%, 2, 1)
+      diff1_wire_ycoord#(layer%, 3, 2) = diff1_wire_ycoord#(layer%, 3, 1)
+    end if
+  next
+end if
+
+;;== diff2
+if coupon_type% > 1 then
+  if coupon_pitch% = 1 then
+    start_x1# = start_x1# + (pitch# * 4)
+    start_y1# = start_y#
+    start_x2# = start_x1# + (pitch# * 2)
+    start_y2# = start_y#
+    cross_y_start# = start_y1# + pitch#
+    end_y# = 155
+  elseif coupon_pitch% = 2 then
+    start_x1# = start_x# + pitch# + (pitch# * 3)
+    start_y1# = start_y#
+    
+    start_x2# = start_x1# + pitch#
+    start_y2# = start_y#
+    cross_y_start# = start_y1# + pitch# / 2 
+    end_y# = 155
+  end if
+
+  for layer% = layer_min% to layer_max%
+    if diff2_impedance_layer%(layer%) = 1 then
+      diff2_wire_xcoord#(layer%, 1, 1) = start_x1#
+      diff2_wire_xcoord#(layer%, 2, 1) = start_x1# + ((start_x2# - start_x1#) / 2) - ((diff2_impedance_space#(layer%) / 2) + (diff2_impedance_width#(layer%) / 2))
+      diff2_wire_xcoord#(layer%, 3, 1) = diff2_wire_xcoord#(layer%, 2, 1)
+      diff2_wire_xcoord#(layer%, 1, 2) = start_x2#
+      diff2_wire_xcoord#(layer%, 2, 2) = start_x1# + ((start_x2# - start_x1#) / 2) + ((diff2_impedance_space#(layer%) / 2) + (diff2_impedance_width#(layer%) / 2))
+      diff2_wire_xcoord#(layer%, 3, 2) = diff2_wire_xcoord#(layer%, 2, 2)
+
+      diff2_wire_ycoord#(layer%, 1, 1) = start_y1# + ((layer% - 1) * (pitch# * 2))
+      diff2_wire_ycoord#(layer%, 2, 1) = cross_y_start# + ((layer% - 1) * (pitch# * 2))
+      diff2_wire_ycoord#(layer%, 3, 1) = end_y#
+      diff2_wire_ycoord#(layer%, 1, 2) = diff2_wire_ycoord#(layer%, 1, 1)
+      diff2_wire_ycoord#(layer%, 2, 2) = diff2_wire_ycoord#(layer%, 2, 1)
+      diff2_wire_ycoord#(layer%, 3, 2) = diff2_wire_ycoord#(layer%, 3, 1)
+    end if
+  next
+end if
+
+;;== diff3
+if coupon_type% > 2 then
+  if coupon_pitch% = 1 then
+    start_x1# = start_x1# + (pitch# * 4)
+    start_y1# = start_y#
+    start_x2# = start_x1# + (pitch# * 2)
+    start_y2# = start_y#
+    cross_y_start# = start_y1# + pitch#
+    end_y# = 155
+  elseif coupon_pitch% = 2 then
+    start_x1# = start_x# + pitch# + (pitch# * 6)
+    start_y1# = start_y#
+    
+    start_x2# = start_x1# + pitch#
+    start_y2# = start_y#
+    cross_y_start# = start_y1# + pitch# / 2 
+    end_y# = 155
+  end if
+
+  for layer% = layer_min% to layer_max%
+    if diff3_impedance_layer%(layer%) = 1 then
+      diff3_wire_xcoord#(layer%, 1, 1) = start_x1#
+      diff3_wire_xcoord#(layer%, 2, 1) = start_x1# + ((start_x2# - start_x1#) / 2) - ((diff3_impedance_space#(layer%) / 2) + (diff3_impedance_width#(layer%) / 2))
+      diff3_wire_xcoord#(layer%, 3, 1) = diff3_wire_xcoord#(layer%, 2, 1)
+      diff3_wire_xcoord#(layer%, 1, 2) = start_x2#
+      diff3_wire_xcoord#(layer%, 2, 2) = start_x1# + ((start_x2# - start_x1#) / 2) + ((diff3_impedance_space#(layer%) / 2) + (diff3_impedance_width#(layer%) / 2))
+      diff3_wire_xcoord#(layer%, 3, 2) = diff3_wire_xcoord#(layer%, 2, 2)
+
+      diff3_wire_ycoord#(layer%, 1, 1) = start_y1# + ((layer% - 1) * (pitch# * 2))
+      diff3_wire_ycoord#(layer%, 2, 1) = cross_y_start# + ((layer% - 1) * (pitch# * 2))
+      diff3_wire_ycoord#(layer%, 3, 1) = end_y#
+      diff3_wire_ycoord#(layer%, 1, 2) = diff3_wire_ycoord#(layer%, 1, 1)
+      diff3_wire_ycoord#(layer%, 2, 2) = diff3_wire_ycoord#(layer%, 2, 1)
+      diff3_wire_ycoord#(layer%, 3, 2) = diff3_wire_ycoord#(layer%, 3, 1)
+    end if
+  next
+end if
+
+signal_layer% = 0
+gnd_posi_layer% = 1
+waveguide_layer% = 7
+
+silk%(1) = 4
+mask%(1) = 2
+mask%(2) = 3
+out_layer% = 5
+drill_layer% = 6
+
+edit_layer@ silk%(1),-2,-2,-2,-2, silk$(1)
+edit_layer@ mask%(1),-2,-2,-2,-2, mask$(1)
+edit_layer@ mask%(2),-2,-2,-2,-2, mask$(2)
+edit_layer@ out_layer%,-2,-2,-2,-2, out_layer$
+edit_layer@ drill_layer%,-2,-2,-2,-2, drill_layer$
+
+;;== create_coupon
+;;== SIGNAL_layer
+imp_count% = 0
+for layer% = layer_min% to layer_max%
+  if layer_serial%(layer%) <> 1000 then
+    create_layer% = blanklayer!
+    layer_serial%(layer%) = create_layer%
+    edit_layer@ create_layer%,2,2,-2,1, layer_serial$(layer%)
+
+    if posi_plane%(layer%) = 1 then
+      setlayer@ gnd_posi_layer%
+      layer_alloff@ 1
+      edit_copy@
+        edit_selectall2@
+        setcoplayer@ create_layer%,1
+        copy_to_layer@
+      back@
+    else
+      setlayer@ signal_layer%
+      layer_alloff@ 1
+      edit_copy@
+        edit_selectall2@
+        setcoplayer@ create_layer%,1
+        copy_to_layer@
+      back@
+
+      setlayer@ create_layer%
+      layer_alloff@ 1
+
+      if single_impedance_layer%(layer%) = 1 then
+        imp_line_dcode% = blankdcode!
+        edit_aperture@ imp_line_dcode%,1,single_impedance_width#(layer%),single_impedance_width#(layer%),imp_line_dcode%,""
+        setdcode@ imp_line_dcode%
+        add_line@
+          for k% = 1 to 3
+            axy@ single_wire_xcoord#(layer%,k%), single_wire_ycoord#(layer%,k%)
+          next
+        back@
+        back@
+      end if
+
+      if diff1_impedance_layer%(layer%) = 1 then
+        imp_line_dcode% = blankdcode!
+        edit_aperture@ imp_line_dcode%,1,diff1_impedance_width#(layer%),diff1_impedance_width#(layer%),imp_line_dcode%,""
+        setdcode@ imp_line_dcode%
+        add_line@
+          for j% = 1 to 2
+            for k% = 1 to 3
+              axy@ diff1_wire_xcoord#(layer%,k%,j%), diff1_wire_ycoord#(layer%,k%,j%)
+            next
+            back@
+          next
+        back@
+      end if
+
+      if diff2_impedance_layer%(layer%) = 1 then
+        imp_line_dcode% = blankdcode!
+        edit_aperture@ imp_line_dcode%,1,diff2_impedance_width#(layer%),diff2_impedance_width#(layer%),imp_line_dcode%,""
+        setdcode@ imp_line_dcode%
+        add_line@
+          for j% = 1 to 2
+            for k% = 1 to 3
+              axy@ diff2_wire_xcoord#(layer%,k%,j%), diff2_wire_ycoord#(layer%,k%,j%)
+            next
+            back@
+          next
+        back@
+      end if
+
+      if diff3_impedance_layer%(layer%) = 1 then
+        imp_line_dcode% = blankdcode!
+        edit_aperture@ imp_line_dcode%,1,diff3_impedance_width#(layer%),diff3_impedance_width#(layer%),imp_line_dcode%,""
+        setdcode@ imp_line_dcode%
+        add_line@
+          for j% = 1 to 2
+            for k% = 1 to 3
+              axy@ diff3_wire_xcoord#(layer%,k%,j%), diff3_wire_ycoord#(layer%,k%,j%)
+            next
+            back@
+          next
+        back@
+      end if
+
+    end if
+  end if
+next
+
+;;== silk layer
+setlayer@ silk%(1)
+layer_alloff@ 1
+
+text_y1# = 125.5
+text_y2# = 155.5
+
+if coupon_pitch% = 1 then
+  ;;모델명설정
+  model_s_x# = 4.5
+  model_d1_x# = 8
+  model_d2_x# = 18.54
+  model_d3_x# = 26.54
+  ;;임피던스설정
+  imp_s_x# = 2
+  imp_d1_x# = 6
+  imp_d2_x# = 16.04
+  imp_d3_x# = 26.08
+elseif coupon_pitch% = 2 then
+  ;;모델명설정
+  model_s_x# = 4.5
+  model_d1_x# = 9.62
+  model_d2_x# = 17.24
+  model_d3_x# = 24.87
+  ;;임피던스설정
+  imp_s_x# = 2
+  imp_d1_x# = 7.08
+  imp_d2_x# = 14.7
+  imp_d3_x# = 22.32
+end if
+
+text_font$ = "simple.efn"; text_height# = 1.5; text_fitting% = 0; text_mirror% = 0
+!include "c:\act_60\scr(main)\text_setting.scr"
+
+setdcode@ apptext_dcode%
+update_dcodebar@
+add_text@
+  if coupon_type% = 0 then
+    addtext@ model_s_x#,text_y1#,model_s_x#,text_y2#,model_name$
+  elseif coupon_type% < 2 then
+    addtext@ model_d1_x#,text_y1#,model_d1_x#,text_y2#,model_name$
+  elseif coupon_type% = 2 then
+    addtext@ model_d2_x#,text_y1#,model_d2_x#,text_y2#,model_name$
+  elseif coupon_type% = 3 then
+    addtext@ model_d3_x#,text_y1#,model_d3_x#,text_y2#,model_name$
+  end if
+back@
+
+;; 임피던스 텍스트
+add_text@
+  addtext@ imp_s_x#,text_y1#,imp_s_x#,text_y2#,single_imp_text$
+back@
+if coupon_type% > 0 then
+  add_text@
+    addtext@ imp_d1_x#,text_y1#,imp_d1_x#,text_y2#,diff1_imp_text$
+  back@
+end if
+if coupon_type% > 1 then
+  add_text@
+    addtext@ imp_d2_x#,text_y1#,imp_d2_x#,text_y2#,diff2_imp_text$
+  back@
+end if
+if coupon_type% > 2 then
+  add_text@
+    addtext@ imp_d3_x#,text_y1#,imp_d3_x#,text_y2#,diff3_imp_text$
+  back@
+end if
+back@
+
+;;== 동박삽입
+for i% = 1 to layer_max%
+  if posi_plane%(i%) <> 1 then
+    temp_layer% = blanklayer!
+    edit_layer@ temp_layer%,2,2,-2,1, "temp"
+
+    setlayer@ waveguide_layer%
+    layer_alloff@ 1
+    edit_copy@
+      edit_selectall2@
+      setcoplayer@ temp_layer%,1
+      copy_to_layer@
+    back@
+
+    setlayer@ layer_serial%(i%)
+    layer_alloff@ 1
+    edit_copy@
+      seteditdraw@ 1
+      seteditflash@ 0
+      edit_selectall2@
+      setcoplayer@ temp_layer%,1
+      copy_to_layer@
+    back@
+
+    setlayer@ temp_layer%
+    layer_alloff@ 1
+    polylayer@ -1
+    polyfilldcode@ 10
+    polyclearance@ dist_to_ground#
+    polyfillpattern@ "SOLID"
+    polyfillmethod@ "RASTER"
+    polyaddtype@ "AREAFILL"
+    polyfilltoborder@ "No"
+    polydeleteislands@ "No"
+    add_poly_pouring@
+      axy@ 1,1
+    back@
+
+    edit_delete@
+      setbydcode@ ""
+      setbytoolref@ ""
+      setbytabid@ ""
+      set_polyraster_filter@ 0
+      set_polyvector_filter@ 0
+      set_polyoutline_filter@ 0
+      edit_selectall2@
+      delete_edits@ 4,1
+    back@
+
+    edit_copy@
+      edit_selectall2@
+      setcoplayer@ layer_serial%(i%),1
+      copy_to_layer@
+    back@
+
+    setlayer@ layer_serial%(i%)
+    layer_alloff@ 1
+    edit_removelyr@ temp_layer%
+  end if
+next
+
+edit_removelyr@ signal_layer%
+edit_removelyr@ gnd_posi_layer%
+edit_removelyr@ waveguide_layer%
+
+;;== 쿠폰 저장
+save_coupon$ = db_dir$ + "coupon.pcb"
+setsaveasfile@ save_coupon$
+
+setopenfile@ save$
+'view_SuppressGrphcs@ 1
+
+coupon_merge% = 1
+merged_pcb$ = save_coupon$
+!include "c:\act_60\scr(main)\pcb_merge_same_layer.scr"
+
+;;== explode merged_db
+explode_part@
+  edit_selectall2@
+explode@
+
+;;== aperture compress
+setlayer@ drill_layer%
+layer_alloff@ 1
+for layer% = layer_min% to layer_max%
+  setlayer@ layer_serial%(layer%)
+next
+!include "c:\act_60\scr(main)\aperture_compress.scr"
+
+view_redraw@
+'view_SuppressGrphcs@ 0
+print_msg "Insert Impedance Done"
+delay (1000)
+close_msg
+

@@ -1,0 +1,120 @@
+;;== create plug
+view_SuppressGrphcs@ 1
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\dbname.scr"
+!include "c:\act_60\scr(main)\cam_info_load.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+if caminfo_file_exist% = 0 then
+  !include "c:\act_60\scr(main)\board_attrib.scr"
+end if
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+if caminfo_file_exist% = 0 then
+  !include "c:\act_60\scr(main)\cam_info_create.scr"
+end if
+!include "c:\act_60\scr(main)\drill_dim.scr"
+
+over_size$ = "0.2"
+openform #1,30,3, "키울크기(비트 + ?)", character, OK
+  addform #1,1,1, "키울크기#", print
+  addform #1,20,1, "", input, over_size$, 7
+displayform #1
+deleteform #1
+over_size# = val(over_size$)
+
+;;== Drill information
+util_nced@
+;;== Table reading
+setlayer@ drill_layer%
+layer_alloff@ 1
+!include "C:\ACT_60\Scr(main)\read_bit_info.scr"
+
+;;== Via Hole Checking
+for i% = 1 to drill_tool_max%
+  via_hole%(i%) = 0
+next
+util_camed@
+
+screen_size_min% = 22
+if drill_ref_max% <= 10 then
+  screen_size% = screen_size_min%
+elseif drill_ref_max% > 10 and drill_ref_max% <= 20 then
+  screen_size% = screen_size_min% * 2
+elseif drill_ref_max% > 20 then
+  screen_size% = screen_size_min% * 4
+end if
+
+openform #1, screen_size%, 12, "플러깅 홀 선택", character, ok
+  for x% = 0 to screen_size% - screen_size_min% step screen_size_min%
+    x_line% = x%
+    tool_line% = x_line%
+    size_line% = tool_line% + 3
+    via_line% = size_line% + 7
+    share_line% = via_line% + 4
+    addform #1, tool_line%, 0, "T", print
+    addform #1, size_line%, 0, "Size", print
+    addform #1, via_line%, 0, "VIA", print
+    addform #1, share_line%, 0, "▒", print
+    for y% = 1 to 10
+      if x% = 0 then
+        tool% = x% + y%
+      else
+        tool# = x% / (screen_size_min% / 10) + y%
+        tool% = tool#
+      end if
+      tool$ = tool%
+      if tool% <= drill_ref_max% then
+        addform #1, tool_line%, y%, tool$, print
+        addform #1, size_line%, y%, drill_tsize$(tool%), print
+        if drill_pth$(tool%) = "N" or drill_pth$(tool%) = "N(G85)" or drill_pth$(tool%) = "SN(G85)" or drill_pth$(tool%) = "V-CUT" then
+          addform #1, via_line%, y%, "Npth", print
+        else
+          addform #1, via_line%, y%, "", check, via_hole%(tool%)
+        end if
+        addform #1, share_line%, y%, "▒", print
+      end if
+    next
+  next
+displayform #1
+deleteform #1
+
+via_hole_ref$ = ""
+exclude_via_hole_ref$ = ""
+for i% = 1 to drill_ref_max%
+  if via_hole%(i%) = 1 then
+    via_ref$ = drill_ref%(i%)
+    via_hole_ref$ = via_hole_ref$ + via_ref$
+  end if
+next
+
+temp_layer% = blanklayer!
+edit_layer@ temp_layer%,15,15,4,1,"temp"
+
+setlayer@ drill_layer%
+layer_alloff@ 1
+edit_copy@
+  setbytoolref@ via_hole_ref$
+  edit_selectall2@
+  setcoplayer@ temp_layer%,1
+copy_to_layer@
+back@
+
+for i% = 1 to 2
+  if mask% (i%) <> 1000 then
+    plug%(i%) = blanklayer!
+    edit_layer@ plug%(i%),15,15,4,1, plug$(i%)
+
+    setlayer@ temp_layer%
+    layer_alloff@ 1
+    util_over_under@
+      set_over_under@ temp_layer%,plug%(i%),over_size#,0,0
+      gen_selectall2@
+    back@
+  end if
+next
+
+edit_removelyr@ temp_layer%
+temp_layer% = 1000
+
+view_redraw@
+view_SuppressGrphcs@ 0

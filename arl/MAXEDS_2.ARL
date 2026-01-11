@@ -1,0 +1,22 @@
+NAME  MAXEDS_2
+FILE_EXTENSION fmt
+
+VERSION 1
+UNIT MILS
+IGNORE_CHAR ( )  
+
+# Shape definitions:
+S_ROUND             round
+S_ROUND		    draw
+S_SQUARE            square
+S_RECTANGLE         rectangle
+S_THERMAL           Thermal
+
+# Line formats:
+FMT_SKIPUNTIL +0 Rotate $skipe
+FMT_ROUND      App   D   $dcode   Shape   $shape   $skip   $xsize   $skipe
+FMT_SQUARE     App   D   $dcode   Shape   $shape   $skip   $xsize   $skipe
+FMT_RECTANGLE  App   D   $dcode   Shape   $shape   $skip   $xsize   $skip   $ysize   $skipe
+FMT_THERMAL    App   D   $dcode   Shape   $shape   $skip   $od      $skip   $id      $skipe
+# FMT_CUSTOM     App   D   $dcode   $skip   draw    $skipe
+FMT_SKIP       Angle

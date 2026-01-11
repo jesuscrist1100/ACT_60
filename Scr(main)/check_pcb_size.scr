@@ -1,0 +1,36 @@
+;;== Check pcb size
+!include "c:\act_60\scr(main)\dbname.scr"
+setlayer@ out_layer%
+layer_alloff@ 1
+view_window@
+setsnap@ 0
+	axy@ visminx!, visminy!
+	axy@ vismaxx!, vismaxy!
+back@
+edit_layer@ out_layer%,14,14,6,0,-1
+change_origin@ visminx!,visminy!
+
+pcb_xsize# = vismaxx!
+pcb_ysize# = vismaxy!
+
+pcb_xstart# = visminx!
+pcb_ystart# = visminy!
+pcb_xend# = pcb_xsize#
+pcb_yend# = pcb_ysize#
+
+pcb_xcenter# = pcb_xsize# / 2
+pcb_ycenter# = pcb_ysize# / 2
+
+pcb_xs$ = pcb_xsize#
+pcb_xsize$ = left$ (pcb_xs$, 6)
+pcb_ys$ = pcb_ysize#
+pcb_ysize$ = left$ (pcb_ys$, 6)
+pcb_size$ = pcb_xsize$ + "X" + pcb_ysize$
+
+size_info_file$ = temp_export_dir$ + model_name$ + "_size.info"
+if model_name$ <> "" then
+	open size_info_file$ for output as #100
+		_print #100, pcb_xsize$
+		_print #100, pcb_ysize$
+	close #100
+end if

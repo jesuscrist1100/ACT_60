@@ -1,0 +1,122 @@
+;;== Input cadstar
+if aper_type% = 1 or aper_type% = 4 then
+	unit% = 3
+end if
+unit1$ = "MM"
+unit2$ = "INCH"
+unit3$ = "MIL"
+unit% = 3
+OpenForm #1, 51, 6, "FILE Input", character, OK
+	AddForm #1, 1, 0, "Header File", getopenfilename, input_file$, "*.*"
+	AddForm #1, 1, 2, "Unit Choice ☞", choice, unit%, unit1$, unit2$, unit3$
+DisplayForm #1
+
+if input_file$ = "" then
+	print "Choice Data."
+	exit macro
+end if
+if unit% = 1 then
+	setunit@ 1
+	update_dcodebar@
+	update_buttonbars@
+	setresolution@ 10000
+	update_dcodebar@
+elseif unit% = 2 or unit% = 3 then
+	setunit@ 0
+	update_dcodebar@
+	update_buttonbars@
+	setresolution@ 10000
+	update_dcodebar@
+end if
+
+;;== 변환 상수 설정
+if unit% = 1 then
+	constant# = 500000
+elseif unit% = 2 then
+	constant# = 25.4 * 500000
+elseif unit% = 3 then
+	constant# = 0.0254 * 500000
+end if
+
+;;== Input cadstar window file
+
+count% = 10
+open input_file$ for input as #1
+	check_out% = 0
+	do
+		line input #1, input_data$
+		input_data$ = ltrim$(rtrim$(input_data$))
+		if input_data$ <> "" then
+			if input_data$ = "# YOUR OWN PARTICULAR PHOTOHEAD OR IMAGE PROCESSING REQUIREMENTS." then
+				check_out% = 1
+			end if
+		end if
+	loop until check_out% = 1
+
+	do
+		input #1, input_data$
+		input_data$ = ucase$(ltrim$(rtrim$(input_data$)))
+
+		if input_data$ <> "" then
+			dcode$ = ""
+			dcode% = 0
+			shape$ = ""
+			xsize$ = ""
+			xsize# = 0
+			ysize$ = ""
+			ysize# = 0
+			rotation$ = ""
+			rotation# = 0
+
+			len% = len (input_data$)
+			dcode$ = mid$(input_data$,1,4)
+			dcode$ = ltrim$(rtrim$(dcode$))
+			dcode% = val(dcode$)
+
+			len% = len (input_data$)
+			shape$ = mid$(input_data$,10,14)
+			shape$ = ltrim$(rtrim$(shape$))
+
+			len% = len (input_data$)
+			shape$ = mid$(input_data$,10,14)
+			shape$ = ltrim$(rtrim$(shape$))
+
+			xsize$ = mid$(input_data$,40,9)
+			xsize$ = ltrim$(rtrim$(xsize$))
+			xsize# = val(xsize$)
+			if len% > 65 then
+				ysize$ = mid$(input_data$,65,10)
+				ysize$ = ltrim$(rtrim$(ysize$))
+				ysize# = val(ysize$)
+			end if
+
+			if len% > 50 then
+				rotation$ = mid$(input_data$,50,10)
+				rotation$ = ltrim$(rtrim$(rotation$))
+				rotation# = val(rotation$)
+			end if
+
+			ysize# = xsize# + ysize#
+
+			if rotation# = 0 or rotation# = 180 then
+				temp# = xsize#
+				xsize# = ysize#
+				ysize# = temp#
+			end if
+
+			if shape$ = "CIRCLE" then
+				edit_aperture@ dcode%,1,xsize#,ysize#,rotation#,""
+				elseif shape$ = "SQUARE" then
+				edit_aperture@ dcode%,2,xsize#,ysize#,rotation#,""
+				elseif shape$ = "RECTANGLE" then
+				edit_aperture@ dcode%,3,xsize#,ysize#,rotation#,""
+				elseif shape$ = "OBLONG" then
+				edit_aperture@ dcode%,9,xsize#,ysize#,rotation#,""
+			end if
+		end if
+	loop until (eof(1))
+close #1
+
+print_msg "CADSTAR Input Done"
+delay (500)
+close_msg

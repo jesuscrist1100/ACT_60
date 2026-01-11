@@ -1,0 +1,30 @@
+;;== Calculate Date
+tm$ = time!
+month$ = mid$ (tm$,5,3)
+mon$ = mid$ (tm$,5,3)
+
+if mon$ = "Jan" then mon$="01"
+if mon$ = "Feb" then mon$="02"
+if mon$ = "Mar" then mon$="03"
+if mon$ = "Apr" then mon$="04"
+if mon$ = "May" then mon$="05"
+if mon$ = "Jun" then mon$="06"
+if mon$ = "Jul" then mon$="07"
+if mon$ = "Aug" then mon$="08"
+if mon$ = "Sep" then mon$="09"
+if mon$ = "Oct" then mon$="10"
+if mon$ = "Nov" then mon$="11"
+if mon$ = "Dec" then mon$="12"
+
+dt$ = mid$ (tm$,9,2)
+ye$ = right$ (tm$,2)
+full_ye$ = right$ (tm$,4)
+timer$ = mid$ (tm$,12,5)
+times$ = left$ (timer$, 2)
+minute$ = right$ (timer$, 2)
+seconds$ = mid$ (tm$,18,2)
+
+day$ = month$ + ", " + dt$ + ", " + ye$
+date$ = ye$ + "/" + mon$ + "/" + dt$ + "/" + timer$
+korean_date$ = full_ye$ + "." + mon$ + "." + dt$
+korean_date_short$ = ye$ + "." + mon$ + "." + dt$

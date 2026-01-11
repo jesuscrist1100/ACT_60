@@ -1,0 +1,27 @@
+NAME  PADS4_M
+FILE_EXTENSION rep
+
+UNIT MM
+VERSION 1
+
+# Shape definitions
+S_ROUND             LINE
+S_ROUND             RND
+S_SQUARE            SQR
+S_SQUARE            SQRL
+S_RECTANGLE         RECTANGLE
+S_RECTANGLE         RECT
+S_THERMAL           THER
+S_DONUT             ANNL
+S_OBLONG	    OVAL
+
+# Line formats:
+FMT_SKIPUNTIL +1 Position $skipe
+FMT_ROUND      $dcode  $xsize  $skip   $shape  $skipe
+FMT_SQUARE     $dcode  $xsize  $skip   $shape  $skipe
+FMT_RECTANGLE  $dcode  $xsize  $ysize  $shape  $skipe
+FMT_THERMAL    $dcode  $xsize  $skip   $shape  $skipe
+FMT_DONUT      $dcode  $xsize  $ysize  $shape  $skipe
+FMT_OBLONG     $dcode  $xsize  $ysize  $shape  $skipe
+
+#Note: This file is hard coded as mils.

@@ -1,0 +1,84 @@
+;;== oring via second window
+	if (build_up% = 1) and (via_type% = 2) then
+		inn_min_compo_max% = 1000
+		inn_max_compo_max% = 1000
+		for i% = 1 to 20
+			if inner_compo%(inn_layer_min%,i%) <> 1000 then inn_min_compo_max% = i%
+			if inner_compo%(inn_layer_max%,i%) <> 1000 then inn_max_compo_max% = i%
+		next
+		if bvh_drill%(3) <> 1000 then
+			temp_layer% = blanklayer!
+			edit_layer@ temp_layer%,4,4,4,0,"temp"
+
+			setlayer@ bvh_drill%(3)
+			layer_alloff@ 1
+			edit_copy@
+			edit_selectall2@
+			setcopies@ 1
+			setcoplayer@ temp_layer%,1
+			copy_to_layer@
+			back@
+			setlayer@ temp_layer%
+			layer_alloff@ 1
+			if inn_min_compo_max% = 1000 then
+				inner_compo%(inn_layer_min%,1) = blanklayer!
+				edit_layer@ inner_compo%(inn_layer_min%,1),4,4,4,0,inner_compo$(inn_layer_min%,1)
+				util_over_under@
+				set_over_under@ temp_layer%,inner_compo%(inn_layer_min%,1),0.1,1,0
+				gen_selectall2@
+				edit_removelyr@ temp_layer%
+			elseif inn_min_compo_max% <> 1000 then
+				if inn_min_compo_max% mod 2 = 0 then
+					inner_compo%(inn_layer_min%,inn_min_compo_max% + 1) = blanklayer!
+					edit_layer@ inner_compo%(inn_layer_min%,inn_min_compo_max% + 1),4,4,4,0,inner_compo$(inn_layer_min%,inn_min_compo_max% + 1)
+					util_over_under@
+					set_over_under@ temp_layer%,inner_compo%(inn_layer_min%,inn_min_compo_max% + 1),0.1,1,0
+					gen_selectall2@
+					edit_removelyr@ temp_layer%
+				elseif inn_min_compo_max% mod 2 = 1 then
+					util_over_under@
+					set_over_under@ temp_layer%,inner_compo%(inn_layer_min%,inn_min_compo_max%),0.1,1,0
+					gen_selectall2@
+					edit_removelyr@ temp_layer%
+				end if
+			end if
+		end if
+		if bvh_drill%(4) <> 1000 then
+			temp_layer% = blanklayer!
+			edit_layer@ temp_layer%,4,4,4,0,"temp"
+			setlayer@ bvh_drill%(4)
+			layer_alloff@ 1
+			edit_copy@
+			edit_selectall2@
+			setcopies@ 1
+			setcoplayer@ temp_layer%,1
+			copy_to_layer@
+			back@
+			setlayer@ temp_layer%
+			layer_alloff@ 1
+			if inn_max_compo_max% = 1000 then
+				inner_compo%(inn_layer_max%,1) = blanklayer!
+				edit_layer@ inner_compo%(inn_layer_max%,1),4,4,4,0,inner_compo$(inn_layer_max%,1)
+				util_over_under@
+				set_over_under@ temp_layer%,inner_compo%(inn_layer_max%,1),0.1,1,0
+				gen_selectall2@
+				edit_removelyr@ temp_layer%
+			elseif inn_max_compo_max% <> 1000 then
+				if inn_max_compo_max% mod 2 = 0 then
+					inner_compo%(inn_layer_max%,inn_max_compo_max% + 1) = blanklayer!
+					edit_layer@ inner_compo%(inn_layer_max%,inn_max_compo_max% + 1),4,4,4,0,inner_compo$(inn_layer_max%,inn_max_compo_max% + 1)
+					util_over_under@
+					set_over_under@ temp_layer%,inner_compo%(inn_layer_max%,inn_max_compo_max% + 1),0.1,1,0
+					gen_selectall2@
+					edit_removelyr@ temp_layer%
+				elseif inn_max_compo_max% mod 2 = 1 then
+					util_over_under@
+					set_over_under@ temp_layer%,inner_compo%(inn_layer_max%,inn_max_compo_max%),0.1,1,0
+					gen_selectall2@
+					edit_removelyr@ temp_layer%
+				end if
+			end if
+		end if
+	end if
+
+;;== End of scratch O-ring via Second Window

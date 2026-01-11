@@ -1,0 +1,57 @@
+;;== Change Text
+view_window@
+	setsnap@ 0
+	axy@ txtpos_xl1#,txtpos_yld1#
+	axy@ txtpos_xl2#,txtpos_ylu4#
+back@
+
+query_all@
+	axy@ txtpos_xl1#,txtpos_ylu1#
+	queryfound% = queryfound!
+back@
+text_change_dcode% = Activedcode!
+
+change_text@
+	setsnap@ 1
+	setsnapdist@ 4
+	axy@ txtpos_xl1#,txtpos_ylu1#
+	edit_chgtext@ txtlu1$
+	setsnap@ 0
+back@
+
+change_text@
+	setsnap@ 1
+	setsnapdist@ 4
+	axy@ txtpos_xl2#,txtpos_ylu1#
+	edit_chgtext@ txtlu2$
+	setsnap@ 0
+back@
+
+change_text@
+	setsnap@ 1
+	setsnapdist@ 4
+	axy@ txtpos_xl2#,txtpos_ylu3#
+	edit_chgtext@ txtlu4$
+	setsnap@ 0
+back@
+
+change_dcode@
+	seteditdraw@ 1
+	seteditflash@ 0
+	axy@ txtpos_xl1#,txtpos_ylu1#
+	edit_chgdcode@ text_change_dcode%
+back@
+
+change_dcode@
+	seteditdraw@ 1
+	seteditflash@ 0
+	axy@ txtpos_xl2#,txtpos_ylu2#
+	edit_chgdcode@ text_change_dcode%
+back@
+
+change_dcode@
+	seteditdraw@ 1
+	seteditflash@ 0
+	axy@ txtpos_xl2#,txtpos_ylu3#
+	edit_chgdcode@ text_change_dcode%
+back@

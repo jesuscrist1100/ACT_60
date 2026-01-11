@@ -1,0 +1,217 @@
+;;== Under polygon
+view_SuppressGrphcs@ 1
+
+under_dcode% = Activedcode!
+
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\slave_or_master.scr"
+!include "c:\act_60\scr(main)\dbname.scr"
+!include "c:\act_60\scr(main)\cam_info_load.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+if caminfo_file_exist% = 0 then
+	!include "c:\act_60\scr(main)\board_attrib.scr"
+end if
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+if caminfo_file_exist% = 0 then
+	!include "c:\act_60\scr(main)\cam_info_create.scr"
+end if
+!include "c:\act_60\scr(main)\check_pcb_size.scr"
+
+;;== Under_polygon dim
+if under_polygon_dim% = 0 then
+if layer_max% > 3 and inner_gndpwr_dim% = 0 then
+	dim inner_gndpwr%(inn_layer_min% to inn_layer_max%)
+	inner_gndpwr_dim% = 1
+end if
+!include "c:\act_60\scr(main)\gnd_info_load.scr"
+
+dim under_polygon%(layer_min% to layer_max%)
+for layer% = layer_min% to layer_max%
+	under_polygon%(layer%) = 0
+next
+under_polygon_dim% = 1
+end if
+
+
+;;== From Open
+under$ = "0.1"
+under_dcode$ = under_dcode%
+explode_dcode$ = "0.103"
+crash_polygon% = 1
+
+openform #1,33,5, "Under Polygon", character, ok
+	addform #1,1,1, "Under Size = ?", print
+	addform #1,20,1, "ขั", print
+	addform #1,25,1, "", input, under$, 5
+
+	addform #1,1,2, "under_dcode$ ?", print
+	addform #1,20,2, "ขั", print
+	addform #1,25,2, "", input, under_dcode$, 5
+
+	addform #1,1,3, "explode_dcode size?", print
+	addform #1,20,3, "ขั", print
+	addform #1,25,3, "", input, explode_dcode$, 5
+
+	addform #1,1,4, "", check, crash_polygon%
+	addform #1,10,4, "ขั Crash polygon?", print
+displayform #1
+deleteform #1
+
+under# = val(under$)
+under_dcode% = val(under_dcode$)
+
+explode_dcode# = val(explode_dcode$)
+explode_dcode% = blankdcode!
+edit_aperture@ explode_dcode%,1,explode_dcode#,explode_dcode#,0,""
+
+;;== negative layer select
+gndinfo_file_exist% = 0
+working_gndinfo_file$ = db_dir$ + model_name$ + "_gnd.info"
+if fileexists(working_gndinfo_file$) then
+	gndinfo_file$ = working_gndinfo_file$
+else
+	gndinfo_file$ = temp_export_dir$ + model_name$ + "_gnd.info"
+end if
+
+if fileexists (gndinfo_file$) then
+	gndinfo_file_exist% = 1
+else
+	gndinfo_file_exist% = 0
+end if
+
+if gndinfo_file_exist% = 0 then
+!include "c:\act_60\scr(main)\gnd_pwr_select.scr"
+	!include "c:\act_60\scr(main)\gnd_info_create.scr"
+else
+	!include "c:\act_60\scr(main)\gnd_info_load.scr"
+end if
+
+;;== if etching factor
+k% = 1
+l% = 0
+j% = 0
+win_xextent% = layer_max% * 5 + 10
+if win_xextent% < 40 then
+	win_xextent% = 40
+end if
+openform #1,win_xextent%,11, "Over Size Layer Choice.", character, ok
+	addform #1, 1, 0, "Over Size Layer Choice.", print
+	if outer%(1) <> 1000 then
+		j% = j% mod 10
+		if j% = 1 then
+			k% = k% + 10
+		end if
+		k% = 1
+		j% = j% + 1
+		under_polygon%(1) = 1
+		addform #1, k%, j%, outer$(1), check, under_polygon%(1)
+	end if
+	if layer_max% > 3 then
+		for layer% = inn_layer_min% to inn_layer_max%
+			if inner%(layer%) <> 1000 then
+				j% = j% mod 10
+				if j% = 0 then
+					k% = k% + 10
+				end if
+				if layer% < 11 then
+					k% = 1
+				end if
+				j% = j% + 1
+				if inner_gndpwr%(layer%) = 0 then
+					under_polygon%(layer%) = 1
+				end if
+				addform #1, k%, j%, inner$(layer%), check, under_polygon%(layer%)
+			end if
+		next
+	end if
+	if outer%(2) <> 1000 then
+		j% = j% mod 10
+		if j% = 0 then
+			k% = k% + 10
+		end if
+		if layer_max% < 11 then
+			k% = 1
+		end if
+		j% = j% + 1
+		under_polygon%(layer_max%) = 1
+		addform #1, k%, j%, outer$(2), check, under_polygon%(layer_max%)
+	end if
+displayform #1
+deleteform #1
+
+util_camed@
+
+for layer% = layer_min% to layer_max%
+	if under_polygon%(layer%) = 1 then
+
+		moved_layer% = blanklayer!
+		edit_layer@ moved_layer%,15,15,6,1,"moved_layer"
+
+		setlayer@ layer_serial%(layer%)
+		layer_alloff@ 1
+		edit_move@
+			setbydcode@ under_dcode$
+			setbytoolref@ ""
+			setbytabid@ ""
+			edit_selectall2@
+			movetolayer@ moved_layer%
+		back@
+		back@
+
+		setlayer@ moved_layer%
+		layer_alloff@ 1
+
+		crash_layer% = highestlayer! + 1
+		reset_composite@ 0
+		edit_compo@ 0,-2,-2,-2,moved_layer%
+		edit_compo_bkg@ 0, -1
+		edit_compo@ 0,0,moved_layer%,1
+		setcompo@ 0
+		if version! = 6.000000 then
+			composite2layer@ 0,-1,0.025
+		elseif version! <> 6.000000 then
+			composite2layer@ 0,-1,0.0000,1
+		end if
+		edit_layer@ crash_layer%,-2,-2,4,-2,"crash_layer"
+
+		under_layer% = blanklayer!
+		edit_layer@ under_layer%,15,15,6,1,"under_layer"
+
+		util_over_under@
+			set_over_under@ crash_layer%,under_layer%,under#,1,0
+			gen_selectall2@
+		back@
+
+		setlayer@ under_layer%
+		layer_alloff@ 1
+
+	if (crash_polygon = 1) then
+			util_raster2vect@
+				gen_selectall2@
+				raster2vect_dcode@ explode_dcode%
+				back@
+			back@
+
+			edit_explode@
+				edit_selectall2@
+				explode_FillCustPoly@ -1
+			back@
+	end if
+
+		edit_move@
+			edit_selectall2@
+			movetolayer@ layer_serial%(layer%)
+		back@
+
+		edit_removelyr@ moved_layer%
+		edit_removelyr@ crash_layer%
+		edit_removelyr@ under_layer%
+		moved_layer% = 1000
+		crash_layer% = 1000
+		under_layer% = 1000
+	end if
+next
+
+view_redraw@
+view_SuppressGrphcs@ 0

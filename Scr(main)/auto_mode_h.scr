@@ -1,0 +1,370 @@
+;;== auto mode
+auto_mode% = 1
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\slave_or_master.scr"
+!include "c:\act_60\scr(main)\undefined_dcode_check.scr"
+!include "c:\act_60\scr(main)\dbname.scr"
+!include "c:\act_60\scr(main)\day.scr"
+!include "c:\act_60\scr(main)\cam_info_load.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+!include "c:\act_60\scr(main)\board_attrib.scr"
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+!include "c:\act_60\scr(main)\cam_info_create.scr"
+!include "c:\act_60\scr(main)\gnd_info_load.scr"
+!include "c:\act_60\scr(main)\gnd_info_create.scr"
+!include "C:\ACT_60\Scr(main)\input_specinfo.scr"
+!include "C:\ACT_60\Scr(main)\explode_underbar_custom.scr"
+
+if slave_mode% = 0 then
+  suspend "다른 컴퓨터로 이동 => Exit_Macro"
+end if
+
+source_folder$ = db_dir$
+;;== drc 에러가 있을때 지우고 시작함
+!include "C:\ACT_60\Scr(main)\delete_drc_violation.scr"
+
+current_job_file$ = "c:\act_60\scr(main)\scrtemp\" + model_name$ + ".current_job"
+
+job_number% = 0
+if fileexists(current_job_file$) = 1 then
+  open current_job_file$ for input as #255
+    do
+      line input #255, input_data$
+      if input_data$ <> "" then
+        num% = left$(input_data$, instr(1, input_data$, ".") + 1)
+        if job_number% < num% then
+          job_number% = num%
+        end if
+      end if
+    loop until eof(255)
+  close #255
+end if
+
+;;== 오토캠 메니져 실행
+execute_file$ = "C:\ACT_60\Tools\Autocam_Manager.exe"
+execute_file$ = execute_file$ + " "
+execute_file$ = execute_file$ + "#" + model_name$
+execute_file$ = execute_file$ + "#" + db_name$
+execute_file$ = execute_file$ + "#" + company_name$
+execute_file$ = execute_file$ + "#" + slave_mode$
+winexec execute_file$
+
+;;== 실행 된 번호 이후 실행
+job_number$ = job_number% + 1
+jump_play% = 0
+
+if slave_mode% = 1 then
+  jump_play% = 1
+elseif slave_mode% = 0 then
+  if job_number% <> 0 then
+    openform #1,20,2, "Jump_Number로 바로가기?", character, YesNo
+      messege$ = job_number$ + "번으로 이동 진행 할까요?"
+      addform #1,1,0, messege$, print
+    displayform #1
+
+    if FORMYES(1) then
+      jump_play% = 1
+    else
+      jump_play% = 0
+      job_number% = 0
+      if fileexists(current_job_file$) = 1 then
+        kill current_job_file$
+      end if
+    end if
+
+    deleteform #1
+  end if
+end if
+
+if job_number% = 0 then
+  goto work0
+elseif job_number% = 1 then
+  goto work2
+elseif job_number% = 2 then
+  goto work3
+elseif job_number% = 4 then
+  goto work5
+elseif job_number% = 5 then
+  goto work6
+elseif job_number% = 6 then
+  goto work7
+elseif job_number% = 7 then
+  goto work8
+elseif job_number% = 8 then
+  goto work9
+elseif job_number% = 9 then
+  goto work10
+elseif job_number% = 10 then
+  goto work11
+elseif job_number% = 11 then
+  goto work12
+elseif job_number% = 12 then
+  goto work13
+elseif job_number% = 13 then
+  goto work14
+end if
+
+work0:
+!include "c:\act_60\scr(main)\bbt_save.scr"
+!include "c:\act_60\scr(main)\layer_reorder.scr"
+!include "c:\act_60\scr(main)\layer_color.scr"
+
+messege_1$ = "auto_mode.scr"
+messege_2$ = "Auto Mode Start"
+!include "c:\act_60\scr(main)\write_process_text.scr"
+
+;;== 여기서 부터 실제 작업 시작함
+!include "C:\ACT_60\Scr(main)\pad_snapping.scr"
+setsaveasfile@ save$
+
+;;== 이제 넌쓰루 홀 외형선은 삭제 후에 오토 모드 진입
+erase_nth_outline% = 0
+if erase_nth_outline% = 1 then
+  !include "c:\act_60\scr(main)\erase_nth_outline.scr"
+end if
+
+work1:
+!include "c:\act_60\scr(main)\mask_componsation.scr"
+setsaveasfile@ save$
+if fileexists(current_job_file$) = 1 then
+  open current_job_file$ for append as #255
+    print #255, "1.mask_componsation"
+  close #255
+elseif fileexists(current_job_file$) = 0 then
+  open current_job_file$ for output as #255
+    print #255, "1.mask_componsation"
+  close #255
+end if
+
+work2:
+if ground_mask_not_over% = 1 then
+  !include "c:\act_60\scr(main)\ground_mask_not_over.scr"
+end if
+setsaveasfile@ save$
+if fileexists(current_job_file$) = 1 then
+  open current_job_file$ for append as #255
+    print #255, "2.ground_mask_not_over"
+  close #255
+elseif fileexists(current_job_file$) = 0 then
+  open current_job_file$ for output as #255
+    print #255, "2.ground_mask_not_over"
+  close #255
+end if
+
+work3:
+if auto_mask% = 1 then
+  !include "c:\act_60\scr(main)\auto_mask.scr"
+  setsaveasfile@ save$
+end if
+setsaveasfile@ save$
+if fileexists(current_job_file$) = 1 then
+  open current_job_file$ for append as #255
+    print #255, "3.auto_mask"
+  close #255
+elseif fileexists(current_job_file$) = 0 then
+  open current_job_file$ for output as #255
+    print #255, "3.auto_mask"
+  close #255
+end if
+
+work4:
+!include "c:\act_60\scr(main)\nth_mask.scr"
+setsaveasfile@ save$
+if fileexists(current_job_file$) = 1 then
+  open current_job_file$ for append as #255
+    print #255, "4.nth_mask"
+  close #255
+elseif fileexists(current_job_file$) = 0 then
+  open current_job_file$ for output as #255
+    print #255, "4.nth_mask"
+  close #255
+end if
+
+work5:
+if mask_sliver% = 1 then
+  !include "c:\act_60\scr(main)\mask_sliver.scr"
+end if
+setsaveasfile@ save$
+if fileexists(current_job_file$) = 1 then
+  open current_job_file$ for append as #255
+    print #255, "5.mask_sliver"
+  close #255
+elseif fileexists(current_job_file$) = 0 then
+  open current_job_file$ for output as #255
+    print #255, "5.mask_sliver"
+  close #255
+end if
+
+work6:
+mask_dam_coverage_exec% = 1
+if version! <> 6.000000 then
+  !include "C:\ACT_60\Scr(main)\land_cut_save.scr"
+else
+  !include "c:\act_60\scr(main)\mask_dam_coverage.scr"
+end if
+mask_dam_coverage_exec% = 0
+setsaveasfile@ save$
+if fileexists(current_job_file$) = 1 then
+  open current_job_file$ for append as #255
+    print #255, "6.mask_dam_coverage"
+  close #255
+elseif fileexists(current_job_file$) = 0 then
+  open current_job_file$ for output as #255
+    print #255, "6.mask_dam_coverage"
+  close #255
+end if
+
+work7:
+!include "c:\act_60\scr(main)\insert_drill_or_out_to_mask.scr"
+setsaveasfile@ save$
+if fileexists(current_job_file$) = 1 then
+  open current_job_file$ for append as #255
+    print #255, "7.insert_drill_or_out_to_mask"
+  close #255
+elseif fileexists(current_job_file$) = 0 then
+  open current_job_file$ for output as #255
+    print #255, "7.insert_drill_or_out_to_mask"
+  close #255
+end if
+
+work8:
+if layer_min% <> 0 and layer_max% <> 0 then
+  !include "c:\act_60\scr(main)\annularring.scr"
+end if
+setsaveasfile@ save$
+if fileexists(current_job_file$) = 1 then
+  open current_job_file$ for append as #255
+    print #255, "8.annularring"
+  close #255
+elseif fileexists(current_job_file$) = 0 then
+  open current_job_file$ for output as #255
+    print #255, "8.annularring"
+  close #255
+end if
+
+work9:
+if layer_min% <> 0 and layer_max% <> 0 then
+  !include "c:\act_60\scr(main)\etch_componsation.scr"
+end if
+setsaveasfile@ save$
+if fileexists(current_job_file$) = 1 then
+  open current_job_file$ for append as #255
+    print #255, "9.etch_componsation"
+  close #255
+elseif fileexists(current_job_file$) = 0 then
+  open current_job_file$ for output as #255
+    print #255, "9.etch_componsation"
+  close #255
+end if
+
+work10:
+;== land_cut
+land_cut_exec% = 1
+if version! <> 6.000000 then
+  !include "C:\ACT_60\Scr(main)\land_cut_save.scr"
+else
+  !include "c:\act_60\scr(cut)\land_cut.scr"
+end if
+land_cut_exec% = 0
+setsaveasfile@ save$
+if fileexists(current_job_file$) = 1 then
+  open current_job_file$ for append as #255
+    print #255, "10.land_cut"
+  close #255
+elseif fileexists(current_job_file$) = 0 then
+  open current_job_file$ for output as #255
+    print #255, "10.land_cut"
+  close #255
+end if
+
+work11:
+if extract_pad% = 1 then
+  !include "c:\act_60\scr(main)\extract_outline_pad.scr"
+end if
+setsaveasfile@ save$
+if fileexists(current_job_file$) = 1 then
+  open current_job_file$ for append as #255
+    print #255, "11.extract_outline_pad"
+  close #255
+elseif fileexists(current_job_file$) = 0 then
+  open current_job_file$ for output as #255
+    print #255, "11.extract_outline_pad"
+  close #255
+end if
+
+work12:
+if (outer_tear_drop% = 1) or (inner_tear_drop% = 1) then
+  !include "c:\act_60\scr(main)\tear_drop.scr"
+end if
+setsaveasfile@ save$
+if fileexists(current_job_file$) = 1 then
+  open current_job_file$ for append as #255
+    print #255, "12.tear_drop"
+  close #255
+elseif fileexists(current_job_file$) = 0 then
+  open current_job_file$ for output as #255
+    print #255, "12.tear_drop"
+  close #255
+end if
+
+work13:
+!include "c:\act_60\scr(main)\silk_and_silk_merge.scr"
+setsaveasfile@ save$
+if fileexists(current_job_file$) = 1 then
+  open current_job_file$ for append as #255
+    print #255, "13.silk_and_silk_merge"
+  close #255
+elseif fileexists(current_job_file$) = 0 then
+  open current_job_file$ for output as #255
+    print #255, "13.silk_and_silk_merge"
+  close #255
+end if
+
+work14:
+!include "c:\act_60\scr(main)\erase_layerset.scr"
+setsaveasfile@ save$
+
+error_file$ = db_dir$ + "basic.err"
+if fileexists (error_file$) then
+  kill error_file$
+end if
+
+elapsed_time_file$ = temp_export_dir$ + model_name$ + "_elapsed_time"
+elapsed_time_file_exist% = 0
+
+delay_time% = 0
+do
+  delay(500)
+  delay_time% = delay_time% + 500
+  if fileexists(elapsed_time_file$) then elapsed_time_file_exist% = 1
+loop until(fileexists(elapsed_time_file$) or delay_time% > 5000)
+
+if elapsed_time_file_exist% = 1 then
+  open elapsed_time_file$ for input as #1
+    line input #1, elapsed_time$
+  close #1
+  kill elapsed_time_file$
+end if
+
+execute_file$ = "C:\ACT_60\Tools\emptystandbylist.exe"
+wincall execute_file$
+
+messege_1$ = ""
+messege_2$ = "Auto Mode Done"
+!include "c:\act_60\scr(main)\write_process_text.scr"
+
+;;== master 에서만 마무리
+if slave_mode% = 0 then
+  messege$ = "Auto Mode Done" + cr! + elapsed_time$
+  if is_not_mask_or_pattern_count% > 10 then
+    messege$ = messege$ + cr! + "회로와 마스크가 10포인트 이상 틀림"
+  end if
+  print messege$
+end if
+
+;;== slave는 넷체크 로 연결
+if slave_mode% = 1 then
+  !include "C:\ACT_90\Scripts\turn_on.scr"
+end if

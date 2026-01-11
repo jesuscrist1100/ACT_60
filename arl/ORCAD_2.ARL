@@ -1,0 +1,26 @@
+NAME ORCAD_2
+HEADER 6
+
+FILE_EXTENSION TOL
+
+VERSION 1
+
+# Shape definitions:
+S_ROUND		ROUND
+S_SQUARE	SQUARE
+S_RECTANGLE	RECTANGLE
+S_TARGET	TARGET
+S_OCTAGON	OCTAGON
+S_OBLONG	OBLONG
+S_DONUT		DONUT
+S_THERMAL	THERMAL
+
+# Line formats:
+FMT_ROUND	D$dcode $shape $xsize $skipe
+FMT_SQUARE	D$dcode $shape $xsize $skipe
+FMT_RECTANGLE	D$dcode $shape $ysize $skip $xsize $skipe
+FMT_TARGET	D$dcode $shape $xsize $skipe
+FMT_OCTAGON	D$dcode $shape $xsize $skipe
+FMT_OBLONG	D$dcode $shape $ysize $skip $xsize $skipe
+FMT_DONUT	D$dcode $shape $od    $skip $id    $skipe
+FMT_THERMAL	D$dcode $shape $od    $skip $id    $skipe

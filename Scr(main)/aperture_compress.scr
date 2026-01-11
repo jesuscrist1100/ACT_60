@@ -1,0 +1,81 @@
+;;== Aperture Compress
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\dbname.scr"
+if version! = 6.000000 then
+	aptable_remunused@
+	aptable_compress@
+end if
+
+;;== Aperture Compress dim
+if aperture_compress_dim% = 0 then
+	dim apc_dcode_number%(1 to 10000)
+	dim apc_dcode_sizex#(1 to 10000)
+	aperture_compress_dim% = 1
+end if
+
+report_save_file$ = temp_export_dir$ + model_name$ + "_dcode.rep"
+kill report_save_file$
+report_dcode_save@ -1,1,0,report_save_file$
+round_count% = 0
+if fileexists (report_save_file$) then
+	open report_save_file$ for input as #1
+		check_out% = 0
+		do
+			line input #1, input_data$
+			if input_data$ <> "" then
+				if instr(1, input_data$, "====") then
+					check_out% = 1
+				end if
+			end if
+		loop until check_out% = 1
+
+		check_out% = 0
+		do
+			print_msg "Analyze dcode"
+			line input #1, input_data$
+
+			if input_data$ <> "" then
+				if instr(1, input_data$, "====") then
+					check_out% = 1
+				elseif instr(1,input_data$, "Round") <> 0 then
+					round_count% = round_count% + 1
+					if version! = 6.000000 then
+						temp$ = ltrim$(rtrim$(mid$(input_data$,34,8)))
+						apc_dcode_sizex#(round_count%) = val(temp$)
+						apc_dcode_number%(round_count%) = ltrim$(rtrim$(mid$(input_data$,9,5)))
+					else
+						temp$ = ltrim$(rtrim$(mid$(input_data$,41,10)))
+						apc_dcode_sizex#(round_count%) = val(temp$)
+						apc_dcode_number%(round_count%) = ltrim$(rtrim$(left$(input_data$,5)))
+					end if
+				end if
+			end if
+		loop until check_out%
+	close #1
+
+	for dcode% = round_count% to 2 step -1
+		dcode$ = dcode%; round_count$ = round_count%
+		messege$ = "Aperture Compress " + dcode$ + "/" + round_count$
+		print_msg messege$
+		exit% = 0
+		change% = 0
+		j% = 1
+		do
+			if apc_dcode_sizex#(dcode%) = apc_dcode_sizex#(j%) then
+				change_dcode@
+					setbydcode@ apc_dcode_number%(dcode%)
+					seteditdraw@ 1
+					seteditflash@ 1
+					edit_selectall2@
+					edit_chgdcode@ apc_dcode_number%(j%)
+				back@
+				change% = 1
+			end if
+			j% = j% + 1
+			if (j% = dcode% - 1) or change% = 1 then
+				exit% = 1
+			end if
+		loop until exit%
+	next
+end if
+

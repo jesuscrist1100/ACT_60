@@ -1,0 +1,151 @@
+;;== pnl_kit_array
+util_camed@
+
+kit_rotation_status% = 0
+for kit_array_count% = 1 to kit_array_ea% 
+	if kit_array_count% = 1 then
+		kit_rotated% = kit_rotation%(kit_array_count%)
+	end if
+	if kit_array_count% > 1 then
+		temp% = kit_rotation%(kit_array_count%)
+		if kit_rotated% <> temp% then
+			kit_rotation_status% = 1
+		end if
+	end if
+next
+
+pcb_size_same% = 0
+rotate_text$ = ""
+tolerance# = 0.01
+if (kit_xsize# > pcb_xsize# - tolerance#) and (kit_xsize# < pcb_xsize# + tolerance#) then
+	if (kit_ysize# > pcb_ysize# - tolerance#) and (kit_ysize# < pcb_ysize# + tolerance#) then
+		pcb_size_same% = 1
+		rotate_text$ = "not_rotate"
+	end if
+end if
+if (kit_xsize# > pcb_ysize# - tolerance#) and (kit_xsize# < pcb_ysize# + tolerance#) then
+	if (kit_ysize# > pcb_xsize# - tolerance#) and (kit_ysize# < pcb_xsize# + tolerance#) then
+		pcb_size_same% = 1
+		rotate_text$ = "rotate"
+	end if
+end if
+
+if pcb_size_same% = 0 and rotate_text$ = "" then
+	print "DATA KIT_SIZE : " + pcb_xsize# + "X" + pcb_ysize# + " ¡Á " + "INPUT KIT_SIZE : " + kit_xsize# + "X" + kit_ysize#
+	exit macro
+end if
+
+tolerance# = 0.01
+if rotate_text$ = "rotate" then
+	print_msg "rotataion not good!"
+	setlayer@ out_layer%
+	layer_alloff@ 0
+	edit_rotate@
+		setsnap@ 0	
+		edit_selectall2@ 
+		axy@ 0,0
+	back@
+	back@
+	layer_alloff@ 0
+	change_origin@ visminx!, visminy!
+
+	pcb_xsize# = vismaxx!
+	pcb_ysize# = vismaxy!
+end if
+
+setlayer@ out_layer%
+layer_alloff@ 1
+change_origin@ vismaxx! + 50, vismaxy! + 50
+
+layer_alloff@ 0
+org_copy_xmin# = - 75 - pcb_xsize#
+org_copy_ymin# = - 75 - pcb_ysize#
+org_copy_xmax# = - 25
+org_copy_ymax# = - 25
+
+org_rot_copy_xmin# = org_copy_xmin#
+org_rot_copy_ymin# = org_copy_ymin# + pcb_ysize# + 50
+org_rot_copy_xmax# = org_rot_copy_xmin# + pcb_xsize# + 50
+org_rot_copy_ymax# = org_rot_copy_ymin# + pcb_ysize# + 50
+
+edit_copy@
+	setsnap@ 0
+	edit_group@
+		axy@ org_copy_xmin#,org_copy_ymin#
+		axy@ org_copy_xmax#,org_copy_ymax#
+	back@
+	axy@ org_copy_xmin# + 25, org_copy_ymin# + 25
+	axy@ org_rot_copy_xmin# + 25, org_rot_copy_ymin# + 25
+back@
+back@
+
+edit_rotate@
+	setsnap@ 0
+	setrot100angle@ 9000
+	edit_group@
+	axy@ org_rot_copy_xmin#,org_rot_copy_ymin#
+	axy@ org_rot_copy_xmax#,org_rot_copy_ymax#
+	back@
+	axy@ org_rot_copy_xmin#,org_rot_copy_ymin#
+back@
+back@
+
+org_final_copy_xmin# = org_rot_copy_xmin# - pcb_ysize# - 50
+org_final_copy_ymin# = org_rot_copy_ymin#
+org_final_copy_xmax# = org_rot_copy_xmin#
+org_final_copy_ymax# = org_rot_copy_ymin# + pcb_xsize# + 50
+
+
+for kit_array_count% = 1 to kit_array_ea%
+	if kit_rotation%(kit_array_count%) = 0 then
+		edit_copy@
+			setsnap@ 0
+			edit_group@
+				axy@ org_copy_xmin#,org_copy_ymin#
+				axy@ org_copy_xmax#,org_copy_ymax#
+			back@
+		
+			axy@ org_copy_xmin# + 25, org_copy_ymin# + 25
+			axy@ kit_position_x#(kit_array_count%), kit_position_y#(kit_array_count%)
+		back@
+		back@
+	elseif kit_rotation%(kit_array_count%) = 1 then
+		edit_copy@
+			setsnap@ 0
+			edit_group@
+				axy@ org_final_copy_xmin#,org_final_copy_ymin#
+				axy@ org_final_copy_xmax#,org_final_copy_ymax#
+			back@
+		
+			axy@ org_final_copy_xmin# + 25, org_final_copy_ymin# + 25
+			axy@ kit_position_x#(kit_array_count%), kit_position_y#(kit_array_count%)
+		back@
+		back@
+	end if
+next
+
+;; erase copy
+edit_delete@
+  setsnap@ 0
+	edit_group@
+		axy@ org_copy_xmin#,org_copy_ymin#
+		axy@ org_copy_xmax#,org_copy_ymax#
+	back@
+	delete_edits@ 4,1
+back@
+
+edit_delete@
+  setsnap@ 0
+	edit_group@
+		axy@ org_final_copy_xmin#,org_final_copy_ymin#
+		axy@ org_final_copy_xmax#,org_final_copy_ymax#
+	back@
+	delete_edits@ 4,1
+back@
+
+setlayer@ out_layer%
+layer_alloff@ 1
+
+change_origin@ visminx!, visminy!
+pcb_xsize# = vismaxx!
+pcb_ysize# = vismaxy!

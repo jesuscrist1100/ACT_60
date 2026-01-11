@@ -1,0 +1,21 @@
+NAME CADSTAR_2
+FILE_EXTENSION usr
+
+VERSION 1
+IGNORE_CHAR # ;
+S_OBLONG        Oblong
+S_ROUND         Circle
+S_SQUARE        Square
+S_DONUT         Donut
+S_OCTAGON       Octagon
+S_RECTANGLE     Rectangle
+
+# Line formats:
+FMT_SKIPUNTIL +0 POSITION SHAPE USAGE $skipe
+FMT_OBLONG     $dcode   $shape   $skip   $ysize   $rot90   $xsize  $skipe
+FMT_ROUND      $dcode   $shape   $skip   $xsize   $skipe
+FMT_SQUARE     $dcode   $shape   $skip   $xsize   $skipe
+FMT_DONUT      $dcode   $shape   $skip   $od      $skipe
+FMT_OCTAGON    $dcode   $shape   $skip   $xsize   $skipe
+FMT_RECTANGLE  $dcode   $shape   $skip   $ysize   $rot90   $xsize  $skipe
+FMT_SKIPEOF    THE SYMBOL

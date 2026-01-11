@@ -1,0 +1,221 @@
+;;== Input panel info
+sur1$ = "Normal"
+sur2$ = "Hard Gold"
+
+reg1$ = "판넬 도금"
+reg2$ = "패턴 도금"
+
+venting_type1$ = "레진 터널"
+venting_type2$ = "물방울"
+venting_type% = 2
+
+silk_exposure1$ = "실크 노광"
+silk_exposure2$ = "실크 제판"
+
+;;== Default
+register_spec% = 1
+surface_treatment% = 1
+x_gap$ = "3"
+y_gap$ = "3"
+pcb_xea$ = "1"
+pcb_yea$ = "1"
+
+silk_exposure% = 1
+
+if layer_max% > 3 then
+	panel_xsize# = pcb_xsize# + 30
+	panel_ysize# = pcb_ysize# + 30
+else
+	panel_xsize# = pcb_xsize# + 20
+	panel_ysize# = pcb_ysize# + 20
+end if
+
+panel_xsize% = panel_xsize#
+panel_ysize% = panel_ysize#
+
+panel_xsize$ = panel_xsize%
+panel_ysize$ = panel_ysize%
+
+outer_venting_copy% = 0
+mask_venting_copy% = 1
+
+if layer_max% = 1 then
+	tool$ = "1L"
+elseif layer_max% = 2 and outer%(1) = 1000 then
+	tool$ = "1L"
+elseif layer_max% = 2 and outer%(1) <> 1000 then
+	tool$ = "2L"
+elseif layer_max% > 3 then
+	tool$ = layer_max$ + "L"
+end if
+
+silk_exposure% = 1
+append_spec$ = ""
+append_spec1$ = ""
+append_spec2$ = ""
+
+!include "c:\act_60\scr(main)\panel_info_load.scr"
+
+openform #1,80,20, "판넬정보 입력창", character, ok
+	addform #1,1,0, "모델명", print
+	addform #1,17,0, "☞", print
+	addform #1,22,0, "", Input, model$,15
+
+	addform #1,1,1, "층수", print
+	addform #1,17,1, "☞", print
+	addform #1,22,1, "", input, tool$,15
+
+	addform #1,1,2, "작업자", print
+	addform #1,17,2, "☞", print
+	addform #1,22,2, "", input, operator$,15
+
+	addform #1,42,0, "동도금방법 ☞", choice, register_spec%, reg1$, reg2$
+	addform #1,1,4, "정확히 !!", print,10
+
+	addform #1,42,4, "실크 노광? ☞", choice, silk_exposure%, silk_exposure1$, silk_exposure2$
+	addform #1,1,7, "다시보자!!", print,10
+
+	addform #1,22,7, "표면처리 ☞", choice, surface_treatment%, sur1$,sur2$
+	addform #1,1,5, "확인철저!!", print,10
+
+	if layer_max% > 3 then
+		addform #1,22,4, "벤팅타입 ☞", choice, venting_type%, venting_type1$,venting_type2$
+		addform #1,1,6, "꼼꼼하게!!", print,10
+	end if
+
+	pcb_area_xmax$ = vismaxx!
+	addform #1,22,10, pcb_area_xmax$, print
+
+	pcb_area_ymax$ = vismaxy!
+	addform #1,42,10, pcb_area_ymax$, print
+
+	addform #1,1,11, "판넬가로사이즈", print
+	addform #1,17,11, "☞", print
+	addform #1,22,11, "", input, panel_xsize$, 15
+
+	addform #1,42,11, "", input, panel_ysize$, 15
+	addform #1,61,11, "☜", print
+	addform #1,64,11, "판넬세로사이즈", print
+
+	addform #1,6,12, "X축 배열수", print
+	addform #1,17,12, "☞", print
+	addform #1,22,12, "", input, pcb_xea$, 15
+	addform #1,42,12, "", input, pcb_yea$, 15
+	addform #1,61,12, "☜", print
+	addform #1,64,12, "Y축 배열수", print
+
+	addform #1,6,13, "X축 간격", print
+	addform #1,17,13, "☞", print
+	addform #1,22,13, "", input, x_gap$, 15
+	addform #1,42,13, "", input, y_gap$, 15
+	addform #1,61,13, "☜", print
+	addform #1,64,13, "Y축 간격", print
+
+	addform #1,6,15, "외층벤팅복사", check, outer_venting_copy%, ""
+	addform #1,30,15, "마스크벤팅복사", check, mask_venting_copy%, ""
+
+  if layer_max% > 3 and build_up% = 1 then
+  	addform #1,50,15, "OUT CORE", check, out_core%, ""
+  end if
+
+	addform #1,1,17, "두께/Oz/표면처리/PSR색상", input, append_spec$, 30
+	addform #1,1,18, "최소회로폭/최소회로간격 ", input, append_spec1$, 30
+	addform #1,1,19, "실크 색상               ", input, append_spec2$, 30
+displayform #1
+deleteform #1
+
+;;== Convert variables
+if silk_exposure% = 2 then silk_exposure% = 0
+
+append_spec$ = ucase$(append_spec$)
+append_spec1$ = "MIN:" + ucase$(append_spec1$) + "mm"
+
+if silk%(1) <> 1000 and silk%(2) <> 1000 then
+	temp$ = "/DOUBLE SILK"
+elseif (silk%(1) <> 1000 and silk%(2) = 1000) or (silk%(1) = 1000 and silk%(2) <> 1000) then
+	temp$ = "/SINGLE SILK"
+elseif (silk%(1) = 1000 and silk%(2) = 1000) then
+	temp$ = txtld1$ + "/NO SILK"
+end if
+
+append_spec2$ = ucase$(append_spec2$) + temp$
+
+pcb_xea% = pcb_xea$
+pcb_yea% = pcb_yea$
+
+x_gap# = val(x_gap$)
+y_gap# = val(y_gap$)
+
+expect_xsize# = pcb_xsize# * pcb_xea% + (pcb_xea% - 1 * xgap%)
+expect_ysize# = pcb_ysize# * pcb_yea% + (pcb_yea% - 1 * ygap%)
+
+if expect_xsize# > expect_ysize# then
+	;;swap pcb_xea%, pcb_yea%
+	swap xgap%, ygap%
+
+	setlayer@ out_layer%
+	layer_alloff@ 0
+	edit_rotate@
+		edit_selectall2@
+		setrot100angle@ 9000
+		axy@ 0,0
+	back@
+	back@
+	!include "c:\act_60\scr(main)\check_pcb_size.scr"
+end if
+
+model_name$ = ucase$(model$)
+tool_no$ = ucase$(tool$)
+operator_name$ = ucase$(operator$)
+
+panel_xsize# = panel_xsize$
+panel_ysize# = panel_ysize$
+
+panel_xsize$ = panel_xsize#
+panel_xsize$ = left$(panel_xsize$, 3)
+panel_ysize$ = panel_ysize#
+panel_ysize$ = left$(panel_ysize$, 3)
+
+if panel_xsize# > panel_ysize# then
+	swap panel_xsize#, panel_ysize#
+	panel_xsize% = panel_xsize#
+	panel_ysize% = panel_ysize#
+	panel_xsize$ = panel_xsize%
+	panel_xsize$ = panel_xsize%
+end if
+
+panel_size$ = panel_xsize$ + "X" + panel_ysize$
+ppanel_xsize# = panel_xsize# + 20
+ppanel_ysize# = panel_ysize# + 20
+
+if surface_treatment% = 1 then surface_treatment$ = "Normal"
+if surface_treatment% = 2 then surface_treatment$ = "Hard Gold"
+
+if venting_type% = 2 then dot_resin% = 1
+
+panel_xdummy# = (panel_xsize# - ((pcb_xea% * pcb_xsize#) + (x_gap# * (pcb_xea% - 1)))) / 2
+panel_ydummy# = (panel_ysize# - ((pcb_yea% * pcb_ysize#) + (y_gap# * (pcb_yea% - 1)))) / 2
+panel_xdummy$ = panel_xdummy#
+panel_ydummy$ = panel_ydummy#
+
+pcb_xarea# = panel_xsize# - panel_xdummy# * 2
+pcb_xarea$ = pcb_xarea#
+pcb_xarea$ = left$(pcb_xarea$, 6)
+pcb_yarea# = panel_ysize# - panel_ydummy# * 2
+pcb_yarea$ = pcb_yarea#
+pcb_yarea$ = left$(pcb_yarea$, 6)
+
+panel_xstart# = 0
+panel_ystart# = 0
+panel_xend# = panel_xsize#
+panel_yend# = panel_ysize#
+ppanel_xstart# = panel_xstart# - 10
+ppanel_ystart# = panel_ystart# - 10
+ppanel_xend# = panel_xend# + 10
+ppanel_yend# = panel_yend# + 10
+pcb_area_xmin# = panel_xdummy#
+pcb_area_ymin# = panel_ydummy#
+pcb_area_xmax# = panel_xsize# - panel_xdummy#
+pcb_area_ymax# = panel_ysize# - panel_ydummy#
+panel_xcenter# = panel_xsize# / 2
+panel_ycenter# = panel_ysize# / 2

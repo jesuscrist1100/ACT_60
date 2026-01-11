@@ -1,0 +1,43 @@
+;;== Make ann layer
+'view_SuppressGrphcs@ 1
+app_layer% = activelayer!
+setlayer@ app_layer%
+layer_alloff@ 1
+app_layer_name$ = layername!
+
+annular_ring$ = "0.3"
+openform #1,28,3, "에뉼러링", character, ok
+	addform #1,1,1, "비트 + ?", print
+	addform #1,15,1, "☞", input, annular_ring$, 5
+displayform #1
+deleteform #1
+annular_ring# = val(annular_ring$)
+
+;;== copy to pth
+pth_layer% = blanklayer!
+edit_layer@ pth_layer%,15,15,4,1, "pth"
+edit_copy@
+	edit_selectall2@
+	setcoplayer@ pth_layer%,1
+	copy_to_layer@
+back@
+
+;;== create ann
+setlayer@ pth_layer%
+layer_alloff@ 1
+ann_layer% = blanklayer!
+ann_layer$ = "ann"
+edit_layer@ ann_layer%,2,2,4,1, ann_layer$
+
+util_over_under@
+	set_over_under@ pth_layer%,ann_layer%,annular_ring#,0,0
+	gen_selectall2@
+back@
+
+setlayer@ ann_layer%
+layer_alloff@ 1
+
+'view_SuppressGrphcs@ 0
+print_msg "Create Ann Layer Done"
+delay (500)
+close_msg

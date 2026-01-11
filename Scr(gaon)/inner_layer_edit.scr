@@ -1,0 +1,199 @@
+;;== Inner Layer Editing
+ade_create% = 0
+
+if layer_max% > 3 then
+  inner_auto_fiducial_even_dcode% = blankdcode!
+  edit_aperture@ inner_auto_fiducial_even_dcode%,7,5,1,inner_auto_fiducial_even_dcode%,""
+  inner_auto_fiducial_odd_dcode% = blankdcode!
+  edit_aperture@ inner_auto_fiducial_odd_dcode%,1,3,3,inner_auto_fiducial_odd_dcode%,""
+
+  for i% = inn_layer_min% to inn_layer_max%
+    i$ = i%
+    setlayer@ inner%(i%)
+    layer_alloff@ 1
+
+    if i% mod 2 = 0 then
+      setlayer@ inn_even%
+    elseif i% mod 2 = 1 then
+      setlayer@ inn_odd%
+    end if
+    layer_alloff@ 1
+    edit_copy@
+      edit_selectall2@
+      setcoplayer@ inner%(i%),1
+    copy_to_layer@
+    back@
+    setlayer@ inner%(i%)
+    layer_alloff@ 1
+    rbm_play$ = "adding_guide"
+    !include "C:\act_60\scr(gaon)\rbm.scr"
+    txtlu1$ = "X<" + stretch_corex$ + ">"
+    txtlu2$ = "Y<" + stretch_corey$ + ">"
+    setdcode@ x_ray_dcode%
+    update_dcodebar@
+    add_flash@
+      axy@ x_ray_x1#,x_ray_y1#
+      axy@ x_ray_x1#,x_ray_y2#
+      axy@ x_ray_x2#,x_ray_y1#
+    back@
+
+    setdcode@ x_ray_s_dcode%
+    update_dcodebar@
+    add_flash@
+      axy@ x_ray_sx1#,x_ray_sy1#
+      axy@ x_ray_sx1#,x_ray_sy2#
+      axy@ x_ray_sx2#,x_ray_sy1#
+    back@
+
+    setdcode@ arrow_r_dcode%
+    update_dcodebar@
+    add_flash@
+      axy@ arrow_x1#,arrow_y1#
+    back@
+    setdcode@ arrow_l_dcode%
+    update_dcodebar@
+    add_flash@
+      axy@ arrow_x2#,arrow_y1#
+    back@
+
+    if inner_compo%(i%, 1) = 1000 then
+      inner_compo%(i%, 1) = blanklayer!
+      edit_layer@ inner_compo%(i%, 1),15,15,6,1,inner_compo$(i%,1)
+    end if
+    setlayer@ inner_compo%(i%, 1)
+    layer_alloff@ 1
+    setdcode@ arrow_r_nega_dcode%
+    update_dcodebar@
+    add_flash@
+      axy@ arrow_x1#,arrow_y1#
+    back@
+    setdcode@ arrow_l_nega_dcode%
+    update_dcodebar@
+    add_flash@
+      axy@ arrow_x2#,arrow_y1#
+    back@
+    setlayer@ inner%(i%)
+
+    if inn_mirror_state%(i%) = 0 then
+      setdcode@ eyelet_top_1_dcode%
+      ;;----- ³»Ãþ ÆÝÄª½Ã »ç¿ë setdcode@ punch_dcode%
+    elseif inn_mirror_state%(i%) = 1 then
+      setdcode@ eyelet_bot_1_dcode%
+      ;;----- ³»Ãþ ÆÝÄª½Ã »ç¿ë setdcode@ punch_dcode%
+    end if
+    update_dcodebar@
+    add_flash@
+      axy@ eye_let_x1#,eye_let_y1#
+      axy@ eye_let_x1#,eye_let_y2#
+      axy@ eye_let_x2#,eye_let_y1#
+      axy@ eye_let_x2#,eye_let_y3#
+    back@
+
+    setdcode@ punch_dcode%
+    add_flash@
+      axy@ punchdu_x1#,punchdu_y1#
+      axy@ punchdu_x3#,punchdu_y1#
+      axy@ punchdu_x1#,punchdu_y2#
+      axy@ punchdu_x5#,punchdu_y2#
+    back@
+
+    setdcode@ punch_d%
+    add_flash@
+      axy@ punchdu_x2#,punchdu_y1#
+      axy@ punchdu_x4#,punchdu_y1#
+      axy@ punchdu_x2#,punchdu_y2#
+      axy@ punchdu_x6#,punchdu_y2#
+      axy@ punchdu_x7#,punchdu_y2#
+    back@
+
+    if inn_mirror_state%(i%) = 0 then
+      setdcode@ inner_auto_fiducial_even_dcode%
+    elseif inn_mirror_state%(i%) = 1 then
+      setdcode@ inner_auto_fiducial_odd_dcode%
+    end if
+    add_flash@
+      axy@ inner_auto_fiducial_x1#,inner_auto_fiducial_y1#
+      axy@ inner_auto_fiducial_x1#,inner_auto_fiducial_y2#
+      axy@ inner_auto_fiducial_x2#,inner_auto_fiducial_y1#
+      axy@ inner_auto_fiducial_x3#,inner_auto_fiducial_y2#
+    back@
+
+    ;;==== ¾Æ´ë »çÀÌÁî 50
+    ade_size# = 50
+    if ade_create% = 1 then
+      setdcode@ temp1_dcode%
+      update_dcodebar@
+      add_rectangle@
+        axy@ panel_xstart#,panel_ystart#
+        axy@ panel_xstart#-ade_size#,panel_yend#
+      back@
+
+      if inner_compo%(i%, 1) = 1000 then
+        inner_compo%(i%, 1) = blanklayer!
+        edit_layer@ inner_compo%(i%, 1),15,15,6,1,inner_compo$(i%,1)
+      end if
+      setlayer@ inner_compo%(i%, 1)
+      layer_alloff@ 1
+      setdcode@ temp_dcode%
+      update_dcodebar@
+      add_rectangle@
+        axy@ panel_xstart#,panel_ystart#
+        axy@ panel_xstart#-ade_size#,panel_yend#
+      back@
+    end if
+    setlayer@ inner%(i%)
+
+    ;;== °øÅë Àû¿ë
+    setdcode@ temp_dcode%
+    update_dcodebar@
+
+    txtld1$ = append_spec$
+    txtld2$ = model_name$ + "/" + tool_no$ + "/" + layer_max$ + "-" + i$ + " INNER"
+    txtlu3$ = "<" + panel_xsize$ + "X" + panel_ysize$ + ">"
+    txtlu4$ = "[GAON] " + date$
+
+    mirror_state% = inn_mirror_state%(i%)
+    text_font$ = "simple.efn"; text_height# = 3.5; text_fitting% = 0; text_mirror% = mirror_state%
+    !include "c:\act_60\scr(main)\text_setting.scr"
+
+    setdcode@ apptext_dcode%
+    update_dcodebar@
+    add_text@
+      addtext@ txtpos_xl1#,txtpos_yld1#,txtpos_xl1#,txtpos_yld2#,txtld1$
+      addtext@ txtpos_xl2#,txtpos_yld1#,txtpos_xl2#,txtpos_yld2#,txtld2$
+      addtext@ txtpos_xl1#,txtpos_ylu1#,txtpos_xl1#,txtpos_ylu2#,txtlu1$
+      addtext@ txtpos_xl2#,txtpos_ylu1#,txtpos_xl2#,txtpos_ylu2#,txtlu2$
+      addtext@ txtpos_xl1#,txtpos_ylu3#,txtpos_xl1#,txtpos_ylu4#,stack_dist2$
+      addtext@ txtpos_xl2#,txtpos_ylu3#,txtpos_xl2#,txtpos_ylu4#,txtlu4$
+    back@
+
+    setdcode@ p_area_dcode%
+    update_dcodebar@
+    add_flash@
+      axy@ 0,0
+      axy@ 0,panel_ysize#
+      axy@ panel_xsize#,panel_ysize#
+      axy@ panel_xsize#,0
+    back@
+
+    setdcode@ auto_d%
+    update_dcodebar@
+    add_flash@
+      axy@ auto_x1#,auto_y1#
+      axy@ auto_x1#+5,auto_y1#
+      axy@ auto_x2#,auto_y1#
+      axy@ auto_x2#-5,auto_y1#
+      axy@ auto_x1#,auto_y2#
+      axy@ auto_x1#+5,auto_y2#
+      axy@ auto_x3#,auto_y2#
+      axy@ auto_x3#-5,auto_y2#
+    back@
+
+    setdcode@ layer_cou%(i%)
+    add_flash@
+      axy@ layercoupon_x#,layercoupon_y#(i%)
+    back@
+  next
+  edit_removelyr@ inn_odd%
+  edit_removelyr@ inn_even%
+end if

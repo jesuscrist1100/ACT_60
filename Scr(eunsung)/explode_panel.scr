@@ -1,0 +1,9 @@
+;;== Explode Panel Only
+setlayer@ out_layer%
+layer_alloff@ 1
+if version! = 6.000000 then
+	explode_panel@
+	back@
+end if
+layer_alloff@ 1
+view_redraw@

@@ -1,0 +1,8 @@
+;;== save pcb
+	setlayer@ out_layer%
+	layer_alloff@ 1
+;;	view_all@
+	save$ = dbname!
+	setsaveasfile@ save$
+
+;;== end of save pcb

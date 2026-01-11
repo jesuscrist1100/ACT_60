@@ -1,0 +1,122 @@
+;;== Drill data export
+;;== Drill Layer
+if drill_scale_ex% = 1 then
+	change_origin@ pcb_area_xmin#, pcb_area_ymin#
+
+	if (scale_drillxfactor# <> 100000000) or (scale_drillyfactor# <> 100000000) then
+		setlayer@ drill_layer%
+		layer_alloff@ 1
+		temp_layer% = blanklayer!
+		edit_layer@ temp_layer%,1,5,9,1,"temp"
+		edit_scale@ drill_layer%,temp_layer%,scale_drillxfactor#,scale_drillyfactor#
+		layer_alloff@ 1
+		edit_delete@
+			seteditcmp@ 1
+			seteditvia@ 1
+			edit_selectall2@
+		delete_edits@ 4,1
+		setlayer@ temp_layer%
+		layer_alloff@ 1
+		edit_copy@
+		edit_selectall2@
+		setcoplayer@ drill_layer%,1
+		copy_to_layer@
+		back@
+		edit_removelyr@ temp_layer%
+	end if
+
+	setlayer@ drill_layer%
+	layer_alloff@ 1
+
+	!include "c:\act_60\scr(main)\setup.scr"
+	tol_file$ = temp_export_dir$ + model_name$ + "drill.tol"
+	drill_sethdrfile@
+	expdrl_ToolFile@ tol_file$
+	expdrl_generate_Tools@ 0
+
+	export_name$ = temp_export_dir$ + model_name$ + ".drl"
+	setup_fmtdigits@ 1,3,2
+	drill_out@ drill_layer%,export_name$
+	change_origin@ -pcb_area_xmin#, -pcb_area_ymin#
+end if
+
+;;== fdrill Layer
+if fdrill_scale_ex% = 1 then
+
+	if (scale_fdrillxfactor# <> 100000000) or (scale_fdrillyfactor# <> 100000000) then
+		setlayer@ fdrill_layer%
+		layer_alloff@ 1
+		temp_layer% = blanklayer!
+		edit_layer@ temp_layer%,1,5,9,1,"temp"
+		edit_scale@ fdrill_layer%,temp_layer%,scale_fdrillxfactor#,scale_fdrillyfactor#
+		layer_alloff@ 1
+
+		edit_delete@
+			seteditcmp@ 1
+			seteditvia@ 1
+			edit_selectall2@
+		delete_edits@ 4,1
+		setlayer@ temp_layer%
+		layer_alloff@ 1
+		edit_copy@
+		edit_selectall2@
+		setcoplayer@ fdrill_layer%,1
+		copy_to_layer@
+		back@
+		edit_removelyr@ temp_layer%
+	end if
+
+	setlayer@ fdrill_layer%
+	layer_alloff@ 1
+	!include "c:\act_60\scr(main)\setup.scr"
+	tol_file$ = temp_export_dir$ + model_name$ + "_first.tol"
+	drill_sethdrfile@
+	expdrl_ToolFile@ tol_file$
+	expdrl_generate_Tools@ 0
+
+	export_name$ = temp_export_dir$ + model_name$ + "_first.drl"
+	setup_fmtdigits@ 1,3,2
+	drill_out@ fdrill_layer%,export_name$
+	change_origin@ -pcb_area_xmin#, -pcb_area_ymin#
+end if
+
+;;== sdrill Layer
+if sdrill_scale_ex% = 1 then
+	change_origin@ pcb_area_xmin#, pcb_area_ymin#
+
+	if (scale_sdrillxfactor# <> 100000000) or (scale_sdrillyfactor# <> 100000000) then
+		setlayer@ sdrill_layer%
+		layer_alloff@ 1
+		temp_layer% = blanklayer!
+		edit_layer@ temp_layer%,1,5,9,1,"temp"
+		edit_scale@ sdrill_layer%,temp_layer%,scale_sdrillxfactor#,scale_sdrillyfactor#
+		layer_alloff@ 1
+		edit_delete@
+			seteditcmp@ 1
+			seteditvia@ 1
+			edit_selectall2@
+		delete_edits@ 4,1
+		setlayer@ temp_layer%
+		layer_alloff@ 1
+		edit_copy@
+		edit_selectall2@
+		setcoplayer@ sdrill_layer%,1
+		copy_to_layer@
+		back@
+		edit_removelyr@ temp_layer%
+	end if
+
+	setlayer@ sdrill_layer%
+	layer_alloff@ 1
+
+	!include "c:\act_60\scr(main)\setup.scr"
+	tol_file$ = temp_export_dir$ + model_name$ + "_second.tol"
+	drill_sethdrfile@
+	expdrl_ToolFile@ tol_file$
+	expdrl_generate_Tools@ 0
+
+	export_name$ = temp_export_dir$ + model_name$ + "_second.drl"
+	setup_fmtdigits@ 1,3,2
+	drill_out@ sdrill_layer%,export_name$
+	change_origin@ -pcb_area_xmin#, -pcb_area_ymin#
+end if

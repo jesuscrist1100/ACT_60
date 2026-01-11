@@ -1,0 +1,21 @@
+NAME ALLEGRO_4
+FILE_EXTENSION txt
+VERSION 1
+UNIT MILS
+
+# Shape definitions:
+S_ROUND        CIRCLE
+S_ROUND        LINE
+S_SQUARE       SQUARE
+S_RECTANGLE    RECTANGLE
+S_OBLONG       OBLONG
+S_THERMAL      THERMAL
+
+# Line formats:
+FMT_SKIPUNTIL +1 WHEEL 1 $skipe
+FMT_ROUND      $shape    $xsize    D$dcode
+FMT_SQUARE     $shape    $xsize    $skip     D$dcode
+FMT_RECTANGLE  $shape    $xsize    $ysize    $skip     D$dcode
+FMT_OBLONG     $shape    $xsize    $ysize    $skip     D$dcode
+FMT_THERMAL    D$dcode   $shape    $od       $skip     $id  $skipe
+# FMT_CUSTOM     FLASH     $skip     $skip     D$dcode

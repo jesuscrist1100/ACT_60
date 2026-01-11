@@ -1,0 +1,392 @@
+;;== PTH & NTH share
+layer_renumber@
+
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\slave_or_master.scr"
+!include "c:\act_60\scr(main)\dbname.scr"
+!include "c:\act_60\scr(main)\cam_info_load.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+!include "c:\act_60\scr(main)\board_attrib.scr"
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+!include "c:\act_60\scr(main)\cam_info_create.scr"
+!include "c:\act_60\scr(main)\check_pcb_size.scr"
+!include "c:\act_60\scr(main)\gnd_info_load.scr"
+!include "c:\act_60\scr(main)\gnd_info_create.scr"
+
+if drill_layer% = 1000 then
+  print "드릴 레이어가 없습니다."
+  exit macro
+end if
+
+sectorize_rot% = 500
+
+drill_error_max% = 10000
+dim drill_error_x#(1 to drill_error_max%)
+dim drill_error_y#(1 to drill_error_max%)
+
+nc_pth_layer% = 1000
+nc_nth_layer% = 1000
+pth_slot_layer% = 1000
+nth_slot_layer% = 1000
+bottom_nth_layer% = 1000
+
+util_camed@
+
+mill_path_error_layer% = blanklayer!
+edit_layer@ mill_path_error_layer%,-1,-1,-1,-1,"mill_path_error"
+
+setlayer@ drill_layer%
+layer_alloff@ 1
+
+edit_move@
+  seteditdraw@ 0
+  seteditflash@ 0
+  seteditdrill@ 0
+  edit_selectall2@
+  movetolayer@ mill_path_error_layer%
+back@
+
+setlayer@ mill_path_error_layer%
+layer_alloff@ 1
+if layerblank! then
+  edit_removelyr@ mill_path_error_layer%
+  mill_path_error_layer% = 1000
+else
+  print "MILL_PATH ERROR, 확인 하세요."
+end if
+
+;;== sectorize
+for layer% = 1 to 2
+  if outer%(layer%) <> 1000 then
+    setlayer@ outer%(layer%)
+    layer_alloff@ 1
+    view_window@
+    setsnap@ 0
+      axy@ visminx!, visminy!
+      axy@ vismaxx!, vismaxy!
+    back@
+    change_sector@
+      edit_group@
+      axy@ 0,0
+      axy@ pcb_xsize#, pcb_ysize#
+      back@
+      setsectorize@ 1,sectorize_rot%
+      edit_sectorize@
+    back@
+  end if
+next
+
+;;== target_layer% 생성
+setlayer@ drill_layer%
+layer_alloff@ 1
+target_layer% = blanklayer!
+edit_layer@ target_layer%,-1,-1,-1,-1,"target"
+edit_copy@
+  edit_selectall2@
+  setcoplayer@ target_layer%,1
+  copy_to_layer@
+back@
+
+;;== 단면일때
+if outer%(1) = 1000 or outer%(2) = 1000 then
+  temp_layer% = highestlayer! + 1
+  edit_layer@ temp_layer%,-1,-1,-1,-1,"temp"
+  setlayer@ drill_layer%
+  layer_alloff@ 1
+  edit_copy@
+    edit_selectall2@
+    setcoplayer@ temp_layer%,1
+    copy_to_layer@
+  back@
+
+  util_nced@
+  nc_nth_layer% = highestlayer! + 1
+  nc_gerber_to_drill@ temp_layer%,nc_nth_layer%,0,1,1,nth_layer$
+  edit_layer@ nc_nth_layer%,4,4,21,1,nth_layer$
+
+  edit_removelyr@ temp_layer%
+  temp_layer% = 1000
+end if
+
+;;== 단면이 아닐때
+if outer%(1) <> 1000 and outer%(2) <> 1000 then
+  for layer% = 1 to 2
+    if outer%(layer%) <> 1000 then
+      if layer% = 1 then
+        reference_layer% = outer%(layer%)
+        setlayer@ reference_layer%
+        layer_alloff@ 1
+        target_layer% = target_layer%
+        target_layer$ = "target"
+  
+        rs_mode$ = "cover_uncover"  
+        !include "c:\act_60\scr(main)\reference_selection_execute.scr"
+  
+        pth_layer% = blanklayer!
+        edit_layer@ pth_layer%,4,4,4,1,pth_layer$
+        importgbrfile@ pth_layer%,0.0000,0.0000,cov_tou_file$
+        
+        nth_layer% = blanklayer!
+        edit_layer@ nth_layer%,2,2,4,1,nth_layer$
+        importgbrfile@ nth_layer%,0.0000,0.0000,uncov_untou_file$
+
+      elseif layer% = 2 then
+        reference_layer% = outer%(layer%)
+        setlayer@ reference_layer%
+        layer_alloff@ 1
+        target_layer% = target_layer%
+        target_layer$ = "target"
+  
+        rs_mode$ = "cover_uncover"  
+        !include "c:\act_60\scr(main)\reference_selection_execute.scr"
+
+        bottom_nth_layer% = blanklayer!
+        edit_layer@ bottom_nth_layer%,2,2,4,1,"bottom_nth"
+        importgbrfile@ bottom_nth_layer%,0.0000,0.0000,uncov_untou_file$
+        edit_removelyr@ target_layer%
+      end if
+    end if
+  next
+end if
+
+;;== 드릴로 치환
+if outer%(1) <> 1000 and outer%(2) <> 1000 then
+  util_nced@
+
+  nc_pth_layer% = highestlayer! + 1
+  setlayer@ pth_layer%
+  layer_alloff@ 1
+  nc_gerber_to_drill@ pth_layer%,nc_pth_layer%,0,1,1,drill_layer$
+  edit_layer@ nc_pth_layer%,10,10,21,1,drill_layer$
+  
+  nc_nth_layer% = highestlayer! + 1
+  setlayer@ nth_layer%
+  layer_alloff@ 1
+  nc_gerber_to_drill@ nth_layer%,nc_nth_layer%,0,1,1,nth_layer$
+  edit_layer@ nc_nth_layer%,4,4,21,1,nth_layer$
+  
+  util_camed@
+  
+  edit_removelyr@ pth_layer%
+  pth_layer% = 1000
+  edit_removelyr@ nth_layer%
+  nth_layer% = 1000
+end if
+
+;;== pth slot to layer
+if nc_pth_layer% <> 1000 then
+  setlayer@ nc_pth_layer%
+  layer_alloff@ 1
+  delete_error_list@ 5, nc_pth_layer%
+  nc_analysis_drill_errors@ nc_pth_layer%,1,1,1,0.0001
+  report_init_sorting@
+
+  drill_error_report_file$ = temp_export_dir$ + model_name$ + "_drill.err"
+  kill drill_error_report_file$
+  report_drill_errors_save@ 0,0,drill_error_report_file$
+  delete_error_list@ 5, nc_pth_layer%
+
+  drill_error_count% = 0
+  errors_accross% = 0
+  if fileexists (drill_error_report_file$) then
+    open drill_error_report_file$ for input as #1
+      check_out% = 0
+      do
+        line input #1, input_data$
+        if input_data$ <> "" then
+          if instr(1, input_data$, "====") then check_out% = 1
+          if instr(1, input_data$, "Errors") then errors_accross% = 1
+        end if
+      loop until (check_out% = 1 or errors_accross% = 1)
+
+      check_out% = 0
+      if errors_accross% = 0 then
+        do
+          print_msg "Analyze Drill Error"
+          line input #1, input_data$
+
+          if input_data$ <> "" then
+            if instr(1, input_data$, "Errors") or eof(1) then
+              check_out% = 1
+            else
+              drill_error_count% = drill_error_count% + 1
+              temp_end% = instr(1, input_data$, "UnFixable") - 2
+              temp_start% = temp_end% - 15
+              temp$ = ltrim$(rtrim$(mid$(input_data$,temp_start%,15)))
+              drill_error_y#(drill_error_count%) = val(temp$)
+              temp_start% = temp_start% - 15
+              temp$ = ltrim$(rtrim$(mid$(input_data$,temp_start%,15)))
+              drill_error_x#(drill_error_count%) = val(temp$)
+            end if
+          end if
+        loop until check_out%
+      end if
+    close #1
+  end if
+
+  if drill_error_count% <> 0 then
+    pth_slot_layer% = highestlayer! + 1
+    edit_layer@ pth_slot_layer%,10,10,4,-2,"pth_slot"
+
+    for drill_error% = 1 to drill_error_count%
+      drill_error$ = drill_error%; drill_error_count$ = drill_error_count%
+      messege$ = "Move Drill Error " + drill_error$ + "/" + drill_error_count$
+      print_msg messege$
+
+      edit_move@
+        seteditdraw@ 0
+        seteditflash@ 0
+        seteditdrill@ 0
+        seteditmill@ 0
+        seteditdrill@ 1
+        seteditmill@ 1
+        edit_group@
+          axy@ drill_error_x#(drill_error%), drill_error_y#(drill_error%)
+          axy@ drill_error_x#(drill_error%), drill_error_y#(drill_error%)
+        edit_cross@
+          axy@ drill_error_x#(drill_error%), drill_error_y#(drill_error%)
+          axy@ drill_error_x#(drill_error%), drill_error_y#(drill_error%)
+        movetolayer@ pth_slot_layer%
+      back@
+    next
+  end if
+end if
+
+;;== nth slot to layer
+if nc_nth_layer% <> 1000 then
+  setlayer@ nc_nth_layer%
+  layer_alloff@ 1
+  delete_error_list@ 5, nc_nth_layer%
+  nc_analysis_drill_errors@ nc_nth_layer%,1,1,1,0.0001
+  report_drill_errors@
+
+  report_init_sorting@
+  drill_error_report_file$ = temp_export_dir$ + model_name$ + "_drill.err"
+  kill drill_error_report_file$
+  report_drill_errors_save@ 0,0,drill_error_report_file$
+  delete_error_list@ 5, nc_nth_layer%
+
+  drill_error_count% = 0
+  errors_accross% = 0
+  if fileexists (drill_error_report_file$) then
+    open drill_error_report_file$ for input as #1
+      check_out% = 0
+      do
+        line input #1, input_data$
+        if input_data$ <> "" then
+          if instr(1, input_data$, "====") then check_out% = 1
+          if instr(1, input_data$, "Errors") then errors_accross% = 1
+        end if
+      loop until (check_out% = 1 or errors_accross% = 1)
+
+      check_out% = 0
+      if errors_accross% = 0 then
+        do
+          print_msg "Analyze Drill Error"
+          line input #1, input_data$
+          if input_data$ <> "" then
+            if instr(1, input_data$, "Errors") then
+              check_out% = 1
+            else
+              drill_error_count% = drill_error_count% + 1
+              temp$ = ltrim$(rtrim$(mid$(input_data$,60,12)))
+              drill_error_x#(drill_error_count%) = val(temp$)
+              temp$ = ltrim$(rtrim$(mid$(input_data$,72,85)))
+              drill_error_y#(drill_error_count%) = val(temp$)
+            end if
+          end if
+        loop until check_out%
+      end if
+    close #1
+  end if
+
+  if drill_error_count% <> 0 then
+    nth_slot_layer% = highestlayer! + 1
+    edit_layer@ nth_slot_layer%,4,4,4,-2,"nth_slot"
+    for drill_error% = 1 to drill_error_count%
+      drill_error$ = drill_error%; drill_error_count$ = drill_error_count%
+      messege$ = "Move Drill Error " + drill_error$ + "/" + drill_error_count$
+      print_msg messege$
+
+      edit_move@
+        seteditdraw@ 0
+        seteditflash@ 0
+        seteditdrill@ 0
+        seteditmill@ 0
+        seteditdrill@ 1
+        seteditmill@ 1
+        edit_group@
+          axy@ drill_error_x#(drill_error%), drill_error_y#(drill_error%)
+          axy@ drill_error_x#(drill_error%), drill_error_y#(drill_error%)
+        edit_cross@
+          axy@ drill_error_x#(drill_error%), drill_error_y#(drill_error%)
+          axy@ drill_error_x#(drill_error%), drill_error_y#(drill_error%)
+        movetolayer@ nth_slot_layer%
+      back@
+    next
+  end if
+end if
+
+util_nced@
+setlayer@ drill_layer%
+drill_table% = tooltable!
+edit_removelyr@ drill_layer%
+drill_layer% = 1000
+nc_delete_table@ drill_table%
+
+setlayer@ out_layer%
+layer_alloff@ 1
+if nc_pth_layer% <> 1000 then
+  setlayer@ nc_pth_layer%
+  layer_alloff@ 1
+end if
+
+if nc_nth_layer% <> 1000 then
+  setlayer@ nc_nth_layer%
+  layer_alloff@ 1
+end if
+
+if pth_slot_layer% <> 1000 then
+  setlayer@ pth_slot_layer%
+  layer_alloff@ 1
+  if layerblank! = 1 then
+    edit_removelyr@ pth_slot_layer%
+    pth_slot_layer% = 1000
+  end if
+end if
+
+if nth_slot_layer% <> 1000 then
+  setlayer@ nth_slot_layer%
+  layer_alloff@ 1
+  if layerblank! = 1 then
+    edit_removelyr@ nth_slot_layer%
+    nth_slot_layer% = 1000
+  end if
+end if
+
+if nc_nth_layer% <> 1000 then
+  setlayer@ nc_nth_layer%
+  layer_alloff@ 1
+  if layerblank! = 1 then
+    edit_removelyr@ nc_nth_layer%
+    nc_nth_layer% = 1000
+  end if
+end if
+
+if bottom_nth_layer% <> 1000 then
+  setlayer@ bottom_nth_layer%
+  layer_alloff@ 1
+  if layerblank! = 1 then
+    edit_removelyr@ bottom_nth_layer%
+    bottom_nth_layer% = 1000
+  end if
+end if
+
+util_camed@
+layer_renumber@
+
+view_redraw@
+print_msg "Share PTH & NTH Done"
+delay (500)
+close_msg

@@ -1,0 +1,73 @@
+;;== layer name arrange pads
+!include "c:\act_60\scr(main)\company_file_load.scr"
+
+util_camed@
+layer_renumber@
+print_msg "Layer Structure Analysis"
+
+dim org_layer_name$(0 to highestlayer!)
+
+for layer% = 0 to highestlayer!
+	setlayer@ layer%
+	org_layer_name$(layer%) = lcase$(layername!)
+	comma% = instr(1, org_layer_name$(layer%), ".")
+	if comma% <> 0 then
+		org_layer_name$(layer%) = left$(org_layer_name$(layer%),comma% - 1)
+	elseif comma% = 0 then
+		org_layer_name$(layer%) = org_layer_name$(layer%)
+		edit_layer@ layer%,0,0,-1,1, org_layer_name$(layer%)
+	end if
+
+	int% = instr(1, org_layer_name$(layer%), "art")
+	if int% <> 0 then
+		max_layer% = mid$(org_layer_name$(layer%), 4, 3)
+		max_layer$ = max_layer%
+		edit_layer@ layer%,0,0,-1,1, max_layer$
+		max_layer$ = max_layer%
+	end if
+next
+
+if max_layer% = 0 then
+	layer_max% = 2
+else
+	layer_max% = max_layer% + 1
+	inn_layer_min% = 2
+	inn_layer_max% = layer_max% - 1
+end if
+layer_min% = 1
+layer_min$ = layer_min%
+layer_max$ = layer_max%
+
+!include "c:\act_60\scr(main)\semi_layer_control_dim.scr"
+for layer% = 0 to highestlayer!
+	setlayer@ layer%
+
+	int% = instr(1, org_layer_name$(layer%), "art")
+	if int% <> 0 then
+		temp_layer% = mid$(org_layer_name$(layer%), 4, 3)
+		if temp_layer% = min_layer% then
+			edit_layer@ layer%,0,0,-1,1, semi_outer$(1)
+		elseif temp_layer% = max_layer% then
+			edit_layer@ layer%,0,0,-1,1, semi_outer$(2)
+		elseif temp_layer% > min_layer% and temp_layer% < max_layer% then
+			edit_layer@ layer%,0,0,-1,1, semi_inner$(temp_layer%)
+		end if
+	end if
+
+	if (instr(1, org_layer_name$(layer%), "sst") <> 0) then
+		edit_layer@ layer%,0,0,-1,1, semi_silk$(1)
+	elseif (instr(1, org_layer_name$(layer%), "ssb") <> 0) then
+		edit_layer@ layer%,0,0,-1,1, semi_silk$(2)
+	elseif (instr(1, org_layer_name$(layer%), "sm") <> 0) and (instr(1, org_layer_name$(layer%), "001") <> 0) and (instr(1, org_layer_name$(layer%), "smd") = 0) then
+		edit_layer@ layer%,0,0,-1,1, semi_mask$(1)
+	elseif (instr(1, org_layer_name$(layer%), "sm") <> 0) and (instr(1, org_layer_name$(layer%), "001") = 0) and (instr(1, org_layer_name$(layer%), "smd") = 0) then
+		edit_layer@ layer%,0,0,-1,1, semi_mask$(2)
+	elseif (instr(1, org_layer_name$(layer%), "dd") <> 0) or (instr(1, org_layer_name$(layer%), "drl") <> 0) then
+		edit_layer@ layer%,0,0,-1,1, out_layer$
+	elseif layertype! = 21 then
+		edit_layer@ layer%,0,0,-1,1, drill_layer$
+	end if
+next
+
+!include "c:\act_60\scr(main)\layer_reorder.scr"
+!include "c:\act_60\scr(main)\layer_color.scr"

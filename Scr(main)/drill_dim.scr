@@ -1,0 +1,194 @@
+;;== drill dim
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\drl_tag.scr"
+
+drill_tool_max% = 100
+bvh_and_ivh_layer_max% = 50
+bvh_and_ivh_tool_max% = 20
+
+if drill_dim% = 0 then
+	dim drill_tsize#(1 to drill_tool_max%)
+	dim drill_tsize$(1 to drill_tool_max%)
+	dim drill_tcount%(1 to drill_tool_max%)
+	dim drill_tcount$(1 to drill_tool_max%)
+	dim drill_ref%(1 to drill_tool_max%)
+	dim drill_sep$(1 to drill_tool_max%)
+
+	dim drill_bit#(1 to drill_tool_max%)
+	dim drill_bit$(1 to drill_tool_max%)
+
+	dim drill_pth$(1 to drill_tool_max%)
+
+	dim via_hole#(1 to drill_tool_max%)
+	dim via_hole%(1 to drill_tool_max%)
+	dim via_hole$(1 to drill_tool_max%)
+
+	dim drill_merge_size#(1 to drill_tool_max%)
+	dim drill_merge_dcode%(1 to drill_tool_max%)
+	dim drill_border_size#(1 to drill_tool_max%)
+	dim drill_border_dcode%(1 to drill_tool_max%)
+	dim drill_npth$(1 to drill_tool_max%)
+	dim drill_npth%(1 to drill_tool_max%)
+
+	dim hpl_hole#(1 to drill_tool_max%)
+	dim hpl_hole%(1 to drill_tool_max%)
+	dim hpl_hole$(1 to drill_tool_max%)
+
+	dim deleted_tool%(1 to drill_tool_max%)
+
+	for i% = 1 to drill_tool_max%
+		drill_tsize#(i%) = 1000
+		drill_tsize$(i%) = "1000"
+		drill_tcount$(i%) = "1000"
+		drill_tcount%(i%) = 1000;
+		drill_ref%(i%) = 1000
+		drill_bit#(i%) = 1000
+		drill_bit$(i%) = "1000"
+		drill_pth$(i%) = "1000"
+		via_hole#(i%) = 1000
+		via_hole%(i%) = 0
+		via_hole$(i%) = "1000"
+		drill_merge_size#(i%) = 1000
+		drill_merge_dcode%(i%) = 1000
+		drill_border_size#(i%) = 1000
+		drill_border_dcode%(i%) = 1000
+		drill_npth$(i%) = "1000"
+		drill_npth%(i%) = 0
+		hpl_hole#(i%) = 0
+		hpl_hole%(i%) = 1000
+		hpl_hole$(i%) = "1000"
+
+		deleted_tool%(i%) = 0
+	next
+
+	dim fdrill_tsize#(1 to drill_tool_max%)
+	dim fdrill_tsize$(1 to drill_tool_max%)
+	dim fdrill_tcount%(1 to drill_tool_max%)
+	dim fdrill_tcount$(1 to drill_tool_max%)
+	dim fdrill_ref%(1 to drill_tool_max%)
+	dim fdrill_pth$(1 to drill_tool_max%)
+	dim fdrill_sep$(1 to drill_tool_max%)
+	for i% = 1 to drill_tool_max%
+		fdrill_tsize#(i%) = 1000
+		fdrill_tsize$(i%) = "1000"
+		fdrill_tcount$(i%) = "1000"
+		fdrill_tcount%(i%) = 1000
+		fdrill_pth$(i%) = "1000"
+		fdrill_ref%(i%) = 1000
+	next
+
+	dim sdrill_tsize#(1 to drill_tool_max%)
+	dim sdrill_tsize$(1 to drill_tool_max%)
+	dim sdrill_tcount%(1 to drill_tool_max%)
+	dim sdrill_tcount$(1 to drill_tool_max%)
+	dim sdrill_ref%(1 to drill_tool_max%)
+	dim sdrill_pth$(1 to drill_tool_max%)
+	dim sdrill_sep$(1 to drill_tool_max%)
+	for i% = 1 to drill_tool_max%
+		sdrill_tsize#(i%) = 1000
+		sdrill_tsize$(i%) = "1000"
+		sdrill_tcount$(i%) = "1000"
+		sdrill_tcount%(i%) = 1000
+		sdrill_ref%(i%) = 1000
+		sdrill_pth$(i%) = "1000"
+	next
+
+	dim header_drill_tsize#(1 to drill_tool_max%)
+	dim header_drill_tsize$(1 to drill_tool_max%)
+	dim header_drill_tcount%(1 to drill_tool_max%)
+	dim header_drill_tcount$(1 to drill_tool_max%)
+	dim header_drill_pth$(1 to drill_tool_max%)
+	dim header_drill_sep$(1 to drill_tool_max%)
+	dim header_drill_ref%(1 to drill_tool_max%)
+	for i% = 1 to drill_tool_max%
+		header_drill_tsize#(i%) = 1000
+		header_drill_tsize$(i%) = "1000"
+		header_drill_tcount$(i%) = "1000"
+		header_drill_tcount%(i%) = 1000
+		header_drill_pth$(i%) = "1000"
+	next
+
+	dim hpl_drill_tsize#(1 to drill_tool_max%)
+	dim hpl_drill_tsize$(1 to drill_tool_max%)
+	dim hpl_drill_tcount%(1 to drill_tool_max%)
+	dim hpl_drill_tcount$(1 to drill_tool_max%)
+	dim hpl_drill_pth$(1 to drill_tool_max%)
+	dim hpl_drill_sep$(1 to drill_tool_max%)
+	dim hpl_drill_ref%(1 to drill_tool_max%)
+	for i% = 1 to drill_tool_max%
+		hpl_drill_tsize#(i%) = 1000
+		hpl_drill_tsize$(i%) = "1000"
+		hpl_drill_tcount$(i%) = "1000"
+		hpl_drill_tcount%(i%) = 1000
+		hpl_drill_pth$(i%) = "1000"
+	next
+
+	if build_up% = 1 then
+		dim bvh_ref_max%(1 to bvh_and_ivh_layer_max%)
+		dim bvh_table%(1 to bvh_and_ivh_layer_max%)
+		dim bvh_tsize#(1 to drill_tool_max%,1 to bvh_and_ivh_tool_max%)
+		dim bvh_tsize$(1 to drill_tool_max%,1 to bvh_and_ivh_tool_max%)
+		dim bvh_tcount%(1 to drill_tool_max%, 1 to bvh_and_ivh_tool_max%)
+		dim bvh_tcount$(1 to drill_tool_max%, 1 to bvh_and_ivh_tool_max%)
+		dim bvh_pth$(1 to drill_tool_max%, 1 to bvh_and_ivh_tool_max%)
+
+		for i% = 1 to bvh_and_ivh_layer_max%
+			bvh_ref_max%(i%) = 1000; bvh_table%(i%) = 1000
+			for j% = 1 to bvh_and_ivh_tool_max%
+				bvh_tsize#(i%, j%) = 1000
+				bvh_tsize$(i%, j%) = "1000"
+				bvh_tcount%(i%, j%) = 1000
+				bvh_tcount$(i%, j%) = "1000"
+				bvh_pth$(i%, j%) = 1000
+			next
+		next
+
+		if ivh_comp% <> 0 then
+			dim ivh_ref_max%(inn_layer_min% to bvh_and_ivh_layer_max%)
+			dim ivh_table%(inn_layer_min% to bvh_and_ivh_layer_max%)
+
+			dim ivh_tsize#(inn_layer_min% to ivh_comp%, 1 to bvh_and_ivh_tool_max%)
+			dim ivh_tsize$(inn_layer_min% to ivh_comp%, 1 to bvh_and_ivh_tool_max%)
+			dim ivh_tcount%(inn_layer_min% to ivh_comp%, 1 to bvh_and_ivh_tool_max%)
+			dim ivh_tcount$(inn_layer_min% to ivh_comp%, 1 to bvh_and_ivh_tool_max%)
+			dim ivh_pth$(inn_layer_min% to ivh_comp%, 1 to bvh_and_ivh_tool_max%)
+
+			for i% = inn_layer_min% to ivh_comp%
+				ivh_ref_max%(i%) = 1000; ivh_table%(i%) = 1000
+				for j% = 1 to bvh_and_ivh_tool_max%
+					ivh_tsize#(i%, j%) = 1000
+					ivh_tsize$(i%, j%) = "1000"
+					ivh_tcount%(i%, j%) = 1000
+					ivh_tcount$(i%, j%) = "1000"
+					ivh_pth$(i%, j%) = 1000
+				next
+			next
+		end if
+	end if
+
+	if out_core% = 1 then
+		dim oc_ref_max%(1 to oc_max%)
+		dim oc_table%(1 to oc_max%)
+		dim oc_drill_or_laser%(1 to oc_max%)
+		dim oc_tsize#(1 to oc_max%,1 to bvh_and_ivh_tool_max%)
+		dim oc_tsize$(1 to oc_max%,1 to bvh_and_ivh_tool_max%)
+		dim oc_tcount%(1 to oc_max%, 1 to bvh_and_ivh_tool_max%)
+		dim oc_tcount$(1 to oc_max%, 1 to bvh_and_ivh_tool_max%)
+		dim oc_pth$(1 to oc_max%, 1 to bvh_and_ivh_tool_max%)
+		dim oc_ref%(1 to oc_max%, 1 to bvh_and_ivh_tool_max%)
+		dim oc_sep$(1 to oc_max%, 1 to bvh_and_ivh_tool_max%)
+		for i% = 1 to oc_max%
+			oc_ref_max%(i%) = 1000; oc_table%(i%) = 1000
+			for j% = 1 to bvh_and_ivh_tool_max%
+				oc_tsize#(i%, j%) = 1000
+				oc_tsize$(i%, j%) = "1000"
+				oc_tcount%(i%, j%) = 1000
+				oc_tcount$(i%, j%) = "1000"
+				oc_pth$(i%, j%) = 1000
+			next
+		next
+
+	end if
+
+	drill_dim% = 1
+end if

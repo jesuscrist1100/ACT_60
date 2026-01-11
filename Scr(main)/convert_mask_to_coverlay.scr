@@ -1,0 +1,98 @@
+;;== convert_mask_to_coverlay
+convert_mask_to_coverlay_ex% = 1
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\dbname.scr"
+!include "c:\act_60\scr(main)\cam_info_load.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+!include "c:\act_60\scr(main)\board_attrib.scr"
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+!include "c:\act_60\scr(main)\cam_info_create.scr"
+!include "c:\act_60\scr(main)\check_pcb_size.scr"
+!include "c:\act_60\scr(main)\gnd_info_create.scr"
+!include "c:\act_60\scr(main)\gnd_info_load.scr"
+!include "c:\act_60\scr(main)\drl_tag.scr"
+
+coverlay_outline_dcode% = blankdcode!
+edit_aperture@ coverlay_outline_dcode%,1,0.001,0.001,coverlay_outline_dcode%,""
+coverlay_outline_to_dcode% = blankdcode!
+edit_aperture@ coverlay_outline_to_dcode%,1,0.010,0.010,coverlay_outline_to_dcode%,""
+
+for layer% = 1 to 2
+	if mask%(layer%) <> 1000 then
+		if coverlay%(layer%) = 1000 then
+			coverlay%(layer%) = blanklayer!
+			edit_layer@ coverlay%(layer%),4,4,4,1, coverlay$(layer%)
+		end if
+		setlayer@ mask%(layer%)
+		layer_alloff@ 1
+
+		edit_copy@
+			edit_selectall2@
+			setcoplayer@ coverlay%(layer%),1
+		copy_to_layer@
+		back@
+
+		setlayer@ coverlay%(layer%)
+		layer_alloff@ 1
+
+		area_minx# = Visminx_tshape!
+		area_miny# = Visminy_tshape!
+		area_maxx# = Vismaxx_tshape!
+		area_maxy# = Vismaxy_tshape!
+
+		setsnap@ 0
+		setsnapdist@ 20
+
+		setdcode@ coverlay_outline_dcode%
+
+		polylayer@ coverlay%(layer%)
+		polyfilldcode@ coverlay_outline_dcode%
+		polyclearance@ 0.0000
+		polyfillpattern@ "SOLID"
+		polyfillmethod@ "OUTLINE"
+		polyaddtype@ "DRAWBORDER"
+		polycenterline@ "No"
+		polydeleteislands@ "No"
+		add_poly_pouring@
+			axy@ area_minx#-5,area_miny#-5
+			axy@ area_maxx#+5,area_miny#-5
+			axy@ area_maxx#+5,area_maxy#+5
+			axy@ area_minx#-5,area_maxy#+5
+			axy@ area_minx#-5,area_miny#-5
+		back@
+		back@
+
+		edit_explode@
+			setsnap@ 1
+			axy@ area_minx#-5,area_miny#-5
+			explode_FillCustPoly@ -1
+		back@
+
+		edit_delete@
+			setsnap@ 1
+			axy@ area_minx#-5,area_miny#-5
+		end@
+
+		edit_delete@
+			setbydcode@ -coverlay_outline_dcode%
+			edit_selectall2@
+			delete_edits@ 4,1
+		back@
+		back@
+		edit_delete@
+			seteditdraw@ 0
+			seteditflash@ 1
+			edit_selectall2@
+			delete_edits@ 4,1
+		back@
+
+		change_dcode@
+			edit_selectall2@
+			edit_chgdcode@ coverlay_outline_to_dcode%
+		back@
+
+	end if
+next
+

@@ -1,0 +1,570 @@
+;;== crash_polygon
+view_SuppressGrphcs@ 1
+if version! = 6.000000 then
+	aptable_remunused@
+	aptable_compress@
+end if
+
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\drl_tag.scr"
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\slave_or_master.scr"
+!include "c:\act_60\scr(main)\dbname.scr"
+!include "c:\act_60\scr(main)\cam_info_load.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+if caminfo_file_exist% = 0 then
+	!include "c:\act_60\scr(main)\board_attrib.scr"
+end if
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+if caminfo_file_exist% = 0 then
+	!include "c:\act_60\scr(main)\cam_info_create.scr"
+end if
+!include "c:\act_60\scr(main)\check_pcb_size.scr"
+
+;;== crash_polygon_dim
+if crash_polygon_dim% = 0 then
+	if layer_max% > 3 and inner_gndpwr_dim% = 0 then
+		dim inner_gndpwr%(inn_layer_min% to inn_layer_max%)
+		inner_gndpwr_dim% = 1
+	end if
+	!include "c:\act_60\scr(main)\gnd_info_load.scr"
+
+	dim crash_polygon%(layer_min% to layer_max%)
+	for layer% = layer_min% to layer_max%
+		crash_polygon%(layer%) = 0
+	next
+	dim mask_crash_polygon%(1 to 2)
+	dim silk_crash_polygon%(1 to 2)
+	crash_polygon_dim% = 1
+end if
+
+;;== From Open
+crash_size$ = "0.101"
+crash_size_mask$ = "0.030"
+crash_size_silk$ = "0.030"
+
+crash_polygon_exec% = 1
+crash_custom_exec% = 1
+crash_arc_exec% = 1
+crash_arc_angle$ = "5.0"
+
+openform #1,33,9, "커스텀,아크,폴리곤", character, ok
+	addform #1,1,0, "커스텀깨기", check, crash_custom_exec%
+
+	addform #1,1,2, "아크깨기", check, crash_arc_exec%
+	addform #1,1,3, "각도?", print
+	addform #1,20,3, "☞", print
+	addform #1,25,3, "", input, crash_arc_angle$, 7
+
+	addform #1,1,5, "폴리곤깨기", check, crash_polygon_exec%
+	addform #1,1,6, "회로Dcode 크기", print
+	addform #1,20,6, "☞", print
+	addform #1,25,6, "", input, crash_size$, 7
+	addform #1,1,7, "마스크Dcode 크기", print
+	addform #1,20,7, "☞", print
+	addform #1,25,7, "", input, crash_size_mask$, 7
+	addform #1,1,8, "실크Dcode 크기", print
+	addform #1,20,8, "☞", print
+	addform #1,25,8, "", input, crash_size_silk$, 7
+displayform #1
+deleteform #1
+
+crash_size# = val(crash_size$)
+crash_size_mask# = val(crash_size_mask$)
+crash_size_silk# = val(crash_size_silk$)
+crash_arc_angle# = val(crash_arc_angle$)
+crash_arc_angle# = crash_arc_angle# * 100
+
+crash_polygon_dcode% = blankdcode!
+edit_aperture@ crash_polygon_dcode%,1,crash_size#,crash_size#,0,""
+crash_polygon_mask_dcode% = blankdcode!
+edit_aperture@ crash_polygon_mask_dcode%,1,crash_size_mask#,crash_size_mask#,0,""
+crash_polygon_silk_dcode% = blankdcode!
+edit_aperture@ crash_polygon_silk_dcode%,1,crash_size_silk#,crash_size_silk#,0,""
+
+k% = 1
+l% = 0
+j% = 0
+win_xextent% = layer_max% * 5 + 10
+if win_xextent% < 40 then
+	win_xextent% = 40
+end if
+
+openform #1,win_xextent%,11, "레이어 선택#1", character, ok
+	if outer%(1) <> 1000 then
+		j% = j% mod 10
+		if j% = 1 then
+			k% = k% + 10
+		end if
+		k% = 1
+		j% = j% + 1
+		crash_polygon%(1) = 1
+		addform #1, k%, j%, outer$(1), check, crash_polygon%(1)
+	end if
+	if layer_max% > 3 then
+		for layer% = inn_layer_min% to inn_layer_max%
+			if inner%(layer%) <> 1000 then
+				j% = j% mod 10
+				if j% = 0 then
+					k% = k% + 10
+				end if
+				if layer% < 11 then
+					k% = 1
+				end if
+				j% = j% + 1
+				crash_polygon%(layer%) = 1
+				addform #1, k%, j%, inner$(layer%), check, crash_polygon%(layer%)
+			end if
+		next
+	end if
+	if outer%(2) <> 1000 then
+		j% = j% mod 10
+		if j% = 0 then
+			k% = k% + 10
+		end if
+		if layer_max% < 11 then
+			k% = 1
+		end if
+		j% = j% + 1
+		crash_polygon%(layer_max%) = 1
+		addform #1, k%, j%, outer$(2), check, crash_polygon%(layer_max%)
+	end if
+displayform #1
+deleteform #1
+
+openform #1,5,4, "레이어 선택#2", character, ok
+	if mask%(1) <> 1000 then
+		mask_crash_polygon%(1) = 1
+		addform #1, 1, 0, mask$(1), check, mask_crash_polygon%(1)
+	end if
+	if mask%(2) <> 1000 then
+		mask_crash_polygon%(2) = 1
+		addform #1, 1, 1, mask$(2), check, mask_crash_polygon%(2)
+	end if
+	if silk%(1) <> 1000 then
+		silk_crash_polygon%(1) = 1
+		addform #1, 1, 2, silk$(1), check, silk_crash_polygon%(1)
+	end if
+	if silk%(2) <> 1000 then
+		silk_crash_polygon%(2) = 1
+		addform #1, 1, 3, silk$(2), check, silk_crash_polygon%(2)
+	end if
+displayform #1
+deleteform #1
+
+util_camed@
+
+;;== 커스텀
+setlayer@ out_layer%
+layer_alloff@ 1
+!include "C:\ACT_60\scr(main)\copy_fiducial_to_border.scr"
+
+if crash_custom_exec% = 1 then
+  ;;== 회로
+  for layer% = layer_min% to layer_max%
+  	if crash_polygon%(layer%) = 1 then
+			if layer_serial%(layer%) <> 1000 then
+	  		setlayer@ layer_serial%(layer%)
+				for j% = 1 to compo_max%
+					if layer_serial_compo%(layer%, j%) <> 1000 then
+						setlayer@ layer_serial_compo%(layer%, j%)
+					end if
+				next
+			end if
+  	end if
+  next
+
+  ;;== 마스크
+  for layer% = 1 to 2
+		if mask%(layer%) <> 1000 then
+	  	if mask_crash_polygon%(layer%) = 1 then
+	  		setlayer@ mask%(layer%)
+				for j% = 1 to compo_max%
+					if mask_compo%(layer%, j%) <> 1000 then
+						setlayer@ mask_compo(layer%, j%)
+					end if
+				next
+	  	end if
+		end if
+  next
+  ;;== 실크
+  for layer% = 1 to 2
+		if silk%(layer%) <> 1000 then
+	  	if silk_crash_polygon%(layer%) = 1 then
+	  		setlayer@ silk%(layer%)
+				for j% = 1 to compo_max%
+					if silk_compo%(layer%, j%) <> 1000 then
+		  			setlayer@ silk_compo%(layer%,j%)
+		  		end if
+		  	next
+	  	end if
+		end if
+  next
+
+  explode_custom@
+  edit_selectall2@
+  explode_FillCustPoly@ -1
+  back@
+end if
+
+;;== 아크
+setlayer@ out_layer%
+layer_alloff@ 1
+if crash_arc_exec% = 1 then
+  ;;== 회로
+  for layer% = layer_min% to layer_max%
+  	if crash_polygon%(layer%) = 1 then
+			if layer_serial%(layer%) <> 1000 then
+	  		setlayer@ layer_serial%(layer%)
+				for j% = 1 to compo_max%
+					if layer_serial_compo%(layer%, j%) <> 1000 then
+						setlayer@ layer_serial_compo%(layer%, j%)
+					end if
+				next
+			end if
+  	end if
+	next
+
+  ;;== 마스크
+  for layer% = 1 to 2
+		if mask%(layer%) <> 1000 then
+	  	if mask_crash_polygon%(layer%) = 1 then
+	  		setlayer@ mask%(layer%)
+				for j% = 1 to compo_max%
+					if mask_compo%(layer%, j%) <> 1000 then
+						setlayer@ mask_compo(layer%, j%)
+					end if
+				next
+	  	end if
+		end if
+  next
+
+  ;;== 실크
+  for layer% = 1 to 2
+		if silk%(layer%) <> 1000 then
+	  	if silk_crash_polygon%(layer%) = 1 then
+	  		setlayer@ silk%(layer%)
+				for j% = 1 to compo_max%
+					if silk_compo%(layer%, j%) <> 1000 then
+		  			setlayer@ silk_compo%(layer%,j%)
+		  		end if
+		  	next
+	  	end if
+		end if
+  next
+
+  change_sector@
+  edit_group@
+  	axy@ pcb_xstart#-10,pcb_ystart#-10
+  	axy@ pcb_xend#+10,pcb_yend#+10
+  back@
+  	setsectorize@ 1,500
+    edit_sectorize@
+  back@
+end if
+
+;;== 폴리곤
+if crash_polygon_exec% = 1 then
+	;;== 회로
+  for layer% = layer_min% to layer_max%
+		if layer_serial%(layer%) <> 1000 then
+	  	if crash_polygon%(layer%) = 1 then
+	  		org_po_layer$ = "org_" + layer_serial$(layer%)
+	  		org_po_layer% = blanklayer!
+	  		edit_layer@ org_po_layer%,15,15,4,1,org_po_layer$
+	  		setlayer@ layer_serial%(layer%)
+	  		layer_alloff@ 1
+	  		edit_copy@
+	  			setbydcode@ crash_polygon_dcode%
+	  			setbydcode@ blankdcode!
+	  			edit_selectall2@
+	  			setcoplayer@ org_po_layer%,1
+	  		copy_to_layer@
+	  		back@
+	      setlayer@ org_po_layer%
+	      layer_blank% = layerblank!
+	      if layer_blank% = 1 then
+	        edit_removelyr@ org_po_layer%
+	        org_po_layer% = 1000
+	      elseif layer_blank% <> 1 then
+	    		moved_layer% = blanklayer!
+	    		edit_layer@ moved_layer%,15,15,4,1,"moved_layer"
+	
+	    		setlayer@ layer_serial%(layer%)
+	    		layer_alloff@ 1
+	    		edit_move@
+	    			setbydcode@ crash_polygon_dcode%
+	    			setbydcode@ blankdcode!
+	    			edit_selectall2@
+	    		movetolayer@ moved_layer%
+	    		back@
+	    		back@
+	
+	    		setlayer@ moved_layer%
+	    		layer_alloff@ 1
+	    		util_raster2vect@
+	    			gen_selectall2@
+	    			raster2vect_dcode@ crash_polygon_dcode%
+	    			back@
+	    		back@
+	
+	    		edit_explode@
+	    			edit_selectall2@
+	    			explode_FillCustPoly@ -1
+	    		back@
+	    		edit_move@
+	    			edit_selectall2@
+	    			movetolayer@ layer_serial%(layer%)
+	    		back@
+	
+	    		edit_removelyr@ moved_layer%
+	    		moved_layer% = 1000
+	    	end if
+
+				for j% = 1 to compo_max%
+			  	if layer_serial_compo%(layer%, j%) <> 1000 then
+			  		org_po_layer$ = "org_" + layer_serial_compo$(layer%, j%)
+			  		org_po_layer% = blanklayer!
+			  		edit_layer@ org_po_layer%,15,15,4,1,org_po_layer$
+			  		setlayer@ layer_serial_compo%(layer%, j%)
+			  		layer_alloff@ 1
+			  		edit_copy@
+			  			setbydcode@ crash_polygon_dcode%
+			  			setbydcode@ blankdcode!
+			  			edit_selectall2@
+			  			setcoplayer@ org_po_layer%,1
+			  		copy_to_layer@
+			  		back@
+			      setlayer@ org_po_layer%
+			      layer_blank% = layerblank!
+
+			      if layer_blank% = 1 then
+			        edit_removelyr@ org_po_layer%
+			        org_po_layer% = 1000
+
+			      elseif layer_blank% <> 1 then
+			    		moved_layer% = blanklayer!
+			    		edit_layer@ moved_layer%,15,15,4,1,"moved_layer"
+
+			    		setlayer@ layer_serial_compo%(layer%, j%)
+			    		layer_alloff@ 1
+			    		edit_move@
+			    			setbydcode@ crash_polygon_dcode%
+			    			setbydcode@ blankdcode!
+			    			edit_selectall2@
+			    		movetolayer@ moved_layer%
+			    		back@
+			    		back@
+
+			    		setlayer@ moved_layer%
+			    		layer_alloff@ 1
+			    		util_raster2vect@
+			    			gen_selectall2@
+			    			raster2vect_dcode@ crash_polygon_dcode%
+			    			back@
+			    		back@
+
+			    		edit_explode@
+			    			edit_selectall2@
+			    			explode_FillCustPoly@ -1
+			    		back@
+			    		edit_move@
+			    			edit_selectall2@
+			    			movetolayer@ layer_serial_compo%(layer%, j%)
+			    		back@
+
+			    		edit_removelyr@ moved_layer%
+			    		moved_layer% = 1000
+				  	end if
+					end if
+			  next
+
+	  	end if
+		end if
+  next
+
+  ;;== 마스크
+  for layer% = 1 to 2
+		if mask%(layer%) <> 1000 then
+	  	if mask_crash_polygon%(layer%) = 1 then
+	  		org_po_layer$ = "org_" + mask$(layer%)
+	  		org_po_layer% = blanklayer!
+	  		edit_layer@ org_po_layer%,15,15,4,1,org_po_layer$
+	  		setlayer@ mask%(layer%)
+	  		layer_alloff@ 1
+	  		edit_copy@
+	  			setbydcode@ crash_polygon_silk_dcode%
+	  			setbydcode@ blankdcode!
+	  			edit_selectall2@
+	  			setcoplayer@ org_po_layer%,1
+	  		copy_to_layer@
+	  		back@
+	      setlayer@ org_po_layer%
+	      layer_blank% = layerblank!
+	      if layer_blank% = 1 then
+	        edit_removelyr@ org_po_layer%
+	        org_po_layer% = 1000
+	      elseif layer_blank% <> 1 then
+	    		moved_layer% = blanklayer!
+	    		edit_layer@ moved_layer%,15,15,4,1,"moved_layer"
+	
+	    		setlayer@ mask%(layer%)
+	    		layer_alloff@ 1
+	    		edit_move@
+	    			setbydcode@ crash_polygon_mask_dcode%
+	    			setbydcode@ blankdcode!
+	    			edit_selectall2@
+	    		movetolayer@ moved_layer%
+	    		back@
+	    		back@
+	
+	    		setlayer@ moved_layer%
+	    		layer_alloff@ 1
+	    		util_raster2vect@
+	    			gen_selectall2@
+	    			raster2vect_dcode@ crash_polygon_mask_dcode%
+	    			back@
+	    		back@
+	
+	    		edit_explode@
+	    			edit_selectall2@
+	    			explode_FillCustPoly@ -1
+	    		back@
+	    		edit_move@
+	    			edit_selectall2@
+	    			movetolayer@ mask%(layer%)
+	    		back@
+	    		edit_removelyr@ moved_layer%
+	    		moved_layer% = 1000
+	    	end if
+	    end if
+		end if
+  next
+
+  ;;== 실크
+  for layer% = 1 to 2
+		if silk%(layer%) <> 1000 then
+	  	if silk_crash_polygon%(layer%) = 1 then
+	  		org_po_layer$ = "org_" + silk$(layer%)
+	  		org_po_layer% = blanklayer!
+	  		edit_layer@ org_po_layer%,15,15,4,1,org_po_layer$
+	  		setlayer@ silk%(layer%)
+	  		layer_alloff@ 1
+	  		edit_copy@
+	  			setbydcode@ crash_polygon_silk_dcode%
+	  			setbydcode@ blankdcode!
+	  			edit_selectall2@
+	  			setcoplayer@ org_po_layer%,1
+	  		copy_to_layer@
+	  		back@
+	
+	      setlayer@ org_po_layer%
+	      layer_blank% = layerblank!
+	      if layer_blank% = 1 then
+	        edit_removelyr@ org_po_layer%
+	        org_po_layer% = 1000
+	      elseif layer_blank% <> 1 then
+	    		moved_layer% = blanklayer!
+	    		edit_layer@ moved_layer%,15,15,4,1,"moved_layer"
+	
+	    		setlayer@ silk%(layer%)
+	    		layer_alloff@ 1
+	    		edit_move@
+	    			setbydcode@ crash_polygon_silk_dcode%
+	    			setbydcode@ blankdcode!
+	    			edit_selectall2@
+	    		movetolayer@ moved_layer%
+	    		back@
+	    		back@
+	
+	    		setlayer@ moved_layer%
+	    		layer_alloff@ 1
+	    		util_raster2vect@
+	    			gen_selectall2@
+	    			raster2vect_dcode@ crash_polygon_silk_dcode%
+	    			back@
+	    		back@
+	
+	    		edit_explode@
+	    			edit_selectall2@
+	    			explode_FillCustPoly@ -1
+	    		back@
+	    		edit_move@
+	    			edit_selectall2@
+	    			movetolayer@ silk%(layer%)
+	    		back@
+	    		edit_removelyr@ moved_layer%
+	    		moved_layer% = 1000
+	      end if
+	  	end if
+		end if
+  next
+
+  ;;== 실크머지
+  for layer% = 1 to 2
+		if silk%(layer%) <> 1000 then
+	  	if silk_crash_polygon%(layer%) = 1 then
+			  for j% = 1 to compo_max%
+					if silk_compo%(layer%,j%) <> 1000 then
+			  		org_po_layer$ = "org_" + silk_compo$(layer%, j%)
+			  		org_po_layer% = blanklayer!
+			  		edit_layer@ org_po_layer%,15,15,4,1,org_po_layer$
+			  		setlayer@ silk_compo%(layer%, j%)
+			  		layer_alloff@ 1
+			  		edit_copy@
+			  			setbydcode@ crash_polygon_silk_dcode%
+			  			setbydcode@ blankdcode!
+			  			edit_selectall2@
+			  			setcoplayer@ org_po_layer%,1
+			  		copy_to_layer@
+			  		back@
+	
+			      setlayer@ org_po_layer%
+			      layer_blank% = layerblank!
+			      if layer_blank% = 1 then
+			        edit_removelyr@ org_po_layer%
+			        org_po_layer% = 1000
+			      elseif layer_blank% <> 1 then
+			    		moved_layer% = blanklayer!
+			    		edit_layer@ moved_layer%,15,15,4,1,"moved_layer"
+	
+			    		setlayer@ silk_compo%(layer%, j%)
+			    		layer_alloff@ 1
+			    		edit_move@
+			    			setbydcode@ crash_polygon_silk_dcode%
+			    			setbydcode@ blankdcode!
+			    			edit_selectall2@
+			    		movetolayer@ moved_layer%
+			    		back@
+			    		back@
+	
+			    		setlayer@ moved_layer%
+			    		layer_alloff@ 1
+			    		util_raster2vect@
+			    			gen_selectall2@
+			    			raster2vect_dcode@ crash_polygon_silk_dcode%
+			    			back@
+			    		back@
+	
+			    		edit_explode@
+			    			edit_selectall2@
+			    			explode_FillCustPoly@ -1
+			    		back@
+			    		edit_move@
+			    			edit_selectall2@
+			    			movetolayer@ silk_compo%(layer%, j%)
+			    		back@
+			    		edit_removelyr@ moved_layer%
+			    		moved_layer% = 1000
+			      end if
+					end if
+				next
+			end if
+		end if
+	next
+end if
+
+view_redraw@
+view_SuppressGrphcs@ 0
+

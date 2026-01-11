@@ -1,0 +1,17 @@
+;;== BBT Save pcb
+messege_1$ = "bbt_save"
+messege_2$ = "bbt_save start"
+!include "c:\act_60\scr(main)\write_process_text.scr"
+
+if bbt_save% = 1 then
+	!include "c:\act_60\scr(main)\dbname.scr"
+	setlayer@ out_layer%
+	layer_alloff@ 1
+	setsaveasfile@ save$
+
+	bbt_save$ = db_dir$ + "BBT_" + model_name$ + "." + pcb_name$
+	setsaveasfile@ bbt_save$
+
+	setopenfile@ save$
+	layer_renumber@
+end if

@@ -1,0 +1,135 @@
+;;== auto_mask_execute
+ref_file$ = temp_export_dir$ + model_name$ + "_ref.gerber"
+if fileexists (ref_file$) then kill ref_file$
+ref_file$ = temp_export_dir$ + model_name$ + "_ref.gerber"
+if fileexists (ref_file$) then kill ref_file$
+bga_over_file$ = temp_export_dir$ + model_name$ + "_bga_over.gerber"
+if fileexists (bga_over_file$) then kill bga_over_file$
+bga_file$ = temp_export_dir$ + model_name$ + "_bga.gerber"
+if fileexists (bga_file$) then kill bga_file$
+
+target_file$ = temp_export_dir$ + model_name$ + "_tar.gerber"
+if fileexists (target_file$) then kill target_file$
+target_sync$ = temp_export_dir$ + model_name$ + "_tar.sync"
+if fileexists (target_sync$) then kill target_sync$
+
+am_spec_file$ = temp_export_dir$ + model_name$ + "_amspec.txt"
+if fileexists(am_spec_file$) then kill am_spec_file$
+
+if am_mode$ = "same" then
+  !include "c:\act_60\scr(main)\setup.scr"
+  setup_fmtunit@ 0,1
+  setup_fmtdigits@ 0,3,6
+  setup_fmtzero@ 0,2
+  setup_fmtmode@ 0,0
+  exportgbrfile@ reference_layer%,-1,ref_file$
+
+elseif am_mode$ = "cam" then
+  ;;== ¿ÜÃþ auto_mask_over 
+  overed_outer%(layer%) = blanklayer!
+  edit_layer@ overed_outer%(layer%),15,15,4,1, overed_outer$(layer%)
+  util_over_under@
+    setlayer@ reference_layer%
+    layer_alloff@ 1
+    set_over_under@ reference_layer%,overed_outer%(layer%),target_over#,0,0
+    if exclude_vector_pad_layer%(layer%) = 0 then
+      seteditdraw@ 1
+    else
+      seteditdraw@ 0
+    end if
+    set_SMTOnly@ 0
+    seteditflash@ 1
+    set_polyraster_filter@ 0
+    set_polyvector_filter@ 0
+    set_polyoutline_filter@ 0
+    gen_selectall2@
+  back@
+  
+  !include "c:\act_60\scr(main)\setup.scr"
+  setup_fmtunit@ 0,1
+  setup_fmtdigits@ 0,3,6
+  setup_fmtzero@ 0,2
+  setup_fmtmode@ 0,0
+  exportgbrfile@ overed_outer%(layer%),-1,ref_file$
+
+  if bga%(layer%) <> 1000 then
+    ;;== ¿ÜÃþauto_mask_over
+    auto_bga_over_layer% = blanklayer!
+    edit_layer@ auto_bga_over_layer%,15,15,4,1, "auto_bga_over"
+    util_over_under@
+      setlayer@ reference_layer%
+      layer_alloff@ 1
+      set_over_under@ reference_layer%,auto_bga_over_layer%,auto_bga_over#,0,0
+      if exclude_vector_pad_layer%(layer%) = 0 then
+        seteditdraw@ 1
+      else
+        seteditdraw@ 0
+      end if
+      set_SMTOnly@ 0
+      seteditflash@ 1
+      set_polyraster_filter@ 0
+      set_polyvector_filter@ 0
+      set_polyoutline_filter@ 0
+      gen_selectall2@
+    back@
+
+    !include "c:\act_60\scr(main)\setup.scr"
+    setup_fmtunit@ 0,1
+    setup_fmtdigits@ 0,3,6
+    setup_fmtzero@ 0,2
+    setup_fmtmode@ 0,0
+    exportgbrfile@ auto_bga_over_layer%,-1,bga_over_file$
+    edit_removelyr@ auto_bga_over_layer%
+
+    ;;== export bga
+    !include "c:\act_60\scr(main)\setup.scr"
+    setup_fmtunit@ 0,1
+    setup_fmtdigits@ 0,3,6
+    setup_fmtzero@ 0,2
+    setup_fmtmode@ 0,0
+    exportgbrfile@ bga%(layer%),-1,bga_file$
+  end if
+end if
+
+;;== export mask
+!include "c:\act_60\scr(main)\setup.scr"
+setup_fmtunit@ 0,1
+setup_fmtdigits@ 0,3,6
+setup_fmtzero@ 0,2
+setup_fmtmode@ 0,0
+exportgbrfile@ target_layer%,-1,target_file$
+edit_removelyr@ target_layer%
+
+open am_spec_file$ for output as #33
+  print #33, am_mode$
+  print #33, target_over#
+  print #33, auto_bga_over#
+  print #33, default_size#
+  print #33, default_small_rect_size#
+  print #33, coord_tolerance#
+close #33
+
+;;== ½ÇÇà
+execute_file$ = "C:\ACT_60\Tools\tar_ref_sync.exe"
+execute_file$ = execute_file$ + " "
+execute_file$ = execute_file$ + "#" + model_name$
+wincall execute_file$
+
+do
+  delay (500)
+loop until fileexists (target_sync$)
+delay (1000)
+
+importgbrfile@ target_layer%,0.0000,0.0000,target_sync$
+
+mask%(layer%) = target_layer%
+edit_layer@ target_layer%,2,2,4,1,target_layer$
+
+setsnap@ 0
+update_layerbar@
+
+;;== erase layer
+if overed_outer%(layer%) <> 1000 then
+  edit_removelyr@ overed_outer%(layer%)
+  overed_outer%(layer%) = 1000
+end if

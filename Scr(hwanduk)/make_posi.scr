@@ -1,0 +1,120 @@
+;;== Make positive layer
+!include "c:\act_60\scr(main)\setup.scr"
+setup_fmtunit@ 0,1
+setup_fmtdigits@ 0,3,5
+setup_fmtmode@ 0,0
+setup_fmtzero@ 0,0
+layer_alloff@ 0
+
+ade_create% = 1
+;;== inner_layr%
+if layer_max% > 3 then
+	for i% = inn_layer_min% to inn_layer_max%
+		inner_posi%(i%) = blanklayer!
+		edit_layer@ inner_posi%(i%),1,1,4,1,inner_posi$(i%)
+
+		setlayer@ inner_posi%(i%)
+		layer_alloff@ 1
+
+		polylayer@ -1
+		polyfilldcode@ poly_dcode%
+		polyclearance@ 0
+		polyfillpattern@ "SOLID"
+		polyfillmethod@ "VECTOR"
+		polyaddtype@ "DRAWBORDER"
+		polycenterline@ "No"
+		polydeleteislands@ "No"
+
+		add_poly_pouring@
+			axy@ poly_xstart#,poly_ystart# - 7
+			axy@ poly_xend#,poly_ystart# - 7
+			axy@ poly_xend#,poly_yend# + 7
+			axy@ poly_xstart#,poly_yend# + 7
+		back@
+		back@
+
+		explode_vector_polygon@
+			edit_selectall2@
+			explode_FillCustPoly@ -1
+		back@
+
+    if ade_create% = 1 then
+  		;;==== 아대 사이즈 20
+			ade_size# = 20
+  		setdcode@ poly_dcode%
+  		update_dcodebar@
+  		add_rectangle@
+  			axy@ panel_xstart#,panel_ystart#
+  			axy@ panel_xstart# - ade_size#,panel_yend#
+  		back@
+		end if
+
+	next
+end if
+
+;;== outer_layr%
+if (register_spec% = 1) and (outer%(1) <> 1000 or outer%(2) <> 1000) then
+	for i% = 1 to 2
+		outer_posi%(i%) = blanklayer!
+		edit_layer@ outer_posi%(i%),1,1,4,1,outer_posi$(i%)
+
+		setlayer@ outer_posi%(i%)
+		layer_alloff@ 1
+
+		polylayer@ -1
+		polyfilldcode@ poly_dcode%
+		polyclearance@ 0
+		polyfillpattern@ "SOLID"
+		polyfillmethod@ "VECTOR"
+		polyaddtype@ "DRAWBORDER"
+		polydeleteislands@ "No"
+
+		add_poly_pouring@
+			axy@ pcb_area_xmin#-1.5,pcb_area_ymin#-1.5
+			axy@ pcb_area_xmax#+1.5,pcb_area_ymin#-1.5
+			axy@ pcb_area_xmax#+1.5,pcb_area_ymax#+1.5
+			axy@ pcb_area_xmin#-1.5,pcb_area_ymax#+1.5
+		back@
+		back@
+
+		explode_vector_polygon@
+			edit_selectall2@
+			explode_FillCustPoly@ -1
+		back@
+	next
+end if
+
+;;== silk_layr%
+if silk_exposure% = 1 then
+	for i% = 1 to 2
+		if silk%(i%) <> 1000 then
+			silk_posi%(i%) = blanklayer!
+			edit_layer@ silk_posi%(i%),1,1,4,1,silk_posi$(i%)
+
+			setlayer@ silk_posi%(i%)
+			layer_alloff@ 1
+
+			polylayer@ -1
+			polyfilldcode@ poly_dcode%
+			polyclearance@ 0
+			polyfillpattern@ "SOLID"
+			polyfillmethod@ "VECTOR"
+			polyaddtype@ "DRAWBORDER"
+			polydeleteislands@ "No"
+
+			add_poly_pouring@
+				axy@ pcb_area_xmin#-1.5,pcb_area_ymin#-1.5
+				axy@ pcb_area_xmax#+1.5,pcb_area_ymin#-1.5
+				axy@ pcb_area_xmax#+1.5,pcb_area_ymax#+1.5
+				axy@ pcb_area_xmin#-1.5,pcb_area_ymax#+1.5
+			back@
+			back@
+
+			explode_vector_polygon@
+				edit_selectall2@
+				explode_FillCustPoly@ -1
+			back@
+
+		end if
+	next
+end if

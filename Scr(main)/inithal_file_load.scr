@@ -1,0 +1,12 @@
+;;== inithal Information file load
+inithal_file$ = "C:\ACT_60\Tools\inithal.info"
+if fileexists (inithal_file$) then
+	inithal_file_exist% = 1
+else
+	inithal_file_exist% = 0
+end if
+if inithal_file_exist% = 1 then
+	open inithal_file$	for input as #100
+		input #100, operator$
+	close #100
+end if

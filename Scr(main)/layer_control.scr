@@ -1,0 +1,537 @@
+;;== Layer specification
+print_msg "Layer Structure Analysis"
+!include "c:\act_60\scr(main)\layer_control_dim.scr"
+!include "c:\act_60\scr(main)\drill_dim.scr"
+
+for layer% = 0 to highestlayer!
+  setlayer@ layer%
+  layer_name$(layer%) = layername!
+
+  comma% = instr(1, layer_name$(layer%), seperate_char$)
+  if comma% <> 0 then
+    prev_comma$ = left$(layer_name$(layer%),comma% - 1)
+  elseif comma% = 0 then
+    prev_comma$ = ""
+  end if
+
+  if layer_max% > 3 then
+    for i% = inn_layer_min% to inn_layer_max%
+      if inner_posi$(i%) = layer_name$(layer%) then
+        inner_posi%(i%) = layer%
+        edit_layer@ inner_posi%(i%),-2,-2,4,1,-2
+      end if
+
+      if inner$(i%) = layer_name$(layer%) then
+        inner%(i%) = layer%
+        edit_layer@ inner%(i%),-2,-2,4,1,-2
+      end if
+      if prev_comma$ = inner$(i%) then
+        loop_ok% = 0; j% = 1
+        do
+          if inner_compo$(i%, j%) = layer_name$(layer%) then
+            inner_compo%(i%, j%) = layer%
+            edit_layer@ inner_compo%(i%, j%),-2,-2,4,1,-2
+            loop_ok% = 1
+          end if
+          j% = j% + 1
+        loop until j% = compo_max% or loop_ok% = 1
+      end if
+    next
+  end if
+
+  for i% = 1 to 2
+    if layer_max% = 1 then
+      if layer_name$(layer%) = outer_posi$(i%) then
+        outer_posi%(1) = layer%
+        edit_layer@ outer_posi%(1),-2,-2,4,1,-2
+      end if
+      if layer_name$(layer%) = outer$(1) then
+        outer%(1) = layer%
+        edit_layer@ outer%(1),-2,-2,4,1,-2
+      end if
+    elseif layer_max% > 1 then
+      if layer_name$(layer%) = outer_posi$(i%) then
+        outer_posi%(i%) = layer%
+        edit_layer@ outer_posi%(i%),-2,-2,4,1,-2
+      end if
+      if layer_name$(layer%) = outer$(i%) then
+        outer%(i%) = layer%
+        edit_layer@ outer%(i%),-2,-2,4,1,-2
+      end if
+    end if
+
+    if layer_name$(layer%) = mask$(i%) then
+      mask%(i%) = layer%
+      edit_layer@ mask%(i%),-2,-2,4,1,-2
+    end if
+
+    if layer_name$(layer%) = mask_sliver_layer$(i%) then
+      mask_sliver_layer%(i%) = layer%
+      if i% = 1 then
+        edit_layer@ mask_sliver_layer%(i%),-2,-2,11,1,-2
+      elseif i% = 2 then
+        edit_layer@ mask_sliver_layer%(i%),-2,-2,12,1,-2
+      end if
+    end if
+
+    if layer_name$(layer%) = raster_outer$(i%) then
+      raster_outer%(i%) = layer%
+      edit_layer@ raster_outer%(i%),-2,-2,4,1,-2
+    end if
+
+    if layer_name$(layer%) = raster_outpad$(i%) then
+      raster_outpad%(i%) = layer%
+      edit_layer@ raster_outpad%(i%),-2,-2,4,1,-2
+    end if
+
+    if layer_name$(layer%) = raster_anti_outer$(i%) then
+      raster_anti_outer%(i%) = layer%
+      edit_layer@ raster_anti_outer%(i%),-2,-2,4,1,-2
+    end if
+
+    if layer_name$(layer%) = raster_cut_outer$(i%) then
+      raster_cut_outer%(i%) = layer%
+      edit_layer@ raster_outer%(i%),-2,-2,4,1,-2
+    end if
+
+    if layer_name$(layer%) = overed_outer$(i%) then
+      overed_outer%(i%) = layer%
+      edit_layer@ overed_outer%(i%),-2,-2,4,1,-2
+    end if
+
+    if layer_name$(layer%) = org_mask$(i%) then
+      org_mask%(i%) = layer%
+      edit_layer@ org_mask%(i%),-2,-2,4,1,-2
+    end if
+
+    if layer_name$(layer%) = gnd_mask$(i%) then
+      gnd_mask%(i%) = layer%
+      edit_layer@ gnd_mask%(i%),-2,-2,4,1,-2
+    end if
+
+    if layer_name$(layer%) = vector_mask$(i%) then
+      vector_mask%(i%) = layer%
+      edit_layer@ vector_mask%(i%),-2,-2,4,1,-2
+    end if
+
+    if layer_name$(layer%) = hatch_mask$(i%) then
+      hatch_mask%(i%) = layer%
+      edit_layer@ hatch_mask%(i%),-2,-2,4,1,-2
+    end if
+
+    if layer_name$(layer%) = gnd_mask_custom$(i%) then
+      gnd_mask_custom%(i%) = layer%
+      edit_layer@ gnd_mask_custom%(i%),-2,-2,4,1,-2
+    end if
+
+    if layer_name$(layer%) = saved_mask$(i%) then
+      saved_mask%(i%) = layer%
+      edit_layer@ saved_mask%(i%),-2,-2,4,1,-2
+    end if
+
+    if layer_name$(layer%) = pad_outline$(i%) then
+      pad_outline%(i%) = layer%
+      edit_layer@ pad_outline%(i%),-2,-2,4,1,-2
+    end if
+
+    if layer_name$(layer%) = nth_mask$(i%) then
+      nth_mask%(i%) = layer%
+      edit_layer@ nth_mask%(i%),-2,-2,4,1,-2
+    end if
+
+    if layer_name$(layer%) = bga$(i%) then
+      bga%(i%) = layer%
+      edit_layer@ bga%(i%),-2,-2,4,1,-2
+    end if
+
+    if layer_name$(layer%) = cumask$(i%) then
+      cumask%(i%) = layer%
+      edit_layer@ cumask%(i%),-2,-2,4,1,-2
+    end if
+
+    if layer_name$(layer%) = etchback$(i%) then
+      etchback%(i%) = layer%
+      edit_layer@ etchback%(i%),-2,-2,4,1,-2
+    end if
+
+    if layer_name$(layer%) = silk$(i%) then
+      silk%(i%) = layer%
+      edit_layer@ silk%(i%),-2,-2,4,1,-2
+    end if
+
+    if layer_name$(layer%) = silk_posi$(i%) then
+      silk_posi%(i%) = layer%
+      edit_layer@ silk_posi%(i%),-2,-2,4,1,-2
+    end if
+
+    if layer_name$(layer%) = psr$(i%) then
+      psr%(i%) = layer%
+      edit_layer@ psr%(i%),-2,-2,4,1,-2
+    end if
+
+    if layer_name$(layer%) = psr_posi$(i%) then
+      psr_posi%(i%) = layer%
+      edit_layer@ psr_posi%(i%),-2,-2,4,1,-2
+    end if
+
+    if layer_name$(layer%) = plug$(i%) then
+      plug%(i%) = layer%
+      edit_layer@ plug%(i%),-2,-2,4,1,-2
+    end if
+
+    if layer_name$(layer%) = smd_layer$(i%) then
+      smd_layer%(i%) = layer%
+      edit_layer@ smd_layer%(i%),-2,-2,-2,1,-2
+    end if
+
+    ;;== flex 추가 (1 to 2)
+    if layer_name$(layer%) = coverlay$(i%) then
+      coverlay%(i%) = layer%
+      edit_layer@ coverlay%(i%),-2,-2,-2,1,-2
+    end if
+
+    for j% = 1 to 10
+      if layer_name$(layer%) = body_layer$(j%) then
+        body_layer%(j%) = layer%
+      end if
+    next
+
+    ;;==
+
+    if prev_comma$ <> "" then
+      if prev_comma$ = outer$(i%) then
+        loop_ok% = 0; j% = 1
+        do
+          if outer_compo$(i%, j%) = layer_name$(layer%) then
+            outer_compo%(i%, j%) = layer%
+            edit_layer@ outer_compo%(i%, j%),-2,-2,4,1,-2
+            loop_ok% = 1
+          end if
+          j% = j% + 1
+        loop until j% = compo_max% or loop_ok% = 1
+      end if
+      if prev_comma$ = mask$(i%) then
+        loop_ok% = 0; j% = 1
+        do
+          if mask_compo$(i%, j%) = layer_name$(layer%) then
+            mask_compo%(i%, j%) = layer%
+            edit_layer@ mask_compo%(i%, j%),-2,-2,4,1,-2
+            loop_ok% = 1
+          end if
+          j% = j% + 1
+        loop until j% = compo_max% or loop_ok% = 1
+      end if
+      if prev_comma$ = cumask$(i%) then
+        loop_ok% = 0; j% = 1
+        do
+          if cumask_compo$(i%, j%) = layer_name$(layer%) then
+            cumask_compo%(i%, j%) = layer%
+            edit_layer@ cumask_compo%(i%, j%),-2,-2,4,1,-2
+            loop_ok% = 1
+          end if
+          j% = j% + 1
+        loop until j% = compo_max% or loop_ok% = 1
+      end if
+
+      if prev_comma$ = etchback$(i%) then
+        loop_ok% = 0; j% = 1
+        do
+          if etchback_compo$(i%, j%) = layer_name$(layer%) then
+            etchback_compo%(i%, j%) = layer%
+            edit_layer@ etchback_compo%(i%, j%),-2,-2,4,1,-2
+            loop_ok% = 1
+          end if
+          j% = j% + 1
+        loop until j% = compo_max% or loop_ok% = 1
+      end if
+
+      if prev_comma$ = silk$(i%) then
+        loop_ok% = 0; j% = 1
+        do
+          if silk_compo$(i%, j%) = layer_name$(layer%) then
+            silk_compo%(i%, j%) = layer%
+            edit_layer@ silk_compo%(i%, j%),-2,-2,4,1,-2
+            loop_ok% = 1
+          end if
+          j% = j% + 1
+        loop until j% = compo_max% or loop_ok% = 1
+      end if
+      if prev_comma$ = psr$(i%) then
+        loop_ok% = 0; j% = 1
+        do
+          if psr_compo$(i%, j%) = layer_name$(layer%) then
+            psr_compo%(i%, j%) = layer%
+            edit_layer@ psr_compo%(i%, j%),-2,-2,4,1,-2
+            loop_ok% = 1
+          end if
+          j% = j% + 1
+        loop until j% = compo_max% or loop_ok% = 1
+      end if
+      if prev_comma$ = plug$(i%) then
+        loop_ok% = 0; j% = 1
+        do
+          if plug_compo$(i%, j%) = layer_name$(layer%) then
+            plug_compo%(i%, j%) = layer%
+            edit_layer@ plug_compo%(i%, j%),-2,-2,4,1,-2
+            loop_ok% = 1
+          end if
+          j% = j% + 1
+        loop until j% = compo_max% or loop_ok% = 1
+      end if
+    end if
+  next
+
+  if build_up% = 1 then
+    for i% = 1 to bvh_and_ivh_layer_max%
+      if layer_name$(layer%) = window$(i%) then
+        window%(i%) = layer%
+        edit_layer@ window%(i%),-2,-2,4,1,-2
+      end if
+      if layer_name$(layer%) = bvh_drill$(i%) then
+        bvh_drill%(i%) = layer%
+      end if
+      if layer_name$(layer%) = bvh_ann$(i%) then
+        bvh_ann%(i%) = layer%
+      end if
+    next
+    if ivh_comp% <> 0 then
+      for i% = inn_layer_min% to ivh_comp%
+        if layer_name$(layer%) = ivh_chk$(i%) then
+          ivh_chk%(i%) = layer%
+        end if
+        if layer_name$(layer%) = ivh_plug$(i%) then
+          ivh_plug%(i%) = layer%
+        end if
+        if layer_name$(layer%) = ivh_drill$(i%) then
+          ivh_drill%(i%) = layer%
+        end if
+        if layer_name$(layer%) = ivh_ann$(i%) then
+          ivh_ann%(i%) = layer%
+        end if
+      next
+      for b% = 1 to 2
+        for a% = inn_layer_min% to ivh_comp%
+          if layer_name$(layer%) = oap$(a%,b%) then
+            oap%(a%,b%) = layer%
+            edit_layer@ oap%(a%,b%),-2,-2,4,1,-2
+          end if
+        next
+      next
+    end if
+  end if
+
+  if out_core% = 1 then
+    for i% = 1 to oc_max%
+      if layer_name$(layer%) = oc_drill$(i%) then
+        oc_drill%(i%) = layer%
+        out_core% = 1
+      end if
+      if layer_name$(layer%) = oc_pth_layer$(i%) then
+        oc_pth_layer%(i%) = layer%
+      end if
+      if layer_name$(layer%) = oc_ann_layer$(i%) then
+        oc_ann_layer%(i%) = layer%
+      end if
+    next
+  end if
+
+  if layer_name$(layer%) = out_layer$ then
+    out_layer% = layer%
+  end if
+
+  if layer_name$(layer%) = ldi_layer$ then
+    ldi_layer% = layer%
+  end if
+
+  if layer_name$(layer%) = auto_frame_layer$ then
+    auto_frame_layer% = layer%
+  end if
+
+  if layer_name$(layer%) = nc_2_rt_layer$ then
+    nc_2_rt_layer% = layer%
+  end if
+
+  if layer_name$(layer%) = drill_layer$ then
+    drill_layer% = layer%
+  end if
+
+  if layer_name$(layer%) = fdrill_layer$ then
+    fdrill_layer% = layer%
+  end if
+
+  if layer_name$(layer%) = sdrill_layer$ then
+    sdrill_layer% = layer%
+  end if
+
+  if layer_name$(layer%) = header_drill_layer$ then
+    header_drill_layer% = layer%
+  end if
+
+  if layer_name$(layer%) = nc_pth_layer$ then
+    nc_pth_layer% = layer%
+  end if
+
+  if layer_name$(layer%) = border_layer$ then
+    border_layer% = layer%
+    edit_layer@ border_layer%,-2,-2,4,1,-2
+  end if
+
+  if layer_name$(layer%) = f_out_layer$ then
+    f_out_layer% = layer%
+    edit_layer@ f_out_layer%,-2,-2,4,1,-2
+  end if
+
+  if layer_name$(layer%) = poly_layer$ then
+    poly_layer% = layer%
+    edit_layer@ poly_layer%,-2,-2,4,1,-2
+  end if
+
+  if layer_name$(layer%) = drill_layer$ then
+    drill_layer% = layer%
+  end if
+
+  if layer_name$(layer%) = pth_layer$ then
+    pth_layer% = layer%
+    edit_layer@ pth_layer%,-2,-2,-2,1,-2
+  end if
+
+  if (layer_name$(layer%) = nth_layer$) then
+    nth_layer% = layer%
+    edit_layer@ nth_layer%,-2,-2,-2,1,-2
+  end if
+
+  if (layer_name$(layer%) = nth_slot_layer$) then
+    nth_slot_layer% = layer%
+    edit_layer@ nth_slot_layer%,-2,-2,-2,1,-2
+  end if
+
+  if layer_name$(layer%) = clearance_layer$ then
+    clearance_layer% = layer%
+    edit_layer@ clearance_layer%,-2,-2,4,1,-2
+  end if
+
+  if layer_name$(layer%) = ann_layer$ then
+    ann_layer% = layer%
+    edit_layer@ ann_layer%,-2,-2,4,1,-2
+  end if
+
+  if layer_name$(layer%) = add_slot_layer$ then
+    add_slot_layer% = layer%
+    edit_layer@ add_slot_layer%,-2,-2,4,1,-2
+  end if
+
+  if layer_name$(layer%) = symbol_layer$ then
+    symbol_layer% = layer%
+    edit_layer@ symbol_layer%,-2,-2,4,1,-2
+  end if
+
+  if layer_name$(layer%) = plug_jig_layer$ then
+    plug_jig_layer% = layer%
+  end if
+
+  if layer_name$(layer%) = fiducial_layer$ then
+    fiducial_layer% = layer%
+  end if
+
+  if layer_name$(layer%) = pth_nc_2_rt_layer$ then
+    pth_nc_2_rt_layer% = layer%
+  end if
+
+  if layer_name$(layer%) = hpl_layer$ then
+    hpl_layer% = layer%
+  end if
+
+  if layer_name$(layer%) = hpl_drill_layer$ then
+    hpl_drill_layer% = layer%
+  end if
+
+next
+
+layer_alloff@ 1
+
+if out_layer% = 1000 then
+  print_msg "Not Exist Outlayer"
+  delay (500)
+end if
+
+if layer_max% <> 0 then
+  layer_serial%(1) = outer%(1)
+  layer_serial$(1) = outer$(1)
+  for j% = 1 to compo_max%
+    layer_serial_compo%(1, j%) = outer_compo%(1, j%)
+    layer_serial_compo$(1, j%) = outer_compo$(1, j%)
+  next
+
+  if layer_max% > 1 then
+    layer_serial%(layer_max%) = outer%(2)
+    layer_serial$(layer_max%) = outer$(2)
+    for j% = 1 to compo_max%
+      layer_serial_compo%(layer_max%, j%) = outer_compo%(2, j%)
+      layer_serial_compo$(layer_max%, j%) = outer_compo$(2, j%)
+    next
+  end if
+
+  if layer_max% > 3 then
+    for layer% = inn_layer_min% to inn_layer_max%
+      layer_serial%(layer%) = inner%(layer%)
+      for j% = 1 to compo_max%
+        layer_serial_compo%(layer%, j%) = inner_compo%(layer%, j%)
+        layer_serial_compo$(layer%, j%) = inner_compo$(layer%, j%)
+      next
+    next
+  end if
+end if
+
+;;== out_core 일때 laser 선택
+;;== dim oc_drill_or_laser%(1 to oc_max%) drill : 0, laser : 1
+if out_core% = 1 then
+  ;;== drill_or_laser Information file load
+  drill_or_laser_info_file$ = temp_export_dir$ + model_name$ + "_drill_or_laser.info"
+  if fileexists (drill_or_laser_info_file$) then
+    drill_or_laser_info_file_exist% = 1
+  else
+    drill_or_laser_info_file_exist% = 0
+  end if
+
+  if drill_or_laser_info_file_exist% = 1 then
+    open drill_or_laser_info_file$  for input as #100
+      for i% = 1 to oc_max%
+        line input #100, ref$; input #100, oc_drill_or_laser%(i%)
+      next
+    close #100
+  elseif drill_or_laser_info_file_exist% = 0 then
+    win_xextent% = layer_max% * 5 + 10
+    openform #1,win_xextent%,12, "Laser Check", character, ok
+      j% = 0
+      k% = 1
+      for layer% = 1 to oc_max%
+        if oc_drill%(layer%) <> 1000 then
+          j% = j% mod 10
+          if j% = 0 then
+            k% = k% + 10
+          end if
+          if layer% < 11 then
+            k% = 1
+          end if
+          j% = j% + 1
+          addform #1, k%, j%, oc_drill$(layer%), check, oc_drill_or_laser%(layer%)
+        end if
+      next
+    displayform #1
+    deleteform #1
+
+    open drill_or_laser_info_file$ for output as #100
+      for layer% = 1 to oc_max%
+        _print #100, oc_drill$(layer%)
+        _print #100, oc_drill_or_laser%(layer%)
+      next
+    close #100
+  end if
+end if
+
+if out_layer% = 1000 then
+  suspend "out_layer 설정하고 resume"
+end if
+
+close_msg
+

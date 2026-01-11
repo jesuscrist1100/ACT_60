@@ -1,0 +1,65 @@
+;;== Drill recharging
+util_nced@
+temp_export_dir$ = "c:\act_60\scr(main)\scrtemp\"
+drill_recharge% = 0
+!include "C:\ACT_60\Scr(main)\drill_dim.scr"
+
+;;== Drill
+if drill_layer% <> 1000 then
+	setlayer@ drill_layer%
+	layer_alloff@ 1
+	drill_table% = tooltable!
+	nc_exp_tool_order_by_toolnum@ drill_table%
+	drill_ref_max% = highesttoolref!
+	drill_firstlast@ 0
+	drill_sort_set@ 2,0,1.2700,drill_layer%
+	drill_sort@ 0,0,0,0
+	for i% = 1 to drill_ref_max%
+		set_drill_tool@ i%
+		j% = toolreference!
+		if i% <> j% then
+			drill_recharge% = 1
+		end if
+	next
+	if drill_recharge% = 1 then
+		print "Erase ", drill_layer$, " Blank Tool"
+		exit macro
+	end if
+
+	setlayer@ drill_layer%
+	layer_alloff@ 1
+	drill_table% = tooltable!
+	nc_exp_tool_order_by_toolnum@ drill_table%
+	drill_ref_max% = highesttoolref!
+
+	for i% = 1 to drill_ref_max%
+		set_drill_tool@ i%
+		j% = toolnum!
+		drill_merge_size#(j%) = toolsize! + 0.3
+		drill_merge_dcode%(j%) = blankdcode!
+		edit_aperture@ drill_merge_dcode%(j%),1,drill_merge_size#(j%),drill_merge_size#(j%),drill_merge_dcode%(j%),""
+		drill_border_size#(j%) = toolsize!
+		drill_border_dcode%(j%) = blankdcode!
+		edit_aperture@ drill_border_dcode%(j%),1,drill_border_size#(j%),drill_border_size#(j%),drill_border_dcode%(j%),""
+		drill_tcount% (i%) = lyrdrillcount!
+		drill_tsize#(j%) = toolsize!
+		drill_tsize$(j%) = drill_tsize#(j%)
+	next
+
+	size# = 0
+	for i% = 1 to drill_ref_max%
+		drill_tt$ = drill_tsize#(i%)
+		drill_th$ = mid$ (drill_tt$,5,1)
+		if drill_tcount% (i%) = 0 then
+			print i%, "Drill Count is Zero"
+			exit macro
+		end if
+
+		if size# = drill_tsize#(i%) then
+			suspend "같은 툴이 있습니다."
+		else
+			size# = drill_tsize#(i%)
+		end if
+	next
+end if
+util_camed@

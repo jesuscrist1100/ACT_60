@@ -1,0 +1,31 @@
+;;== make even line dim
+if even_line_coord_dim% = 0 then
+  dim even_line_coord_x# (10000)
+  dim even_line_coord_y# (10000)
+  dim sort_line_coord_x# (1 to 10000, 1 to 2)
+  dim sort_line_coord_y# (1 to 10000, 1 to 2)
+  dim sorted_line_coord_x# (1 to 10000, 1 to 2)
+  dim sorted_line_coord_y# (1 to 10000, 1 to 2)
+
+  dim sort_line_angle# (1 to 10000)
+  dim sort_line_slope# (1 to 10000)
+  dim sort_line_intercept# (1 to 10000)
+  dim sorted_line_angle# (1 to 10000)
+  dim sorted_line_slope# (1 to 10000)
+  dim sorted_line_intercept# (1 to 10000)
+
+  dim sort_line_size#(1 to 10000)
+  dim sorted_line_size#(1 to 10000)
+
+  dim sorted_count%(1 to 10000)
+
+  dim chain_line_fx#(1 to 10000, 1 to 2)
+  dim chain_line_fy#(1 to 10000, 1 to 2)
+  dim chain_line_sx#(1 to 10000, 1 to 2)
+  dim chain_line_sy#(1 to 10000, 1 to 2)
+  dim chain_line_angle#(1 to 10000, 1 to 2)
+  dim new_line_x# (1 to 10000, 1 to 2)
+  dim new_line_y# (1 to 10000, 1 to 2)
+
+  even_line_coord_dim% = 1
+  end if

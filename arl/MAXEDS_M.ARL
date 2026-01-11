@@ -1,0 +1,26 @@
+NAME MAXEDS_M
+FILE_EXTENSION fmt
+
+HEADER 31
+VERSION 1
+UNIT MM
+
+# Shape definitions:
+S_ROUND             Circle
+S_SQUARE	    Square
+S_OBLONG            Finger
+S_RECTANGLE         Rectangle
+S_DONUT		    Annulus
+S_OCTAGON           Octagon
+
+# Line formats:
+FMT_ROUND      $dcode  $shape  $skip   $xsize
+FMT_ROUND      $dcode  $shape  $skip   $xsize  $skipe
+FMT_SQUARE     $dcode  $shape  $skip   $xsize
+FMT_DONUT      $dcode  $shape  $skip   $od
+FMT_OBLONG     $dcode  $shape  $skip   $xsize  $rot90  $ysize
+FMT_RECTANGLE  $dcode  $shape  $skip   $xsize  $rot90  $ysize
+FMT_OCTAGON    $dcode  $shape  $skip   $xsize
+# FMT_CUSTOM     $dcode  Bullet  $skipe
+# FMT_CUSTOM     $dcode  Diamond $skipe
+FMT_SKIP       # $skipe      

@@ -1,0 +1,123 @@
+;;== reference selection
+view_SuppressGrphcs@ 1
+reference_selection% = 1
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\slave_or_master.scr"
+
+messege_1$ = "ground_mask_not_over"
+messege_2$ = "ground_mask_not_over start"
+!include "c:\act_60\scr(main)\write_process_text.scr"
+
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\dbname.scr"
+!include "c:\act_60\scr(main)\cam_info_load.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+!include "c:\act_60\scr(main)\board_attrib.scr"
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+!include "c:\act_60\scr(main)\cam_info_create.scr"
+!include "c:\act_60\scr(main)\check_pcb_size.scr"
+!include "c:\act_60\scr(main)\gnd_info_create.scr"
+!include "c:\act_60\scr(main)\gnd_info_load.scr"
+
+rs_mode_1$ = "cover_uncover"
+rs_mode_2$ = "touch_untouch"
+
+openform #1,24,3, "분류방법선택", character, ok
+  addform #1,1,0, "", choice, rs_mode%, rs_mode_1$, rs_mode_2$
+displayform #1
+deleteform #1
+
+if rs_mode% = 1 then
+  rs_mode$ = rs_mode_1$
+elseif rs_mode% = 2 then
+  rs_mode$ = rs_mode_2$
+end if
+
+layer_renumber@
+highestlayer% = highestlayer!
+
+dim rs_layer_name$(0 to highestlayer!)
+dim ref_layer%(0 to highestlayer!)
+dim selection_layer%(0 to highestlayer!)
+
+for i% = 0 to highestlayer!
+  setlayer@ i%
+  rs_layer_name$(i%) = layername!
+  if rs_layer_name$(i%) = "out" or rs_layer_name$(i%) = "OUT" then
+    out_layer% = i%
+  end if
+next
+
+k% = 1; j% = 0
+openform #1,60,12, "REF", character, ok
+  addform #1,1,0, "Choice refernace layer", print
+  for i% = 0 to highestlayer%
+    j% = i% mod 10
+    if j% = 0 then
+      k% = k% + 10
+    end if
+    if i% < 10 then
+      k% = 1
+    end if
+    j% = j% + 1
+    addform #1,k%,j%, rs_layer_name$(i%), check, ref_layer%(i%)
+  next
+displayform #1
+deleteform #1
+
+for i% = 0 to highestlayer%
+  if  ref_layer%(i%) = 1 then reference_layer% = i%
+next
+
+k% = 1; j% = 0
+openform #1,60,11, "SELECTION", character, ok
+  addform #1,1,0, "Choice selection layer", print
+  for i% = 0 to highestlayer%
+    j% = i% mod 10
+    if j% = 0 then
+      k% = k% + 10
+    end if
+    if i% < 10 then
+      k% = 1
+    end if
+    j% = j% + 1
+    addform #1,k%,j%, rs_layer_name$(i%), check, selection_layer%(i%)
+  next
+displayform #1
+deleteform #1
+
+for i% = 0 to highestlayer%
+  if  selection_layer%(i%) = 1 then target_layer% = i%
+next
+
+setlayer@ reference_layer%
+layer_alloff@ 1
+setlayer@ target_layer%
+
+;;== 외부 프로그램 추출
+!include "c:\act_60\scr(main)\reference_selection_execute.scr"
+
+if rs_mode% = 1 then
+  uncov_untou_name$ = "uncover"
+  cov_tou_name$ = "cover"
+elseif rs_mode = 2 then
+  uncov_untou_name$ = "untouch"
+  cov_tou_name$ = "touch"
+end if
+
+uncov_untou_layer% = blanklayer!
+importgbrfile@ uncov_untou_layer%,0.0000,0.0000,uncov_untou_file$
+edit_layer@ uncov_untou_layer%,2,2,4,1,uncov_untou_name$
+
+cov_tou_layer% = blanklayer!
+importgbrfile@ cov_tou_layer%,0.0000,0.0000,cov_tou_file$
+edit_layer@ cov_tou_layer%,2,2,4,1,cov_tou_name$
+
+setsnap@ 0
+update_layerbar@
+
+view_SuppressGrphcs@ 0
+print_msg "reference Selection Done"
+delay (500)
+close_msg

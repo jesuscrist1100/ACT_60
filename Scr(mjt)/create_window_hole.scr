@@ -1,0 +1,40 @@
+;;== Window hole create
+if build_up% = 1 and drill_layer% <> 1000 then
+	nth_win_layer% = blanklayer!
+	edit_layer@ nth_win_layer%,2,2,4,0,"nth_win"
+	util_nced@
+	setlayer@ drill_layer%
+	layer_alloff@ 1
+
+	for i% = 1 to drill_ref_max%
+		if drill_sep$(i%) = "1" or drill_sep$(i%) = "3" or drill_sep$(i%) = "5" then
+			edit_copy@
+				setbydcode@ ""
+				setbytoolref@ i%
+				setbytabid@ ""
+				edit_selectall2@
+				setcoplayer@ nth_win_layer%,1
+				copy_to_layer@
+			back@
+			setlayer@ drill_layer%
+			layer_alloff@ 1
+		end if
+	next
+
+	util_camed@
+	for i% = 1 to bvh_and_ivh_layer_max%
+		setlayer@ nth_win_layer%
+		layer_alloff@ 1
+
+		if window%(i%) <> 1000 then
+			edit_copy@
+				edit_selectall2@
+				setcoplayer@ window%(i%),1
+				copy_to_layer@
+			back@
+		end if
+	next
+	edit_removelyr@ nth_win_layer%
+end if
+
+;;== End of Window hole create

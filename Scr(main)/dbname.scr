@@ -1,0 +1,49 @@
+;;== Database name
+save$ = dbname!
+len% = len (dbname!)
+
+if len% <> 0 then
+	ok% = 1
+	for i% = 1 to len%
+		j$ = mid$ (dbname!, i%, 1)
+		if j$ = "\" then
+			dir_end% = i%
+			to_start% = i% + 1
+		elseif j$ = "." then
+			comma% = i%
+			to_end% = comma% - to_start%
+		end if
+	next
+
+	db_dir$ = left$ (dbname!, dir_end%)
+	model$ = mid$ (dbname!, to_start%, to_end%)
+	model_name$ = ucase$(model$)
+	model_name$ = ltrim$ (rtrim$ (model_name$))
+
+	if right$(model_name$, 16) = "LAND_CUT_EXECUTE" or right$(model_name$, 16) = "land_cut_execute" then
+		model_name$ = left$(model_name$, len(model_name$) - 16)
+		model_name$ = ltrim$ (rtrim$ (model_name$))
+
+	elseif right$(model_name$, 11) = "EOP_EXECUTE" or right$(model_name$, 11) = "eop_execute" then
+		model_name$ = left$(model_name$, len(model_name$) - 11)
+		model_name$ = ltrim$ (rtrim$ (model_name$))
+
+	elseif right$(model_name$, 20) = "COVERED_DATA_EXECUTE" or right$(model_name$, 20) = "covered_data_execute" then
+		model_name$ = left$(model_name$, len(model_name$) - 20)
+		model_name$ = ltrim$ (rtrim$ (model_name$))
+	end if
+
+	model_name_text$ = ""
+	model_len% = len(model_name$)
+	for i% = 1 to model_len%
+		j$ = mid$ (model_name$, i%, 1)
+		if j$ = "_" then
+			model_name_text$ = model_name_text$ + "-"
+		else
+			model_name_text$ = model_name_text$ + j$
+		end if
+	next
+
+	pcb_name$ = right$(dbname!,3)
+
+end if

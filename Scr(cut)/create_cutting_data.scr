@@ -1,0 +1,5 @@
+;;== execute m_auto_cut.exe
+execute_file$ =  "C:\ACT_60\Tools\auto_cut.exe"
+settexteditor@ execute_file$
+winexec execute_file$
+

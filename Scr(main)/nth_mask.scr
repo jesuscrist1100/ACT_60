@@ -1,0 +1,99 @@
+;;== Nth Mask
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\slave_or_master.scr"
+
+messege_1$ = "nth_mask"
+messege_2$ = "nth_mask start"
+!include "c:\act_60\scr(main)\write_process_text.scr"
+
+view_SuppressGrphcs@ 1
+!include "c:\act_60\scr(main)\dbname.scr"
+!include "c:\act_60\scr(main)\cam_info_load.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+!include "c:\act_60\scr(main)\board_attrib.scr"
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+!include "c:\act_60\scr(main)\cam_info_create.scr"
+!include "c:\act_60\scr(main)\gnd_info_load.scr"
+!include "c:\act_60\scr(main)\gnd_info_create.scr"
+
+spec_info_usage$ = "load"
+spec_info_file$ = db_dir$ + model_name$ + "_working_spec"
+if fileexists (spec_info_file$) then
+	!include "c:\act_60\scr(main)\specinfo_load_write.scr"
+end if
+
+if auto_mode% = 0 then
+	if nth_to_mask_over$ = "" then
+		nth_to_mask_over$ = "0.2"
+		openform #1,39,2, "惩静风圈付胶农 (UNIT : MM)#", character, ok
+			addform #1,1,0, "Nth Mask = Drill + ?", print
+			addform #1,29,0, "⒀", print
+			addform #1,33,0, "", input, nth_to_mask_over$, 5
+		displayform #1
+		deleteform #1
+	end if
+end if
+nth_to_mask_over# = val(nth_to_mask_over$)
+
+;;== Nth mask 积己
+if nth_layer% <> 1000 then
+	for nth_mask_layer% = 1 to 2
+		if mask%(nth_mask_layer%) = 1000 and outer%(nth_mask_layer%) <> 1000 then
+			mask%(nth_mask_layer%) = blanklayer!
+			edit_layer@ mask%(nth_mask_layer%),2,2,4,1, mask$(nth_mask_layer%)
+		end if
+		if mask%(nth_mask_layer%) <> 1000 or outer%(nth_mask_layer%) <> 1000 then
+			setlayer@ nth_layer%
+			util_over_under@
+				set_over_under@ nth_layer%,mask%(nth_mask_layer%),nth_to_mask_over#,0,0
+			gen_selectall2@
+			back@
+
+			setlayer@ mask(nth_mask_layer%)
+			layer_alloff@ 1
+
+			opt_layer% = activelayer!
+			setlayer@ opt_layer%
+			layer_alloff@ 1
+
+			tmp_layer% = blanklayer!
+			edit_layer@ tmp_layer%,10,10,4,0,"tmp"
+			edit_move@
+				seteditdraw@ 0
+				edit_selectall2@
+				movetolayer@ tmp_layer%
+			back@
+			setlayer@ tmp_layer%
+			layer_alloff@ 1
+			util_remove_covered_data@
+				remove_covered_data_layer@ 0.002,0,0,0
+			back@
+			edit_move@
+				edit_selectall2@
+				movetolayer@ opt_layer%
+			back@
+			back@
+			setlayer@ opt_layer%
+			layer_alloff@ 1
+			edit_removelyr@ tmp_layer%
+			tmp_layer% = 1000
+		end if
+	next
+
+elseif nth_layer% = 1000 then
+	print_msg "Not Exist Nth Layer"
+	delay (1000)
+end if
+
+if auto_mode% = 0 then
+	spec_info_usage$ = "write"
+	spec_info_file$ = db_dir$ + model_name$ + "_working_spec"
+	kill working_spec_info_file$
+	!include "c:\act_60\scr(main)\specinfo_load_write.scr"
+end if
+
+view_SuppressGrphcs@ 0
+
+messege_2$ = "nth_mask completed"
+!include "c:\act_60\scr(main)\write_process_text.scr"

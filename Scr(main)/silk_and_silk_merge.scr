@@ -1,0 +1,268 @@
+;;== Silk width enlarge create
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\slave_or_master.scr"
+
+messege_1$ = "silk_and_silk_merge"
+messege_2$ = "silk_and_silk_merge start"
+!include "c:\act_60\scr(main)\write_process_text.scr"
+
+view_SuppressGrphcs@ 1
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\dbname.scr"
+!include "c:\act_60\scr(main)\cam_info_load.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+!include "c:\act_60\scr(main)\board_attrib.scr"
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+!include "c:\act_60\scr(main)\cam_info_create.scr"
+!include "c:\act_60\scr(main)\gnd_info_load.scr"
+!include "c:\act_60\scr(main)\gnd_info_create.scr"
+
+spec_info_usage$ = "load"
+spec_info_file$ = db_dir$ + model_name$ + "_working_spec"
+if fileexists (spec_info_file$) then
+	!include "c:\act_60\scr(main)\specinfo_load_write.scr"
+end if
+
+!include "c:\act_60\scr(main)\drill_dim.scr"
+if auto_mode% <> 1 then
+	if mask_to_silk_over$ = "" then mask_to_silk_over$ = "0.10"
+	if min_silk_width$ = "" then min_silk_width$ = "0.12"
+	if drill_to_silk_merge$ = "" then drill_to_silk_merge% = 0
+	if drill_to_silk_merge_over$ = "" then drill_to_silk_merge_over$ = "0.2"
+	if open_over_bit_size$ = "" then open_over_bit_size# = 0.55
+
+	openform #1,33,6, "실크 실크 머지 (UNIT : MM)#", character, ok
+		addform #1,1,0, "마스크 + ?", print
+		addform #1,18,0, "☞", print
+		addform #1,25,0, "", input, mask_to_silk_over$, 5
+
+		addform #1,1,2, "실크 최소폭", print
+		addform #1,18,2, "☞", print
+		addform #1,25,2, "", input, min_silk_width$, 5
+
+		addform #1,1,4, "드릴머지", check, drill_to_silk_merge%
+		addform #1,1,5, "드릴 (+ ? mm)", print
+		addform #1,18,5, "☞", print
+		addform #1,25,5, "", input, drill_to_silk_merge_over$, 5
+	displayform #1
+	deleteform #1
+
+	if (auto_mask_over$ = "") or (small_rect_m_over$ = "") then
+		if auto_mask_over$ = "" then auto_mask_over$ = "0.10"
+		if small_rect_m_over$ = "" then small_rect_m_over$ = "0.03"
+		openform #1,39,3, "Mask Size (UNIT : MM)#", character, ok
+			addform #1,1,0, "==== Mask option", print
+			addform #1,1,1, "Mask = PAD + ?", print
+			addform #1,29,1, "☞", print
+			addform #1,33,1, "", input, auto_mask_over$, 5
+			addform #1,1,2, "Small Rect Over#", print
+			addform #1,29,2, "☞", print
+			addform #1,33,2, "", input, small_rect_m_over$, 5
+		displayform #1
+		deleteform #1
+	end if
+	auto_mask_over# = val(auto_mask_over$)
+	small_rect_m_over# = val(small_rect_m_over$)
+end if
+
+if mask_to_silk_over$ <> "" then
+	mask_to_silk_over# = val(mask_to_silk_over$)
+end if
+if mask_to_silk_over$ = "" then
+	mask_to_silk_over$ = "0.1"
+	mask_to_silk_over# = 0.1
+end if
+
+if min_silk_width$ <> "" then
+	min_silk_width# = val(min_silk_width$)
+end if
+if min_silk_width$ = "" then
+	min_silk_width$ = "0.12"
+	min_silk_width# = 0.12
+end if
+
+if drill_to_silk_merge_over$ <> "" then
+	drill_to_silk_merge_over# = val(drill_to_silk_merge_over$)
+end if
+
+if drill_to_silk_merge_over$ = "" then
+	drill_to_silk_merge_over$ = "0.1"
+	drill_to_silk_merge_over# = 0.1
+end if
+
+min_silk_width_dcode% = blankdcode!
+edit_aperture@ min_silk_width_dcode%,1,min_silk_width#,min_silk_width#,min_silk_width_dcode%,""
+
+;;== Dcode 변경하기
+for layer% = 1 to 2
+	if silk%(layer%) <> 1000 then
+		setlayer@ silk%(layer%)
+		layer_alloff@ 1
+
+		report_save_file$ = temp_export_dir$ + model_name$ + "_dcode.rep"
+		kill report_save_file$
+		report_dcode_save@ -1,1,0,report_save_file$
+		if fileexists (report_save_file$) then
+			open report_save_file$ for input as #1
+				check_out% = 0
+				do
+					line input #1, input_data$
+					if input_data$ <> "" then
+						if instr(1, input_data$, "====") then
+							check_out% = 1
+						end if
+					end if
+				loop until check_out% = 1
+
+				check_out% = 0
+				do
+					print_msg "Analyze dcode"
+					line input #1, input_data$
+
+					if input_data$ <> "" then
+						if instr(1, input_data$, "====") then
+							check_out% = 1
+						elseif instr(1,input_data$, "Round") <> 0 then
+
+							if version! = 6.000000 then
+								temp$ = ltrim$(rtrim$(mid$(input_data$,34,8)))
+								dcode_sizex# = val(temp$)
+								dcode_number% = ltrim$(rtrim$(mid$(input_data$,9,5)))
+							else
+
+								temp$ = ltrim$(rtrim$(mid$(input_data$,41,10)))
+								dcode_sizex# = val(temp$)
+								dcode_number% = ltrim$(rtrim$(left$(input_data$,5)))
+							end if
+
+							if dcode_sizex# < min_silk_width# then
+								change_dcode@
+									setbydcode@ dcode_number%
+									seteditdraw@ 1
+									seteditflash@ 1
+									edit_selectall2@
+									edit_chgdcode@ min_silk_width_dcode%
+								back@
+							end if
+						end if
+					end if
+				loop until check_out%
+			close #1
+		end if
+	end if
+next
+
+;;== 실크 머지 생성
+for layer% = 1 to 2
+	s_mg% = 0
+	if silk%(layer%) <> 1000 then
+		if mask%(layer%) <> 1000 then
+			setlayer@ mask%(layer%)
+			layer_alloff@ 1
+			if silk_compo%(layer%, 1) = 1000 then
+				silk_compo%(layer%, 1) = blanklayer!
+				edit_layer@ silk_compo%(layer%, 1),0,0,4,1, silk_compo$(layer%, 1)
+			end if
+
+			util_over_under@
+				set_over_under@ mask%(layer%),silk_compo%(layer%,1),mask_to_silk_over#,0,0
+			gen_selectall2@
+			back@
+
+			s_mg% = 1
+
+		elseif mask%(layer%) = 1000 then
+			if silk_compo%(layer%, 1) = 1000 then
+				silk_compo%(layer%, 1) = blanklayer!
+				edit_layer@ silk_compo%(layer%, 1),0,0,4,1, silk_compo$(layer%, 1)
+			end if
+			if pth_layer% <> 1000 and via_merge% = 1 then
+				setlayer@ pth_layer%
+				layer_alloff@ 1
+				util_over_under@
+					set_over_under@ pth_layer%,silk_compo%(layer%, 1),mask_to_silk_over#,0,0
+				gen_selectall2@
+				back@
+			end if
+			if nth_layer% <> 1000 then
+				setlayer@ nth_layer%
+				layer_alloff@ 1
+				util_over_under@
+					set_over_under@ nth_layer%,silk_compo%(layer%, 1),mask_to_silk_over#,0,0
+				gen_selectall2@
+				back@
+			end if
+			s_mg% = 1
+		end if
+
+		if drill_to_silk_merge% = 1 and s_mg% = 1 then
+			!include "C:\ACT_60\Scr(main)\read_bit_info.scr"
+			over_drill_layer% = blanklayer!
+			edit_layer@ over_drill_layer%,15,15,4,1, "over_drill"
+
+			util_nced@
+			;;== Table reading
+			setlayer@ drill_layer%
+			layer_alloff@ 1
+
+			!include "C:\ACT_60\Scr(main)\read_bit_info.scr"
+			util_camed@
+
+			setlayer@ drill_layer%
+			layer_alloff@ 1
+
+			for bit% = 1 to drill_ref_max%
+				if drill_tsize#(bit%) < open_over_bit_size# then
+					setlayer@ drill_layer%
+					layer_alloff@ 1
+					edit_copy@
+						setbytoolref@ drill_ref%(bit%)
+						setbytabid@ ""
+						edit_selectall2@
+						setcoplayer@ over_drill_layer%,1
+					copy_to_layer@
+					back@
+				elseif drill_tsize#(bit%) >= open_over_bit_size# then
+					setlayer@ drill_layer%
+					layer_alloff@ 1
+					edit_copy@
+						setbytoolref@ drill_ref%(bit%)
+						setbytabid@ ""
+						edit_selectall2@
+						setcoplayer@ over_drill_layer%,1
+					copy_to_layer@
+					back@
+		 		end if
+			next
+
+			setlayer@ over_drill_layer%
+			layer_alloff@ 1
+			util_over_under@
+				set_over_under@ over_drill_layer%,silk_compo%(layer%,1), drill_to_silk_merge_over#,0,0
+				gen_selectall2@
+			back@
+			setlayer@ silk_compo%(layer%, 1)
+			layer_alloff@ 1
+			!include "c:\act_60\scr(main)\pad_optimize.scr"
+			edit_removelyr@ over_drill_layer%
+			over_drill_layer% = 1000
+		end if
+	end if
+next
+
+if auto_mode% = 0 then
+	spec_info_usage$ = "write"
+	spec_info_file$ = db_dir$ + model_name$ + "_working_spec"
+	kill working_spec_info_file$
+	!include "c:\act_60\scr(main)\specinfo_load_write.scr"
+end if
+
+macro_play "c:\act_60\scr(main)\layer_reorder.scr"
+textfullheight@ 1.2000
+textfitting@ 0
+
+view_SuppressGrphcs@ 0
+
+messege_2$ = "silk_and_silk_merge completed"
+!include "c:\act_60\scr(main)\write_process_text.scr"

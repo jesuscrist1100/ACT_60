@@ -1,0 +1,63 @@
+open input_file$ for input as #1
+	exit% = 0
+	do
+		line input #1, input_data$
+		if input_data$ = "+--------+--------+----------+----------+--------+--------+--------+-----------+" then
+			exit% = 1
+		end if
+	loop until(exit% = 1)
+
+	exit% = 0
+	do
+		line input #1, input_data$
+		if input_data$ <> "" then
+			if (instr(1,input_data$,"D") <> 0) then
+				dcode% = 1000
+				dcode_start% = instr(1,input_data$,"D") + 1
+				dcode_end% = dcode_start% + 2
+				be% = 3
+				dcode$ = mid$(input_data$, dcode_start%, be%)
+				dcode% = dcode$
+
+				shape% = 1000
+				if instr(1,input_data$,"‰~Œ`") <> 0 then
+					shape% = 1
+				end if
+
+				temp% = instr(1, input_data$, "D")
+				for i% = 1 to 3
+					temp% = instr(temp% + 1, input_data$, "|") + 1
+					if i% = 2 then x_size_start% = temp%
+					if i% = 3 then x_size_end% = temp% - 1
+				next
+				be% = x_size_end% - x_size_start%
+				x_size$ = mid$(input_data$, x_size_start%, be%)
+				x_size$ = ltrim$(rtrim$(x_size$))
+				x_size# = val(x_size$)
+
+				for i% = 1 to 2
+					temp% = instr(temp% + 1, input_data$, "|") + 1
+					if i% = 1 then y_size_start% = temp%
+					if i% = 2 then y_size_end% = temp% - 1
+				next
+				be% = y_size_end% - y_size_start%
+				y_size$ = mid$(input_data$, y_size_start%, be%)
+				y_size$ = ltrim$(rtrim$(y_size$))
+				y_size# = val(y_size$)
+
+				if dcode% <> 1000 then
+					if shape% = 1 then
+						edit_aperture@ dcode%,shape%,x_size#,x_size#,dcode%,""
+					end if
+				end if
+			end if
+			if input_data$ = "================================================================================" then
+				exit% = 1
+			end if
+		end if
+	loop until (exit% = 1)
+close #1
+
+print_msg "CR-3000 Jepan Aperture Input Done"
+delay (500)
+close_msg

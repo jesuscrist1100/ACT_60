@@ -1,0 +1,18 @@
+NAME  PCAD2
+FILE_EXTENSION apr
+
+VERSION 1
+header 3
+delimiter ( )
+UNIT MILS
+
+# Shape definitions
+S_ROUND             ROUND
+S_SQUARE            SQUARE
+S_RECTANGLE         RECTANG
+S_THERMAL           THERMAL  
+# Line formats:
+FMT_ROUND       $skip  $dcode  $shape  $xsize  $ysize  $skipe
+FMT_SQUARE      $skip  $dcode  $shape  $xsize  $ysize  $skipe
+FMT_RECTANGLE   $skip  $dcode  $shape  $xsize  $ysize  $skipe
+FMT_THERMAL     $skip  $dcode  $shape  $xsize  $ysize  $skipe                        

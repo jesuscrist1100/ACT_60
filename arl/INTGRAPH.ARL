@@ -1,0 +1,16 @@
+NAME INTERGRAPH
+FILE_EXTENSION acf
+
+VERSION 1
+IGNORE_CHAR X
+UNIT MIL
+
+# Shape definitions:
+S_ROUND		Round
+S_RECTANGLE	Square
+
+# Line formats:
+FMT_SKIPUNTIL +0 
+FMT_ROUND	position $apid $skip $skip $xsize $shape $skipe
+FMT_ROUND	position $apid $skip $skip $xsize $skip  $shape $skipe
+FMT_RECTANGLE	position $apid $skip $skip $xsize $ysize $shape $skipe

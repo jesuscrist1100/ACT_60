@@ -1,0 +1,49 @@
+;;== read_ocr_change_text
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\dbname.scr"
+
+text_height$ = "1.0"
+text_angle$ = "0"
+text_xscale$ = "1.0"
+text_mirror$ = "0"
+
+openform #1,30,4, "변경 할 텍스트의 속성", character, ok
+	addform #1,1,0, "텍스트 높이# ☞", print
+	addform #1,22,0, "", input, text_height$, 5
+	addform #1,1,1, "텍스트 각도# ☞", print
+	addform #1,22,1, "", input, text_angle$, 5
+	addform #1,1,2, "텍스트스케일# ☞", print
+	addform #1,22,2, "", input, text_xscale$, 5
+	addform #1,1,3, "텍스트 미러(0,1) ☞", print
+	addform #1,22,3, "", input, text_angle$, 5
+displayform #1
+deleteform #1
+
+text_height# = val(text_height$)
+text_angle# = val(text_angle$)
+text_xscale# = val(text_xscale$)
+text_mirror% = val(text_mirror$)
+
+execute_file$ = "C:\ACT_60\Tools\read_text_ocr.exe"
+execute_file$ = execute_file$ + " "
+execute_file$ = execute_file$ + quote! + model_name$ + quote!
+execute_file$ = execute_file$ + " "
+execute_file$ = execute_file$ + "-" + text_height$
+execute_file$ = execute_file$ + " "
+execute_file$ = execute_file$ + "-" + text_angle$
+execute_file$ = execute_file$ + " "
+execute_file$ = execute_file$ + "-" + text_xscale$
+execute_file$ = execute_file$ + " "
+execute_file$ = execute_file$ + "-" + text_mirror$
+wincall execute_file$
+
+execute_file$ = "C:\ACT_60\Tools\text_edit.exe"
+execute_file$ = execute_file$ + " "
+execute_file$ = execute_file$ + "#" + model_name$
+execute_file$ = execute_file$ + "#" + text_height$
+execute_file$ = execute_file$ + "#" + text_angle$
+execute_file$ = execute_file$ + "#" + text_xscale$
+execute_file$ = execute_file$ + "#" + text_mirror$
+wincall execute_file$
+

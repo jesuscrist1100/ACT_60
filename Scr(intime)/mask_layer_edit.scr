@@ -1,0 +1,141 @@
+;;== Mask layer edit
+  for i% = 1 to 2
+    if mask%(i%) <> 1000 then
+      i$ = i%
+      setlayer@ mask_thiev%
+      layer_alloff@ 1
+      edit_copy@
+      edit_selectall2@
+      setcoplayer@ mask%(i%),1
+      copy_to_layer@
+      back@
+      setlayer@ mask%(i%)
+      layer_alloff@ 1
+
+;;== Adding text
+      txtld2$ = model_name$
+      txtlu1$ = "X<" + stretch_maskx$ + ">"
+      txtlu2$ = "Y<" + stretch_masky$ + ">"
+      if i% = 1 then
+        txtld1$ = tool_no$ + "," + layer_max$ + "-" + i$ + "CSM"
+      elseif i% = 2 then
+        txtld1$ = tool_no$ + "," + layer_max$ + "-" + layer_max$ + "SSM"
+      end if
+      txtlu3$ = "<" + panel_xsize$ + "X" + panel_ysize$ + ">"
+      txtlu4$ = "[INTIME] " + date$
+
+      mirror_state% = mask_mirror_state%(i%)
+      text_font$ = "roman.efn"; text_height# = 2.5; text_fitting% = 0; text_mirror% = mirror_state%
+      !include "c:\act_60\scr(main)\text_setting.scr"
+
+      setdcode@ apptext_dcode%
+      update_dcodebar@
+      add_text@
+        addtext@ txtpos_xl1#,txtpos_yld1#,txtpos_xl1#,txtpos_yld2#,txtld1$
+        addtext@ txtpos_xl2#,txtpos_yld1#,txtpos_xl2#,txtpos_yld2#,txtld2$
+        addtext@ txtpos_xl1#,txtpos_ylu1#,txtpos_xl1#,txtpos_ylu2#,txtlu1$
+        addtext@ txtpos_xl2#,txtpos_ylu1#,txtpos_xl2#,txtpos_ylu2#,txtlu2$
+        addtext@ txtpos_xl1#,txtpos_ylu3#,txtpos_xl1#,txtpos_ylu4#,txtlu3$
+        addtext@ txtpos_xl2#,txtpos_ylu3#,txtpos_xl2#,txtpos_ylu4#,txtlu4$
+      back@
+
+;;== Adding guide
+      setdcode@ p_area_dcode%
+      update_dcodebar@
+      add_flash@
+        axy@ 0,0
+        axy@ 0,panel_ysize#
+        axy@ panel_xsize#,panel_ysize#
+        axy@ panel_xsize#,0
+      back@
+      setdcode@ print_dcode%
+      update_dcodebar@
+      add_flash@
+        axy@ print_x1#,print_y1#
+        axy@ print_x2#,print_y1#
+        axy@ print_x1#,print_y2#
+        axy@ print_x3#,print_y2#
+      back@
+      setdcode@ punch_dcode%
+      update_dcodebar@
+      add_flash@
+        axy@ punchdu_x1#,punchdu_y1#
+        axy@ punchdu_x2#,punchdu_y1#
+        axy@ punchdu_x3#,punchdu_y1#
+        axy@ punchdu_x4#,punchdu_y1#
+        axy@ punchdu_x1#,punchdu_y2#
+        axy@ punchdu_x2#,punchdu_y2#
+        axy@ punchdu_x5#,punchdu_y2#
+        axy@ punchdu_x6#,punchdu_y2#
+        axy@ punchdu_x7#,punchdu_y2#
+        axy@ punchlr_x1#,punchlr_y1#
+        axy@ punchlr_x1#,punchlr_y2#
+        axy@ punchlr_x1#,punchlr_y3#
+        axy@ punchlr_x1#,punchlr_y4#
+        axy@ punchlr_x2#,punchlr_y1#
+        axy@ punchlr_x2#,punchlr_y2#
+        axy@ punchlr_x2#,punchlr_y5#
+        axy@ punchlr_x2#,punchlr_y6#
+      back@
+
+      if surface_treatment% <> 1 then
+;;== 좌우선
+        setdcode@ elec_mask%
+        update_dcodebar@
+        add_line@
+          axy@ elec_mask_lr_x1#,elec_pad_lr_y1#
+          axy@ elec_mask_lr_x1#,elec_pad_lr_y2#
+        back@
+          axy@ elec_mask_lr_x2#,elec_pad_lr_y1#
+          axy@ elec_mask_lr_x2#,elec_pad_lr_y2#
+        back@
+          axy@ elec_mask_lr_x1#,elec_pad_lr_y3#
+          axy@ elec_mask_lr_x1#,elec_pad_lr_y4#
+        back@
+          axy@ elec_mask_lr_x2#,elec_pad_lr_y3#
+          axy@ elec_mask_lr_x2#,elec_pad_lr_y4#
+        back@
+
+;;== 상하선
+        setdcode@ elec_mask%
+        update_dcodebar@
+        add_line@
+          axy@ elec_pad_du_x1#,elec_mask_du_y1#
+          axy@ elec_pad_du_x2#,elec_mask_du_y1#
+        back@
+          axy@ elec_pad_du_x3#,elec_mask_du_y1#
+          axy@ elec_pad_du_x4#,elec_mask_du_y1#
+        back@
+          axy@ elec_pad_du_x1#,elec_mask_du_y2#
+          axy@ elec_pad_du_x2#,elec_mask_du_y2#
+        back@
+          axy@ elec_pad_du_x3#,elec_mask_du_y2#
+          axy@ elec_pad_du_x4#,elec_mask_du_y2#
+        back@
+      end if
+
+      if drill_layer% <> 1000 then
+        setdcode@ check_hole_d%
+        update_dcodebar@
+        add_flash@
+          for check% = 1 to drill_ref_max%
+            y# = check_hole_y# + (5 * (check% - 1))
+            axy@ check_hole_x#,y#
+          next
+        back@
+      end if
+      setdcode@ ar_check_m_dcode%
+      update_dcodebar@
+      add_flash@
+        axy@ ar_check_x1#,ar_check_y1#
+        axy@ ar_check_x1#,ar_check_yy1#
+        axy@ ar_check_x2#,ar_check_yy1#
+        axy@ ar_check_x1#,ar_check_y2#
+        axy@ ar_check_x1#,ar_check_yy2#
+        axy@ ar_check_x2#,ar_check_yy2#
+      back@
+    end if
+  next
+  edit_removelyr@ mask_thiev%
+
+;;== End of Mask layer edit

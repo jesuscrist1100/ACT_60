@@ -1,0 +1,26 @@
+NAME spider
+FILE_EXTENSION apr
+
+UNIT MILS
+VERSION 1
+
+# Shape definitions
+S_ROUND             R
+S_SQUARE            S
+S_RECTANGLE         E
+S_TARGET           	T
+S_THERMAL           H
+S_DONUT             D
+S_OCTAGON           O
+S_OBLONG            B
+
+# Line formats:
+FMT_SKIPUNTIL +1 D-CODE $skipe
+FMT_ROUND      $dcode  $xsize  $ysize $shape  $skipe
+FMT_SQUARE     $dcode  $xsize  $ysize $shape  $skipe
+FMT_RECTANGLE  $dcode  $xsize  $ysize $shape  $skipe
+FMT_TARGET     $dcode  $od     $id    $shape  $skipe
+FMT_THERMAL    $dcode  $od     $id    $shape  $skipe
+FMT_DONUT      $dcode  $od     $id    $shape  $skipe
+FMT_OCTAGON    $dcode  $xsize  $ysize $shape  $skipe
+FMT_OBLONG     $dcode  $xsize  $ysize $shape  $skipe

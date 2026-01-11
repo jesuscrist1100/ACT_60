@@ -1,0 +1,29 @@
+;;== Drill information
+	dim merged_tool%(1 to drill_tool_max%)
+	for i% = 1 to drill_tool_max%
+		merged_tool%(i%) = 1000
+	next
+
+	if layer_max% < 3 then
+		start_tt% = 2
+	elseif layer_max% > 3 then
+		start_tt% = 3
+	end if
+
+	size# = 10
+	size$ = size#
+	for i% = 2 to drill_ref_max% - 4
+		if (zzz$ = "0") or (zzz$ = "2") then
+			if drill_tsize#(i%) - size# = 0.001 then
+				merged_tool%(i%) = 1
+				print_msg "Merge Tool Exist"
+				delay (1000)
+			end if
+		end if
+		size# = drill_tsize#(i%)
+		size$ = size#
+		zzz$ = mid$ (size$,5,1)
+	next
+	close_msg
+
+;;== End of Drill information

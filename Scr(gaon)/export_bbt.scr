@@ -1,0 +1,173 @@
+;;== Export bbt
+;;== Reading database information
+!include "c:\act_60\scr(main)\company_file_load.scr"
+if panel_work% = 0 then
+	!include "c:\act_60\scr(main)\dbname.scr"
+elseif panel_work% = 1 then
+	!include "c:\act_60\scr(main)\pnl_dbname.scr"
+end if
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\day.scr"
+!include "c:\act_60\scr(main)\cam_info_load.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+!include "c:\act_60\scr(main)\board_attrib.scr"
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+!include "c:\act_60\scr(main)\cam_info_create.scr"
+!include "c:\act_60\scr(main)\gnd_info_load.scr"
+!include "c:\act_60\scr(main)\gnd_info_create.scr"
+
+if metal_export% = 1 then
+	bbt_export_dir$ = db_dir$ + model_name$ + "(METAL)\"
+	mkdir bbt_export_dir$
+elseif metal_export% = 0 then
+	bbt_export_dir$ = db_dir$ + model_name$ + "(BBT)\"
+	mkdir bbt_export_dir$
+end if
+
+;;== Custom crush
+layer_alloff@ 0
+explode_part@
+	set_polyraster_filter@ 0
+	set_polyvector_filter@ 0
+	set_polyoutline_filter@ 0
+	edit_selectall2@
+	explode_FillCustPoly@ -1
+back@
+layer_alloff@ 1
+
+;;== Drill export
+!include "c:\act_60\scr(main)\setup.scr"
+
+;;== Through drill
+if drill_layer% <> 1000 then
+	setup_fmtunit@ 1,1
+	setup_fmtdigits@ 1,3,3
+	setup_fmtzero@ 1,0
+
+	export_name$ = bbt_export_dir$ + model_name$ + ".drl"
+	drill_out@ drill_layer%,export_name$
+end if
+
+;;== fdrill
+if fdrill_layer% <> 1000 then
+	setup_fmtunit@ 1,1
+	setup_fmtdigits@ 1,3,3
+	setup_fmtzero@ 1,0
+
+	export_name$ = bbt_export_dir$ + model_name$ + " 1DRILL.drl"
+	drill_out@ fdrill_layer%,export_name$
+end if
+
+;;== sdrill
+if sdrill_layer% <> 1000 then
+	setup_fmtunit@ 1,1
+	setup_fmtdigits@ 1,3,3
+	setup_fmtzero@ 1,0
+
+	export_name$ = bbt_export_dir$ + model_name$ + " 2DRILL.drl"
+	drill_out@ sdrill_layer%,export_name$
+end if
+
+;;== Gerber data Export
+setup_fmtunit@ 0,1
+setup_fmtdigits@ 0,3,6
+setup_fmtmode@ 0,0
+setup_fmtzero@ 0,0
+
+;;== composite
+!include "c:\act_60\scr(main)\composite.scr"
+
+com_counter% = 0
+;;== Inner layer
+if layer_max% > 3 then
+	for i% = inn_layer_min% to inn_layer_max%
+		export$ = bbt_export_dir$ + inner$(i%)
+		exportgbrfile@ inner%(i%),com_counter%,export$
+		setcompo@ com_counter%
+		com_counter% = com_counter% + 1
+	next
+end if
+
+;;== outer layer
+for i% = 1 to 2
+	if outer%(i%) <> 1000 then
+		export$ = bbt_export_dir$ + outer$(i%)
+		exportgbrfile@ outer%(i%),com_counter%,export$
+		setcompo@ com_counter%
+		com_counter% = com_counter% + 1
+	end if
+next
+
+;;== psr layer
+for i% = 1 to 2
+	if psr%(i%) <> 1000 then
+		export$ = bbt_export_dir$ + psr$(i%)
+		exportgbrfile@ psr%(i%),com_counter%,export$
+		setcompo@ com_counter%
+		com_counter% = com_counter% + 1
+	end if
+next
+
+;;== Mask layer
+for i% = 1 to 2
+	if mask%(i%) <> 1000 then
+		export$ = bbt_export_dir$ + mask$(i%)
+		exportgbrfile@ mask%(i%),com_counter%,export$
+		setcompo@ com_counter%
+		com_counter% = com_counter% + 1
+	end if
+next
+
+;;== Silk layer
+for i% = 1 to 2
+	if silk%(i%) <> 1000 then
+		export$ = bbt_export_dir$ + silk$(i%)
+		exportgbrfile@ silk%(i%),com_counter%,export$
+		setcompo@ com_counter%
+		com_counter% = com_counter% + 1
+	end if
+next
+
+;;== out layer
+export$ = bbt_export_dir$ + out_layer$
+exportgbrfile@ out_layer%,-1,export$
+setcompo@ com_counter%
+com_counter% = com_counter% + 1
+
+;;== border layer
+if border_layer% <> 1000 then
+	export$ = bbt_export_dir$ + border_layer$
+	exportgbrfile@ border_layer%,-1,export$
+	setcompo@ com_counter%
+	com_counter% = com_counter% + 1
+end if
+
+;;== 1st-rou layer
+if f_out_layer% <> 1000 then
+	export$ = bbt_export_dir$ + f_out_layer$
+	exportgbrfile@ f_out_layer%,-1,export$
+	setcompo@ com_counter%
+	com_counter% = com_counter% + 1
+end if
+
+;;== add_slot layer
+if add_slot_layer% <> 1000 then
+	export$ = bbt_export_dir$ + add_slot_layer$
+	exportgbrfile@ add_slot_layer%,-1,export$
+	setcompo@ com_counter%
+	com_counter% = com_counter% + 1
+end if
+
+;;== resume setting
+!include "c:\act_60\scr(main)\setup.scr"
+setup_fmtunit@ 1,1
+setup_fmtdigits@ 1,3,3
+setup_fmtzero@ 1,0
+if export_bbt% <> 1000 then
+	print "Export Metal Data Done"
+else
+	print_msg "Export Metal Data Done"
+	delay (500)
+	close_msg
+end if

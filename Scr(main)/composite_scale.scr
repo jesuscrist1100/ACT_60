@@ -1,0 +1,47 @@
+;;== Composite Scale
+layer_renumber@
+
+;;== Input scale
+stretch_corex$ = "100.000"
+stretch_corey$ = "100.000"
+openform #1,31,3, "Scale Input", character, ok
+addform #1,1,1, "X scale", print
+	addform #1,21,1, "", Input, stretch_corex$, 7
+	addform #1,1,2, "Y scale", print
+	addform #1,21,2, "", Input, stretch_corey$, 7
+displayform #1
+deleteform #1
+
+stretch_corex# = val(stretch_corex$)
+stretch_corey# = val(stretch_corey$)
+scale_corexfactor# = stretch_corex# * 1000000
+scale_coreyfactor# = stretch_corey# * 1000000
+scale_x# = scale_corexfactor#
+scale_y# = scale_coreyfactor#
+
+for i% = 0 to highestlayer!
+	if (scale_x# <> 100000000) or (scale_y# <> 100000000) then
+		setlayer@ i%
+		layer_alloff@ 1
+		temp_layer% = blanklayer!
+		edit_layer@ temp_layer%,1,5,6,1,"temp"
+		edit_scale@ i%,temp_layer%,scale_x#,scale_y#
+		layer_alloff@ 1
+		edit_delete@
+			seteditcmp@ 1
+			seteditvia@ 1
+			edit_selectall2@
+		delete_edits@ 4,1
+		setlayer@ temp_layer%
+		layer_alloff@ 1
+		edit_copy@
+		edit_selectall2@
+			setcoplayer@ i%,1
+			copy_to_layer@
+		back@
+		back@
+		setlayer@ i%
+		edit_removelyr@ temp_layer%
+		temp_layer% = 1000
+	end if
+next

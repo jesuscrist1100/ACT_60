@@ -1,0 +1,43 @@
+;;== Diff_coordinate
+messege_1$ = "auto_mask"
+messege_2$ = "원본마스크에 없는 마스크 검사"
+!include "c:\act_60\scr(main)\write_process_text.scr"
+
+messege_2$ = "좌표 추출"
+!include "c:\act_60\scr(main)\write_process_text.scr"
+
+temp_layer% = blanklayer!
+edit_layer@ temp_layer%,2,2,4,1, "temp"
+
+setlayer@ org_mask%(layer%)
+layer_alloff@ 1
+edit_copy@
+	seteditdraw@ 1
+	seteditflash@ 0
+	edit_selectall2@
+	setcoplayer@ temp_layer%,1
+copy_to_layer@
+back@
+
+setlayer@ temp_layer%
+layer_alloff@ 1
+
+if layerblank! = 1 then
+	setlayer@ org_mask%(layer%)
+	edit_removelyr@ temp_layer%
+else
+
+
+
+
+;;== gerber_file$ 좌표 얻기
+diff_file$ = temp_export_dir$ + model_name$ + ".diff"
+!include "c:\act_60\scr(main)\setup.scr"
+setup_fmtunit@ 0,1
+setup_fmtdigits@ 0,3,6
+setup_fmtmode@ 0,0
+setup_fmtzero@ 0,2
+exportgbrfile@ coordinate_layer%,-1,gerber_file$
+
+!include "c:\act_60\scr(main)\input_gerber.scr"
+

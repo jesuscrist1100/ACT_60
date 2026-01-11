@@ -1,0 +1,19 @@
+NAME  PADS_2M
+FILE_EXTENSION rep
+
+HEADER 9
+VERSION 1
+UNIT MM
+NPIGNORE_CHAR 45
+
+# Shape definitions
+S_ROUND             1
+S_SQUARE            2
+
+# Line formats:
+FMT_SKIP       SYMBOL   $skipe
+FMT_SKIP       POSITION $skipe
+FMT_ROUND      $dcode  $xsize  $shape  $skipe
+FMT_SQUARE     $dcode  $xsize  $shape  $skipe
+# FMT_CUSTOM     $dcode  $xsize  3
+

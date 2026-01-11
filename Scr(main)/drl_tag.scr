@@ -1,0 +1,815 @@
+;;== drl_tag
+if drl_tag_dim% = 0 then
+	if company_name$ = "dmt" then
+		pth_tag$ = "00"
+		pth_tag_plus# = 0.0000
+
+		nth_tag$ = "10"
+		nth_tag_plus# = 0.0010
+
+		pth_slot_tag$ = "20"
+		pth_slot_tag_plus# = 0.0020
+
+		nth_slot_tag$ = "30"
+		nth_slot_tag_plus# = 0.0030
+
+		pth_short_slot_tag$ = "40"
+		pth_short_slot_tag_plus# = 0.0040
+
+		nth_short_slot_tag$ = "50"
+		nth_short_slot_tag_plus# = 0.0050
+
+		v_cut_tag$ = "02"
+		v_cut_tag_plus# = 0.0002
+
+		not_correct_bit_tag$ = "00"
+		not_correct_bit_tag_plus# = 0.0000
+
+		hpl_tag$ = "60"
+		hpl_tag_plus# = 0.0060
+
+		closet_tag$ = "00"
+		closet_tag_plus# = 0.0000
+
+		;;== 1 비트 보정 함, 2 보정 안함
+		plus_bit% = 1
+
+		pth_hole_plus# = 0.1000
+		nth_hole_plus# = 0.0500
+		hpl_hole_plus# = 0.0000
+		pth_slot_hole_plus# = 0.1000
+		nth_slot_hole_plus# = 0.0500
+		pth_short_slot_hole_plus# = 0.1000
+		nth_short_slot_hole_plus# = 0.0500
+
+		layer_name_ucase_or_lcase% = 0
+		seperate_char$ = "."
+
+		early_mask_play% = 0
+
+		;;== 실제 스크러치 값을 넣어 준다. -0.2로 외형선에 들어감
+		v_cut_line_dcode$ = "0.60"
+		v_cut_line_dcode# = 0.60
+
+		annular_ring$ = "0.30"
+		annular_ring# = val(annular_ring$)
+		bvh_annular_ring$ = "0.20"
+		bvh_annular_ring# = val(bvh_annular_ring$)
+		ivh_annular_ring$ = "0.25"
+		ivh_annular_ring# = val(ivh_annular_ring$)
+		signal_nth_merge_plus$ = "0.30"
+		signal_nth_merge_plus# = val(signal_nth_merge_plus$)
+		gnd_pth_merge_plus$ = "0.50"
+		gnd_pth_merge_plus# = val(gnd_pth_merge_plus$)
+		gnd_nth_merge_plus$ = "0.35"
+		gnd_nth_merge_plus# = val(gnd_nth_merge_plus$)
+		signal_out_merge_plus$ = "0.20"
+		signal_out_merge_plus# = val(signal_out_merge_plus$)
+		gnd_out_merge_plus$ = "0.40"
+		gnd_out_merge_plus# = val(gnd_out_merge_plus$)
+		use_02_inner_ann% = 1
+
+		;;== (1. drill*2 + 0.05) (2. drill + via_annularring#)
+		via_annularring# = 0.3
+		via_annularring_method% = 2
+
+		border_to_clearence# = 0.7
+
+		pth_nc_2_rt% = 0
+		nc_2_rt_create_min# = 6.01
+		pth_nc_2_rt_create_min# = 6.01
+		nc_2_rt_center_hole# = 1.7000
+
+		;;== 0 : 안넣음, 1:top mask만 넣음, 2:양면 마스크에 넣음
+		insert_outline_to_mask_method% = 0
+
+		xgap$ = "2"
+		xgap# = val(xgap$)
+		ygap$ = "2"
+		ygap# = val(ygap$)
+		pcb_xea$ = "2"
+		pcb_xea% = val(pcb_xea$)
+		pcb_yea$ = "2"
+		pcb_yea% = val(pcb_yea$)
+
+		;;== 1. current layer 2. all layer
+		netlist_extract_mode% = 2
+
+		;;== 1. tool_sort regular 2. tool_sort automible(각홀 뒤로)
+		tool_sort_method% = 1
+
+		;;== 1. 02D-모델명 2. 모델명-02D 3, 모델명으로 판넬사용
+		pnl_dbname_type% = 1
+
+		;;== 배열시 1. 외형선만 복사 2. 데이터도 모두 복사
+		array_copy_type% = 1
+
+		;;== (0. 1,2,3,4) (1. co, so) (2. TOP, BOT) (3. comp, sold)
+		layer_name_type% = 0
+
+		film_gap# = 1
+
+		;;== mask sliver gap 0. (mask_to_mask_cut_size# - auto_mask_over# + 0.05) 1. 무조건
+		mask_sliver_gap_method% = 0
+
+		;;== change_nth_mask 0. 원본 유지 1. drill + nth_to_mask_over#
+		change_nth_mask% = 0
+
+		;; 인식마크 border 에 복사
+		copy_fiducial_to_border% = 0
+
+	elseif company_name$ = "intime" then
+		pth_tag$ = "00"
+		pth_tag_plus# = 0.0000
+
+		nth_tag$ = "10"
+		nth_tag_plus# = 0.0010
+
+		pth_slot_tag$ = "20"
+		pth_slot_tag_plus# = 0.0020
+
+		nth_slot_tag$ = "30"
+		nth_slot_tag_plus# = 0.0030
+
+		pth_short_slot_tag$ = "40"
+		pth_short_slot_tag_plus# = 0.0040
+
+		nth_short_slot_tag$ = "50"
+		nth_short_slot_tag_plus# = 0.0050
+
+		v_cut_tag$ = "10"
+		v_cut_tag_plus# = 0.0010
+
+		not_correct_bit_tag$ = "00"
+		not_correct_bit_tag_plus# = 0.0000
+
+		hpl_tag$ = "60"
+		hpl_tag_plus# = 0.0060
+
+		closet_tag$ = "00"
+		closet_tag_plus# = 0.0000
+
+		;;== 1 비트 보정 함, 2 보정 안함
+		plus_bit% = 1
+
+		pth_hole_plus# = 0.1000
+		nth_hole_plus# = 0.0500
+		hpl_hole_plus# = 0.0000
+		pth_slot_hole_plus# = 0.1000
+		nth_slot_hole_plus# = 0.0500
+		pth_short_slot_hole_plus# = 0.1000
+		nth_short_slot_hole_plus# = 0.0500
+
+		layer_name_ucase_or_lcase% = 0
+		seperate_char$ = "."
+
+		early_mask_play% = 0
+
+		;;== 실제 스크러치 값을 넣어 준다. -0.2로 외형선에 들어감
+		v_cut_line_dcode$ = "0.60"
+		v_cut_line_dcode# = 0.60
+
+		annular_ring$ = "0.30"
+		annular_ring# = val(annular_ring$)
+		bvh_annular_ring$ = "0.20"
+		bvh_annular_ring# = val(bvh_annular_ring$)
+		ivh_annular_ring$ = "0.25"
+		ivh_annular_ring# = val(ivh_annular_ring$)
+		signal_nth_merge_plus$ = "0.30"
+		signal_nth_merge_plus# = val(signal_nth_merge_plus$)
+		gnd_pth_merge_plus$ = "0.50"
+		gnd_pth_merge_plus# = val(gnd_pth_merge_plus$)
+		gnd_nth_merge_plus$ = "0.35"
+		gnd_nth_merge_plus# = val(gnd_nth_merge_plus$)
+		signal_out_merge_plus$ = "0.20"
+		signal_out_merge_plus# = val(signal_out_merge_plus$)
+		gnd_out_merge_plus$ = "0.40"
+		gnd_out_merge_plus# = val(gnd_out_merge_plus$)
+		use_02_inner_ann% = 1
+
+		;;== (1. drill*2 + 0.05) (2. drill + via_annularring#)
+		via_annularring# = 0.3
+		via_annularring_method% = 2
+
+		border_to_clearence# = 0.7
+
+		nc_2_rt_create_min# = 6.01
+		pth_nc_2_rt% = 1
+		pth_nc_2_rt_create_min# = 6.01
+		nc_2_rt_center_hole# = 1.7000
+
+		;;== 0 : 안넣음, 1:top mask만 넣음, 2:양면 마스크에 넣음
+		insert_outline_to_mask_method% = 0
+
+		xgap$ = "2"
+		xgap# = val(xgap$)
+		ygap$ = "2"
+		ygap# = val(ygap$)
+		pcb_xea$ = "2"
+		pcb_xea% = val(pcb_xea$)
+		pcb_yea$ = "2"
+		pcb_yea% = val(pcb_yea$)
+
+		;;== 1. current layer 2. all layer
+		netlist_extract_mode% = 2
+
+		;;== 1. tool_sort regular 2. tool_sort automible(각홀 뒤로)
+		tool_sort_method% = 2
+
+		;;== 1. 02D-모델명 2. 모델명-02D 3, 모델명으로 판넬사용
+		pnl_dbname_type% = 1
+
+		;;== 배열시 1. 외형선만 복사 2. 데이터도 모두 복사
+		array_copy_type% = 1
+
+		;;== (0. 1,2,3,4) (1. co, so) (2. TOP, BOT) (3. comp, sold)
+		layer_name_type% = 0
+
+		film_gap# = 1
+
+		;;== mask sliver gap 0. (mask_to_mask_cut_size# - auto_mask_over# + 0.05) 1. 무조건
+		mask_sliver_gap_method% = 0
+
+		;;== change_nth_mask 0. 원본 유지 1. drill + nth_to_mask_over#
+		change_nth_mask% = 0
+
+		;; 인식마크 border 에 복사
+		copy_fiducial_to_border% = 0
+
+	elseif company_name$ = "gaon" then
+		pth_tag$ = "00"
+		pth_tag_plus# = 0.0000
+		nth_tag$ = "10"
+		nth_tag_plus# = 0.0010
+
+		pth_slot_tag$ = "20"
+		pth_slot_tag_plus# = 0.0020
+		nth_slot_tag$ = "30"
+		nth_slot_tag_plus# = 0.0030
+
+		pth_short_slot_tag$ = "20"
+		pth_short_slot_tag_plus# = 0.0020
+		nth_short_slot_tag$ = "30"
+		nth_short_slot_tag_plus# = 0.0030
+
+		v_cut_tag$ = "10"
+		v_cut_tag_plus# = 0.0010
+		not_correct_bit_tag$ = "00"
+		not_correct_bit_tag_plus# = 0.0000
+		hpl_tag$ = "60"
+		hpl_tag_plus# = 0.0060
+		closet_tag$ = "00"
+		closet_tag_plus# = 0.0000
+
+		;;== 1 비트 보정 함, 2 보정 안함
+		plus_bit% = 1
+
+		pth_hole_plus# = 0.1000
+		nth_hole_plus# = 0.0500
+		hpl_hole_plus# = 0.0000
+		pth_slot_hole_plus# = 0.1000
+		nth_slot_hole_plus# = 0.0500
+		pth_short_slot_hole_plus# = 0.1000
+		nth_short_slot_hole_plus# = 0.0500
+
+		layer_name_ucase_or_lcase% = 1
+		seperate_char$ = "-"
+		early_mask_play% = 0
+
+		;;== 실제 스크러치 값을 넣어 준다. -0.2로 외형선에 들어감
+		v_cut_line_dcode$ = "0.60"
+		v_cut_line_dcode# = 0.60
+
+		annular_ring$ = "0.40"
+		annular_ring# = val(annular_ring$)
+		bvh_annular_ring$ = "0.20"
+		bvh_annular_ring# = val(bvh_annular_ring$)
+		ivh_annular_ring$ = "0.25"
+		ivh_annular_ring# = val(ivh_annular_ring$)
+		signal_nth_merge_plus$ = "0.40"
+		signal_nth_merge_plus# = val(signal_nth_merge_plus$)
+		gnd_pth_merge_plus$ = "0.50"
+		gnd_pth_merge_plus# = val(gnd_pth_merge_plus$)
+		gnd_nth_merge_plus$ = "0.35"
+		gnd_nth_merge_plus# = val(gnd_nth_merge_plus$)
+		signal_out_merge_plus$ = "0.20"
+		signal_out_merge_plus# = val(signal_out_merge_plus$)
+		gnd_out_merge_plus$ = "0.40"
+		gnd_out_merge_plus# = val(gnd_out_merge_plus$)
+		use_02_inner_ann% = 1
+
+		;;== (1. drill*2 + 0.05) (2. drill + via_annularring#)
+		via_annularring# = 0.25
+		via_annularring_method% = 1
+
+		border_to_clearence# = 0.7
+
+		pth_nc_2_rt% = 0
+		nc_2_rt_create_min# = 6.01
+		pth_nc_2_rt_create_min# = 6.01
+		nc_2_rt_center_hole# = 1.7000
+
+		;;== 0 : 안넣음, 1:top mask만 넣음, 2:양면 마스크에 넣음
+		insert_outline_to_mask_method% = 2
+
+		xgap$ = "2"
+		xgap# = val(xgap$)
+		ygap$ = "2"
+		ygap# = val(ygap$)
+		pcb_xea$ = "2"
+		pcb_xea% = val(pcb_xea$)
+		pcb_yea$ = "2"
+		pcb_yea% = val(pcb_yea$)
+
+		;;== 1. current layer 2. all layer
+		netlist_extract_mode% = 2
+
+		;;== 1. tool_sort regular 2. tool_sort automible(각홀 뒤로)
+		tool_sort_method% = 2
+
+		;;== 1. 02D-모델명 2. 모델명-02D 3, 모델명으로 판넬사용
+		pnl_dbname_type% = 2
+
+		;;== 배열시 1. 외형선만 복사 2. 데이터도 모두 복사
+		array_copy_type% = 1
+
+		;;== (0. 1,2,3,4) (1. CO, SO) (2. TOP, BOT) (3. comp, sold)
+		layer_name_type% = 1
+
+		film_gap# = 20
+
+		;;== mask sliver gap 0. (mask_to_mask_cut_size# - auto_mask_over# + 0.05) 1. 무조건
+		mask_sliver_gap_method% = 0
+
+		;;== change_nth_mask 0. 원본 유지 1. drill + nth_to_mask_over#
+		change_nth_mask% = 0
+
+		;; 인식마크 border 에 복사
+		copy_fiducial_to_border% = 0
+
+	elseif company_name$ = "eunsung" then
+		pth_tag$ = "00"
+		pth_tag_plus# = 0.0000
+		nth_tag$ = "01"
+		nth_tag_plus# = 0.0001
+
+		pth_slot_tag$ = "20"
+		pth_slot_tag_plus# = 0.0020
+		nth_slot_tag$ = "21"
+		nth_slot_tag_plus# = 0.0021
+
+		pth_short_slot_tag$ = "20"
+		pth_short_slot_tag_plus# = 0.0020
+		nth_short_slot_tag$ = "21"
+		nth_short_slot_tag_plus# = 0.0021
+
+		v_cut_tag$ = "02"
+		v_cut_tag_plus# = 0.0002
+		not_correct_bit_tag$ = "04"
+		not_correct_bit_tag_plus# = 0.0004
+
+		hpl_tag$ = "64"
+		hpl_tag_plus# = 0.0060 + not_correct_bit_tag_plus#
+		closet_tag$ = "00"
+		closet_tag_plus# = 0.0000
+
+		;;== 1 비트 보정 함, 2 보정 안함
+		plus_bit% = 2
+
+		pth_hole_plus# = 0.0000
+		nth_hole_plus# = 0.0000
+		hpl_hole_plus# = 0.0000
+		pth_slot_hole_plus# = 0.0000
+		pth_short_slot_hole_plus# = 0.0000
+		nth_slot_hole_plus# = 0.0000
+		nth_short_slot_hole_plus# = 0.0000
+
+		layer_name_ucase_or_lcase% = 0
+		seperate_char$ = "-"
+
+		early_mask_play% = 0
+
+		;;== 실제 스크러치 값을 넣어 준다. -0.2로 외형선에 들어감
+		v_cut_line_dcode$ = "0.60"
+		v_cut_line_dcode# = 0.60
+
+		annular_ring$ = "0.42"
+		annular_ring# = annular_ring$
+		bvh_annular_ring$ = "0.20"
+		bvh_annular_ring# = bvh_annular_ring$
+		ivh_annular_ring$ = "0.25"
+		ivh_annular_ring# = ivh_annular_ring$
+		signal_nth_merge_plus$ = "0.30"
+		signal_nth_merge_plus# = signal_nth_merge_plus$
+		gnd_pth_merge_plus$ = "0.50"
+		gnd_pth_merge_plus# = gnd_pth_merge_plus$
+		gnd_nth_merge_plus$ = "0.35"
+		gnd_nth_merge_plus# = gnd_nth_merge_plus$
+		signal_out_merge_plus$ = "0.20"
+		signal_out_merge_plus# = signal_out_merge_plus$
+		gnd_out_merge_plus$ = "0.40"
+		gnd_out_merge_plus# = gnd_out_merge_plus$
+
+		;;== (1. drill*2 + 0.05) (2. drill + via_annularring#)
+		via_annularring# = 0.3
+		via_annularring_method% = 2
+
+		border_to_clearence# = 0.7
+		use_02_inner_ann% = 0
+
+		pth_nc_2_rt% = 0
+		nc_2_rt_create_min# = 6.01
+		pth_nc_2_rt_create_min# = 6.01
+		nc_2_rt_center_hole# = 1.7000
+
+		;;== 0 : 안넣음, 1:top mask만 넣음, 2:양면 마스크에 넣음
+		insert_outline_to_mask_method% = 1
+
+		xgap$ = "3"
+		xgap# = val(xgap$)
+		ygap$ = "3"
+		ygap# = val(ygap$)
+		pcb_xea$ = "2"
+		pcb_xea% = val(pcb_xea$)
+		pcb_yea$ = "2"
+		pcb_yea% = val(pcb_yea$)
+
+		;;== 1. current layer 2. all layer
+		netlist_extract_mode% = 2
+
+		;;== 1. tool_sort regular 2. tool_sort automible(각홀 뒤로)
+		tool_sort_method% = 2
+
+		;;== 1. 02D-모델명 2. 모델명-02D 3, 모델명으로 판넬사용
+		pnl_dbname_type% = 3
+
+		;;== 배열시 1. 외형선만 복사 2. 데이터도 모두 복사
+		array_copy_type% = 1
+
+		;;== (0. 1,2,3,4) (1. CO, SO) (2. TOP, BOT) (3. comp, sold)
+		layer_name_type% = 3
+
+		film_gap# = 1
+
+		;;== mask sliver gap 0. (mask_to_mask_cut_size# - auto_mask_over# + 0.05) 1. 무조건
+		mask_sliver_gap_method% = 0
+
+		;;== change_nth_mask 0. 원본 유지 1. drill + nth_to_mask_over#
+		change_nth_mask% = 0
+
+		;; 인식마크 border 에 복사
+		copy_fiducial_to_border% = 0
+
+	elseif company_name$ = "hwanduk" then
+		pth_tag$ = "00"
+		pth_tag_plus# = 0.0000
+		nth_tag$ = "10"
+		nth_tag_plus# = 0.0010
+
+		pth_slot_tag$ = "20"
+		pth_slot_tag_plus# = 0.0020
+		nth_slot_tag$ = "30"
+		nth_slot_tag_plus# = 0.0030
+
+		pth_short_slot_tag$ = "70"
+		pth_short_slot_tag_plus# = 0.0070
+		nth_short_slot_tag$ = "80"
+		nth_short_slot_tag_plus# = 0.0080
+
+		v_cut_tag$ = "10"
+		v_cut_tag_plus# = 0.0010
+		not_correct_bit_tag$ = "50"
+		not_correct_bit_tag_plus# = 0.0050
+		hpl_tag$ = "65"
+		hpl_tag_plus# = 0.0065
+
+		closet_tag$ = "90"
+		closet_tag_plus# = 0.0090
+
+		pth_slot_assist_bit_tag$ = "25"
+		pth_slot_assist_bit_tag_plus# = 0.0025
+
+		nth_slot_assist_bit_tag$ = "35"
+		nth_slot_assist_bit_tag_plus# = 0.0035
+
+		;;== 1 비트 보정 함, 2 보정 안함
+		plus_bit% = 2
+
+		pth_hole_plus# = 0.0000
+		nth_hole_plus# = 0.0000
+		hpl_hole_plus# = 0.0000
+		pth_slot_hole_plus# = 0.0000
+		pth_short_slot_hole_plus# = 0.0000
+		nth_slot_hole_plus# = 0.0000
+		nth_short_slot_hole_plus# = 0.0000
+
+		layer_name_ucase_or_lcase% = 1
+		seperate_char$ = "-"
+
+		early_mask_play% = 1
+
+		;;== 실제 스크러치 값을 넣어 준다. -0.2로 외형선에 들어감
+		v_cut_line_dcode$ = "0.60"
+		v_cut_line_dcode# = 0.60
+
+		annular_ring$ = "0.40"
+		annular_ring# = val(annular_ring$)
+		bvh_annular_ring$ = "0.20"
+		bvh_annular_ring# = val(bvh_annular_ring$)
+		ivh_annular_ring$ = "0.25"
+		ivh_annular_ring# = val(ivh_annular_ring$)
+		signal_nth_merge_plus$ = "0.45"
+		signal_nth_merge_plus# = val(signal_nth_merge_plus$)
+		gnd_pth_merge_plus$ = "0.50"
+		gnd_pth_merge_plus# = val(gnd_pth_merge_plus$)
+		gnd_nth_merge_plus$ = "0.35"
+		gnd_nth_merge_plus# = val(gnd_nth_merge_plus$)
+		signal_out_merge_plus$ = "0.20"
+		signal_out_merge_plus# = val(signal_out_merge_plus$)
+		gnd_out_merge_plus$ = "0.40"
+		gnd_out_merge_plus# = val(gnd_out_merge_plus$)
+		use_02_inner_ann% = 1
+
+		;;== (1. drill*2 + 0.05) (2. drill + via_annularring#)
+		via_annularring# = 0.25
+		via_annularring_method% = 2
+
+		border_to_clearence# = 0.90
+
+		pth_nc_2_rt% = 1
+		nc_2_rt_create_min# = 6.251
+		pth_nc_2_rt_create_min# = 6.201
+		nc_2_rt_center_hole# = 1.7000
+
+		;;== 0 : 안넣음, 1:top mask만 넣음, 2:양면 마스크에 넣음
+		insert_outline_to_mask_method% = 1
+
+		xgap$ = "2"
+		xgap# = val(xgap$)
+		ygap$ = "2"
+		ygap# = val(ygap$)
+		pcb_xea$ = "2"
+		pcb_xea% = val(pcb_xea$)
+		pcb_yea$ = "2"
+		pcb_yea% = val(pcb_yea$)
+
+		;;== 1. current layer 2. all layer
+		netlist_extract_mode% = 2
+
+		;;== 1. tool_sort regular 2. tool_sort automible(각홀 뒤로)
+		tool_sort_method% = 1
+
+		;;== 1. 02D-모델명 2. 모델명-02D 3, 모델명으로 판넬사용
+		pnl_dbname_type% = 3
+
+		;;== 배열시 1. 외형선만 복사 2. 데이터도 모두 복사
+		array_copy_type% = 2
+
+		;;== (0. 1,2,3,4) (1. CO, SO) (2. TOP, BOT) (3. comp, sold)
+		layer_name_type% = 2
+
+		film_gap# = 1
+
+		;;== mask sliver gap 0. (mask_to_mask_cut_size# - auto_mask_over# + 0.05) 1. 무조건
+		mask_sliver_gap_method% = 0
+
+		;;== change_nth_mask 0. 원본 유지 1. drill + nth_to_mask_over#
+		change_nth_mask% = 0
+
+		;; 인식마크 border 에 복사
+		copy_fiducial_to_border% = 1
+
+	elseif company_name$ = "plustech" then
+		pth_tag$ = "00"
+		pth_tag_plus# = 0.0000
+		nth_tag$ = "10"
+		nth_tag_plus# = 0.0010
+
+		pth_slot_tag$ = "20"
+		pth_slot_tag_plus# = 0.0020
+		nth_slot_tag$ = "30"
+		nth_slot_tag_plus# = 0.0030
+
+		pth_short_slot_tag$ = "20"
+		pth_short_slot_tag_plus# = 0.0020
+		nth_short_slot_tag$ = "30"
+		nth_short_slot_tag_plus# = 0.0030
+
+		v_cut_tag$ = "10"
+		v_cut_tag_plus# = 0.0010
+		not_correct_bit_tag$ = "00"
+		not_correct_bit_tag_plus# = 0.0000
+		hpl_tag$ = "60"
+		hpl_tag_plus# = 0.0060
+		closet_tag$ = "00"
+		closet_tag_plus# = 0.0000
+
+		;;== 1 비트 보정 함, 2 보정 안함
+		plus_bit% = 1
+
+		pth_hole_plus# = 0.1000
+		nth_hole_plus# = 0.0500
+		hpl_hole_plus# = 0.0000
+		pth_slot_hole_plus# = 0.1000
+		nth_slot_hole_plus# = 0.0500
+		pth_short_slot_hole_plus# = 0.1000
+		nth_short_slot_hole_plus# = 0.0500
+
+		layer_name_ucase_or_lcase% = 1
+		seperate_char$ = "-"
+
+		early_mask_play% = 0
+
+		;;== 실제 스크러치 값을 넣어 준다. -0.2로 외형선에 들어감
+		v_cut_line_dcode$ = "0.60"
+		v_cut_line_dcode# = 0.60
+
+		annular_ring$ = "0.40"
+		annular_ring# = val(annular_ring$)
+		bvh_annular_ring$ = "0.20"
+		bvh_annular_ring# = val(bvh_annular_ring$)
+		ivh_annular_ring$ = "0.25"
+		ivh_annular_ring# = val(ivh_annular_ring$)
+		signal_nth_merge_plus$ = "0.40"
+		signal_nth_merge_plus# = val(signal_nth_merge_plus$)
+		gnd_pth_merge_plus$ = "0.50"
+		gnd_pth_merge_plus# = val(gnd_pth_merge_plus$)
+		gnd_nth_merge_plus$ = "0.35"
+		gnd_nth_merge_plus# = val(gnd_nth_merge_plus$)
+		signal_out_merge_plus$ = "0.20"
+		signal_out_merge_plus# = val(signal_out_merge_plus$)
+		gnd_out_merge_plus$ = "0.40"
+		gnd_out_merge_plus# = val(gnd_out_merge_plus$)
+		use_02_inner_ann% = 1
+
+		;;== (1. drill*2 + 0.05) (2. drill + via_annularring#)
+		via_annularring# = 0.3
+		via_annularring_method% = 2
+
+		border_to_clearence# = 0.7
+
+		pth_nc_2_rt% = 0
+		nc_2_rt_create_min# = 6.01
+		pth_nc_2_rt_create_min# = 6.01
+		nc_2_rt_center_hole# = 1.7000
+
+		;;== 0 : 안넣음, 1:top mask만 넣음, 2:양면 마스크에 넣음
+		insert_outline_to_mask_method% = 2
+
+		xgap$ = "2"
+		xgap# = val(xgap$)
+		ygap$ = "2"
+		ygap# = val(ygap$)
+		pcb_xea$ = "2"
+		pcb_xea% = val(pcb_xea$)
+		pcb_yea$ = "2"
+		pcb_yea% = val(pcb_yea$)
+
+		;;== 1. current layer 2. all layer
+		netlist_extract_mode% = 2
+
+		;;== 1. tool_sort regular 2. tool_sort automible(각홀 뒤로)
+		tool_sort_method% = 2
+
+		;;== 1. 02D-모델명 2. 모델명-02D 3, 모델명으로 판넬사용
+		pnl_dbname_type% = 3
+
+		;;== 배열시 1. 외형선만 복사 2. 데이터도 모두 복사
+		array_copy_type% = 2
+
+		;;== (0. 1,2,3,4) (1. CO, SO) (2. TOP, BOT) (3. comp, sold)
+		layer_name_type% = 1
+
+		film_gap# = 1
+
+		;;== mask sliver gap 0. (mask_to_mask_cut_size# - auto_mask_over# + 0.05) 1. 무조건
+		mask_sliver_gap_method% = 1
+
+		;;== change_nth_mask 0. 원본 유지 1. drill + nth_to_mask_over#
+		change_nth_mask% = 0
+
+		;; 인식마크 border 에 복사
+		copy_fiducial_to_border% = 0
+
+	elseif company_name$ = "mjt" then
+		pth_tag$ = "00"
+		pth_tag_plus# = 0.0000
+
+		nth_tag$ = "10"
+		nth_tag_plus# = 0.0010
+
+		pth_slot_tag$ = "20"
+		pth_slot_tag_plus# = 0.0020
+
+		nth_slot_tag$ = "30"
+		nth_slot_tag_plus# = 0.0030
+
+		pth_short_slot_tag$ = "20"
+		pth_short_slot_tag_plus# = 0.0020
+
+		nth_short_slot_tag$ = "30"
+		nth_short_slot_tag_plus# = 0.0030
+
+		v_cut_tag$ = "02"
+		v_cut_tag_plus# = 0.0002
+
+		not_correct_bit_tag$ = "50"
+		not_correct_bit_tag_plus# = 0.0050
+
+		hpl_tag$ = "60"
+		hpl_tag_plus# = 0.0060
+
+		closet_tag$ = "00"
+		closet_tag_plus# = 0.0000
+
+		;;== 1 비트 보정 함, 2 보정 안함
+		plus_bit% = 2
+
+		pth_hole_plus# = 0.0000
+		nth_hole_plus# = 0.0000
+		hpl_hole_plus# = 0.0000
+		pth_slot_hole_plus# = 0.0000
+		nth_slot_hole_plus# = 0.0000
+		pth_short_slot_hole_plus# = 0.0000
+		nth_short_slot_hole_plus# = 0.0000
+
+		layer_name_ucase_or_lcase% = 1
+		seperate_char$ = "-"
+
+		early_mask_play% = 0
+
+		;;== 실제 스크러치 값을 넣어 준다. -0.2로 외형선에 들어감
+		v_cut_line_dcode$ = "0.65"
+		v_cut_line_dcode# = 0.65
+
+		annular_ring$ = "0.40"
+		annular_ring# = val(annular_ring$)
+		bvh_annular_ring$ = "0.20"
+		bvh_annular_ring# = val(bvh_annular_ring$)
+		ivh_annular_ring$ = "0.25"
+		ivh_annular_ring# = val(ivh_annular_ring$)
+		signal_nth_merge_plus$ = "0.30"
+		signal_nth_merge_plus# = val(signal_nth_merge_plus$)
+		gnd_pth_merge_plus$ = "0.50"
+		gnd_pth_merge_plus# = val(gnd_pth_merge_plus$)
+		gnd_nth_merge_plus$ = "0.35"
+		gnd_nth_merge_plus# = val(gnd_nth_merge_plus$)
+		signal_out_merge_plus$ = "-0.05"
+		signal_out_merge_plus# = val(signal_out_merge_plus$)
+		gnd_out_merge_plus$ = "0.10"
+		gnd_out_merge_plus# = val(gnd_out_merge_plus$)
+		use_02_inner_ann% = 1
+
+		;;== (1. drill*2 + 0.05) (2. drill + via_annularring#)
+		via_annularring# = 0.2
+		via_annularring_method% = 2
+
+		border_to_clearence# = 0.7
+
+		pth_nc_2_rt% = 0
+		nc_2_rt_create_min# = 6.55
+		pth_nc_2_rt_create_min# = 6.55
+		nc_2_rt_center_hole# = 1.7000
+
+		;;== 0 : 안넣음, 1:top mask만 넣음, 2:양면 마스크에 넣음
+		insert_outline_to_mask_method% = 0
+
+		xgap$ = "2"
+		xgap# = val(xgap$)
+		ygap$ = "2"
+		ygap# = val(ygap$)
+		pcb_xea$ = "2"
+		pcb_xea% = val(pcb_xea$)
+		pcb_yea$ = "2"
+		pcb_yea% = val(pcb_yea$)
+
+		;;== 1. current layer 2. all layer
+		netlist_extract_mode% = 2
+
+		;;== 1. tool_sort regular 2. tool_sort automible(각홀 뒤로)
+		tool_sort_method% = 2
+
+		;;== 1. 02D-모델명 2. 모델명-02D 3. 모델명으로 판넬사용 4.[customer_number$][tool_no$]model_name$
+		pnl_dbname_type% = 4
+
+		;;== 배열시 1. 외형선만 복사 2. 데이터도 모두 복사
+		array_copy_type% = 1
+
+		;;== (0. 1,2,3,4) (1. CO, SO) (2. TOP, BOT) (3. comp, sold) (4. CS, SS)
+		layer_name_type% = 4
+
+		film_gap# = 1
+
+		;;== mask sliver gap 0. (mask_to_mask_cut_size# - auto_mask_over# + 0.05) 1. 무조건
+		mask_sliver_gap_method% = 0
+
+		;;== change_nth_mask 0. 원본 유지 1. drill + nth_to_mask_over#
+		change_nth_mask% = 0
+
+		;; 인식마크 border 에 복사
+		copy_fiducial_to_border% = 0
+
+	end if
+
+	drl_tag_dim% = 1
+end if

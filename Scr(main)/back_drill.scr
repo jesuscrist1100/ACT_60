@@ -1,0 +1,167 @@
+;== back drill export
+;== dbname
+
+save$ = dbname!
+len% = len (dbname!)
+ok% = 1
+for i% = 1 to len%
+  j$ = mid$ (dbname!, i%, 1)
+  if j$ = "\" then
+    dir_end% = i%
+    to_start% = i% + 1
+  elseif j$ = "." then
+    comma% = i%
+    to_end% = comma% - to_start%
+  end if
+next
+
+db_dir$ = left$ (dbname!, dir_end%)
+model$ = mid$ (dbname!, to_start%, to_end%)
+model_name$ = ucase$(model$)
+
+;== layer renumber
+layer_renumber@
+highest_layer% = highestlayer!
+
+for layer% = 0 to highest_layer%
+  setlayer@ layer%
+  layer_alloff@ 1
+  bkdr_exist% = 0
+  layer_name$ = lcase$(layername!)
+  bkdr_exist% = instr(1, layer_name$, "bkdr")
+
+  if bkdr_exist% <> 0 then
+    l_start% = instr(1, layer_name$, "(") + 1
+    l_end% = instr(1, layer_name$, ")") - 1
+    cut% = instr(1,layer_name$,"-")
+
+    temp1$ = mid$(layer_name$, l_start%, cut% - l_start%)
+    temp2$ = mid$(layer_name$, cut% + 1, l_end% - cut%)
+
+    pre_ext_name$ = "DRL(" + temp1$ + "-" + temp2$ + ")"
+    new_layer_name$ = pre_ext_name$ + ".drl"
+    util_nced@
+
+;== gerber 2 drill
+    nc_gerber_to_drill@ layer%,-1,0,1,1,""
+    edit_layer@ highestlayer!,10,10,21,0,new_layer_name$
+    drill_layer% = highestlayer!
+    setlayer@ drill_layer%
+
+;== change tool number
+    drill_table% = tooltable!
+    drill_ref_max% = highesttoolref!
+    adding_tool% = 3
+
+    for ref_number% = 1 to drill_ref_max%
+      set_drill_tool@ ref_number%
+      tool_number% = toolnum!
+      tool_size# = toolsize!
+
+      if tool_size# = 3.1751 then
+        new_tool% = 1
+        nc_set_tool_id@ drill_table%,ref_number%,new_tool%
+      elseif tool_size# = 0.5001 or tool_size# = 0.2751 then
+        new_tool% = 2
+        nc_set_tool_id@ drill_table%,ref_number%,new_tool%
+      elseif tool_size# = 3.2002 then
+        new_tool% = 3
+        nc_set_tool_id@ drill_table%,ref_number%,new_tool%
+      else
+        new_tool% = toolnum! + adding_tool%
+        nc_set_tool_id@ drill_table%,ref_number%,new_tool%
+      end if
+    next
+
+    nc_exp_tool_order_by_toolnum@ drill_table%
+
+;== 드릴 출력
+    expdrl_ToolFile@
+    expdrl_generate_Tools@ 1
+    setup_fmtype@ 1,5
+    setup_fmtdigits@ 1,3,3
+    setup_fmtmode@ 0,0
+    export_file$ = db_dir$ + pre_ext_name$ + ".drl"
+    drill_out@ drill_layer%,export_file$
+
+;== Header File Creating
+    hdr_file$ = db_dir$ + pre_ext_name$ + ".rpt"
+    open hdr_file$ for output as #1
+      print #1, "/ [업    체    명] :  "
+      print #1, "/ [모    델    명] : " + model_name$ + "(" + pre_ext_name$ + ")"
+      print #1, "/ [날          짜] : "
+      print #1, "/ OPERATOR : ", operator_name$
+      print #1, "/", stack_dist$
+      print #1, "/ PANEL SIZE : <" + panel_xsize$ + " X " + panel_ysize$ + ">"
+      print #1, ""
+      print #1, "/ BIT 보정 데이터 입니다."
+      print #1, ""
+
+      print #1, "/ ******************", drill_layer$, "******************"
+      print #1, "/ TOOL SIZE COUNT"
+      print #1, "/ *********************************************"
+
+      mlb_ref% = 0
+      test_point_ref% = 0
+      print_ref% = 0
+
+      for i% = 1 to drill_ref_max%
+        set_drill_tool@ i%
+        j% = toolnum!
+        drill_tsize# = toolsize!
+
+        if drill_tsize# = 3.1751 then
+          mlb_ref% = i%
+        elseif drill_tsize# = 0.5001 or drill_tsize# = 0.2751 then
+          test_point_ref% = i%
+        elseif drill_tsize# = 3.2002 then
+          print_ref% = i%
+        end if
+      next
+
+      count_tt% = 0
+      total_hole_count% = 0
+
+      if mlb_ref% <> 0 then
+        set_drill_tool@ mlb_ref%
+        drill_tcount% = lyrdrillcount!
+        drill_tsize# = toolsize!
+        print #1, " ", "1", drill_tsize#, drill_tcount%, "MLB GUIDE"
+        total_hole_count% = total_hole_count% + drill_tcount%
+      end if
+
+      if test_point_ref% <> 0 then
+        set_drill_tool@ test_point_ref%
+        drill_tcount% = lyrdrillcount!
+        drill_tsize# = toolsize!
+        print #1, " ",  "2", drill_tsize#, drill_tcount%, "TEST POINT"
+        total_hole_count% = total_hole_count% + drill_tcount%
+      end if
+
+      if print_ref% <> 0 then
+        set_drill_tool@ print_ref%
+        drill_tcount% = lyrdrillcount!
+        drill_tsize# = toolsize!
+        print #1, " ",  "3", drill_tsize#, drill_tcount%, "PRINT"
+        total_hole_count% = total_hole_count% + drill_tcount%
+      end if
+
+      for tool_count% = 1 to drill_ref_max%
+        set_drill_tool@ tool_count%
+        j% = toolnum!
+        drill_tcount% = lyrdrillcount!
+        drill_tsize# = toolsize!
+
+        if (tool_count% <> mlb_ref%) and (tool_count% <> test_point_ref%) and (tool_count% <> print_ref%) then
+          print #1, " ", j%, drill_tsize#, drill_tcount%
+          total_hole_count% = total_hole_count% + drill_tcount%
+        end if
+      next
+
+      print #1, "/ *************** END ********************"
+      total_holecount$ = total_hole_count%
+      print #1, "/   Total Hole Count : " + total_holecount$
+    close #1
+  end if
+  util_camed@
+next

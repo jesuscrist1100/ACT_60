@@ -1,0 +1,1444 @@
+;;== Guide Bar and Array
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\drl_tag.scr"
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\slave_or_master.scr"
+!include "c:\act_60\scr(main)\dbname.scr"
+!include "c:\act_60\scr(main)\day.scr"
+!include "c:\act_60\scr(main)\cam_info_load.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+!include "c:\act_60\scr(main)\board_attrib.scr"
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+!include "c:\act_60\scr(main)\check_pcb_size.scr"
+!include "c:\act_60\scr(main)\gnd_info_load.scr"
+!include "c:\act_60\scr(main)\gnd_info_create.scr"
+!include "c:\act_60\scr(main)\inithal_file_load.scr"
+
+execute_file$ = "C:\ACT_60\Tools\drill_date.exe"
+wincall execute_file$
+
+drill_date_file$ = "C:\ACT_60\Scr(main)\scrtemp\drill_date"
+open drill_date_file$ for input as #1
+  line input #1, drill_date$
+  line input #1, plate_date$
+close #1
+
+gbr_coord_tolerance# = 0.001
+;;== guide_bar_array_dim
+if guide_bar_array_dim% = 0 then
+  dim v_cut_x#(1 to 500)
+  dim v_cut_y#(1 to 500)
+
+  guide_bar_array_dim% = 1
+end if
+guide_bar_array% = 1
+
+;;== CAP prepare
+if company_name$ = "mjt" then
+  lib_setextlib@ 1,1,0,"c:\act_60\clb\mjt_job.clb"
+  set_caplib@ 1
+  openlibitem@ 1,"smt_dir_du_top"
+  openlibitem@ 1,"smt_dir_du_bot"
+  openlibitem@ 1,"smt_dir_lr_top"
+  openlibitem@ 1,"smt_dir_lr_bot"
+
+  smt_dir_du_top_dcode% = blankdcode!
+  edit_aperture@ smt_dir_du_top_dcode%,6,1,1,smt_dir_du_top_dcode%,"smt_dir_du_top"
+  if version! <> 6.000000 then set_aperture@ smt_dir_du_top_dcode%,"Custom nm:smt_dir_du_top a:0.000000"
+  smt_dir_du_bot_dcode% = blankdcode!
+  edit_aperture@ smt_dir_du_bot_dcode%,6,1,1,smt_dir_du_bot_dcode%,"smt_dir_du_bot"
+  if version! <> 6.000000 then set_aperture@ smt_dir_du_bot_dcode%,"Custom nm:smt_dir_du_bot a:0.000000"
+  smt_dir_lr_top_dcode% = blankdcode!
+  edit_aperture@ smt_dir_lr_top_dcode%,6,1,1,smt_dir_lr_top_dcode%,"smt_dir_lr_top"
+  if version! <> 6.000000 then set_aperture@ smt_dir_lr_top_dcode%,"Custom nm:smt_dir_lr_top a:0.000000"
+  smt_dir_lr_bot_dcode% = blankdcode!
+  edit_aperture@ smt_dir_lr_bot_dcode%,6,1,1,smt_dir_lr_bot_dcode%,"smt_dir_lr_bot"
+  if version! <> 6.000000 then set_aperture@ smt_dir_lr_bot_dcode%,"Custom nm:smt_dir_lr_bot a:0.000000"
+
+  drl_and_pth_back_dcode% = blankdcode!
+  edit_aperture@ drl_and_pth_back_dcode%,3,11,2.25,drl_and_pth_back_dcode%,""
+
+  drl_and_pth_back_r_dcode% = blankdcode!
+  edit_aperture@ drl_and_pth_back_r_dcode%,3,2.25,11,drl_and_pth_back_r_dcode%,""
+end if
+
+apptext_dcode% = blankdcode!
+edit_aperture@ apptext_dcode%,1,0.3,0.3,apptext_dcode%,""
+
+drl_pth_text_dcode% = blankdcode!
+edit_aperture@ drl_pth_text_dcode%,1,0.15,0.15,drl_pth_text_dcode%,""
+
+v_cut_dcode# = 0.5000 + v_cut_tag_plus#
+v_cut_dcode% = blankdcode!
+edit_aperture@ v_cut_dcode%,1,v_cut_dcode#,v_cut_dcode#,0,""
+
+v_cut_line_dcode% = blankdcode!
+edit_aperture@ v_cut_line_dcode%,1,v_cut_line_dcode#,v_cut_line_dcode#,0,""
+
+ai_guide_size# = 4.0000
+ai_guide_size$ = ai_guide_size#
+ai_guide_size$ = left$(ai_guide_size$, 6)
+
+if company_name$ = "dmt" or company_name$ = "mjt" then
+  fiducial_dcode# = 1.03
+  fiducial_dcode% = blankdcode!
+  edit_aperture@ fiducial_dcode%,1,1.03,1.03,0,""
+
+  fiducial_mask_dcode# = 3
+  fiducial_mask_dcode% = blankdcode!
+  edit_aperture@ fiducial_mask_dcode%,2,fiducial_mask_dcode#,fiducial_mask_dcode#,0,""
+
+elseif company_name$ <> "dmt" then
+  lib_setextlib@ 1,1,0,"c:\act_60\clb\gaon_job.clb"
+  set_caplib@ 1
+  openlibitem@ 1,"fiducial_gaon"
+
+  fiducial_dcode% = blankdcode!
+  edit_aperture@ fiducial_dcode%,6,3,3,0,"fiducial_gaon"
+  if version! <> 6.000000 then
+    cust_name$ = "Custom nm:fiducial_gaon a:0.000000"
+    set_aperture@ fiducial_dcode%,cust_name$
+  end if
+
+  fiducial_mask_dcode# = 2
+  fiducial_mask_dcode% = blankdcode!
+  edit_aperture@ fiducial_mask_dcode%,1,fiducial_mask_dcode#,fiducial_mask_dcode#,0,""
+end if
+
+delete_drill% = 0
+if drill_layer% = 1000 then
+  temp_layer% = blanklayer!
+  edit_layer@ temp_layer%,2,2,4,1, "temp"
+  setlayer@ temp_layer%
+  layer_alloff@ 1
+
+  temp_dcode% = blankdcode!
+  edit_aperture@ temp_dcode%,1,1.0,1.0,temp_dcode%,""
+
+  setdcode@ temp_dcode%
+  add_flash@
+    axy@ 0,0
+  back@
+  util_nced@
+  nc_gerber_to_drill@ temp_layer%,-1,0,1,1,"temp"
+  util_camed@
+
+  drill_layer% = highestlayer!
+  setlayer@ drill_layer%
+  layer_alloff@ 1
+  
+  edit_layer@ drill_layer%,10,10,-1,-1, drill_layer$
+  edit_removelyr@ temp_layer%
+  delete_drill% = 1
+end if
+
+;;== Default
+guide_bar_size$ = "8"
+pcb_xea$ = "1"
+pcb_yea$ = "1"
+xgap$ = "2"
+ygap$ = "2"
+guide_bar_loc1$ = "상하"
+guide_bar_loc2$ = "좌우"
+
+bar_to_pcb$ = "0"
+
+ai_guide_loc1$ = "5MM"
+ai_guide_loc2$ = "Center"
+
+order_company% = 0
+if operator$ = "LBS" then
+  order_company% = 4
+end if
+
+if company_name$ = "hwanduk" then
+  order_company_1$ = "일반"
+  order_company_2$ = "베러셀"
+  order_company_3$ = "에스티에스"
+  order_company_4$ = "알파"
+
+  openform #1,20,5, "Array Infomation Input (UNIT : MM)", character, ok
+    addform #1,1,0, "Bar Location", choice, order_company%,order_company_1$,order_company_2$,order_company_3$,order_company_4$
+  displayform #1
+  deleteform #1
+end if
+
+if company_name$ = "mjt" then
+  order_company% = 5
+end if
+
+if order_company% = 2 then
+  guide_bar_size$ = "7"
+elseif order_company% = 3 then
+  guide_bar_size$ = "8"
+elseif order_company% = 5 then
+  bar_to_pcb$ = "2"
+end if
+
+mirror_array% = 0
+
+if operator$ <> "LBS" then
+  copy_all_or_outline% = 1
+elseif operator$ = "LBS" then
+  copy_all_or_outline% = 2
+end if
+
+copy_all_or_outline1$ = "전체복사"
+copy_all_or_outline2$ = "외형선만복사"
+
+if operator$ = "LBS" then
+  insert_router_assint_hole% = 1
+else
+  insert_router_assint_hole% = 0
+end if
+
+;;== From Open
+openform #1,52,14, "Array Infomation Input (UNIT : MM)", character, ok
+  addform #1,1,0, "==== 배열수 간격", print
+  addform #1,1,1, "X Array Ea", print
+  addform #1,12,1, "☞", print
+  addform #1,17,1, "", input, pcb_xea$, 7
+
+  addform #1,27,1, "", input, pcb_yea$, 7
+  addform #1,37,1, "☜", print
+  addform #1,41,1, "Y Array Ea", print
+
+  addform #1,1,2, "X Gap", print
+  addform #1,12,2, "☞", print
+  addform #1,17,2, "", input, xgap$, 7
+
+  addform #1,27,2, "", input, ygap$, 7
+  addform #1,37,2, "☜", print
+  addform #1,41,2, "Y Gap", print
+
+  addform #1,1,4, "To_PCB Dist", print
+  addform #1,12,4, "☞", print
+  addform #1,17,4, "", input, bar_to_pcb$, 7
+
+  addform #1,1,5, "BAR SIZE", print
+  addform #1,12,5, "☞", print
+  addform #1,17,5, "", input, guide_bar_size$, 7
+
+  addform #1,27,4, "Bar Location", choice, guide_bar_loc%,guide_bar_loc1$,guide_bar_loc2$
+
+  addform #1,1,7, "Insert Hole", print
+  addform #1,12,7, "☞", print
+  addform #1,17,7, "", input, ai_guide_size$, 7
+
+  addform #1,1,8, "미러배열", print
+  addform #1,12,8, "☞", print
+  addform #1,12,8, "", check, mirror_array%
+
+  addform #1,1,9, "복사방법", choice, copy_all_or_outline%,copy_all_or_outline1$,copy_all_or_outline2$
+
+  addform #1,27,7, "Insert Hole Loc", choice, ai_guide_loc%,ai_guide_loc1$,ai_guide_loc2$
+
+  addform #1,1,12, "날짜옆 추가 문자열", print
+  addform #1,27,12, "", input, add_text$, 20
+
+  addform #1,1,13, "라우터보조홀삽입☞", check, insert_router_assint_hole%
+displayform #1
+deleteform #1
+
+mirror_method1$ = "상하"
+mirror_method2$ = "좌우"
+if mirror_array% = 1 then
+  openform #1,20,3, "Array Infomation Input (UNIT : MM)", character, ok
+    addform #1,1,0, "Mirror direction", choice, mirror_axis%,mirror_method1$,mirror_method2$
+  displayform #1
+  deleteform #1
+end if
+
+;;== Convert variables
+pcb_xea% = val(pcb_xea$)
+pcb_yea% = val(pcb_yea$)
+xgap# = val(xgap$)
+ygap# = val(ygap$)
+
+if xgap# > 2 then
+  x_middle_bar% = 1
+  openform #1,20,2, "X중간자삽바?", character, ok
+    addform #1,1,1, "X중간자삽바", print
+    addform #1,14,1, "☞", print
+    addform #1,17,1, "", check, x_middle_bar%
+  displayform #1
+  deleteform #1
+end if
+if ygap# > 2 then
+  y_middle_bar% = 1
+  openform #1,20,2, "Y중간자삽바", character, ok
+    addform #1,1,1, "Y중간자삽바", print
+    addform #1,14,1, "☞", print
+    addform #1,17,1, "", check, y_middle_bar%
+  displayform #1
+  deleteform #1
+end if
+
+guide_bar_size# = val(guide_bar_size$)
+bar_to_pcb# = val(bar_to_pcb$)
+
+ai_guide_size# = val(ai_guide_size$)
+ai_guide_size# = ai_guide_size# + nth_hole_plus# + nth_tag_plus#
+
+ai_guide_dcode% = blankdcode!
+edit_aperture@ ai_guide_dcode%,1,ai_guide_size#,ai_guide_size#,0,""
+
+if add_text$ <> "" then
+  korean_date_text$ = korean_date$ + " " + add_text$
+else
+  korean_date_text$ = korean_date$
+end if
+
+if guide_bar_loc% = 1 then
+  panel_xsize# = (pcb_xsize# * pcb_xea%) + (xgap# * (pcb_xea% - 1))
+  panel_ysize# = (pcb_ysize# * pcb_yea%) + (ygap# * (pcb_yea% - 1)) + (guide_bar_size# * 2) + (bar_to_pcb# * 2)
+elseif guide_bar_loc% = 2 then
+  panel_xsize# = (pcb_xsize# * pcb_xea%) + (xgap# * (pcb_xea% - 1)) + (guide_bar_size# * 2) + (bar_to_pcb# * 2)
+  panel_ysize# = (pcb_ysize# * pcb_yea%) + (ygap# * (pcb_yea% - 1))
+end if
+
+if guide_bar_loc% = 1 then
+  pcb_area_xmin# = 0
+  pcb_area_ymin# = guide_bar_size# + bar_to_pcb#
+
+  pcb_area_xmax# = panel_xsize#
+  pcb_area_ymax# = panel_ysize# - (bar_to_pcb# + guide_bar_size#)
+
+elseif guide_bar_loc% = 2 then
+  pcb_area_xmin# = guide_bar_size# + bar_to_pcb#
+  pcb_area_ymin# = 0
+
+  pcb_area_xmax# = panel_xsize# - (bar_to_pcb# + guide_bar_size#)
+  pcb_area_ymax# = panel_ysize#
+end if
+
+;;== Guide position
+ai_barl_x1# = 0
+ai_barl_x2# = ai_barl_x1# + guide_bar_size#
+ai_barl_y1# = pcb_area_ymin#
+ai_barl_y2# = pcb_area_ymax#
+ai_barl_xcenter# = abs((ai_barl_x2# - ai_barl_x1#) / 2)
+ai_barl_ycenter# = (ai_barl_y2# - ai_barl_y1#) / 2
+
+ai_barr_x1# = pcb_area_xmax# + bar_to_pcb#
+ai_barr_x2# = ai_barr_x1# + guide_bar_size#
+ai_barr_y1# = pcb_area_ymin#
+ai_barr_y2# = pcb_area_ymax#
+ai_barr_xcenter# = ai_barr_x1# + ((ai_barr_x2# - ai_barr_x1#) / 2)
+ai_barr_ycenter# = (ai_barr_y2# - ai_barr_y1#) / 2
+
+if ai_guide_loc% = 1 then
+  ai_guide_lr_x1# = ai_barl_x1# + 5
+  ai_guide_lr_x2# = ai_barr_x2# - 5
+elseif ai_guide_loc% = 2 then
+  ai_guide_lr_x1# = ai_barl_xcenter#
+  ai_guide_lr_x2# = ai_barr_xcenter#
+end if
+
+;;== 자삽홀
+ai_guide_lr_y1# = pcb_area_ymin# + 5
+ai_guide_lr_y2# = pcb_area_ymax# - 5
+ai_guide_lr_y3# = ai_guide_lr_y1#
+
+;;== 자삽홀, 라우터 보조
+ai_guide_lr_y1_assist# = ai_guide_lr_y1# + 20
+ai_guide_lr_y2_assist# = ai_guide_lr_y2# - 20
+ai_guide_lr_y3_assist# = ai_guide_lr_y1_assist# 
+
+ai_bard_x1# = pcb_area_xmin#
+ai_bard_x2# = pcb_area_xmax#
+ai_bard_y1# = 0
+ai_bard_y2# = ai_bard_y1# + guide_bar_size#
+ai_bard_xcenter# = abs((ai_bard_x2# - ai_bard_x1#) / 2)
+ai_bard_ycenter# = (ai_bard_y2# - ai_bard_y1#) / 2
+
+ai_baru_x1# = pcb_area_xmin#
+ai_baru_x2# = pcb_area_xmax#
+ai_baru_y1# = pcb_area_ymax# + bar_to_pcb#
+ai_baru_y2# = ai_baru_y1# + guide_bar_size#
+ai_baru_xcenter# = ai_baru_x1# + ((ai_baru_x2# - ai_baru_x1#) / 2)
+ai_baru_ycenter# = ai_baru_y1# + ((ai_baru_y2# - ai_baru_y1#) / 2)
+
+;;== 자삽홀
+ai_guide_du_x1# = ai_bard_x1# + 5
+ai_guide_du_x2# = ai_bard_x2# - 5
+
+;;== 라우터 보조
+ai_guide_du_x1_assist# = ai_guide_du_x1# + 20
+ai_guide_du_x2_assist# = ai_guide_du_x2# - 20
+
+if ai_guide_loc% = 1 then
+  ai_guide_du_y1# = ai_bard_y1# + 5
+  ai_guide_du_y2# = ai_baru_y2# - 5
+elseif ai_guide_loc% = 2 then
+  ai_guide_du_y1# = ai_bard_ycenter#
+  ai_guide_du_y2# = ai_baru_ycenter#
+end if
+
+if guide_bar_loc% = 1 then
+  fiducial_x1# = ai_guide_du_x1# + 10
+  fiducial_x2# = ai_guide_du_x2# - 10
+  if order_company% = 3 then
+    fiducial_x1# = ai_guide_du_x1# + 5
+    fiducial_x2# = ai_guide_du_x2# - 5
+    fiducial_xx1# = ai_guide_du_x1# + 10
+    fiducial_xx2# = ai_guide_du_x2# - 10
+  elseif order_company% = 5 then
+    fiducial_x1# = ai_guide_du_x1# + 5
+    fiducial_x2# = ai_guide_du_x2# - 5
+    fiducial_x1# = ai_guide_du_x1# + 5
+    fiducial_xx2# = ai_guide_du_x2# - 10
+  elseif order_company% = 4 then
+    fiducial_xx1# = ai_guide_du_x1# + 10
+    fiducial_xx2# = ai_guide_du_x2# - 10
+  else
+    fiducial_xx1# = ai_guide_du_x1# + 15
+    fiducial_xx2# = ai_guide_du_x2# - 15
+  end if
+  fiducial_y1# = ai_guide_du_y1#
+  fiducial_y2# = ai_guide_du_y2#
+
+  model_x1# = ai_baru_xcenter#
+  model_x2# = ai_baru_xcenter#
+  model_y1# = ai_baru_ycenter#
+  model_y2# = ai_baru_ycenter#
+  date_x1# = ai_bard_xcenter#
+  date_x2# = ai_bard_xcenter#
+  date_y1# = ai_bard_ycenter#
+  date_y2# = ai_bard_ycenter#
+
+  smt_dir_x# = fiducial_xx2# - 9
+  smt_dir_y1# = ai_bard_ycenter#
+
+elseif guide_bar_loc% = 2 then
+  fiducial_y1# = ai_guide_lr_y1# + 10
+  fiducial_y2# = ai_guide_lr_y2# - 10
+  if order_company% = 3 then
+    fiducial_y1# = ai_guide_lr_y1# + 5
+    fiducial_y2# = ai_guide_lr_y2# - 5
+    fiducial_yy1# = ai_guide_lr_y1# + 10
+    fiducial_yy2# = ai_guide_lr_y2# - 10
+  elseif order_company% = 5 then
+    fiducial_y1# = ai_guide_lr_y1# + 5
+    fiducial_y2# = ai_guide_lr_y2# - 5
+    fiducial_y1# = ai_guide_lr_y1# + 5
+    fiducial_yy2# = ai_guide_lr_y2# - 10
+  elseif order_company% = 4 then
+    fiducial_yy1# = ai_guide_lr_y1# + 10
+    fiducial_yy2# = ai_guide_lr_y2# - 10
+  else
+    fiducial_yy1# = ai_guide_lr_y1# + 15
+    fiducial_yy2# = ai_guide_lr_y2# - 15
+  end if
+  fiducial_x1# = ai_guide_lr_x1#
+  fiducial_x2# = ai_guide_lr_x2#
+
+  model_x1# = ai_barl_xcenter#
+  model_x2# = ai_barl_xcenter#
+  model_y1# = ai_barl_ycenter#
+  model_y2# = ai_barl_ycenter#
+  date_x1# = ai_barr_xcenter#
+  date_x2# = ai_barr_xcenter#
+  date_y1# = ai_barr_ycenter#
+  date_y2# = ai_barr_ycenter#
+
+  smt_dir_x1# = ai_barr_xcenter#
+  smt_dir_y# = fiducial_yy2# - 9
+end if
+
+if guide_bar_loc% = 1 then
+  drl_txt_x1# = fiducial_x1# + 10
+  drl_txt_x2# = drl_txt_x1# + 10
+  drl_txt_y# = fiducial_y1# + 0.5
+  drl_back_x# = drl_txt_x2# + 6.3
+  drl_back_y# = drl_txt_y#
+  drl_date_x1# = drl_txt_x2# + 2
+  drl_date_x2# = drl_txt_x2# + 10
+  drl_date_y# = drl_txt_y#
+
+  pth_txt_x1# = fiducial_x1# + 10
+  pth_txt_x2# = pth_txt_x1# + 10
+  pth_txt_y# = fiducial_y1# - 2.5
+  pth_date_x1# = pth_txt_x2# + 2
+  pth_date_x2# = pth_txt_x2# + 10
+  pth_date_y# = pth_txt_y#
+
+  pth_back_x# = pth_txt_x2# + 6.3
+  pth_back_y# = pth_txt_y#
+
+elseif guide_bar_loc% = 2 then
+  drl_txt_x# = fiducial_x2# - 0.5
+  drl_txt_y1# = fiducial_y1# + 10
+  drl_txt_y2# = drl_txt_y1# + 10
+  drl_back_x# = drl_txt_x#
+  drl_back_y# = drl_txt_y2# + 6.3
+  drl_date_x# = drl_txt_x#
+  drl_date_y1# = drl_txt_y2# + 2
+  drl_date_y2# = drl_txt_y2# + 10
+
+  pth_txt_x# = fiducial_x2# + 2.5
+  pth_txt_y1# = fiducial_y1# + 10
+  pth_txt_y2# = pth_txt_y1# + 10
+  pth_back_x# = pth_txt_x#
+  pth_back_y# = pth_txt_y2# + 6.3
+  pth_date_x# = pth_txt_x#
+  pth_date_y1# = pth_txt_y2# + 2
+  pth_date_y2# = pth_txt_y2# + 10
+
+end if
+
+v_cut_xea% = 0
+v_cut_yea% = 0
+
+;; 자삽바 상하에서 v-cut
+if guide_bar_loc% = 1 then
+  ;;== v_cut_x 설정
+  if (pcb_xea% <> 1) and (xgap# = 0) then
+    v_cut_xea% = pcb_xea% - 1
+    v_cut_x# (1) = pcb_area_xmin# + pcb_xsize#
+    for i% = 2 to v_cut_xea%
+      v_cut_x# (i) = v_cut_x# (1) + ((i% - 1) * pcb_xsize#)
+    next
+  end if
+
+  ;;== v_cut_y 설정
+  if (ygap# = 0) and (bar_to_pcb# = 0) then
+    v_cut_yea% = pcb_yea% + 1
+    v_cut_y# (1) = pcb_area_ymin#
+    for i% = 2 to v_cut_yea%
+      v_cut_y#(i) = v_cut_y#(1) + ((i% - 1) * pcb_ysize#)
+    next
+  elseif (ygap# = 0) and (bar_to_pcb# <> 0) then
+    v_cut_yea% = pcb_yea% - 1
+    v_cut_y# (1) = pcb_area_ymin# + pcb_ysize#
+    for i% = 2 to v_cut_yea%
+      v_cut_y# (i) = v_cut_y# (1) + ((i% - 1) * pcb_ysize#)
+    next
+  elseif (ygap# > 0 and ygap# <= 3) and (bar_to_pcb# = 0) then
+    v_cut_yea% = 2
+    v_cut_y# (1) = pcb_area_ymin#
+    v_cut_y# (2) = pcb_area_ymax#
+
+  elseif (pcb_yea% <> 1) and (ygap# > 3) then
+    if bar_to_pcb# = 0 then
+      v_cut_yea% = (pcb_yea% - 1) * 2 + 2
+      v_cut_y# (1) = pcb_area_ymin#
+      for i% = 2 to v_cut_yea%
+        if i% mod 2 = 0 then
+          v_cut_y#(i%) = v_cut_y#(i% - 1) + pcb_ysize#
+        else
+          v_cut_y#(i%) = v_cut_y#(i% - 1) + ygap#
+        end if
+      next
+    else
+      v_cut_yea% = (pcb_yea% - 1) * 2
+      v_cut_y# (1) = pcb_area_ymin# + pcb_ysize#
+
+      for i% = 2 to v_cut_yea%
+        if i% mod 2 = 0 then
+          v_cut_y#(i%) = v_cut_y#(i% - 1) + ygap#
+        else
+          v_cut_y#(i%) = v_cut_y#(i% - 1) + pcb_ysize#
+        end if
+      next
+    end if
+  end if
+end if
+
+;;== 자삽바 좌우에서 v-cut
+if guide_bar_loc% = 2 then
+  ;;== v_cut_x 설정
+  if (xgap# = 0) and (bar_to_pcb# = 0) then
+    v_cut_xea% = pcb_xea% + 1
+    v_cut_x# (1) = pcb_area_xmin#
+    for i% = 2 to v_cut_xea%
+      v_cut_x# (i) = v_cut_x# (1) + ((i% - 1) * pcb_xsize#)
+    next
+  elseif (xgap# = 0) and (bar_to_pcb# <> 0) then
+    v_cut_xea% = pcb_xea% - 1
+    v_cut_x# (1) = pcb_area_xmin# + pcb_xsize#
+    for i% = 2 to v_cut_xea%
+      v_cut_x# (i) = v_cut_x# (1) + ((i% - 1) * pcb_xsize#)
+    next
+  elseif (xgap# > 0 and xgap# <= 3) and (bar_to_pcb# = 0) then
+    v_cut_xea% = 2
+    v_cut_x# (1) = pcb_area_xmin#
+    v_cut_x# (2) = pcb_area_xmax#
+
+  elseif (pcb_xea% <> 1) and (xgap# > 3) then
+    if bar_to_pcb# = 0 then
+      v_cut_xea% = (pcb_xea% - 1) * 2 + 2
+      v_cut_x# (1) = pcb_area_xmin#
+      for i% = 2 to v_cut_xea%
+        if i% mod 2 = 0 then
+          v_cut_x#(i%) = v_cut_x#(i% - 1) + pcb_xsize#
+        else
+          v_cut_x#(i%) = v_cut_x#(i% - 1) + xgap#
+        end if
+      next
+    else
+      v_cut_xea% = (pcb_xea% - 1) * 2
+      v_cut_x# (1) = pcb_area_xmin# + pcb_xsize#
+      for i% = 2 to v_cut_xea%
+        if i% mod 2 = 0 then
+          v_cut_x#(i%) = v_cut_x#(i% - 1) + xgap#
+        else
+          v_cut_x#(i%) = v_cut_x#(i% - 1) + pcb_xsize#
+        end if
+      next
+    end if
+  end if
+
+  ;;== v_cut_y 설정
+  if (pcb_yea% <> 1) and (ygap# = 0) then
+    v_cut_yea% = pcb_yea% - 1
+    v_cut_y# (1) = pcb_area_ymin# + pcb_ysize#
+    for i% = 2 to v_cut_yea%
+      v_cut_y# (i) = v_cut_y# (1) + ((i% - 1) * pcb_ysize#)
+    next
+  end if
+end if
+
+;;== v-cut이 안으로 들어 가야 하는 수치 즉정
+if v_cut_xea% <> 0 or v_cut_yea% <> 0 then
+  v_cut_xdl_from_out# = 1000
+  v_cut_ydl_from_out# = 1000
+  v_cut_xdr_from_out# = 0
+  v_cut_ydr_from_out# = 0
+  v_cut_xul_from_out# = 1000
+  v_cut_yul_from_out# = 1000
+  v_cut_xur_from_out# = 0
+  v_cut_yur_from_out# = 0
+
+  v_cut_xld_from_out# = 1000
+  v_cut_yld_from_out# = 1000
+  v_cut_xlu_from_out# = 0
+  v_cut_ylu_from_out# = 0
+  v_cut_xrd_from_out# = 1000
+  v_cut_yrd_from_out# = 1000
+  v_cut_xru_from_out# = 0
+  v_cut_yru_from_out# = 0
+
+  setlayer@ out_layer%
+  layer_alloff@ 1
+
+  ;;== gerber_file$ 좌표 얻기
+  gerber_file$ = temp_export_dir$ + model_name$ + ".out"
+  !include "c:\act_60\scr(main)\setup.scr"
+  setup_fmtunit@ 0,1
+  setup_fmtdigits@ 0,3,6
+  setup_fmtzero@ 0,2
+  setup_fmtmode@ 0,0
+  exportgbrfile@ out_layer%,-1,gerber_file$
+  !include "c:\act_60\scr(main)\input_gerber.scr"
+
+  for i% = 1 to coordinate_count%
+    ;; 하
+    if (gbr_coord_y#(i%) > pcb_ystart# - gbr_coord_tolerance#) and (gbr_coord_y#(i%) < pcb_ystart# + gbr_coord_tolerance#) then
+      if gbr_coord_x#(i%) < v_cut_xdl_from_out# then
+        v_cut_xdl_from_out# = gbr_coord_x#(i%)
+      end if
+      if gbr_coord_x#(i%) > v_cut_xdr_from_out# then
+        v_cut_xdr_from_out# = gbr_coord_x#(i%)
+      end if
+    end if
+
+    ;; 상
+    if (gbr_coord_y#(i%) > pcb_yend# - gbr_coord_tolerance#) and (gbr_coord_y#(i%) < pcb_yend# + gbr_coord_tolerance#) then
+      if gbr_coord_x#(i%) < v_cut_xul_from_out# then
+        v_cut_xul_from_out# = gbr_coord_x#(i%)
+      end if
+      if gbr_coord_x#(i%) > v_cut_xur_from_out# then
+        v_cut_xur_from_out# = gbr_coord_x#(i%)
+      end if
+    end if
+
+    ;; 좌
+    if (gbr_coord_x#(i%) > pcb_xstart# - gbr_coord_tolerance#) and (gbr_coord_x#(i%) < pcb_xstart# + gbr_coord_tolerance#) then
+      if gbr_coord_y#(i%) < v_cut_yld_from_out# then
+        v_cut_yld_from_out# = gbr_coord_y#(i%)
+      end if
+      if gbr_coord_y#(i%) > v_cut_ylu_from_out# then
+        v_cut_ylu_from_out# = gbr_coord_y#(i%)
+      end if
+    end if
+
+    ;; 우
+    if (gbr_coord_x#(i%) > pcb_xend# - gbr_coord_tolerance#) and (gbr_coord_x#(i%) < pcb_xend# + gbr_coord_tolerance#) then
+      if gbr_coord_y#(i%) < v_cut_yrd_from_out# then
+        v_cut_yrd_from_out# = gbr_coord_y#(i%)
+      end if
+      if gbr_coord_y#(i%) > v_cut_yru_from_out# then
+        v_cut_yru_from_out# = gbr_coord_y#(i%)
+      end if
+    end if
+  next
+
+  ;;== 키트 사이즈에서 뺀 값 저장
+  v_cut_xdl_from# = v_cut_xdl_from_out#
+  v_cut_xdr_from# = pcb_xend# - v_cut_xdr_from_out#
+  v_cut_xul_from# = v_cut_xul_from_out#
+  v_cut_xur_from# = pcb_xend# - v_cut_xur_from_out#
+
+  v_cut_yld_from# = v_cut_yld_from_out#
+  v_cut_ylu_from# = pcb_yend# - v_cut_ylu_from_out#
+  v_cut_yrd_from# = v_cut_yrd_from_out#
+  v_cut_yru_from# = pcb_yend# - v_cut_yru_from_out#
+
+  ;;== v_cut_xl_form_out#, v_cut_xr_form_out#, v_cut_yd_form_out#, v_cut_yu_form_out#
+  ;;= xl
+  if abs(v_cut_xdl_from_out# - pcb_xstart#) >= abs(v_cut_xul_from_out# - pcb_xstart#) then
+    v_cut_xl_form_out# = abs(v_cut_xdl_from_out# - pcb_xstart#)
+  else
+    v_cut_xl_form_out# = abs(v_cut_xul_from_out# - pcb_xstart#)
+  end if
+
+  ;;= xr
+  if abs(v_cut_xdr_from_out# - pcb_xend#) >= abs(v_cut_xur_from_out# - pcb_xend#) then
+    v_cut_xr_form_out# = abs(pcb_xend# - v_cut_xdr_from_out#)
+  else
+    v_cut_xr_form_out# = abs(pcb_xend# - v_cut_xur_from_out#)
+  end if
+
+  ;;= yd
+  if abs(v_cut_yld_from_out# - pcb_ystart#) >= abs(v_cut_yrd_from_out# - pcb_ystart#) then
+    v_cut_yd_form_out# = abs(pcb_ystart# - v_cut_yld_from_out#)
+  else
+    v_cut_yd_form_out# = abs(pcb_ystart# - v_cut_yrd_from_out#)
+  end if
+
+  ;;= yu
+  if abs(v_cut_ylu_from_out# - pcb_yend#) >= abs(v_cut_yru_from_out# - pcb_yend#) then
+    v_cut_yu_form_out# = abs(pcb_yend# - v_cut_ylu_from_out#)
+  else
+    v_cut_yu_form_out# = abs(pcb_yend# - v_cut_yru_from_out#)
+  end if
+end if
+
+;;== 원점 변경
+if guide_bar_loc% = 1 then
+  change_origin@ 0,-(guide_bar_size# + bar_to_pcb#)
+elseif guide_bar_loc% = 2 then
+  change_origin@ -(guide_bar_size# + bar_to_pcb#),0
+end if
+
+;;== 전체를 복사할지 외형만 만들지를 결정
+setlayer@ out_layer%
+if array_copy_type% = 1 then
+  layer_alloff@ 1
+elseif array_copy_type% = 2 then
+  if copy_all_or_outline% = 1 then
+    layer_alloff@ 0
+  elseif copy_all_or_outline% = 2 then
+    layer_alloff@ 1
+  end if
+end if
+
+copy_point_x# = pcb_xsize# + xgap#
+copy_point_y# = pcb_ysize# + ygap#
+
+setsnap@ 0
+if pcb_xea% <> 1 then
+  edit_copy@
+  edit_selectall2@
+  setcopies@ (pcb_xea% - 1)
+    axy@ 0,0
+    axy@ copy_point_x#,0
+  back@
+  back@
+  edit_copy@
+  setcopies@ 1
+  back@
+  back@
+end if
+
+if pcb_yea% <> 1 then
+  edit_copy@
+  edit_selectall2@
+  setcopies@ (pcb_yea% - 1)
+    axy@ 0,0
+    axy@ 0,copy_point_y#
+  back@
+  back@
+  edit_copy@
+  setcopies@ 1
+  back@
+  back@
+end if
+
+;;== Border Layer Edit
+setlayer@ out_layer%
+layer_alloff@ 1
+temp_dcode% = blankdcode!
+edit_aperture@ temp_dcode%,1,0.2,0.2,temp_dcode%,""
+if guide_bar_loc% = 1 then
+  setdcode@ temp_dcode%
+  update_dcodebar@
+  add_rectangle@
+    axy@ ai_bard_x1#,ai_bard_y1#
+    axy@ ai_bard_x2#,ai_bard_y2#
+    axy@ ai_baru_x1#,ai_baru_y1#
+    axy@ ai_baru_x2#,ai_baru_y2#
+  back@
+elseif guide_bar_loc% = 2 then
+  setdcode@ temp_dcode%
+  update_dcodebar@
+  add_rectangle@
+    axy@ ai_barl_x1#,ai_barl_y1#
+    axy@ ai_barl_x2#,ai_barl_y2#
+    axy@ ai_barr_x1#,ai_barr_y1#
+    axy@ ai_barr_x2#,ai_barr_y2#
+  back@
+  back@
+end if
+
+if x_middle_bar% = 1 then
+  for i% = 1 to pcb_xea% - 1
+    add_rectangle@
+      axy@ pcb_area_xmin# + (pcb_xsize# * i%) + (xgap# * (i% - 1)), pcb_area_ymin#
+      axy@ pcb_area_xmin# + (pcb_xsize# * i%) + (xgap# * i%), pcb_area_ymax#
+    back@
+  next
+end if
+
+if y_middle_bar% = 1 then
+  for i% = 1 to pcb_yea% - 1
+    add_rectangle@
+      axy@ pcb_area_xmin#, pcb_area_ymin# + (pcb_ysize# * i%) +  (ygap# * (i% - 1))
+      axy@ pcb_area_xmax#, pcb_area_ymin# + (pcb_ysize# * i%) + (ygap# * i%)
+    back@
+  next
+end if
+
+if v_cut_xea% <> 0 then
+  for i% = 1 to v_cut_xea%
+    setdcode@ v_cut_line_dcode%
+    update_dcodebar@
+    add_line@
+      axy@ v_cut_x#(i%),0
+      axy@ v_cut_x#(i%),panel_ysize#
+    back@
+  next
+end if
+
+if v_cut_yea% <> 0 then
+  for i% = 1 to v_cut_yea%
+    setdcode@ v_cut_line_dcode%
+    update_dcodebar@
+    add_line@
+      axy@ 0,v_cut_y#(i%)
+      axy@ panel_xsize#,v_cut_y#(i%)
+    back@
+  next
+end if
+
+;;== Drill Layer Editeing
+if delete_drill% = 1 then
+  setlayer@ drill_layer%
+  layer_alloff@ 1
+
+  edit_delete@
+  edit_selectall2@ 
+  delete_edits@ 4,1
+  back@
+end if
+
+if drill_layer% <> 1000 then
+  util_nced@
+  setlayer@ drill_layer%
+  layer_alloff@ 1
+  pre_drill_table% = tooltable!
+  set_nc_table@ pre_drill_table%
+  ref_max% = highesttoolref!
+
+;== Adding tool id
+  v_cut_pi# = v_cut_dcode#
+  ai_guide_pi# = ai_guide_size#
+
+  v_cut_ref% = 1000
+  ai_guide_ref% = 1000
+
+  for i% = 1 to highesttoolref!
+    set_drill_tool@ i%
+    if toolsize! = v_cut_pi# then
+      v_cut_ref% = i%
+    end if
+    if toolsize! = ai_guide_pi# then
+      ai_guide_ref% = i%
+    end if
+  next
+
+  if ((v_cut_xea% + v_cut_yea%) <> 0) then
+    if v_cut_ref% = 1000 then
+      v_cut_ref% = highesttoolref! + 1
+      v_cut_id% = v_cut_ref%
+      v_cut_pi# = v_cut_dcode#
+      nc_add_tool@ pre_drill_table%,v_cut_ref%
+      nc_set_tool_id@ pre_drill_table%,v_cut_ref%,v_cut_id%
+      nc_set_tool_type@ pre_drill_table%,v_cut_ref%,3
+      nc_set_tool_size@ pre_drill_table%,v_cut_ref%,v_cut_pi#
+    end if
+    if ai_guide_ref% = 1000 then
+      ai_guide_ref% = highesttoolref! + 1
+      ai_guide_id% = ai_guide_ref%
+      ai_guide_pi# = ai_guide_size#
+      nc_add_tool@ pre_drill_table%,ai_guide_ref%
+      nc_set_tool_id@ pre_drill_table%,ai_guide_ref%,ai_guide_id%
+      nc_set_tool_type@ pre_drill_table%,ai_guide_ref%,3
+      nc_set_tool_size@ pre_drill_table%,ai_guide_ref%,ai_guide_pi#
+    end if
+  else
+    if ai_guide_ref% = 1000 then
+      ai_guide_ref% = ref_max% + 1
+      ai_guide_id% = ai_guide_ref%
+      ai_guide_pi# = ai_guide_size#
+      nc_add_tool@ pre_drill_table%,ai_guide_ref%
+      nc_set_tool_id@ pre_drill_table%,ai_guide_ref%,ai_guide_id%
+      nc_set_tool_type@ pre_drill_table%,ai_guide_ref%,3
+      nc_set_tool_size@ pre_drill_table%,ai_guide_ref%,ai_guide_pi#
+    end if
+  end if
+
+  ;;== Adding drill hit
+  set_current_toolref@ ai_guide_ref%
+  nc_add_drill_hit@
+    if guide_bar_loc% = 1 then
+      axy@ ai_guide_du_x1#,ai_guide_du_y1#
+      axy@ ai_guide_du_x2#,ai_guide_du_y1#
+      axy@ ai_guide_du_x1#,ai_guide_du_y2#
+      axy@ ai_guide_du_x2#,ai_guide_du_y2#
+
+      if insert_router_assint_hole% = 1 then
+        axy@ ai_guide_du_x1_assist#,ai_guide_du_y1#
+        axy@ ai_guide_du_x2_assist#,ai_guide_du_y1#
+        axy@ ai_guide_du_x1_assist#,ai_guide_du_y2#
+        axy@ ai_guide_du_x2_assist#,ai_guide_du_y2#
+      end if
+    elseif guide_bar_loc% = 2 then
+      axy@ ai_guide_lr_x1#,ai_guide_lr_y3#
+      axy@ ai_guide_lr_x2#,ai_guide_lr_y1#
+      axy@ ai_guide_lr_x1#,ai_guide_lr_y2#
+      axy@ ai_guide_lr_x2#,ai_guide_lr_y2#
+      if insert_router_assint_hole% = 1 then
+        axy@ ai_guide_lr_x1#,ai_guide_lr_y3_assist#
+        axy@ ai_guide_lr_x2#,ai_guide_lr_y1_assist#
+        axy@ ai_guide_lr_x1#,ai_guide_lr_y2_assist#
+        axy@ ai_guide_lr_x2#,ai_guide_lr_y2_assist#
+      end if
+    end if
+  back@
+
+  if v_cut_xea% <> 0 then
+    for i% = 1 to v_cut_xea%
+      set_current_toolref@ v_cut_ref%
+      nc_add_drill_hit@
+        if guide_bar_loc% = 1 then
+          axy@ v_cut_x#(i%),0
+          axy@ v_cut_x#(i%),panel_ysize#
+        elseif guide_bar_loc% = 2 then
+          if i% = 1 then
+            axy@ v_cut_x#(i%),0+v_cut_yld_from#
+            axy@ v_cut_x#(i%),panel_ysize#-v_cut_ylu_from#
+          elseif i% = v_cut_xea% then
+            axy@ v_cut_x#(i%),0+v_cut_yrd_from#
+            axy@ v_cut_x#(i%),panel_ysize#-v_cut_yru_from#
+          else
+            axy@ v_cut_x#(i%),0+v_cut_yd_form_out#
+            axy@ v_cut_x#(i%),panel_ysize#-v_cut_yu_form_out#
+          end if
+        end if
+      back@
+    next
+  end if
+
+  if v_cut_yea% <> 0 then
+    for i% = 1 to v_cut_yea%
+      set_current_toolref@ v_cut_ref%
+      nc_add_drill_hit@
+        if guide_bar_loc% = 1 then
+          if i% = 1 then
+            axy@ 0+v_cut_xdl_from#,v_cut_y#(i%)
+            axy@ panel_xsize#-v_cut_xdr_from#,v_cut_y#(i%)
+          elseif i% = v_cut_yea% then
+            axy@ 0+v_cut_xul_from#,v_cut_y#(i%)
+            axy@ panel_xsize#-v_cut_xur_from#,v_cut_y#(i%)
+          else
+            axy@ 0+v_cut_xl_form_out#,v_cut_y#(i%)
+            axy@ panel_xsize#-v_cut_xr_form_out#,v_cut_y#(i%)
+          end if
+        elseif guide_bar_loc% = 2 then
+          axy@ 0,v_cut_y#(i%)
+          axy@ panel_xsize#,v_cut_y#(i%)
+        end if
+      back@
+    next
+  end if
+
+  nc_exp_tool_order_by_toolnum@ pre_drill_table%
+end if
+
+util_camed@
+
+;;== Outer layer edit
+for i% = 1 to 2
+  if outer%(i%) <> 1000 then
+    setlayer@ outer%(i%)
+    layer_alloff@ 1
+
+    setdcode@ fiducial_dcode%
+    update_dcodebar@
+    add_flash@
+    if guide_bar_loc% = 1 then
+      if order_company% = 0 then
+        axy@ fiducial_x1#,fiducial_y1#
+        axy@ fiducial_x2#,fiducial_y1#
+        axy@ fiducial_x1#,fiducial_y2#
+        axy@ fiducial_x2#,fiducial_y2#
+      elseif order_company% = 1 then
+        if mirror_array% = 0 then
+          axy@ fiducial_x1#,fiducial_y1#
+          axy@ fiducial_x2#,fiducial_y1#
+          axy@ fiducial_x1#,fiducial_y2#
+          axy@ fiducial_xx2#,fiducial_y2#
+        elseif mirror_array% = 1 then
+          if mirror_axis% = 1 then
+            axy@ fiducial_x1#,fiducial_y1#
+            axy@ fiducial_xx2#,fiducial_y1#
+            axy@ fiducial_x1#,fiducial_y2#
+            axy@ fiducial_xx2#,fiducial_y2#
+          elseif mirror_axis% = 2 then
+            axy@ fiducial_x1#,fiducial_y1#
+            axy@ fiducial_xx2#,fiducial_y1#
+            axy@ fiducial_xx1#,fiducial_y2#
+            axy@ fiducial_x2#,fiducial_y2#
+          end if
+        end if
+      elseif order_company% = 2 then
+        axy@ fiducial_x1#,fiducial_y1#
+        axy@ fiducial_x2#,fiducial_y1#
+        axy@ fiducial_x1#,fiducial_y2#
+        axy@ fiducial_xx2#,fiducial_y2#
+      elseif order_company% = 3 then
+        axy@ fiducial_x1#,fiducial_y1#
+        axy@ fiducial_x2#,fiducial_y1#
+        axy@ fiducial_xx1#,fiducial_y2#
+        axy@ fiducial_xx2#,fiducial_y2#
+      elseif order_company% = 4 then
+        axy@ fiducial_x1#,fiducial_y1#
+        axy@ fiducial_x2#,fiducial_y1#
+        axy@ fiducial_xx1#,fiducial_y2#
+        axy@ fiducial_xx2#,fiducial_y2#
+      elseif order_company% = 5 then
+        axy@ fiducial_x1#,fiducial_y1#
+        axy@ fiducial_xx2#,fiducial_y1#
+        axy@ fiducial_x1#,fiducial_y2#
+        axy@ fiducial_x2#,fiducial_y2#
+      end if
+    elseif guide_bar_loc% = 2 then
+      if order_company% = 0 then
+        axy@ fiducial_x1#,fiducial_y1#
+        axy@ fiducial_x1#,fiducial_y2#
+        axy@ fiducial_x2#,fiducial_y1#
+        axy@ fiducial_x2#,fiducial_y2#
+      elseif order_company% = 1 then
+        if mirror_array% = 0 then
+          axy@ fiducial_x1#,fiducial_y1#
+          axy@ fiducial_x1#,fiducial_yy2#
+          axy@ fiducial_x2#,fiducial_y1#
+          axy@ fiducial_x2#,fiducial_y2#
+        elseif mirror_array% = 1 then
+          if mirror_axis% = 1 then
+            axy@ fiducial_x1#,fiducial_y1#
+            axy@ fiducial_x1#,fiducial_yy2#
+            axy@ fiducial_x2#,fiducial_y1#
+            axy@ fiducial_x2#,fiducial_yy2#
+          elseif mirror_axis% = 2 then
+            axy@ fiducial_x1#,fiducial_yy1#
+            axy@ fiducial_x1#,fiducial_y2#
+            axy@ fiducial_x2#,fiducial_y1#
+            axy@ fiducial_x2#,fiducial_yy2#
+          end if
+        end if
+      elseif order_company% = 2 then
+        axy@ fiducial_x1#,fiducial_y1#
+        axy@ fiducial_x1#,fiducial_yy2#
+        axy@ fiducial_x2#,fiducial_y1#
+        axy@ fiducial_x2#,fiducial_y2#
+      elseif order_company% = 3 then
+        axy@ fiducial_x1#,fiducial_yy1#
+        axy@ fiducial_x1#,fiducial_yy2#
+        axy@ fiducial_x2#,fiducial_y1#
+        axy@ fiducial_x2#,fiducial_y2#
+      elseif order_company% = 4 then
+        axy@ fiducial_x1#,fiducial_yy1#
+        axy@ fiducial_x1#,fiducial_yy2#
+        axy@ fiducial_x2#,fiducial_y1#
+        axy@ fiducial_x2#,fiducial_y2#
+      elseif order_company% = 5 then
+        axy@ fiducial_x1#,fiducial_y1#
+        axy@ fiducial_x1#,fiducial_y2#
+        axy@ fiducial_x2#,fiducial_y1#
+        axy@ fiducial_x2#,fiducial_yy2#
+      end if
+    end if
+
+    ;;== 인식마크 깨기, border 에 넣어야 해서 인식마크를 나중에 깨는 것으로 변경
+    ;;explode_custom@
+    ;;  setbydcode@ fiducial_dcode%
+    ;;  setbytoolref@ ""
+    ;;  setbytabid@ ""
+    ;;  edit_selectall2@
+    ;;  explode_FillCustPoly@ -1
+    ;;back@
+
+  end if
+next
+back@
+back@
+
+;;== Mask layer edit
+for i% = 1 to 2
+  if mask%(i%) <> 1000 then
+    setlayer@ mask%(i%)
+    layer_alloff@ 1
+
+    setdcode@ fiducial_mask_dcode%
+    update_dcodebar@
+    add_flash@
+    if guide_bar_loc% = 1 then
+      if order_company% = 0 then
+        axy@ fiducial_x1#,fiducial_y1#
+        axy@ fiducial_x2#,fiducial_y1#
+        axy@ fiducial_x1#,fiducial_y2#
+        axy@ fiducial_x2#,fiducial_y2#
+
+      elseif order_company% = 1 then
+        if mirror_array% = 0 then
+          axy@ fiducial_x1#,fiducial_y1#
+          axy@ fiducial_x2#,fiducial_y1#
+          axy@ fiducial_x1#,fiducial_y2#
+          axy@ fiducial_xx2#,fiducial_y2#
+        elseif mirror_array% = 1 then
+          if mirror_axis% = 1 then
+            axy@ fiducial_x1#,fiducial_y1#
+            axy@ fiducial_xx2#,fiducial_y1#
+            axy@ fiducial_x1#,fiducial_y2#
+            axy@ fiducial_xx2#,fiducial_y2#
+          elseif mirror_axis% = 2 then
+            axy@ fiducial_x1#,fiducial_y1#
+            axy@ fiducial_xx2#,fiducial_y1#
+            axy@ fiducial_xx1#,fiducial_y2#
+            axy@ fiducial_x2#,fiducial_y2#
+          end if
+        end if
+      elseif order_company% = 2 then
+        axy@ fiducial_x1#,fiducial_y1#
+        axy@ fiducial_x2#,fiducial_y1#
+        axy@ fiducial_x1#,fiducial_y2#
+        axy@ fiducial_xx2#,fiducial_y2#
+      elseif order_company% = 3 then
+        axy@ fiducial_x1#,fiducial_y1#
+        axy@ fiducial_x2#,fiducial_y1#
+        axy@ fiducial_xx1#,fiducial_y2#
+        axy@ fiducial_xx2#,fiducial_y2#
+      elseif order_company% = 4 then
+        axy@ fiducial_x1#,fiducial_y1#
+        axy@ fiducial_x2#,fiducial_y1#
+        axy@ fiducial_xx1#,fiducial_y2#
+        axy@ fiducial_xx2#,fiducial_y2#
+      elseif order_company% = 5 then
+        axy@ fiducial_x1#,fiducial_y1#
+        axy@ fiducial_xx2#,fiducial_y1#
+        axy@ fiducial_x1#,fiducial_y2#
+        axy@ fiducial_x2#,fiducial_y2#
+      end if
+
+    elseif guide_bar_loc% = 2 then
+      if order_company% = 0 then
+        axy@ fiducial_x1#,fiducial_y1#
+        axy@ fiducial_x1#,fiducial_y2#
+        axy@ fiducial_x2#,fiducial_y1#
+        axy@ fiducial_x2#,fiducial_y2#
+      elseif order_company% = 1 then
+        if mirror_array% = 0 then
+          axy@ fiducial_x1#,fiducial_y1#
+          axy@ fiducial_x1#,fiducial_yy2#
+          axy@ fiducial_x2#,fiducial_y1#
+          axy@ fiducial_x2#,fiducial_y2#
+        elseif mirror_array% = 1 then
+          if mirror_axis% = 1 then
+            axy@ fiducial_x1#,fiducial_y1#
+            axy@ fiducial_x1#,fiducial_yy2#
+            axy@ fiducial_x2#,fiducial_y1#
+            axy@ fiducial_x2#,fiducial_yy2#
+          elseif mirror_axis% = 2 then
+            axy@ fiducial_x1#,fiducial_yy1#
+            axy@ fiducial_x1#,fiducial_y2#
+            axy@ fiducial_x2#,fiducial_y1#
+            axy@ fiducial_x2#,fiducial_yy2#
+          end if
+        end if
+      elseif order_company% = 2 then
+        axy@ fiducial_x1#,fiducial_y1#
+        axy@ fiducial_x1#,fiducial_yy2#
+        axy@ fiducial_x2#,fiducial_y1#
+        axy@ fiducial_x2#,fiducial_y2#
+      elseif order_company% = 3 then
+        axy@ fiducial_x1#,fiducial_yy1#
+        axy@ fiducial_x1#,fiducial_yy2#
+        axy@ fiducial_x2#,fiducial_y1#
+        axy@ fiducial_x2#,fiducial_y2#
+      elseif order_company% = 4 then
+        axy@ fiducial_x1#,fiducial_yy1#
+        axy@ fiducial_x1#,fiducial_yy2#
+        axy@ fiducial_x2#,fiducial_y1#
+        axy@ fiducial_x2#,fiducial_y2#
+      elseif order_company% = 5 then
+        axy@ fiducial_x1#,fiducial_y1#
+        axy@ fiducial_x1#,fiducial_y2#
+        axy@ fiducial_x2#,fiducial_y1#
+        axy@ fiducial_x2#,fiducial_yy2#
+      end if
+    end if
+  end if
+next
+back@
+back@
+
+;;== Silk layer edit
+if silk%(1) <> 1000 then
+  setlayer@ silk%(1)
+  layer_alloff@ 1
+  model_len% = len(model_name_text$) * 2
+
+  if guide_bar_loc% = 1 then
+    if ai_guide_du_x2# - 40 > model_len% then
+      text_font$ = "simple.efn"; text_height# = 2.5; text_fitting% = 0; text_mirror% = 0
+    else
+      text_font$ = "simple.efn"; text_height# = 3.0; text_fitting% = 0; text_mirror% = 0
+    end if
+    !include "c:\act_60\scr(main)\text_setting.scr"
+
+    if company_name$ = "mjt" then
+      setdcode@ smt_dir_du_top_dcode%
+      add_flash@
+        axy@ smt_dir_x#, smt_dir_y1#
+      back@
+
+      setdcode@ apptext_dcode%
+      add_text@
+        addtext@ drl_txt_x1#,drl_txt_y#,drl_txt_x2#,drl_txt_y#,"DRL : "
+        addtext@ pth_txt_x1#,pth_txt_y#,pth_txt_x2#,pth_txt_y#,"PTH : "
+      back@
+
+      setdcode@ drl_and_pth_back_dcode%
+      add_flash@
+        axy@ drl_back_x#, drl_back_y#
+        axy@ pth_back_x#, pth_back_y#
+      back@
+
+      if silk_compo%(1,1) = 1000 then
+        silk_compo%(1,1) = blanklayer!
+        edit_layer@ silk_compo%(1,1),15,15,4,1, silk_compo$(1,1)
+        setlayer@ silk_compo%(1,1)
+        layer_alloff@ 1
+        setdcode@ apptext_dcode%
+        add_text@
+          addtext@ drl_date_x1#,drl_date_y#,drl_date_x2#,drl_date_y#,drill_date$
+          addtext@ pth_date_x1#,pth_date_y#,pth_date_x2#,pth_date_y#,plate_date$
+        back@
+
+        setlayer@ silk%(1)
+        layer_alloff@ 1
+
+      end if
+    end if
+
+  elseif guide_bar_loc% = 2 then
+    if ai_guide_lr_y2# - 40 > model_len% then
+      text_font$ = "simple.efn"; text_height# = 3.5; text_fitting% = 0; text_mirror% = 0
+    else
+      text_font$ = "simple.efn"; text_height# = 3.0; text_fitting% = 0; text_mirror% = 0
+    end if
+    !include "c:\act_60\scr(main)\text_setting.scr"
+
+    if company_name$ = "mjt" then
+      setdcode@ smt_dir_lr_top_dcode%
+      add_flash@
+        axy@ smt_dir_x1#, smt_dir_y#
+      back@
+
+      setdcode@ apptext_dcode%
+      add_text@
+        addtext@ drl_txt_x#,drl_txt_y1#,drl_txt_x#,drl_txt_y2#,"DRL : "
+        addtext@ pth_txt_x#,pth_txt_y1#,pth_txt_x#,pth_txt_y2#,"PTH : "
+      back@
+
+      setdcode@ drl_and_pth_back_r_dcode%
+      add_flash@
+        axy@ drl_back_x#, drl_back_y#
+        axy@ pth_back_x#, pth_back_y#
+      back@
+
+      if silk_compo%(1,1) = 1000 then
+        silk_compo%(1,1) = blanklayer!
+        edit_layer@ silk_compo%(1,1),15,15,4,1, silk_compo$(1,1)
+
+        setlayer@ silk_compo%(1,1)
+        layer_alloff@ 1
+        setdcode@ apptext_dcode%
+        add_text@
+          addtext@ drl_date_x#,drl_date_y1#,drl_date_x#,drl_date_y2#,drill_date$
+          addtext@ pth_date_x#,pth_date_y1#,pth_date_x#,pth_date_y2#,plate_date$
+        back@
+
+        setlayer@ silk%(1)
+        layer_alloff@ 1
+
+      end if
+    end if
+
+  end if
+
+  textfitting@ 0
+  if guide_bar_loc% = 1 then
+    textangle@ 0
+  elseif guide_bar_loc% = 2 then
+    textangle@ 9000
+  end if
+
+  setdcode@ apptext_dcode%
+  add_text@
+    addtext@ date_x1#,date_y1#,date_x2#,date_y2#,korean_date_text$
+    addtext@ model_x1#,model_y1#,model_x2#,model_y2#,model_name_text$
+  back@
+
+elseif (silk%(1) = 1000) and (silk%(2) <> 1000) then
+  setlayer@ silk%(2)
+  layer_alloff@ 1
+
+  if guide_bar_loc% = 1 then
+    if ai_guide_du_x2# - 40 > model_len% then
+      text_font$ = "simple.efn"; text_height# = 3.0; text_fitting% = 0; text_mirror% = 1
+    else
+      text_font$ = "simple.efn"; text_height# = 2.0; text_fitting% = 0; text_mirror% = 1
+    end if
+    !include "c:\act_60\scr(main)\text_setting.scr"
+
+    if company_name$ = "mjt" then
+      setdcode@ smt_dir_du_bot_dcode%
+      add_flash@
+        axy@ smt_dir_x#, smt_dir_y1#
+      back@
+
+      setdcode@ apptext_dcode%
+      add_text@
+        addtext@ drl_txt_x1#,drl_txt_y#,drl_txt_x2#,drl_txt_y#,"DRL : "
+        addtext@ pth_txt_x1#,pth_txt_y#,pth_txt_x2#,pth_txt_y#,"PTH : "
+      back@
+
+      setdcode@ apptext_dcode%
+      add_flash@
+        axy@ drl_back_x#, drl_back_y#
+        axy@ pth_back_x#, pth_back_y#
+      back@
+
+      if silk_compo%(2,1) = 1000 then
+        silk_compo%(2,1) = blanklayer!
+        edit_layer@ silk_compo%(2,1),15,15,4,1, silk_compo$(2,1)
+
+        setlayer@ silk_compo%(2,1)
+        layer_alloff@ 1
+
+        setdcode@ apptext_dcode%
+        add_text@
+          addtext@ drl_date_x1#,drl_date_y#,drl_date_x2#,drl_date_y#,drill_date$
+          addtext@ pth_date_x1#,pth_date_y#,pth_date_x2#,pth_date_y#,plate_date$
+        back@
+
+        setlayer@ silk%(2)
+        layer_alloff@ 1
+      end if
+    end if
+
+  elseif guide_bar_loc% = 2 then
+    if ai_guide_lr_y2# - 40 > model_len% then
+      text_font$ = "simple.efn"; text_height# = 3.0; text_fitting% = 0; text_mirror% = 1
+    else
+      text_font$ = "simple.efn"; text_height# = 2.0; text_fitting% = 0; text_mirror% = 1
+    end if
+    !include "c:\act_60\scr(main)\text_setting.scr"
+
+    if company_name$ = "mjt" then
+      setdcode@ smt_dir_lr_bot_dcode%
+      add_flash@
+        axy@ smt_dir_x1#, smt_dir_y#
+      back@
+
+      setdcode@ apptext_dcode%
+      add_text@
+        addtext@ drl_txt_x#,drl_txt_y1#,drl_txt_x#,drl_txt_y2#,"DRL : "
+        addtext@ pth_txt_x#,pth_txt_y1#,pth_txt_x#,pth_txt_y2#,"PTH : "
+      back@
+
+      setdcode@ drl_and_pth_back_r_dcode%
+      add_flash@
+        axy@ drl_back_x#, drl_back_y#
+        axy@ pth_back_x#, pth_back_y#
+      back@
+
+      if silk_compo%(2,1) = 1000 then
+        silk_compo%(2,1) = blanklayer!
+        edit_layer@ silk_compo%(2,1),15,15,4,1, silk_compo$(2,1)
+
+        setlayer@ silk_compo%(2,1)
+        layer_alloff@ 1
+
+        setdcode@ drl_pth_text_dcode%
+        add_text@
+          addtext@ drl_date_x1#,drl_date_y#,drl_date_x2#,drl_date_y#,drill_date$
+          addtext@ pth_date_x1#,pth_date_y#,pth_date_x2#,pth_date_y#,plate_date$
+        back@
+
+        setlayer@ silk%(2)
+        layer_alloff@ 1
+
+      end if
+    end if
+  end if
+
+  textfitting@ 0
+  if guide_bar_loc% = 1 then
+    textangle@ 0
+  elseif guide_bar_loc% = 2 then
+    textangle@ 9000
+  end if
+
+  setdcode@ apptext_dcode%
+  update_dcodebar@
+  add_text@
+    addtext@ date_x1#,date_y1#,date_x2#,date_y2#,korean_date_text$
+    addtext@ model_x1#,model_y1#,model_x2#,model_y2#,model_name_text$
+  back@
+end if
+
+setlayer@ out_layer%
+layer_alloff@ 1
+view_window@
+setsnap@ 0
+  axy@ visminx!, visminy!
+  axy@ vismaxx!, vismaxy!
+back@
+
+if drill_layer% <> 1000 then
+  setlayer@ drill_layer%
+  layer_alloff@ 1
+  !include "C:\ACT_60\scr(main)\tool_sort.scr"
+end if
+
+'view_SuppressGrphcs@ 0
+print_msg "Create Guide Bar Done"
+delay (500)
+close_msg
+

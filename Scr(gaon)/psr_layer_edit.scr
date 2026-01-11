@@ -1,0 +1,66 @@
+;;== Psr layer edit
+	for i% = 1 to 2
+		if psr%(i%) <> 1000 then
+			i$ = i%
+			setlayer@ psr_thiev%
+			layer_alloff@ 1
+			edit_copy@
+			edit_selectall2@
+			setcopies@ 1
+			setcoplayer@ psr%(i%),1
+			copy_to_layer@
+			back@
+			setlayer@ psr%(i%)
+
+;;== Adding text
+			txtld1$ = append_spec$
+			if i% = 1 then
+				txtld2$ = model_name$ + "/" + tool_no$ + "," + layer_max$ + "-" + i$ + "CMP"
+			elseif i% = 2 then
+				txtld2$ = model_name$ + "/" + tool_no$ + "," + layer_max$ + "-" + layer_max$ + "SMP"
+			end if
+			txtlu1$ = "X<" + stretch_psrx$ + ">"
+			txtlu2$ = "Y<" + stretch_psry$ + ">"
+			txtlu3$ = "<" + panel_xsize$ + "X" + panel_ysize$ + ">"
+			txtlu4$ = "[GAON] " + date$
+			setdcode@ apptext_dcode%
+			update_dcodebar@
+			textmirror@ psr_mirror_state%(i%)
+			add_text@
+				addtext@ txtpos_xl1#,txtpos_yld1#,txtpos_xl1#,txtpos_yld2#,txtld1$
+				addtext@ txtpos_xl2#,txtpos_yld1#,txtpos_xl2#,txtpos_yld2#,txtld2$
+				addtext@ txtpos_xl1#,txtpos_ylu1#,txtpos_xl1#,txtpos_ylu2#,txtlu1$
+				addtext@ txtpos_xl2#,txtpos_ylu1#,txtpos_xl2#,txtpos_ylu2#,txtlu2$
+				addtext@ txtpos_xl1#,txtpos_ylu3#,txtpos_xl1#,txtpos_ylu4#,txtlu3$
+				addtext@ txtpos_xl2#,txtpos_ylu3#,txtpos_xl2#,txtpos_ylu4#,txtlu4$
+			back@
+
+;;== Adding guide
+			setdcode@ punch_d%
+			update_dcodebar@
+			add_flash@
+				axy@ punchdu_x1#,punchdu_y1#
+				axy@ punchdu_x2#,punchdu_y1#
+				axy@ punchdu_x3#,punchdu_y1#
+				axy@ punchdu_x4#,punchdu_y1#
+				axy@ punchdu_x1#,punchdu_y2#
+				axy@ punchdu_x2#,punchdu_y2#
+				axy@ punchdu_x5#,punchdu_y2#
+				axy@ punchdu_x6#,punchdu_y2#
+				axy@ punchdu_x7#,punchdu_y2#
+			back@
+
+			if drill_layer% <> 1000 then
+				for check% = 1 to check_hole_end%
+					setdcode@ check_hole_d%
+					update_dcodebar@
+					add_flash@
+						axy@ check_hole_x#(check%),check_hole_y#
+					back@
+				next
+			end if
+		end if
+	next
+	edit_removelyr@ psr_thiev%
+
+;;== End of Psr layer edit

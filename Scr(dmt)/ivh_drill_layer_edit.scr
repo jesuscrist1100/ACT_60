@@ -1,0 +1,114 @@
+;;== IVH drill layer edit
+
+	if build_up% = 1 and ivh_comp% <> 0 then
+		for id% = inn_layer_min% to ivh_comp%
+			if ivh_drill$(id%) <> "1000" and ivh_drill%(id%) = 1000 then
+				!include "C:\act_60\scr(dmt)\virtual_drill_input.scr"
+				ivh_drill%(id%) = input_layer%
+				edit_layer@ ivh_drill%(id%),10,10,-1,-1,ivh_drill$(id%)
+			end if
+
+			if ivh_drill%(id%) <> 1000 then
+				setlayer@ ivh_drill%(id%)
+				layer_alloff@ 1
+				pre_ivh_table% = tooltable!
+				set_nc_table@ pre_ivh_table%
+				pre_ivh_ref_max% = highesttoolref!
+
+;;== Adding tool id
+				for i% = 1 to pre_ivh_ref_max%
+					set_drill_tool@ i%
+					j% = toolnum!
+					new_tool% = j% + 2
+					nc_set_tool_id@ pre_ivh_table%,i%,new_tool%
+				next
+				x_ray_ref% = pre_ivh_ref_max% + 1
+				x_ray_id% = 1
+				x_ray_pi# = 3.175
+				nc_add_tool@ pre_ivh_table%,x_ray_ref%
+				nc_set_tool_id@ pre_ivh_table%,x_ray_ref%,x_ray_id%
+				nc_set_tool_type@ pre_ivh_table%,x_ray_ref%,3
+				nc_set_tool_size@ pre_ivh_table%,x_ray_ref%,x_ray_pi#
+				ar_check_ref% = x_ray_ref% + 1
+				ar_check_id% = x_ray_id% + 1
+				ar_check_pi# = 1.2
+				nc_add_tool@ pre_ivh_table%,ar_check_ref%
+				nc_set_tool_id@ pre_ivh_table%,ar_check_ref%,ar_check_id%
+				nc_set_tool_type@ pre_ivh_table%,ar_check_ref%,3
+				nc_set_tool_size@ pre_ivh_table%,ar_check_ref%,ar_check_pi#
+				punch_ref% = ar_check_ref% + 1
+				punch_id% = pre_ivh_ref_max% + 3
+				punch_pi# = 2.0
+				nc_add_tool@ pre_ivh_table%,punch_ref%
+				nc_set_tool_id@ pre_ivh_table%,punch_ref%,punch_id%
+				nc_set_tool_type@ pre_ivh_table%,punch_ref%,3
+				nc_set_tool_size@ pre_ivh_table%,punch_ref%,punch_pi#
+				auto_ref% = punch_ref% + 1
+				auto_id% = punch_id% + 1
+				auto_pi# = 3.2
+				nc_add_tool@ pre_ivh_table%,auto_ref%
+				nc_set_tool_id@ pre_ivh_table%,auto_ref%,auto_id%
+				nc_set_tool_type@ pre_ivh_table%,auto_ref%,3
+				nc_set_tool_size@ pre_ivh_table%,auto_ref%,auto_pi#
+				hanauto_ref% = auto_ref% + 1
+				hanauto_id% = auto_id% + 1
+				hanauto_pi# = 3.0
+				nc_add_tool@ pre_ivh_table%,hanauto_ref%
+				nc_set_tool_id@ pre_ivh_table%,hanauto_ref%,hanauto_id%
+				nc_set_tool_type@ pre_ivh_table%,hanauto_ref%,3
+				nc_set_tool_size@ pre_ivh_table%,hanauto_ref%,hanauto_pi#
+
+;;== Adding drill hit
+				set_current_toolref@ x_ray_ref%
+				nc_add_drill_hit@
+					axy@ ivh_x_ray_x1#(id%),x_ray_y1#
+					axy@ ivh_x_ray_x1#(id%),x_ray_y2#
+					axy@ ivh_x_ray_x2#(id%),x_ray_y1#
+				back@
+				set_current_toolref@ ar_check_ref%
+				nc_add_drill_hit@
+					axy@ ar_check_x1#,ivh_ar_check_y1#(id%)
+					axy@ ar_check_x1#,ivh_ar_check_yy1#(id%)
+					axy@ ar_check_x2#,ivh_ar_check_yy1#(id%)
+					axy@ ar_check_x1#,ivh_ar_check_y2#(id%)
+					axy@ ar_check_x1#,ivh_ar_check_yy2#(id%)
+					axy@ ar_check_x2#,ivh_ar_check_yy2#(id%)
+				back@
+				set_current_toolref@ punch_ref%
+				nc_add_drill_hit@
+					axy@ punchlr_x1#,ivh_punchlr_y1#(id%)
+					axy@ punchlr_x1#,ivh_punchlr_y2#(id%)
+					axy@ punchlr_x1#,ivh_punchlr_y3#(id%)
+					axy@ punchlr_x1#,ivh_punchlr_y4#(id%)
+					axy@ punchlr_x2#,ivh_punchlr_y1#(id%)
+					axy@ punchlr_x2#,ivh_punchlr_y2#(id%)
+					axy@ punchlr_x2#,ivh_punchlr_y5#(id%)
+					axy@ punchlr_x2#,ivh_punchlr_y6#(id%)
+					axy@ punchdu_x1#,punchdu_y1#
+					axy@ punchdu_x2#,punchdu_y1#
+					axy@ punchdu_x3#,punchdu_y1#
+					axy@ punchdu_x4#,punchdu_y1#
+					axy@ punchdu_x1#,punchdu_y2#
+					axy@ punchdu_x2#,punchdu_y2#
+					axy@ punchdu_x5#,punchdu_y2#
+					axy@ punchdu_x6#,punchdu_y2#
+					axy@ punchdu_x7#,punchdu_y2#
+				back@
+				set_current_toolref@ auto_ref%
+				nc_add_drill_hit@
+					axy@ ivh_auto_x1#(id%),auto_y1#
+					axy@ ivh_auto_x1#(id%),auto_y2#
+					axy@ ivh_auto_x2#(id%),auto_y1#
+					axy@ ivh_auto_x3#(id%),auto_y2#
+				back@
+				set_current_toolref@ hanauto_ref%
+				nc_add_drill_hit@
+					axy@ hanauto_x1#,hanauto_y1#
+					axy@ hanauto_x2#,hanauto_y2#
+				back@
+			end if
+		next
+	nc_exp_tool_order_by_toolnum@ pre_ivh_table%
+	end if
+
+;;== End of IVH drill layer edit

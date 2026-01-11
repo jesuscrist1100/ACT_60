@@ -1,0 +1,173 @@
+;;== Layup confirmation
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\drl_tag.scr"
+
+if layup_dim% = 0 then
+	if ((build_up% = 0) and (layer_max% > 3)) then
+		core_comp% = layer_min% + 1
+		core_sold% = layer_max% - 1
+		core_comp$ = core_comp%
+		core_sold$ = core_sold%
+	elseif build_up% = 1 then
+		core_comp% = layer_min% + hot_press%
+		core_sold% = layer_max% - hot_press%
+		core_comp$ = core_comp%
+		core_sold$ = core_sold%
+	end if
+
+	if build_up% = 1 then
+		dim window$(1 to bvh_and_ivh_layer_max%)
+		dim window%(1 to bvh_and_ivh_layer_max%)
+		for i% = 1 to bvh_and_ivh_layer_max%
+			window%(i%) = 1000
+			window$(i%) = "1000"
+		next
+		dim bvh_drill%(1 to bvh_and_ivh_layer_max%)
+		dim bvh_drill$(1 to bvh_and_ivh_layer_max%)
+		dim bvh_ann%(1 to bvh_and_ivh_layer_max%)
+		dim bvh_ann$(1 to bvh_and_ivh_layer_max%)
+		for i% = 1 to bvh_and_ivh_layer_max%
+			bvh_drill%(i%) = 1000
+			bvh_drill$(i%) = "1000"
+			bvh_ann%(i%) = 1000
+			bvh_ann$(i%) = "1000"
+		next
+		counter% = 1
+		for i% = 1 to core_comp% - 1
+			i$ = i%
+			bvh_comp$ = i%
+			bvh_sold% = layer_max% - i% + 1
+			bvh_sold$ = bvh_sold%
+			for j% = i% + 1 to core_comp%
+				j$ = j%
+				bvh_sold2% = layer_max% - j% + 1
+				bvh_sold2$ = bvh_sold2%
+				bvh_drill$(counter%) = "drl" + i$ + "-" + j$
+				bvh_ann$(counter%) = "ann" + i$ + "-" + j$
+				window$(counter%) = "window" + i$ + "-" + j$
+				if layer_name_ucase_or_lcase% = 1 then
+					bvh_drill$(counter%) = ucase$(bvh_drill$(counter%))
+					bvh_ann$(counter%) = ucase$(bvh_ann$(counter%))
+					window$(counter%) = ucase$(window$(counter%))
+				end if
+				counter% = counter% + 1
+				bvh_drill$(counter%) = "drl" + bvh_sold2$ + "-" + bvh_sold$
+				bvh_ann$(counter%) = "ann" + bvh_sold2$ + "-" + bvh_sold$
+				window$(counter%) = "window" + bvh_sold2$ + "-" + bvh_sold$
+
+				if layer_name_ucase_or_lcase% = 1 then
+					bvh_drill$(counter%) = ucase$(bvh_drill$(counter%))
+					bvh_ann$(counter%) = ucase$(bvh_ann$(counter%))
+					window$(counter%) = ucase$(window$(counter%))
+				end if
+
+				if counter% <= 50 then
+					counter% = counter% + 1
+				end if
+			next
+		next
+		if ivh_comp% <> 0 then
+			dim ivh_drill$(inn_layer_min% to ivh_comp%)
+			dim ivh_drill%(inn_layer_min% to ivh_comp%)
+			dim ivh_ann$(inn_layer_min% to ivh_comp%)
+			dim ivh_ann%(inn_layer_min% to ivh_comp%)
+			dim ivh_chk%(inn_layer_min% to ivh_comp%)
+			dim ivh_chk$(inn_layer_min% to ivh_comp%)
+			dim ivh_plug%(inn_layer_min% to ivh_comp%)
+			dim ivh_plug$(inn_layer_min% to ivh_comp%)
+			dim oap%(inn_layer_min% to ivh_comp%,1 to 2)
+			dim oap$(inn_layer_min% to ivh_comp%,1 to 2)
+			for i% = inn_layer_min% to ivh_comp%
+				ivh_drill%(i%) = 1000
+				ivh_drill$(i%) = "1000"
+				ivh_ann%(i%) = 1000
+				ivh_ann$(i%) = "1000"
+				ivh_chk%(i%) = 1000
+				ivh_chk$(i%) = "1000"
+				ivh_plug%(i%) = 1000
+				ivh_plug$(i%) = "1000"
+				oap%(i%,1) = 1000
+				oap%(i%,2) = 1000
+				oap$(i%,1) = "1000"
+				oap$(i%,2) = "1000"
+			next
+			for c% = inn_layer_min% to ivh_comp%
+				c$ = c%
+				s% = layer_max% - c% + 1
+				s$ = s%
+				ivh_drill$(c%) = "drl" + c$ + "-" + s$
+				ivh_ann$(c%) = "ann" + c$ + "-" + s$
+				ivh_chk$(c%) = "chk" + c$ + "-" + s$
+				ivh_plug$(c%) = "plug" + c$ + "-" + s$
+				oap$(c%,1) = c$
+				oap$(c%,2) = s$
+				if layer_name_ucase_or_lcase% = 1 then
+					ivh_drill$(c%) = ucase$(ivh_drill$(c%))
+					ivh_ann$(c%) = ucase$(ivh_ann$(c%))
+					ivh_chk$(c%) = ucase$(ivh_chk$(c%))
+					ivh_plug$(c%) = ucase$(ivh_plug$(c%))
+					oap$(c%,1) =  "L" + ucase$(oap$(c%,1))
+					oap$(c%,2) = "L" + ucase$(oap$(c%,2))
+				end if
+			next
+		end if
+	end if
+	layup_dim% = 1
+end if
+
+if out_core% = 1 and out_core_dim% = 0 then
+  oc_max% = (layer_max% * (layer_max% - 1)) / 2 - 1
+  dim oc_drill%(1 to oc_max%)
+  dim oc_drill$(1 to oc_max%)
+	dim oc_pth_layer$(1 to oc_max%)
+	dim oc_pth_layer%(1 to oc_max%)
+	dim oc_ann_layer$(1 to oc_max%)
+	dim oc_ann_layer%(1 to oc_max%)
+	dim window$(1 to oc_max%)
+	dim window%(1 to oc_max%)
+
+	for oc_count% = 1 to oc_max%
+		window%(oc_count%) = 1000
+		window$(oc_count%) = "1000"
+	next
+
+  count% = 1
+  for i% = 1 to oc_max%
+		i$ = i%
+		for j% = i% + 1 to layer_max%
+      if i% = 1 and j% = layer_max% then
+        not_assign% = 1
+      else
+        not_assign% = 0
+      end if
+      j$ = j%
+
+      if not_assign% = 0 then
+        oc_drill$(count%) = "drl" + i$ + "-" + j$
+        oc_pth_layer$(count%) = "pth" + i$ + "-" + j$
+        oc_ann_layer$(count%) = "ann" + i$ + "-" + j$
+				window$(count%) = "window" + i$ + "-" + j$
+        oc_drill%(count%) = 1000
+    		oc_pth_layer%(count%) = 1000
+    		oc_ann_layer%(count%) = 1000
+
+    		if layer_name_ucase_or_lcase% = 1 then
+          oc_drill$(count%) = ucase$(oc_drill$(count%))
+          oc_pth_layer$(count%) = ucase$(oc_pth_layer$(count%))
+          oc_ann_layer$(count%) = ucase$(oc_ann_layer$(count%))
+    		end if
+        if count% < oc_max% then
+          count% = count + 1
+        end if
+      end if
+
+    next
+  next
+
+  if count% <> oc_max% then
+    print "oc_max% <> count% : " + oc_max% + " <> " + count%
+    exit macro
+  end if
+
+	out_core_dim% = 1
+end if

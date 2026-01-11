@@ -1,0 +1,13 @@
+;;== Input model & tool & operator
+if outer_posi%(1) <> 1000 or outer_posi%(2) <> 1000 then
+	register_spec% = 1
+else
+	register_spec% = 2
+end if
+
+if silk_posi%(1) <> 1000 or silk_posi%(2) <> 1000 then
+	silk_exposure% = 1
+else
+	silk_exposure% = 0
+end if
+

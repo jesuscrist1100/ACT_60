@@ -1,0 +1,8 @@
+;;== Erase nth and outline dim
+!include "c:\act_60\scr(main)\border_coord_dim.scr"
+!include "c:\act_60\scr(main)\nth_coord_dim.scr"
+!include "c:\act_60\scr(main)\even_line_coord_dim.scr"
+if erase_nth_outline_dim% = 0 then
+  dim do_not_move_nth%(1 to 2, 1 to 100000)
+  erase_nth_outline_dim% = 1
+end if

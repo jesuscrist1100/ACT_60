@@ -1,0 +1,104 @@
+;;== Covered_data_layer
+view_SuppressGrphcs@ 1
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\dbname.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+
+temp_under# = 0.005
+for cov_layer% = 1 to 2
+	if raster_outer%(cov_layer%) <> 1000 then
+		if mask%(cov_layer%) <> 1000 then
+			setlayer@ mask% (cov_layer%)
+			layer_alloff@ 1
+			remove_covered_data_layer@ 0.000,0,0,0
+		end if
+
+		if gnd_mask%(cov_layer%) = 1000 then
+			gnd_mask%(cov_layer%) = highestlayer! + 1
+		end if
+
+		;;== raster_outer%(cov_layer%) 에서 덮힌 마스크를 gnd_mask(cov_layer%)로 이동
+		setlayer@ raster_outer%(cov_layer%)
+		layer_alloff@ 1
+		util_remove_covered_data@
+		remove_covered_data_layer@ 0.0000,1,0,1
+		edit_layer@ gnd_mask%(cov_layer%),15,15,4,1, gnd_mask$(cov_layer%)
+
+		;;== gnd_mask 에서 라스터 지움만
+		setlayer@ gnd_mask%(cov_layer%)
+		layer_alloff@ 1
+		edit_delete@
+			setbydcode@ "-10:99999"
+			edit_selectall2@
+			delete_edits@ 4,1
+		back@
+
+		;;== raster_outer 에서 라스터 지움만 지움
+		setlayer@ raster_outer%(cov_layer%)
+		layer_alloff@ 1
+		edit_delete@
+			setbydcode@ "-10:99999"
+			edit_selectall2@
+			delete_edits@ 4,1
+		back@
+
+		setlayer@ raster_outer%(cov_layer%)
+		layer_alloff@ 1
+	  if layerblank! = 1 then
+	  	edit_removelyr@ raster_outer%(cov_layer%)
+	  	raster_outer%(cov_layer%) = 1000
+		else
+			if mask%(cov_layer%) = 1000 then
+				mask%(cov_layer%) = blanklayer!
+				edit_layer@ mask%(cov_layer%),2,2,4,1, mask$(cov_layer%)
+			end if
+			setlayer@ raster_outer%(cov_layer%)
+			layer_alloff@ 1
+			util_over_under@
+				set_over_under@ raster_outer%(cov_layer%), mask%(cov_layer%), temp_under#,1,0
+				gen_selectall2@
+			back@
+			setlayer@ mask%(cov_layer%)
+			layer_alloff@ 1
+	  	edit_removelyr@ raster_outer%(cov_layer%)
+	  	raster_outer%(cov_layer%) = 1000
+	  end if
+	end if
+
+	if raster_anti_outer%(cov_layer%) <> 1000 and gnd_mask%(cov_layer%) <> 1000 then
+		setlayer@ gnd_mask%(cov_layer%)
+		layer_alloff@ 1
+
+		ground_mask_not_over_exec% = 1
+		!include "C:\ACT_60\Scr(main)\extract_shape.scr"
+		setlayer@ shape_layer%
+		layer_alloff@ 1
+
+		if layerblank! then
+			setlayer@ gnd_mask%(cov_layer%)
+			layer_alloff@ 1
+			edit_removelyr@ shape_layer%
+			shape_layer% = 1000
+		else
+			edit_copy@
+				edit_selectall2@
+				setcoplayer@ raster_anti_outer%(cov_layer%),1
+			copy_to_layer@
+			back@
+
+			setlayer@ shape_layer%
+			layer_alloff@ 1
+
+			gnd_mask_custom%(cov_layer%) = shape_layer%
+			edit_layer@ gnd_mask_custom%(cov_layer%),15,15,4,1, gnd_mask_custom$(cov_layer%)
+
+			;;== remove isolate pad 에서 부터는 9.0에서 작업됨.
+		end if
+	end if
+
+next
+
+view_SuppressGrphcs@ 0

@@ -1,0 +1,222 @@
+;;== Input Drlinfo
+!include "c:\act_60\scr(main)\drill_dim.scr"
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\drl_tag.scr"
+
+plusalpha1$ = "PLUS 0.10"
+plusalpha2$ = "PLUS 0.15"
+plusalpha3$ = "PLUS 0.05"
+plusalpha4$ = "PLUS 0.00"
+plusalpha5$ = "MINUS 0.1"
+pth_tolerance# = 0.076
+pth_tolerance$ = "(+/-) 0.076"
+nth_tolerance# = 0.05
+nth_tolerance$ = "(+/-) 0.050"
+
+slotordot1$ = "Round Hole"
+slotordot2$ = "Slot Hole"
+
+if instr(1, app_layer$, "nth") <> 0 then
+	plusalpha% = 1
+end if
+
+if plus_bit% = 1 then
+	plusalpha% = 1
+elseif plus_bit% = 2 then
+	plusalpha% = 4
+end if
+
+openform #1,43,10, "기본정보 (UNIT : MM) #1", character, ok
+	addform #1,1,0, "PTH PLUS?", print
+	addform #1,1,1, "", choice, plusalpha%, plusalpha1$, plusalpha2$, plusalpha3$, plusalpha4$, plusalpha5$
+	addform #1,1,7, "PTH 공차 : (+/-)", print
+	addform #1,1,8, "NTH 공차 : (+/-)", print
+	addform #1,20,7, "", input, pth_tolerance#
+	addform #1,20,8, "", input, nth_tolerance#
+	addform #1,20,0, "정공 or 각홀", print
+	addform #1,20,1, "", choice, slotordot%, slotordot1$, slotordot2$
+displayform #1
+deleteform #1
+
+pth_tol$ = pth_tolerance#
+pth_tolerance$ = "(+/-)" + left$ (pth_tol$, 5)
+nth_tol$ = nth_tolerance#
+nth_tolerance$ = "(+/-)" + left$ (nth_tol$, 5)
+
+if slotordot% = 1 then
+	if plusalpha% = 1 then
+		pth_plus# = pth_hole_plus# + pth_tag_plus#
+		nth_plus# = nth_hole_plus# + nth_tag_plus#
+		hpl_plus# = hpl_hole_plus# + hpl_tag_plus#
+	elseif plusalpha% = 2 then
+		pth_plus# = pth_hole_plus# + pth_tag_plus# + 0.15
+		nth_plus# = nth_hole_plus# + nth_tag_plus#
+		hpl_plus# = hpl_hole_plus# + hpl_tag_plus#
+	elseif plusalpha% = 3 then
+		pth_plus# = pth_hole_plus# + pth_tag_plus# + 0.05
+		nth_plus# = nth_hole_plus# + nth_tag_plus#
+		hpl_plus# = hpl_hole_plus# + hpl_tag_plus#
+	elseif plusalpha% = 4 then
+		pth_plus# = pth_hole_plus# + pth_tag_plus#
+		nth_plus# = nth_hole_plus# + nth_tag_plus#
+		hpl_plus# = hpl_hole_plus# + hpl_tag_plus#
+	elseif plusalpha% = 5 then
+		pth_plus# = pth_hole_plus# + pth_tag_plus# - 0.1
+		nth_plus# = nth_hole_plus# + nth_tag_plus# - 0.050
+		hpl_plus# = hpl_hole_plus# + hpl_tag_plus#
+	end if
+
+elseif slotordot% = 2 then
+	if plusalpha% = 1 then
+		pth_plus# = pth_hole_plus# + pth_slot_tag_plus#
+		nth_plus# = nth_hole_plus# + nth_slot_tag_plus#
+	elseif plusalpha% = 2 then
+		pth_plus# = pth_hole_plus# + pth_slot_tag_plus# + 0.15
+		nth_plus# = nth_hole_plus# + nth_slot_tag_plus#
+	elseif plusalpha% = 3 then
+		pth_plus# = pth_hole_plus# + pth_slot_tag_plus# + 0.05
+		nth_plus# = nth_hole_plus# + nth_slot_tag_plus#
+	elseif plusalpha% = 4 then
+		pth_plus# = pth_hole_plus# + pth_slot_tag_plus#
+		nth_plus# = nth_hole_plus# + nth_slot_tag_plus#
+	elseif plusalpha% = 5 then
+		pth_plus# = pth_hole_plus# + pth_slot_tag_plus# - 0.1
+		nth_plus# = nth_hole_plus# + nth_slot_tag_plus#
+	end if
+end if
+
+;;== pth or npth
+;;== default
+for i% = 1 to drill_tool_max%
+	drill_npth$(i%) = "Y"
+	drill_npth%(i%) = 0
+	if app_layer$ = nth_layer$ then
+		drill_npth$(i%) = "N"
+		drill_npth%(i%) = 1
+	end if
+	via_hole%(i%) = 0
+	via_hole#(i%) = drill_tsize#(i%)
+	via_hole$(i%) = via_hole#(i%)
+	hpl_hole%(i%) = 0
+	hpl_hole#(i%) = drill_tsize#(i%)
+	hpl_hole$(i%) = via_hole#(i%)
+next
+
+screen_size_min% = 30
+if ref_max% <= 10 then
+	screen_size% = screen_size_min%
+	elseif ref_max% > 10 and ref_max% <= 20 then
+	screen_size% = screen_size_min% * 2
+	elseif ref_max% > 20 then
+	screen_size% = screen_size_min% * 4
+end if
+
+openform #1,screen_size%,13, "Input Basic Infomation (UNIT : MM) #2", character, ok
+	addform #1, nth_line%, 12, "All NPTH", check, all_npth%
+	for x% = 0 to screen_size% - screen_size_min% step screen_size_min%
+		x_line% = x%
+		tool_line% = x_line%
+		size_line% = tool_line% + 3
+		nth_line% = size_line% + 7
+		via_line% = nth_line% + 5
+		hpl__line% = via_line% + 5
+		share_line% = hpl__line% + 7
+		addform #1, tool_line%, 0, "T", print
+		addform #1, size_line%, 0, "Size", print
+		addform #1, nth_line% - 1, 0, "NTH", print
+		addform #1, via_line% - 1, 0, "VIA", print
+		addform #1, hpl__line% - 1, 0, "HPL", print
+		addform #1, share_line%, 0, "▒", print
+
+		for y% = 1 to 10
+				if x% = 0 then
+				tool% = x% + y%
+			else
+				tool# = x% / (screen_size_min% / 10) + y%
+				tool% = tool#
+			end if
+			tool$ = tool%
+			if tool% <= ref_max% then
+				addform #1, tool_line%, y%, tool$, print
+				addform #1, size_line%, y%, drill_tsize$(tool%), print
+				addform #1, nth_line%, y%, "", check, drill_npth%(tool%)
+				if drill_tsize#(tool%) < 0.4 and operator$ = "LBS" then via_hole%(tool%) = 1
+				addform #1, via_line%, y%, "", check, via_hole%(tool%)
+				addform #1, hpl__line%, y%, "", check, hpl_hole%(tool%)
+				addform #1, share_line%, y%, "▒", print
+			end if
+		next
+	next
+displayform #1
+deleteform #1
+
+via_total% = 0
+for tool% = 1 to drill_tool_max%
+	if via_hole%(tool%) = 1 then
+		via_total% = via_total% + 1
+	end if
+next
+
+if via_total% <> 0 then
+	screen_size% = 30
+	if via_total% <= 10 then
+		screen_size% = screen_size_min%
+	elseif via_total% > 10 and via_total% <= 20 then
+		screen_size% = screen_size_min% * 2
+		elseif via_total% > 20 then
+		screen_size% = screen_size_min% * 4
+	end if
+
+	openform #1,screen_size%,12, "Via Size Input (UNIT : MM)", character, ok
+		for x% = 0 to screen_size% - 30 step 30
+			x_line% = x%
+			tool_line% = x_line%
+			size_line% = tool_line% + 3
+			via_line% = size_line% + 7
+			share_line% = via_line% + 4
+			addform #1, tool_line%, 0, "T", print
+			addform #1, size_line%, 0, "Size", print
+			addform #1, via_line%, 0, "VIA Size Input", print
+			via_yline% = 1
+			for y% = 1 to 10
+				if x% = 0 then
+					tool% = x% + y%
+				else
+					tool# = x% / (screen_size_min% / 10) + y%
+					tool% = tool#
+				end if
+
+				tool$ = tool%
+				company$ = tool%
+				if tool% <= ref_max% and via_hole%(tool%) = 1 then
+					addform #1, tool_line%, via_yline%, company$, print
+					addform #1, size_line%, via_yline%, drill_tsize$(tool%), print
+					addform #1, via_line%, via_yline%, "", input, via_hole#(tool%)
+					via_yline% = via_yline% + 1
+				end if
+			next
+		next
+	displayform #1
+	deleteform #1
+end if
+
+for tool% = 1 to ref_max%
+	if via_hole%(tool%) = 1 then
+		drill_tsize#(tool%) = via_hole#(tool%)
+	end if
+next
+
+if all_npth% = 1 then
+	for i% = 1 to ref_max%
+		drill_npth$(i%) = "N"
+		drill_npth%(i%) = 1
+	next
+end if
+
+for i% = 1 to drill_tool_max%
+	aa$ = via_hole#(i%)
+	via_hole$(i%) = left$(aa$,5)
+	if drill_npth%(i%) = 1 then
+		drill_npth$(i%) = "N"
+	end if
+next

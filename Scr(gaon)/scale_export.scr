@@ -1,0 +1,308 @@
+;;== Single Layer Scaling
+;;== Inithalize
+scale_export% = 1
+view_SuppressGrphcs@ 1
+setsnap@ 0
+
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\pnl_dbname.scr"
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\day.scr"
+!include "c:\act_60\scr(main)\cam_info_load.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+!include "c:\act_60\scr(main)\board_attrib.scr"
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+!include "c:\act_60\scr(main)\cam_info_create.scr"
+!include "c:\act_60\scr(main)\gnd_info_load.scr"
+!include "c:\act_60\scr(main)\gnd_info_create.scr"
+
+drill_export_dir$ = db_dir$
+
+!include "C:\act_60\scr(gaon)\ip_mdtlop.scr"
+!include "c:\act_60\scr(main)\mirror_state_dim.scr"
+!include "C:\act_60\scr(gaon)\guide_sensing.scr"
+!include "C:\act_60\scr(gaon)\layer_to_scale.scr"
+!include "C:\act_60\scr(gaon)\drl_info_pnl.scr"
+!include "C:\act_60\scr(gaon)\guide_position.scr"
+!include "C:\act_60\scr(gaon)\make_posi.scr"
+!include "C:\act_60\scr(gaon)\merged_tool.scr"
+!include "C:\act_60\scr(gaon)\header.scr"
+
+;;== Drill Data Export
+!include "C:\act_60\scr(gaon)\drill_export.scr"
+
+;;== Insert Check Hole
+!include "C:\act_60\scr(gaon)\insert_check_hole.scr"
+
+setup_fmtunit@ 0,1
+setup_fmtdigits@ 0,4,5
+setup_fmtmode@ 0,0
+setup_fmtzero@ 0,0
+
+;;== Router Layer
+if router_scale_ex% = 1 then
+	change_origin@ pcb_area_xmin#, pcb_area_ymin#
+ 	router_export_dir$ = db_dir$
+
+ 	router_export_name$ = router_export_dir$ + model_name$ + ".rou"
+ 	exportgbrfile@ border_layer%,-1,router_export_name$
+	change_origin@ -pcb_area_xmin#, -pcb_area_ymin#
+end if
+
+;;== Router Layer
+if f_out_scale_ex% = 1 then
+	change_origin@ pcb_area_xmin#, pcb_area_ymin#
+ 	router_export_dir$ = db_dir$
+
+ 	router_export_name$ = router_export_dir$ + model_name$ + "_1ST-RT" + ".rou"
+ 	exportgbrfile@ f_out_layer%,-1,router_export_name$
+	change_origin@ -pcb_area_xmin#, -pcb_area_ymin#
+end if
+
+;;== LDI Layer
+if ldi_scale_ex% = 1 then
+	ldi_export_dir$ = db_dir$ + model_name$ + "-LDI\"
+	mkdir ldi_export_dir$
+
+	;;== 가이드 변경
+	if outer%(1) = 1000 and outer%(2) <> 1000 then
+		setlayer@ outer%(2)
+		layer_alloff@ 1
+		for compo_counter% = 1 to 20
+			if outer_compo%(2, compo_counter%) <> 1000 then
+				setlayer@ outer_compo%(2, compo_counter%)
+			end if
+		next
+		edit_mirv@
+			setsnap@ 0
+			edit_selectall2@
+			axy@ panel_xcenter#, panel_ycenter#
+		back@
+	end if
+
+	;;== 가이드 변경 완료
+	change_origin@ pcb_area_xmin#, pcb_area_ymin#
+
+	com_counter% = 1
+	for i% = 1 to 2
+		if (ldi_scale_ex% = 1) and (outer%(i%) <> 1000) then
+			reset_composite@ com_counter%
+			edit_compo@ com_counter%,-2,-2,-2,outer$(i%)
+			edit_compo_bkg@ com_counter%, -1
+			edit_compo@ com_counter%,0,outer%(i%),1
+
+			for compo_counter% = 1 to 20
+				if outer_compo%(i%, compo_counter%) <> 1000 then
+					position% = compo_counter%
+					pol% = position% mod 2
+					if pol% = 0 then
+						edit_compo@ com_counter%,position%,outer_compo%(i%, compo_counter%),1
+					elseif pol% = 1 then
+						edit_compo@ com_counter%,position%,outer_compo%(i%, compo_counter%),-1
+					end if
+				end if
+			next
+
+			if i% = 1 then
+				export$ = ldi_export_dir$ + model_name$ + "-LDI.CO"
+			elseif i% = 2 then
+				if outer%(1) = 1000 and outer%(i%) <> 1000 then
+					export$ = ldi_export_dir$ + model_name$ + "-LDI.CO"
+				else
+					export$ = ldi_export_dir$ + model_name$ + "-LDI.SO"
+				end if
+			end if
+
+			exportgbrfile@ outer%(i%),com_counter%,export$
+
+			setcompo@ com_counter%
+			com_counter% = com_counter% + 1
+		end if
+	next
+end if
+
+;;== Open PCB
+!include "C:\act_60\scr(hwanduk)\open_pcb.scr"
+
+;;== INKJET Layer
+if inkjet_scale_ex% = 1 then
+	inkjet_export_dir$ = db_dir$ + model_name$ + "-INK\"
+	mkdir inkjet_export_dir$
+
+	fiducial_dcode# = 1
+	fiducial_dcode% = blankdcode!
+	edit_aperture@ fiducial_dcode%,1,fiducial_dcode#,fiducial_dcode#,0,""
+
+	;;== 외층 가이드 변경
+	if outer%(1) <> 1000 then
+		setlayer@ outer%(1)
+		layer_alloff@ 1
+		change_dcode@
+		edit_group@
+			setsnap@ 0
+			axy@ inkjet_du_x1#-0.05,inkjet_du_y1#-0.05
+			axy@ inkjet_du_x1#+0.05,inkjet_du_y1#+0.05
+			axy@ inkjet_du_x2#-0.05,inkjet_du_y1#-0.05
+			axy@ inkjet_du_x2#+0.05,inkjet_du_y1#+0.05
+			axy@ inkjet_du_x1#-0.05,inkjet_du_y2#-0.05
+			axy@ inkjet_du_x1#+0.05,inkjet_du_y2#+0.05
+			axy@ inkjet_du_x3#-0.05,inkjet_du_y2#-0.05
+			axy@ inkjet_du_x3#+0.05,inkjet_du_y2#+0.05
+			axy@ inkjet_du_xx3#-0.05,inkjet_du_y2#-0.05
+			axy@ inkjet_du_xx3#+0.05,inkjet_du_y2#+0.05
+		back@
+		edit_chgdcode@ fiducial_dcode%
+		back@
+	end if
+
+	if outer%(2) <> 1000 then
+		setlayer@ outer%(2)
+		layer_alloff@ 1
+		change_dcode@
+		edit_group@
+			setsnap@ 0
+			axy@ inkjet_du_xx1#-0.05,inkjet_du_y1#-0.05
+			axy@ inkjet_du_xx1#+0.05,inkjet_du_y1#+0.05
+			axy@ inkjet_du_xx2#-0.05,inkjet_du_y1#-0.05
+			axy@ inkjet_du_xx2#+0.05,inkjet_du_y1#+0.05
+			axy@ inkjet_du_xx1#-0.05,inkjet_du_y2#-0.05
+			axy@ inkjet_du_xx1#+0.05,inkjet_du_y2#+0.05
+			axy@ inkjet_du_x3#-0.05,inkjet_du_y2#-0.05
+			axy@ inkjet_du_x3#+0.05,inkjet_du_y2#+0.05
+			axy@ inkjet_du_xx3#-0.05,inkjet_du_y2#-0.05
+			axy@ inkjet_du_xx3#+0.05,inkjet_du_y2#+0.05
+		back@
+		edit_chgdcode@ fiducial_dcode%
+		back@
+	end if
+
+	;;== 실크 삭제
+	setlayer@ out_layer%
+	layer_alloff@ 1
+	for i% = 1 to 2
+		if silk%(i%) <> 1000 then
+			setlayer@ silk%(i%)
+		end if
+	next
+
+	edit_delete@
+		setsnap@ 0
+		edit_group@
+		edit_outside@
+		axy@ pcb_area_xmin#, pcb_area_ymin#
+		axy@ pcb_area_xmax#, pcb_area_ymax#
+		back@
+		delete_edits@ 4,1
+	back@
+	back@
+
+	if silk%(2) <> 1000 or outer%(2) <> 1000 then
+		if silk%(2) <> 1000 then
+			setlayer@ silk%(2)
+			layer_alloff@ 1
+			for compo_counter% = 1 to 20
+				if silk_compo%(2, compo_counter%) <> 1000 then
+					setlayer@ silk_compo%(2, compo_counter%)
+				end if
+			next
+
+			edit_mirv@
+				setsnap@ 0
+				edit_selectall2@
+				axy@ panel_xcenter#, panel_ycenter#
+			back@
+		end if
+		if outer%(2) <> 1000 then
+			setlayer@ outer%(2)
+			layer_alloff@ 1
+			for compo_counter% = 1 to 20
+				if outer_compo%(2, compo_counter%) <> 1000 then
+					setlayer@ outer_compo%(2, compo_counter%)
+				end if
+			next
+			edit_mirv@
+				setsnap@ 0
+				edit_selectall2@
+				axy@ panel_xcenter#, panel_ycenter#
+			back@
+		end if
+	end if
+
+	change_origin@ pcb_area_xmin#, pcb_area_ymin#
+	com_counter% = 1
+	for i% = 1 to 2
+		if (inkjet_scale_ex% = 1) and (silk%(i%) <> 1000) then
+			reset_composite@ com_counter%
+			edit_compo@ com_counter%,-2,-2,-2,outer$(i%)
+			edit_compo_bkg@ com_counter%, -1
+			edit_compo@ com_counter%,0,outer%(i%),1
+
+			for compo_counter% = 1 to 20
+				if outer_compo%(i%, compo_counter%) <> 1000 then
+					position% = compo_counter%
+					pol% = position% mod 2
+					if pol% = 0 then
+						edit_compo@ com_counter%,position%,outer_compo%(i%, compo_counter%),1
+					elseif pol% = 1 then
+						edit_compo@ com_counter%,position%,outer_compo%(i%, compo_counter%),-1
+					end if
+				end if
+			next
+
+			if i% = 1 then
+				export$ = inkjet_export_dir$ + model_name$ + "-INK.CO"
+			elseif i% = 2 then
+				export$ = inkjet_export_dir$ + model_name$ + "-INK.SO"
+			end if
+			exportgbrfile@ outer%(i%),com_counter%,export$
+
+			setcompo@ com_counter%
+			com_counter% = com_counter% + 1
+		end if
+	next
+
+	for i% = 1 to 2
+		if (inkjet_scale_ex% = 1) and (silk%(i%) <> 1000) then
+			reset_composite@ com_counter%
+			edit_compo@ com_counter%,-2,-2,-2,silk$(i%)
+			edit_compo_bkg@ com_counter%, -1
+			edit_compo@ com_counter%,0,silk%(i%),1
+			for compo_counter% = 1 to 20
+				if silk_compo%(i%, compo_counter%) <> 1000 then
+					position% = compo_counter%
+					pol% = position% mod 2
+					if pol% = 0 then
+						edit_compo@ com_counter%,position%,silk_compo%(i%, compo_counter%),1
+					elseif pol% = 1 then
+						edit_compo@ com_counter%,position%,silk_compo%(i%, compo_counter%),-1
+					end if
+				end if
+			next
+
+			if i% = 1 then
+				export$ = inkjet_export_dir$ + model_name$ + "-INK.CK"
+			elseif i% = 2 then
+				export$ = inkjet_export_dir$ + model_name$ + "-INK.SK"
+			end if
+			exportgbrfile@ silk%(i%),com_counter%,export$
+
+			setcompo@ com_counter%
+			com_counter% = com_counter% + 1
+		end if
+	next
+	change_origin@ -pcb_area_xmin#, -pcb_area_ymin#
+end if
+
+;;== Open PCB
+!include "C:\act_60\scr(gaon)\open_pcb.scr"
+view_SuppressGrphcs@ 1
+
+;;== Resume Setting
+!include "c:\act_60\scr(main)\setup.scr"
+update_buttonbars@
+update_dcodebar@
+view_SuppressGrphcs@ 0
+
+print_msg "스케일 데이터를 출력 하였습니다."
+;;== End of Scale Exporting

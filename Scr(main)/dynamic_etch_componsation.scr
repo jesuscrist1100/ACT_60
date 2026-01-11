@@ -1,0 +1,527 @@
+;;== Dynamic etching componsation
+tolerance# = 0.0062
+nc_pth_layer% = 1000
+app_dcode% = activedcode!
+app_dcode$ = app_dcode%
+min_width# = dcodesizex!
+min_width$ = min_width#
+
+!include "c:\act_60\scr(main)\company_file_load.scr"
+!include "c:\act_60\scr(main)\inithalize.scr"
+!include "c:\act_60\scr(main)\dbname.scr"
+!include "c:\act_60\scr(main)\cam_info_load.scr"
+!include "c:\act_60\scr(main)\layer_max.scr"
+!include "c:\act_60\scr(main)\board_attrib.scr"
+!include "c:\act_60\scr(main)\layup_dim.scr"
+!include "c:\act_60\scr(main)\layer_control.scr"
+!include "c:\act_60\scr(main)\gnd_info_load.scr"
+!include "c:\act_60\scr(main)\gnd_info_create.scr"
+!include "c:\act_60\scr(main)\cam_info_create.scr"
+!include "c:\act_60\scr(main)\day.scr"
+
+g_var_output_file$ = temp_export_dir$ + "global_variable"
+execute_file$ =  "C:\ACT_60\Tools\dec.exe"
+drc_output_file$ = temp_export_dir$ + "drc"
+in_file$ = temp_export_dir$ + "in_file"
+out_file$ = temp_export_dir$ + "out_file"
+
+;;== Drc data input
+setting_1% = 0
+setting_2% = 1
+openform #1,25,4, "Type을 지정 하시오.", character, ok
+  addform #1,5,1, "☞", print
+  addform #1,10,1, "75/75", check, setting_1%, 15
+  addform #1,5,2, "☞", print
+  addform #1,10,2, "100/100", check, setting_2%, 15
+displayform #1
+deleteform #1
+
+if setting_1% = 1 then
+  min_space$ = "0.075"
+  etch_componsation$ = "0.020"
+  segment_size$ = "0.050"
+  etch_step$ = "1"
+elseif setting_2% = 1 then
+  min_space$ = "0.100"
+  etch_componsation$ = "0.020"
+  segment_size$ = "0.050"
+  etch_step$ = "1"
+end if
+
+openform #1,73,7, "기본 값 입력", character, ok
+  addform #1,1,0, "*** 적용할 D-code 입력 ***", print
+  addform #1,1,2, "D-code", print
+  addform #1,12,2, "☞", print
+  addform #1,18,2, "", input, app_dcode$, 5
+  addform #1,26,0, "*** Advanced Macro Users ***", print
+  addform #1,26,1, "최대 보정값(mm)#", print
+  addform #1,49,1, "☞", print
+  addform #1,54,1, "", input, etch_componsation$, 15
+  addform #1,26,2, "최소폭(mm)#", print
+  addform #1,49,2, "☞", print
+  addform #1,54,2, "", input, min_width$, 15
+  addform #1,26,3, "최소간격(mm)#", print
+  addform #1,49,3, "☞", print
+  addform #1,54,3, "", input, min_space$, 15
+  addform #1,26,4, "Etch_Step%", print
+  addform #1,49,4, "☞", print
+  addform #1,54,4, "", input, etch_step$, 15
+  addform #1,26,5, "Segment Size#", print
+  addform #1,49,5, "☞", print
+  addform #1,54,5, "", input, segment_size$, 15
+displayform #1
+deleteform #1
+
+etch_step% = val(etch_step$)
+
+app_dcode% = val(app_dcode$)
+setdcode@ app_dcode%
+app_dcode_size# = dcodesizex!
+app_dcode_size$ = app_dcode_size#
+
+etch_componsation# = val(etch_componsation$)
+min_space# = val(min_space$)
+
+drc_space# = min_space# - 0.0005
+min_width# = val(min_width$)
+
+etch_size# = (app_dcode_size# / 2)
+etch_size$ = etch_size#
+
+etch_dcode% = blankdcode!
+etch_dcode$ = etch_dcode%
+edit_aperture@ etch_dcode%,1,etch_size#,etch_size#,etch_dcode%,""
+
+etch_dist# = (app_dcode_size# / 4) + etch_componsation# / (2 * etch_step%)
+etch_dist$ = etch_dist#
+
+segment_size# = val(segment_size$)
+
+;;=== 실행 해야할 레이어 1, 아닌것 0
+dim outer_executed% (1 to 2)
+for i% = 1 to 2
+  outer_executed% (i%) = 1
+next
+
+if layer_max% > 3 then
+  dim inner_executed% (inn_layer_min% to inn_layer_max%)
+  for i% = inn_layer_min% to inn_layer_max%
+    if inner_gndpwr%(i%) = 1 then
+      inner_executed% (i%) = 0
+    else
+      inner_executed% (i%) = 1
+    end if
+  next
+end if
+
+;;== Ground Power layer select(제외시킬 레이어 선택)
+j% = 0
+k% = 0
+openform #1,40,11, "Include layer Etch Componsation", character, ok
+addform #1, 1, 0, "Include layer(ex.Signal layer)", print
+if outer%(1) <> 1000 then
+  j% = j% mod 10
+  if j% = 0 then k% = k% + 10
+  j% = j% + 1
+  addform #1, k%, j%, outer$(1), check, outer_executed%(1)
+end if
+if layer_max% > 3 then
+  for i% = inn_layer_min% to inn_layer_max%
+    if inner%(i%) <> 1000 then
+      j% = j% mod 10
+      if j% = 0 then k% = k% + 10
+      j% = j% + 1
+      addform #1, k%, j%, inner$(i%), check, inner_executed%(i%)
+    end if
+  next
+end if
+if outer%(2) <> 1000 then
+  j% = j% mod 10
+  if j% = 0 then k% = k% + 10
+  j% = j% + 1
+  addform #1, k%, j%, outer$(2), check, outer_executed%(2)
+end if
+displayform #1
+deleteform #1
+
+do
+  view_SuppressGrphcs@ 1
+  execute% = 0
+  iii% = 1
+  do
+    execute% = execute% + outer_executed% (iii%)
+    if execute% = 1 then
+      execute_layer% = outer% (iii%)
+      execute_layer$ = model_name$ + "  " + outer$ (iii%)
+      outer_executed% (iii%) = 0
+    end if
+    iii% = iii% + 1
+  loop until execute% = 1 or iii% = 3
+  if execute% = 0 then
+    if layer_max% > 3 then
+      iii% = inn_layer_min%
+      do
+        execute% = execute% + inner_executed% (iii%)
+        if execute% = 1 then
+          execute_layer% = inner% (iii%)
+          execute_layer$ = model_name$ + "  " + inner$ (iii%)
+          inner_executed%(iii%) = 0
+        end if
+        iii% = iii% + 1
+      loop until execute% = 1 or iii% = layer_max%
+    end if
+  end if
+
+  if execute% <> 0 then
+    app_layer% = execute_layer%
+
+    !include "c:\act_60\scr(main)\dec_kill_old_files.scr"
+
+    ;;== Check pcb area
+    setlayer@ out_layer%
+    layer_alloff@ 1
+    view_all@
+    pcb_xmin# = visminx! - 0.5
+    pcb_ymin# = visminy! - 0.5
+    pcb_xmax# = vismaxx! + 0.5
+    pcb_ymax# = vismaxy! + 0.5
+    change_origin@ pcb_xmin#,pcb_ymin#
+    pcb_xmin# = 0
+    pcb_ymin# = 0
+    pcb_xmax# = vismaxx! + 0.5
+    pcb_ymax# = vismaxy! + 0.5
+
+    ;;== create pth drill
+    if nc_pth_layer% = 1000 and pth_layer% <> 1000 then
+      nc_pth_layer% = highestlayer! + 1
+      util_nced@
+      setlayer@ pth_layer%
+      layer_alloff@ 1
+      nc_gerber_to_drill@ pth_layer%,nc_pth_layer%,0,1,1,""
+      edit_layer@ nc_pth_layer%,10,10,21,1,"nc_pth"
+      setlayer@ nc_pth_layer%
+      layer_alloff@ 1
+      nc_pth_table% = tooltable!
+      util_camed@
+    end if
+
+    ;;=== ORG SAVE
+    setlayer@ app_layer%
+    layer_alloff@ 1
+    setsaveasfile@ save$
+
+    ;;=== Erase Other layer
+    for layer% = 0 to highestlayer!
+      setlayer@ layer%
+      layer_alloff@ 1
+      delete_layer% = 1
+      if layer% = app_layer% then delete_layer% = 0
+      if layer% = out_layer% then delete_layer% = 0
+      if layer% = pth_layer% then delete_layer% = 0
+      if layer% = drill_layer% then delete_layer% = 0
+      if layer% = nc_pth_layer% then delete_layer% = 0
+      if delete_layer% = 1 then edit_removelyr@ layer%
+    next
+
+    ;;== Substract org line
+    org_line_layer% = blanklayer!
+    edit_layer@ org_line_layer%,-2,-2,4,-2,"org_line"
+    setlayer@ app_layer%
+    layer_alloff@ 1
+    edit_copy@
+      setbydcode@ app_dcode%
+      seteditflash@ 0
+      seteditdraw@ 1
+      set_polyraster_filter@ 0
+      set_polyvector_filter@ 0
+      set_polyoutline_filter@ 0
+      edit_selectall2@
+      setcoplayer@ org_line_layer%,1
+    copy_to_layer@
+    back@
+
+    setlayer@ org_line_layer%
+    layer_alloff@ 1
+    join_segs@
+      gen_selectall2@
+      back@
+      join_ok@
+    back@
+
+    ;;== Export org Line
+    output_file$ = temp_export_dir$ + "org_line"
+    !include "c:\act_60\scr(main)\setup.scr"
+    setup_fmtunit@ 0,1
+    setup_fmtdigits@ 0,3,6
+    setup_fmtzero@ 0,2
+    setup_fmtmode@ 0,0
+    exportgbrfile@ org_line_layer%,-1,output_file$
+    setlayer@ org_line_layer%
+    layer_alloff@ 1
+
+    ;;== Write global variables
+    method$ = "orgline_2_segment_2_addline"
+    !include "C:\ACT_60\Scr(main)\dec_write_global_variable.scr"
+    winexec execute_file$
+    output_file$ = temp_export_dir$ + "add_line"
+    do
+      delay (500)
+    loop until fileexists (output_file$)
+
+    ;;== 보강 데이터 Input & flash 지워버림
+    add_line_layer% = blanklayer!
+    add_line_layer$ = temp_export_dir$ + "add_line"
+    importgbrfile@ add_line_layer%,0,0,add_line_layer$
+    edit_layer@ add_line_layer%,15,15,4,1,"add_line"
+
+    setlayer@ add_line_layer%
+    layer_alloff@ 1
+    edit_delete@
+      seteditdraw@ 0
+      edit_selectall2@
+      delete_edits@ 4,1
+    back@
+    back@
+
+    ;;== Add line layer & org_line 합친 후 DRC
+    ;;== DRC default
+    util_drc@
+    drc_Set_Trk2Trk_Val@ 0, min_space#
+    drc_Set_Trk2Pad_Val@ 0, min_space#
+    drc_Set_Pad2Pad_Val@ 0, min_space#
+
+    drc_layer% = blanklayer!
+    edit_layer@ drc_layer%,-2,-2,0,1,"drc"
+    setlayer@ drc_layer%
+    layer_alloff@ 1
+
+    setlayer@ app_layer%
+    setlayer@ add_line_layer%
+    edit_copy@
+      edit_selectall2@
+      setcoplayer@ drc_layer%,1
+      copy_to_layer@
+    back@
+
+    ;;== 넷 만들기 및 DRC
+    setlayer@ drc_layer%
+    layer_alloff@ 1
+    view_redraw@
+
+    ;;== erase layer_set
+    for layer_set% = 1 to 1000
+      layerset_delete@ layer_set%
+    next
+    edit_layer@ drc_layer%,-2,-2,0,1,""
+    if pth_layer% <> 1000 then
+      edit_layer@ pth_layer%,-2,-2,3,-2,""
+    end if
+    netextract4@ 0,1,0,2,0
+
+    pre_highestlayer% = highestlayer!
+    setlayer@ drc_layer%
+    layer_alloff@ 1
+    util_drchisto@
+      drchisto_setdata@ 0,1,0.0000,drc_space#,0
+      drchisto_setdata@ 1,0,0.0000,drc_space#,0
+      drchisto_setdata@ 2,0,0.0000,drc_space#,0
+      drchisto_setdata@ 3,0,0.0000,drc_space#,0
+    drchisto_run@
+
+    drc_error_be% = 1
+    if pre_highestlayer% <> highestlayer! then
+      drc_error_be% = 1
+    else
+      drc_error_be% = 0
+    end if
+
+    if drc_error_be% = 0 then
+      drc_error_layer% = blanklayer!
+      drc_error_layer$ = "drc_error"
+      edit_layer@ drc_error_layer%,-2,-2,4,-2,drc_error_layer$
+    elseif drc_error_be% = 1 then
+      drc_error_layer% = highestlayer!
+      drc_error_layer$ = "drc_error"
+      edit_layer@ drc_error_layer%,-2,-2,4,-2,drc_error_layer$
+    end if
+
+    ;;== explode net
+    if pth_layer% <> 1000 then
+      setlayer@ drc_layer%
+      layer_alloff@ 1
+      setlayer@ pth_layer%
+    elseif pth_layer% = 1000 then
+      setlayer@ drc_layer%
+      layer_alloff@ 1
+    end if
+    edit_explode@
+      edit_selectall2@
+      explode_FillCustPoly@ -1
+    back@
+    padstack_remunused@
+
+    edit_layer@ drc_layer%,-2,-2,4,-2,""
+    if pth_layer% <> 1000 then
+      edit_layer@ pth_layer%,-2,-2,4,-2,""
+    end if
+
+    ;;== drc_layer 와 add_line_all을 같은 레이어 취급, (구찮아서)
+    setlayer@ drc_layer@
+    add_line_all_layer% = drc_layer%
+    add_line_all_layer$ = "add_line_all"
+    edit_layer@ add_line_all_layer%,-2,-2,4,-2,add_line_all_layer$
+
+    ;;== 쓸모없는 데이터 지우기(add_line 제외 모두)
+    setlayer@ drc_error_layer%
+    layer_alloff@ 1
+    setlayer@ add_line_all_layer%
+    exclude_dcode$ = "-" + etch_dcode$
+    edit_delete@
+      setbydcode@ exclude_dcode$
+      edit_selectall2@
+      delete_edits@ 4,1
+    back@
+    back@
+
+    ;;== Export add line all layer
+    output_file$ = temp_export_dir$ + "add_line_all"
+    !include "c:\act_60\scr(main)\setup.scr"
+    setup_fmtunit@ 0,1
+    setup_fmtdigits@ 0,3,6
+    setup_fmtzero@ 0,2
+    setup_fmtmode@ 0,0
+    exportgbrfile@ add_line_all_layer%,-1,output_file$
+
+    ;;== Export Drc Error layer
+    output_file$ = temp_export_dir$ + drc_error_layer$
+    !include "c:\act_60\scr(main)\setup.scr"
+    setup_fmtunit@ 0,1
+    setup_fmtdigits@ 0,3,6
+    setup_fmtzero@ 0,2
+    setup_fmtmode@ 0,0
+    exportgbrfile@ drc_error_layer%,-1,output_file$
+
+    ;;== Extract drc error data in add line
+    open in_file$ for output as # 1
+      input_file$ = temp_export_dir$ + drc_error_layer$
+      _print # 1, input_file$
+      input_file$ = temp_export_dir$ + add_line_all_layer$
+      _print # 1, input_file$
+    close # 1
+
+    open out_file$ for output as # 1
+      pre_final_file$ = temp_export_dir$ + "pre_final"
+      _print # 1, pre_final_file$
+    close # 1
+
+    ;;== Write global variables
+    method$ = "extract_drcerror_on_addline"
+    !include "C:\ACT_60\Scr(main)\dec_write_global_variable.scr"
+    wincall execute_file$
+    do
+      delay (500)
+    loop until fileexists (pre_final_file$)
+    delay (1000)
+
+;;== 원본 데이터 open
+    setopenfile@ save$
+    layer_renumber@
+    view_SuppressGrphcs@ 1
+
+;;== Orgline layer Create
+    org_line_layer% = blanklayer!
+    edit_layer@ org_line_layer%,-2,-2,4,-2,"org_line"
+    setlayer@ app_layer%
+    layer_alloff@ 1
+    edit_copy@
+      setbydcode@ app_dcode$
+      seteditflash@ 0
+      seteditdraw@ 1
+      set_polyraster_filter@ 0
+      set_polyvector_filter@ 1
+      set_polyoutline_filter@ 0
+      edit_selectall2@
+      setcoplayer@ org_line_layer%,1
+    copy_to_layer@
+    back@
+
+;;== DRC default
+    if version! <> 6.000000 then
+      util_drc@
+      drc_Set_Trk2Trk_Val@ 0, min_space#
+      drc_Set_Trk2Pad_Val@ 0, min_space#
+      drc_Set_Pad2Pad_Val@ 0, min_space#
+    elseif version! = 6.000000 then
+      util_drc@
+      drc_trktrk@ 0, drc_layer%,drc_space#,""
+      drc_trkpad@ 0, drc_layer%,drc_space#,""
+      drc_padpad@ 0, drc_layer%,drc_space#,""
+    end if
+
+;;== PreFinal data Input & flash 지워버림
+    pre_final_file$ = temp_export_dir$ + "pre_final"
+    pre_final_layer% = blanklayer!
+    pre_final_layer$ = "pre_final"
+    edit_layer@ pre_final_layer%,15,15,4,1,""
+    importgbrfile@ pre_final_layer%,0,0, pre_final_file$
+    edit_layer@ pre_final_layer%,-2,-2,4,-2,pre_final_layer$
+    setlayer@ pre_final_layer%
+    layer_alloff@ 1
+    edit_delete@
+      seteditdraw@ 0
+      edit_selectall2@
+      delete_edits@ 4,1
+    back@
+    back@
+
+;;== Remove Covered Data
+    setlayer@ pre_final_layer%
+    layer_alloff@ 1
+
+    edit_copy@
+      setbydcode@ etch_dcode$
+      seteditflash@ 0
+      seteditdraw@ 1
+      set_polyraster_filter@ 0
+      set_polyvector_filter@ 1
+      set_polyoutline_filter@ 0
+      edit_selectall2@
+      setcoplayer@ org_line_layer%,1
+    copy_to_layer@
+    back@
+
+    setlayer@ org_line_layer%
+    layer_alloff@ 1
+    edit_copy@
+      setbydcode@ etch_dcode$
+      seteditflash@ 0
+      seteditdraw@ 1
+      set_polyraster_filter@ 0
+      set_polyvector_filter@ 0
+      set_polyoutline_filter@ 0
+      edit_selectall2@
+      setcoplayer@ app_layer%,1
+    copy_to_layer@
+    back@
+
+    ;;== temp layer를 삭제
+    setlayer@ app_layer%
+    layer_alloff@ 1
+
+    edit_removelyr@ org_line_layer%
+    edit_removelyr@ pre_final_layer%
+  end if
+loop until execute% = 0
+
+;;=== 완료데이터 SAVE
+setlayer@ app_layer%
+layer_alloff@ 1
+setsaveasfile@ save$
+
+if nc_pth_layer% <> 1000 then
+  edit_removelyr@ nc_pth_layer%
+  nc_delete_table@ nc_pth_table%
+end if
+
+view_SuppressGrphcs@ 0
+print "Dynamic Etch Componsation 완료"

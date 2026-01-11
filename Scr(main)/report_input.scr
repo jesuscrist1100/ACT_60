@@ -1,0 +1,106 @@
+;;== Aperture Input
+c1$ = "GAP INPUT"
+c2$ = "SQUARE LIST"
+c3$ = "PADS DRILL"
+c4$ = "CADSTAR DRILL"
+c5$ = "CR-3000 DRILL"
+c6$ = "CR-5000 DRILL"
+c7$ = "MENTOR DRILL"
+c8$ = "WINPCB DRILL"
+c9$ = "ALLEGRO DRILL(변경)"
+c10$ = "SPIDER DRILL(Zuken)"
+c11$ = "MAXDEX DRILL"
+c12$ = "JAPAN APERTURE"
+c13$ = "JAPAN DRILL"
+c14$ = "ZUKEN DTB"
+c15$ = "CR-3000 JAPAN"
+c16$ = "PCPHOTO"
+
+openform #1,33,17, "Report Input", character, ok
+	addform #1, 1, 0, "", choice, aper_type%,c1$,c2$,c3$,c4$,c5$,c6$,c7$,c8$,c9$,c10$,c11$,c12$,c13$,c14$,c15$,c16$
+displayform #1
+deleteform #1
+
+if aper_type% = 1 or aper_type% = 4 then
+	unit% = 3
+end if
+!include "c:\act_60\scr(main)\dbname.scr"
+unit1$ = "MM"
+unit2$ = "INCH"
+unit3$ = "MIL"
+
+searching_file_ext$ = "*.*"
+if aper_type% = 14 then
+	searching_file_ext$ = "*.dtb"
+end if
+if aper_type% = 9 then
+	searching_file_ext$ = "*.drl"
+end if
+
+OpenForm #1, 51, 6, "FILE Input", character, OK
+	AddForm #1, 1, 0, "Header File", getopenfilename, input_file$, searching_file_ext$
+	AddForm #1, 1, 2, "Unit Choice ☞", choice, unit%, unit1$, unit2$, unit3$
+DisplayForm #1
+
+if input_file$ = "" then
+	print "Select data to transform"
+	exit macro
+end if
+
+if unit% = 1 then
+	setunit@ 1
+	update_dcodebar@
+	update_buttonbars@
+	setresolution@ 10000
+	update_dcodebar@
+elseif unit% = 2 or unit% = 3 then
+	setunit@ 0
+	update_dcodebar@
+	update_buttonbars@
+	setresolution@ 10000
+	update_dcodebar@
+end if
+
+;;== 변환 상수 설정
+if unit% = 1 then
+	constant# = 500000
+elseif unit% = 2 then
+	constant# = 25.4 * 500000
+elseif unit% = 3 then
+	constant# = 0.0254 * 500000
+end if
+
+select case aper_type%
+	case 1
+		!include "c:\act_60\scr(main)\report_gapinput.scr"
+	case 2
+		!include "c:\act_60\scr(main)\report_square_list_input.scr"
+	case 3
+		!include "c:\act_60\scr(main)\report_pads_drill_input.scr"
+	case 4
+		!include "c:\act_60\scr(main)\report_cadstar_drill_input.scr"
+	case 5
+		!include "c:\act_60\scr(main)\report_cr3000_drill_input.scr"
+	case 6
+		!include "c:\act_60\scr(main)\report_cr5000_drill_input.scr"
+	case 7
+		!include "c:\act_60\scr(main)\report_mentor_drill_input.scr"
+	case 8
+		!include "c:\act_60\scr(main)\report_winpcb_drill_input.scr"
+	case 9
+		!include "c:\act_60\scr(main)\report_allegro_drill_change.scr"
+	case 10
+		!include "c:\act_60\scr(main)\report_spider_drill_input.scr"
+	case 11
+		!include "c:\act_60\scr(main)\report_maxdex_drill_input.scr"
+	case 12
+		!include "c:\act_60\scr(main)\report_jepan_aperture_input.scr"
+	case 13
+		!include "c:\act_60\scr(main)\report_jepan_drill_input.scr"
+	case 14
+		!include "c:\act_60\scr(main)\report_zuken_drill_input.scr"
+	case 15
+		!include "c:\act_60\scr(main)\report_cr_3000_aper_input.scr"
+	case 16
+		!include "c:\act_60\scr(main)\report_pcphoto_input.scr"
+end select

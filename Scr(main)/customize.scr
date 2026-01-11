@@ -1,0 +1,48 @@
+;;== customize
+util_camed@
+layer_renumber@
+
+app_layer% = activelayer!
+layer_alloff@ 1
+
+;;== 좌표 Input 받기
+do
+	!include "c:\act_60\scr(main)\day.scr"
+	suspend "영역을 선택 하시오."
+	view_redraw@
+	setsnap@ 0
+
+	getmousepos@
+	If Button! = 1 then
+		first_coord_x# = mouseposx!
+		first_coord_y# = mouseposy!
+	end if
+
+	view_redraw@
+	getmousepos@
+	If Button! = 1 then
+		second_coord_x# = mouseposx!
+		second_coord_y# = mouseposy!
+	end if
+
+	custom_name$ = "D" + mon$ + dt$ + times$ + minute$ + seconds$
+	begin_draw2custom@
+		axy@ first_coord_x#,first_coord_y#
+		axy@ second_coord_x#,second_coord_y#
+	back@
+	add_draw2custom1@ 0,custom_name$
+	custom_dcode% = blankdcode!
+	custom_dcode$ = custom_dcode%
+	edit_aperture@ custom_dcode%,6,0,0,0,custom_name$
+	back@
+
+;;== D2F 실행
+	util_draw2flash1@
+	setlayer@ app_layer%
+	layer_alloff@ 1
+	setd2foptparm1@ 0.0254,1,0,""
+		axy@ first_coord_x#,first_coord_y#
+		axy@ second_coord_x#,second_coord_y#
+		setd2fparm@ 0,0,0,0,custom_dcode$
+	back@
+loop until 0

@@ -1,0 +1,181 @@
+;;== adding_flash
+do
+	;;== 좌표 Input 받기 x
+	view_redraw@
+	setsnap@ 1
+	setsnapdist@ 20
+	suspend "X 크기시작점과 끝점을 클릭 하시오"
+
+	getmousepos@ "시작점 클릭"
+	first_coord_x# = Coordx!
+	first_coord_y# = Coordy!
+
+	getmousepos@ "끝점 클릭"
+	second_coord_x# = Coordx!
+	second_coord_y# = Coordy!
+
+	;;== 두 좌표가 데이터가 잡히는지 판단.
+	setsnap@ 1
+	setsnapdist@ 20
+	query_all@
+		axy@ first_coord_x#,first_coord_y#
+		query_found% = queryfound!
+		d_sizex# = Dcodesizex!
+		d_sizey# = Dcodesizey!
+	back@
+	back@
+
+	if query_found% = 0 then
+		print "X 첫번째 좌표가 잘못 체크 되었습니다."
+	end if
+
+	query_all@
+		axy@ second_coord_x#,second_coord_y#
+		query_found% = queryfound!
+	back@
+	back@
+	if query_found% = 0 then
+		print "X 첫번째 좌표가 잘못 체크 되었습니다."
+	end if
+
+	info_measure_pt@
+		setsnap@ 1
+		setsnapdist@ 20
+
+		axy@ first_coord_x#,first_coord_y#
+		axy@ second_coord_x#,second_coord_y#
+		query_string$ = querystring!
+	back@
+	back@
+
+	fx_start% = instr(1, query_string$, "(deg):,") + 8
+	fx_end% = instr(fx_start, query_string$, ":")
+	fx_len% = fx_end% - fx_start%
+	fx$ = mid$(query_string$, fx_start%, fx_len%)
+	fx# = val(fx$)
+
+	fy_start% = fx_end% + 1
+	fy_end% = instr(fy_start, query_string$, ",")
+	fy_len% = fy_end% - fy_start%
+	fy$ = mid$(query_string$, fy_start%, fy_len%)
+	fy# = val(fy$)
+
+	sx_start% = fy_end% + 2
+	sx_end% = instr(sx_start, query_string$, ":")
+	sx_len% = sx_end% - sx_start%
+	sx$ = mid$(query_string$, sx_start%, sx_len%)
+	sx# = val(sx$)
+
+	sy_start% = sx_end% + 1
+	sy_end% = instr(sy_start, query_string$, ",")
+	sy_len% = sy_end% - sy_start%
+	sy$ = mid$(query_string$, sy_start%, sy_len%)
+	sy# = val(sy$)
+
+	if fx# > sx# then
+		swap fx#, sx#
+		swap fy#, sy#
+	end if
+
+	flash_size_x# = sx# - fx#
+	flash_center_x# = fx# + (flash_size_x# / 2)
+
+	;;== 좌표 Input 받기 Y
+	view_redraw@
+	setsnap@ 1
+	setsnapdist@ 20
+	suspend "Y 크기 시작점과 끝점을 클릭 하시오"
+
+	getmousepos@ "시작점 클릭"
+	first_coord_x# = Coordx!
+	first_coord_y# = Coordy!
+
+	getmousepos@ "끝점 클릭"
+	second_coord_x# = Coordx!
+	second_coord_y# = Coordy!
+
+	;;== 두 좌표가 데이터가 잡히는지 판단.
+	setsnap@ 1
+	setsnapdist@ 20
+	query_all@
+		axy@ first_coord_x#,first_coord_y#
+		query_found% = queryfound!
+	back@
+	back@
+	if query_found% = 0 then
+		print "X 첫번째 좌표가 잘못 체크 되었습니다."
+	end if
+
+	query_all@
+		axy@ second_coord_x#,second_coord_y#
+		query_found% = queryfound!
+	back@
+	back@
+	if query_found% = 0 then
+		print "X 첫번째 좌표가 잘못 체크 되었습니다."
+	end if
+
+	info_measure_pt@
+		setsnap@ 1
+		setsnapdist@ 20
+
+		axy@ first_coord_x#,first_coord_y#
+		axy@ second_coord_x#,second_coord_y#
+		query_string$ = querystring!
+	back@
+	back@
+
+	fx_start% = instr(1, query_string$, "(deg):,") + 8
+	fx_end% = instr(fx_start, query_string$, ":")
+	fx_len% = fx_end% - fx_start%
+	fx$ = mid$(query_string$, fx_start%, fx_len%)
+	fx# = val(fx$)
+
+	fy_start% = fx_end% + 1
+	fy_end% = instr(fy_start, query_string$, ",")
+	fy_len% = fy_end% - fy_start%
+	fy$ = mid$(query_string$, fy_start%, fy_len%)
+	fy# = val(fy$)
+
+	sx_start% = fy_end% + 2
+	sx_end% = instr(sx_start, query_string$, ":")
+	sx_len% = sx_end% - sx_start%
+	sx$ = mid$(query_string$, sx_start%, sx_len%)
+	sx# = val(sx$)
+
+	sy_start% = sx_end% + 1
+	sy_end% = instr(sy_start, query_string$, ",")
+	sy_len% = sy_end% - sy_start%
+	sy$ = mid$(query_string$, sy_start%, sy_len%)
+	sy# = val(sy$)
+
+	if fy# > sy# then
+		swap fx#, sx#
+		swap fy#, sy#
+	end if
+
+	flash_size_y# = sy# - fy#
+	flash_center_y# = fy# + (flash_size_y# / 2)
+
+	accept_dcode_1$ = "반영않음"
+	accept_dcode_2$ = "반영 함"
+	openform #1,30,4, "디코드 크기 반영", character, ok
+		addform #1,1,1, "NO, YES", choice, accept_dcode%, accept_dcode_1$, accept_dcode_2$
+	displayform #1
+	deleteform #1
+
+	if accept_dcode% = 2 then
+		flash_size_x# = flash_size_x# + d_sizex#
+		flash_size_y# = flash_size_y# + d_sizey#
+	end if
+
+	current_dcode% = blankdcode!
+	edit_aperture@ current_dcode%,3,flash_size_x#,flash_size_y#,current_dcode%,""
+
+	setdcode@ current_dcode%
+	add_flash@
+		axy@ flash_center_x#, flash_center_y#
+	back@
+	back@
+
+loop until 0

@@ -1,0 +1,36 @@
+;;== GND Information file Create
+if layer_max% > 3 then
+	if inner_gndpwr_dim% = 0 then
+		dim inner_gndpwr%(inn_layer_min% to inn_layer_max%)
+		inner_gndpwr_dim% = 1
+	end if
+
+	gndinfo_file$ = temp_export_dir$ + model_name$ + "_gnd.info"
+	if fileexists(gndinfo_file$) = 1 then
+		gndinfo_file$ = gndinfo_file$
+	elseif fileexists(gndinfo_file$) = 0 then
+		if len(model_name$) > 4 then
+			temp_model_name$ = right$(model_name$, len(model_name$) - 4)
+		end if
+		bbt_gndinfo_file$ = temp_export_dir$ + temp_model_name$ + "_gnd.info"
+		if fileexists(bbt_gndinfo_file$) = 1 then
+			gndinfo_file$ = bbt_gndinfo_file$
+		end if
+	end if
+
+	if (fileexists (gndinfo_file$)) and (model_name$ <> "") then
+		gndinfo_file_exist% = 1
+	else
+		gndinfo_file_exist% = 0
+	end if
+	
+	if gndinfo_file_exist% = 0 then
+		!include "c:\act_60\scr(main)\gnd_pwr_select.scr"
+		open gndinfo_file$ for output as #100
+		for layer% = inn_layer_min% to inn_layer_max%
+			_print #100, layer%
+			_print #100, inner_gndpwr%(layer%)
+		next
+		close #100
+	end if
+end if
